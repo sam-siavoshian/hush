@@ -1,0 +1,11 @@
+torch>=2.2
+numpy
+opencv-python>=4.8
+mediapipe>=0.10.14
+sentencepiece
+pynput
+pyperclip
+six
+setuptools  # provides distutils for the bundled espnet code on Python 3.12+
+matplotlib
+# optional: LM re-ranking of the n-best list (pip install transformers)

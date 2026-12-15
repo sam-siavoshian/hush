@@ -1,0 +1,20 @@
+{"tag": "smoke_chaplin", "n": 3, "wer": 0.5714, "word_acc": 0.4286, "sentence_exact": 0.0}
+{"tag": "smoke_hush", "n": 3, "wer": 0.0, "word_acc": 1.0, "sentence_exact": 1.0}
+{"tag": "cremad60_chaplin", "n": 60, "wer": 0.3879, "word_acc": 0.6121, "sentence_exact": 0.35}
+{"tag": "cremad60_hush", "n": 60, "wer": 0.0606, "word_acc": 0.9394, "sentence_exact": 0.85}
+{"tag": "rescore_q15", "n_dev": 100, "n_test": 100, "baseline_dev": 0.22318125770653513, "baseline_test": 0.2716049382716049, "oracle_test": 0.18395061728395062, "lm": "Qwen/Qwen2.5-1.5B", "best": {"alpha": 0.3, "beta": 0, "w_dec": 0.9, "w_rnnlm": 0}, "rescored_dev": 0.20468557336621454, "rescored_test": 0.28271604938271605}
+{"tag": "ollama_q4b", "n_dev": 100, "n_test": 50, "baseline_dev": 0.22318125770653513, "baseline_test": 0.2766497461928934, "oracle_test": 0.1700507614213198, "ollama": "qwen3:4b", "ollama_test": 0.2766497461928934, "ollama_sec": 11.2, "ollama_1best_test": 0.3401015228426396}
+{"tag": "adapt_1015", "mode": "frontend+norms", "epochs": 5, "lr": 0.0001, "n_adapt": 36, "n_test": 36, "wer_before": 0.2857, "wer_after": 0.2143, "exact_before": 0.333, "exact_after": 0.444, "lrs3_before": 0.2333, "lrs3_after": 0.2476, "adapt_minutes": 2.5}
+{"tag": "adapt_1085", "mode": "frontend+norms", "epochs": 5, "lr": 0.0001, "n_adapt": 36, "n_test": 36, "wer_before": 0.0905, "wer_after": 0.0571, "exact_before": 0.75, "exact_after": 0.778, "lrs3_before": 0.2333, "lrs3_after": 0.2619, "adapt_minutes": 2.6}
+{"tag": "ollama_fair", "n_dev": 100, "n_test": 30, "baseline_dev": 0.22318125770653513, "baseline_test": 0.30198019801980197, "oracle_test": 0.18811881188118812, "ollama": "qwen3:4b", "ollama_test": 0.297029702970297, "ollama_changed": 16, "ollama_sec": 28.4, "chaplin_llm_test": 0.30198019801980197, "chaplin_llm_failures": 30}
+{"tag": "sweep_beam10", "n": 40, "offset": 100, "wer": 0.2911, "sec_per_clip": 1.24}
+{"tag": "sweep_beam20", "n": 40, "offset": 100, "wer": 0.2911, "sec_per_clip": 1.79}
+{"tag": "sweep_base", "n": 40, "offset": 100, "wer": 0.2877, "sec_per_clip": 2.75}
+{"tag": "sweep_tta", "n": 40, "offset": 100, "wer": 0.2705, "sec_per_clip": 2.87}
+{"tag": "cremad60o1_chaplin", "n": 60, "wer": 0.3614, "word_acc": 0.6386, "sentence_exact": 0.2}
+{"tag": "cremad60o1_hush", "n": 60, "wer": 0.1333, "word_acc": 0.8667, "sentence_exact": 0.65}
+{"tag": "cremad60o2_chaplin", "n": 60, "wer": 0.4769, "word_acc": 0.5231, "sentence_exact": 0.1667}
+{"tag": "cremad60o2_hush", "n": 60, "wer": 0.0923, "word_acc": 0.9077, "sentence_exact": 0.8}
+{"tag": "cremad_redecode_b40", "n": 180, "wer": 0.0935, "sentence_exact": 0.767, "sec_per_clip": 2.16}
+{"tag": "cremad_redecode_b20_tta", "n": 180, "wer": 0.0925, "sentence_exact": 0.761, "sec_per_clip": 1.6}
+{"tag": "sweep_tta_b20", "n": 40, "offset": 100, "wer": 0.2671, "sec_per_clip": 1.87}

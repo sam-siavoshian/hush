@@ -1,0 +1,63 @@
+"""Mouth ROI extraction matched to Auto-AVSR's training preprocessing
+(8 stable points similarity alignment to the mean face, temporal smoothing, 96x96 crop centred on lips)."""
+import os
+import cv2
+import numpy as np
+
+REF = np.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           'pipelines', 'detectors', 'retinaface', '20words_mean_face.npy'))
+STABLE = (28, 33, 36, 39, 42, 45, 48, 54)
+STABLE_REF = np.vstack([REF[i] for i in STABLE]).astype(np.float64)
+
+
+def interpolate(landmarks):
+    lm = list(landmarks)
+    valid = [i for i, l in enumerate(lm) if l is not None]
+    if not valid:
+        return None
+    for a, b in zip(valid[:-1], valid[1:]):
+        for k in range(1, b - a):
+            lm[a + k] = lm[a] + (lm[b] - lm[a]) * k / (b - a)
+    for i in range(valid[0]):
+        lm[i] = lm[valid[0]]
+    for i in range(valid[-1] + 1, len(lm)):
+        lm[i] = lm[valid[-1]]
+    return lm
+
+
+def mouth_crops(frames_gray, landmarks, window_margin=12, crop=96):
+    """frames_gray: list of HxW uint8; landmarks: list of 68x2 or None. Returns (T,96,96) uint8 or None."""
+    lm = interpolate(landmarks)
+    if lm is None:
+        return None
+    lm = np.stack(lm)
+    out = []
+    T = len(frames_gray)
+    for i, frame in enumerate(frames_gray):
+        m = min(window_margin // 2, i, T - 1 - i)
+        smoothed = lm[i - m:i + m + 1].mean(0)
+        smoothed += lm[i].mean(0) - smoothed.mean(0)
+        M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF, method=cv2.LMEDS)[0]
+        if M is None:
+            M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF)[0]
+        warped = cv2.warpAffine(frame, M, (256, 256), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        tl = smoothed @ M[:, :2].T + M[:, 2]
+        cx, cy = tl[48:68].mean(0)
+        h = crop // 2
+        x0 = int(round(np.clip(cx - h, 0, 256 - crop))); y0 = int(round(np.clip(cy - h, 0, 256 - crop)))
+        out.append(warped[y0:y0 + crop, x0:x0 + crop])
+    return np.stack(out)
+
+
+def resample_to_25fps(timestamps, n_out=None, fps=25.0):
+    """Given frame timestamps in seconds, return indices of the nearest source frame for each 25 fps tick."""
+    ts = np.asarray(timestamps, dtype=np.float64)
+    ts = ts - ts[0]
+    if n_out is None:
+        n_out = int(np.floor(ts[-1] * fps)) + 1
+    ticks = np.arange(n_out) / fps
+    idx = np.searchsorted(ts, ticks)
+    idx = np.clip(idx, 1, len(ts) - 1)
+    left = ts[idx - 1]; right = ts[idx]
+    idx = np.where(np.abs(ticks - left) <= np.abs(right - ticks), idx - 1, idx)
+    return idx
