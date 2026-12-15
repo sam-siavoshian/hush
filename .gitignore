@@ -40,3 +40,6 @@ __pycache__/
 eval/hyps_*.json
 eval/nbest_*.jsonl
 models/
+/benchmarks
+/models
+/.venv

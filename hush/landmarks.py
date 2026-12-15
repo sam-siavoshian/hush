@@ -26,7 +26,7 @@ class FaceLandmarks68:
         opts = vision.FaceLandmarkerOptions(
             base_options=mp_python.BaseOptions(model_asset_path=model_path),
             running_mode=vision.RunningMode.VIDEO if video_mode else vision.RunningMode.IMAGE,
-            num_faces=1, min_face_detection_confidence=0.5,
+            num_faces=3, min_face_detection_confidence=0.5,
             min_face_presence_confidence=0.5, min_tracking_confidence=0.5,
             output_face_blendshapes=True)
         self.lm = vision.FaceLandmarker.create_from_options(opts)
@@ -46,9 +46,11 @@ class FaceLandmarks68:
             res = self.lm.detect(img)
         if not res.face_landmarks:
             return None, None
-        pts = res.face_landmarks[0]
-        xy = np.array([[pts[i].x * w, pts[i].y * h] for i in MP_TO_68], dtype=np.float64)
-        bs = {c.category_name: c.score for c in res.face_blendshapes[0]} if res.face_blendshapes else None
+        # several people in view: follow the closest (largest) face, which is the user at the keyboard
+        faces = [np.array([[p[i].x * w, p[i].y * h] for i in MP_TO_68], dtype=np.float64) for p in res.face_landmarks]
+        sizes = [np.linalg.norm(f[36:42].mean(0) - f[42:48].mean(0)) for f in faces]
+        k = int(np.argmax(sizes)); xy = faces[k]
+        bs = {c.category_name: c.score for c in res.face_blendshapes[k]} if res.face_blendshapes else None
         return xy, bs
 
     def close(self):

@@ -20,9 +20,17 @@ class Recognizer:
         self.device = device
         self.model = E2E(len(self.token_list), self.train_args)
         self.model.load_state_dict(torch.load(model_path, map_location='cpu'))
+        self.adapter_loaded = False
         if adapter_path and os.path.exists(adapter_path):
-            sd = torch.load(adapter_path, map_location='cpu')
-            missing = self.model.load_state_dict(sd, strict=False)
+            try:
+                sd = torch.load(adapter_path, map_location='cpu')
+                own = self.model.state_dict()
+                bad = [k for k, v in sd.items() if k not in own or own[k].shape != v.shape]
+                if bad or not sd:
+                    raise ValueError(f'{len(bad)} parameters do not match this model')
+                self.model.load_state_dict(sd, strict=False); self.adapter_loaded = True
+            except Exception as e:
+                print(f'Ignoring personal adapter {adapter_path}: {e}. Re-run: python -m hush.adapt')
         # On Apple Silicon the conformer encoder is fast on the GPU, but beam search (many tiny ops) is faster on CPU.
         self.enc_device = device
         self.device = 'cpu' if device == 'mps' else device

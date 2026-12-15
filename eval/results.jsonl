@@ -18,3 +18,19 @@
 {"tag": "cremad_redecode_b40", "n": 180, "wer": 0.0935, "sentence_exact": 0.767, "sec_per_clip": 2.16}
 {"tag": "cremad_redecode_b20_tta", "n": 180, "wer": 0.0925, "sentence_exact": 0.761, "sec_per_clip": 1.6}
 {"tag": "sweep_tta_b20", "n": 40, "offset": 100, "wer": 0.2671, "sec_per_clip": 1.87}
+{"tag": "edge_cases", "light": {"n": 60, "normal": 0.06060606060606061, "dark": 0.08484848484848485, "dark_fixed": 0.09090909090909091, "normal_clips_changed": 6}, "long": {"n": 12, "seconds": 13.3, "cuts": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "whole": 0.07539682539682539, "split": 0.05555555555555555}}
+{"tag": "adapt_sweep", "actor": "1015", "config": "old", "wer": 0.2476, "exact": 0.417, "lrs3": 0.2483, "minutes": 25.4}
+{"tag": "adapt_sweep", "actor": "1015", "config": "strongaug", "wer": 0.2476, "exact": 0.389, "lrs3": 0.2966, "minutes": 3.7}
+{"tag": "adapt_sweep", "actor": "1015", "config": "lr3e-4", "wer": 0.319, "exact": 0.361, "lrs3": 0.3379, "minutes": 3.7}
+{"tag": "adapt_sweep", "actor": "1015", "config": "old", "wer": 0.2476, "exact": 0.417, "lrs3": 0.2483, "minutes": 4.3}
+{"tag": "adapt_sweep", "actor": "1015", "config": "auto_lo", "wer": 0.2667, "exact": 0.389, "lrs3": 0.2276, "minutes": 6.6}
+{"tag": "adapt_sweep", "actor": "1015", "config": "auto_lo_s", "wer": 0.2857, "exact": 0.389, "lrs3": 0.2828, "minutes": 8.4}
+{"tag": "adapt_sweep", "actor": "1015", "config": "old_l2", "wer": 0.2381, "exact": 0.417, "lrs3": 0.2552, "minutes": 3.4}
+{"tag": "adapt_sweep", "actor": "1085", "config": "old", "wer": 0.0667, "exact": 0.778, "lrs3": 0.269, "minutes": 4.1}
+{"tag": "adapt_sweep", "actor": "1085", "config": "auto_lo", "wer": 0.0905, "exact": 0.722, "lrs3": 0.2897, "minutes": 7.8}
+{"tag": "adapt_sweep", "actor": "1085", "config": "auto_lo_s", "wer": 0.0905, "exact": 0.778, "lrs3": 0.3172, "minutes": 9.2}
+{"tag": "adapt_sweep", "actor": "1085", "config": "old_l2", "wer": 0.0857, "exact": 0.778, "lrs3": 0.3034, "minutes": 3.6}
+{"tag": "adapt_sweep", "actor": "1048", "config": "old", "wer": 0.1143, "exact": 0.583, "lrs3": 0.2552, "minutes": 4.1}
+{"tag": "adapt_sweep", "actor": "1048", "config": "auto_lo", "wer": 0.1333, "exact": 0.556, "lrs3": 0.3103, "minutes": 8.1}
+{"tag": "adapt_sweep", "actor": "1048", "config": "auto_lo_s", "wer": 0.1143, "exact": 0.583, "lrs3": 0.331, "minutes": 10.3}
+{"tag": "adapt_sweep", "actor": "1048", "config": "old_l2", "wer": 0.1238, "exact": 0.611, "lrs3": 0.269, "minutes": 3.7}

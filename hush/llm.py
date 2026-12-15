@@ -20,6 +20,7 @@ def to_sentence_case(t):
         return t
     t = re.sub(r"\bi\b", "I", t)
     t = re.sub(r"\bi'(m|ll|ve|d)\b", lambda m: "I'" + m.group(1), t)
+    t = re.sub(r"([.?!] +)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)  # pieces of a long take
     return t[0].upper() + t[1:]
 
 

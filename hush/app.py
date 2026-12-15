@@ -3,10 +3,16 @@
 Hold the talk key (default: right Alt / right Option), mouth a sentence, release. Text is typed at your cursor.
   python -m hush.app                 # push-to-talk
   python -m hush.app --handsfree     # starts/stops automatically when your lips move
-  python -m hush.app --calibrate     # record ~40 prompted sentences for personalization, then run hush.adapt
-Keys in the preview window: q quit, 1-5 replace the last output with an alternative, c copy-only mode toggle.
+  python -m hush.app --calibrate     # record prompted sentences for personalization, then run hush.adapt
+
+Keys in the preview window:
+  1-3     replace the last sentence with that alternative (also teaches Hush: saved as training data)
+  t       teach: type the right sentence in the terminal; it replaces the last one and is saved for training
+  Enter   type a sentence Hush was unsure about (shown as "Not sure")      Esc  drop it
+  Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
+Calibration mode: r = redo the last sentence, s = skip this sentence.
 """
-import os, sys, time, json, queue, random, argparse, threading
+import os, time, json, queue, random, argparse, threading
 import numpy as np
 import cv2
 import torch
@@ -17,15 +23,33 @@ from hush.roi import mouth_crops, resample_to_25fps
 from hush.recognizer import Recognizer
 from hush.segmenter import MouthActivity
 from hush.llm import to_sentence_case
+from hush import quality
 
 HOME = os.path.expanduser('~/.hush')
+CALIB_DIR = os.path.join(HOME, 'calib')
 CALIB_PROMPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'calibration_sentences.txt')
+CALIB_TARGET = 60
 
 
 def best_device():
     if torch.cuda.is_available(): return 'cuda'
     if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available(): return 'mps'
     return 'cpu'
+
+
+def finish(text):
+    text = text.strip()
+    return text + ('' if not text or text[-1] in '.?!' else '.')
+
+
+def save_training_pair(crops, text, prefix):
+    """Store a clip + its true text where hush.adapt will find it."""
+    os.makedirs(CALIB_DIR, exist_ok=True)
+    k = f'{prefix}_{int(time.time() * 1000)}'
+    np.save(os.path.join(CALIB_DIR, k + '.npy'), crops)
+    with open(os.path.join(CALIB_DIR, k + '.txt'), 'w') as f:
+        f.write(text.strip().rstrip('.?!'))
+    return k
 
 
 class Typist:
@@ -44,14 +68,15 @@ class Typist:
             try:
                 import pyperclip; pyperclip.copy(text)
             except Exception:
-                pass
+                print('(clipboard unavailable)')
+            self.last_len = 0
             return
         self.kb.type(text); self.last_len = len(text)
 
     def replace_last(self, text):
-        if self.kb is None or self.copy_only: return self.type(text)
-        for _ in range(self.last_len):
-            self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
+        if self.kb is not None and not self.copy_only:
+            for _ in range(self.last_len):
+                self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
         self.type(text)
 
 
@@ -61,43 +86,61 @@ class Hush:
         os.makedirs(HOME, exist_ok=True)
         dev = a.device or best_device()
         adapter = a.adapter or os.path.join(HOME, 'adapter.pt')
-        print(f'Loading lip-reading model on {dev}' + (f' with personal adapter {adapter}' if os.path.exists(adapter) else '') + ' ...')
+        print(f'Loading lip-reading model on {dev} ...')
         self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter)
+        if self.rec.adapter_loaded:
+            print(f'Using your personal adapter {adapter}')
         self.rescorer = self.ollama = None
         if a.rescorer != 'none':
             try:
                 from hush.llm import NBestRescorer
-                self.rescorer = NBestRescorer(a.rescorer, alpha=a.alpha)
-                print('LM re-ranking with', a.rescorer)
+                self.rescorer = NBestRescorer(a.rescorer, alpha=a.alpha); print('LM re-ranking with', a.rescorer)
             except Exception as e:
                 print('LM re-ranking disabled:', e)
         if a.ollama:
             from hush.llm import OllamaCorrector
-            o = OllamaCorrector(a.ollama)
-            self.ollama = o if o.available() else None
+            o = OllamaCorrector(a.ollama); self.ollama = o if o.available() else None
             print('Ollama correction', 'on' if self.ollama else 'off (ollama not running)')
         self.cam = VideoFileCamera(a.video) if a.video else Camera(a.camera, a.width, a.height)
         self.lm = FaceLandmarks68(video_mode=True)
         self.typist = Typist(copy_only=a.copy)
-        self.recording = False; self.buf = []; self.jobs = queue.Queue(); self.context = ''
-        self.last = None; self.status = 'ready'
-        self.preroll = []  # rolling buffer so the first syllable is not lost in hands-free mode
+        self.recording = False; self.key_down = False
+        self.buf = []; self.jobs = queue.Queue(); self.context = ''
+        self.last = None      # last typed result: text, alts, crops
+        self.pending = None   # low-confidence result waiting for Enter / 1-3 / Esc
+        self.status = 'ready'; self.warn = ''; self.warn_until = 0
+        self.preroll = []
         self.act = MouthActivity() if a.handsfree else None
         self.calib = self._load_prompts() if a.calibrate else None
+        self.lock = threading.Lock()
         threading.Thread(target=self._worker, daemon=True).start()
-        if not a.video: self._setup_hotkey()
+        if not a.video:
+            self._setup_hotkey()
+
+    def say(self, msg, secs=4.0):
+        self.warn, self.warn_until = msg, time.time() + secs
+        print('!', msg, flush=True)
 
     # ---------- input ----------
     def _setup_hotkey(self):
         try:
             from pynput import keyboard
         except Exception:
-            print('pynput unavailable: use SPACE in the preview window to toggle recording.'); return
-        key = getattr(keyboard.Key, self.a.key)
+            print('pynput unavailable: use SPACE in the preview window to start/stop.'); return
+        key = getattr(keyboard.Key, self.a.key, None)
+        if key is None:
+            names = ', '.join(k.name for k in keyboard.Key if k.name.startswith(('alt', 'ctrl', 'cmd', 'shift', 'f'))[:24])
+            print(f'Unknown --key {self.a.key!r}. Try one of: {names}. Using SPACE in the preview window for now.'); return
+
         def on_press(k):
-            if k == key and not self.recording: self.start()
+            if k == key:
+                self.key_down = True
+                if not self.recording: self.start()
+
         def on_release(k):
-            if k == key and self.recording: self.stop()
+            if k == key:
+                self.key_down = False
+                if self.recording: self.stop()
         keyboard.Listener(on_press=on_press, on_release=on_release, daemon=True).start()
 
     def start(self):
@@ -108,8 +151,10 @@ class Hush:
     def stop(self, discard=False):
         self.recording = False
         frames = self.buf; self.buf = []
-        if discard or len(frames) < 12:
+        if discard:
             self.status = 'ready'; return
+        if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
+            self.status = 'ready'; self.say('Too short - mouth a whole sentence'); return
         self.jobs.put(frames); self.status = 'reading lips...'
 
     # ---------- recognition ----------
@@ -119,62 +164,156 @@ class Hush:
             try:
                 self._process(frames)
             except Exception as e:
-                import traceback; traceback.print_exc(); self.status = f'error: {e}'
+                import traceback; traceback.print_exc(); self.status = 'ready'; self.say(f'error: {e}')
             finally:
                 self.jobs.task_done()
 
+    def _crops(self, frames):
+        sel = resample_to_25fps([f[0] for f in frames])
+        lms = [frames[i][2] for i in sel]
+        cover = quality.face_coverage(lms)
+        if cover < 0.6:
+            self.say('Face lost during recording - keep your whole face in view'); return None, None
+        if quality.mostly_turned(lms):
+            self.say('Face the camera directly for best results')
+        crops = mouth_crops([frames[i][1] for i in sel], lms)
+        if crops is None:
+            self.say('No face found'); return None, None
+        return crops, lms  # measured: re-normalizing dim clips did not help (eval/edge_cases.py)
+
+    def _recognize(self, crops, lms):
+        """Decode; long recordings are cut at pauses into pieces the model handles well."""
+        cuts = quality.split_points(lms)
+        pieces = np.split(crops, cuts) if cuts else [crops]
+        nbests = [self.rec(p, nbest=10, tta=not self.a.no_tta) for p in pieces if len(p) >= 10]
+        nbests = [nb for nb in nbests if nb and nb[0]['text']]
+        if not nbests:
+            return None
+        if len(nbests) == 1:
+            return nbests[0]
+        # join pieces: the best of each piece, plus alternatives that vary the least confident piece
+        best = [nb[0] for nb in nbests]
+        text = '. '.join(h['text'] for h in best)
+        conf = min(quality.confidence(h) for h in best)
+        weak = int(np.argmin([quality.confidence(h) for h in best]))
+        alts = []
+        for h in nbests[weak][1:6]:
+            alts.append('. '.join(h['text'] if i == weak else b['text'] for i, b in enumerate(best)))
+        head = dict(text=text, score=sum(h['score'] for h in best), scores=dict(decoder=conf), ntok=0)
+        return [head] + [dict(text=t, score=0, scores=dict(decoder=conf), ntok=0) for t in alts]
+
     def _process(self, frames):
         t0 = time.time()
-        ts = [f[0] for f in frames]
-        sel = resample_to_25fps(ts)
-        crops = mouth_crops([frames[i][1] for i in sel], [frames[i][2] for i in sel])
+        crops, lms = self._crops(frames)
         if crops is None:
-            self.status = 'no face found'; return
+            self.status = 'ready'; return
         if self.calib is not None:
             self._save_calibration(crops); return
-        nbest = self.rec(crops, nbest=10, tta=not self.a.no_tta)
-        if not nbest or not nbest[0]['text']:
-            self.status = 'nothing recognized'; return
+        nbest = self._recognize(crops, lms)
+        if not nbest:
+            self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
         if self.rescorer:
             nbest = self.rescorer.rerank(nbest, self.context)
-        text = to_sentence_case(nbest[0]['text'])
+        conf = quality.confidence(nbest[0])
+        text = finish(to_sentence_case(nbest[0]['text']))
         if self.ollama:
-            try: text = self.ollama.correct(nbest, self.context)
+            try: text = finish(self.ollama.correct(nbest, self.context))
             except Exception as e: print('ollama error:', e)
-        if text and text[-1] not in '.?!': text += '.'
-        self.typist.type(text + ' ')
-        self.context = (self.context + ' ' + text)[-600:]
-        self.last = dict(text=text, alts=[to_sentence_case(h['text']) for h in nbest[:6]])
-        self.status = f'done in {time.time() - t0:.1f}s'
-        print(f'> {text}    [alts: ' + ' | '.join(self.last['alts'][1:4]) + ']', flush=True)
-        self._log(crops, nbest, text)
+        alts = [finish(to_sentence_case(h['text'])) for h in nbest[1:6]]
+        alts = [x for x in dict.fromkeys(alts) if x != text]
+        result = dict(text=text, alts=alts, crops=crops, conf=conf)
+        took = time.time() - t0
+        if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
+            with self.lock:
+                self.pending = result
+            self.status = f'not sure ({took:.1f}s)'
+            print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
+            return
+        self._type_result(result)
+        self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
 
-    def _log(self, crops, nbest, text):
+    def _type_result(self, result):
+        # never type while the talk key (a modifier) is still held: Alt+letters would type symbols
+        for _ in range(200):
+            if not self.key_down: break
+            time.sleep(0.05)
+        with self.lock:
+            self.typist.type(result['text'] + ' ')
+            self.context = (self.context + ' ' + result['text'])[-600:]
+            self.last = result; self.pending = None
+        print(f'> {result["text"]}    [alts: ' + ' | '.join(result['alts'][:3]) + ']', flush=True)
+        self._log(result)
+
+    def choose_alternative(self, i):
+        with self.lock:
+            target = self.pending or self.last
+            if not target or i >= len(target['alts']): return
+            alt = target['alts'][i]
+            was_pending = target is self.pending
+        if was_pending:
+            self._type_result(dict(target, text=alt, alts=[target['text']] + [x for x in target['alts'] if x != alt]))
+        else:
+            with self.lock:
+                self.typist.replace_last(alt + ' ')
+                target['alts'] = [target['text']] + [x for x in target['alts'] if x != alt]; target['text'] = alt
+        if self.a.learn:
+            save_training_pair(target['crops'], alt, 'fix')
+            self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
+
+    def teach(self):
+        target = self.last
+        if not target: return
+        def ask():
+            try:
+                fixed = input(f'\nWhat did you actually say? (was: "{target["text"]}")\n> ').strip()
+            except EOFError:
+                return
+            if not fixed: return
+            fixed = finish(fixed)
+            with self.lock:
+                self.typist.replace_last(fixed + ' ')
+                target['text'] = fixed
+            if self.a.learn:
+                save_training_pair(target['crops'], fixed, 'fix'); self.say('Thanks - saved for training (run hush.adapt)', 3)
+        threading.Thread(target=ask, daemon=True).start()
+        self.say('Type the correct sentence in the terminal window', 3)
+
+    def _log(self, result):
         if not self.a.keep_history: return
         d = os.path.join(HOME, 'history'); os.makedirs(d, exist_ok=True)
-        k = str(int(time.time() * 1000)); np.save(os.path.join(d, k + '.npy'), crops)
-        json.dump(dict(text=text, nbest=nbest), open(os.path.join(d, k + '.json'), 'w'))
+        k = str(int(time.time() * 1000)); np.save(os.path.join(d, k + '.npy'), result['crops'])
+        json.dump(dict(text=result['text'], alts=result['alts'], conf=result['conf']), open(os.path.join(d, k + '.json'), 'w'))
 
     # ---------- calibration ----------
     def _load_prompts(self):
         p = [l.strip() for l in open(CALIB_PROMPTS) if l.strip()]
-        random.Random(0).shuffle(p)
-        self.calib_dir = os.path.join(HOME, 'calib'); os.makedirs(self.calib_dir, exist_ok=True)
-        done = len([f for f in os.listdir(self.calib_dir) if f.endswith('.txt')])
-        self.calib_i = done
+        random.Random(int(time.time())).shuffle(p)
+        os.makedirs(CALIB_DIR, exist_ok=True)
+        self.calib_i = 0; self.calib_saved = []
         return p
 
+    def calib_count(self):
+        return len([f for f in os.listdir(CALIB_DIR) if f.endswith('.txt') and not f.startswith('fix_')])
+
     def _save_calibration(self, crops):
-        k = f'{self.calib_i:04d}'
-        np.save(os.path.join(self.calib_dir, k + '.npy'), crops)
-        open(os.path.join(self.calib_dir, k + '.txt'), 'w').write(self.calib[self.calib_i % len(self.calib)])
-        self.calib_i += 1
-        self.status = f'saved {self.calib_i} clips' + ('  -- enough! quit and run: python -m hush.adapt' if self.calib_i >= 40 else '')
+        if len(crops) < 15:
+            self.say('Too short for calibration - mouth the whole sentence'); self.status = 'ready'; return
+        k = save_training_pair(crops, self.calib[self.calib_i % len(self.calib)], 'cal')
+        self.calib_saved.append(k); self.calib_i += 1
+        n = self.calib_count()
+        self.status = f'saved {n} clips' + (' - enough! press q, then run: python -m hush.adapt' if n >= CALIB_TARGET else '')
+
+    def calib_redo(self):
+        if not self.calib_saved: return
+        k = self.calib_saved.pop()
+        for ext in ('.npy', '.txt'):
+            try: os.remove(os.path.join(CALIB_DIR, k + ext))
+            except OSError: pass
+        self.calib_i = max(0, self.calib_i - 1); self.status = 'redo: mouth it again'
 
     # ---------- main loop ----------
     def run(self):
-        seq = 0
-        win = 'Hush (q to quit)'
+        seq = 0; win = 'Hush (q to quit)'; dark_frames = 0
         while True:
             seq, t, frame = self.cam.read(seq)
             if frame is None:
@@ -187,24 +326,34 @@ class Hush:
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             item = (t, gray, lm)
             self.preroll = (self.preroll + [item])[-18:]
+            if lm is not None:
+                dark_frames = dark_frames + 1 if quality.mouth_brightness(gray, lm) < 45 else 0
+                if dark_frames == 60: self.say('Your face is very dark - add light in front of you', 5)
+            if self.a.video and not self.act and not self.recording and not self.buf:
+                self.start()  # video file without --handsfree: the whole file is one take
             if self.act:
                 ev = self.act.update(lm, t)
                 if ev == 'start' and not self.recording: self.start()
                 elif ev in ('stop', 'discard') and self.recording: self.stop(discard=(ev == 'discard'))
             if self.recording:
                 self.buf.append(item)
-                if len(self.buf) > 30 * 20: self.stop()  # 20 s hard limit per utterance
-            if not self.a.no_preview:
-                disp = frame.copy(); self._draw(disp, lm)
-                cv2.imshow(win, disp)
-                k = cv2.waitKey(1) & 0xFF
-                if k == ord('q'): break
-                if k == ord(' '): self.stop() if self.recording else self.start()
-                if k == ord('c'): self.typist.copy_only = not self.typist.copy_only
-                if ord('1') <= k <= ord('5') and self.last and k - ord('1') + 1 < len(self.last['alts']):
-                    alt = self.last['alts'][k - ord('1') + 1]
-                    if alt[-1] not in '.?!': alt += '.'
-                    self.typist.replace_last(alt + ' '); self.last['text'] = alt
+                if self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
+            if self.a.no_preview:
+                continue
+            disp = frame.copy(); self._draw(disp, lm)
+            cv2.imshow(win, disp)
+            k = cv2.waitKey(1) & 0xFF
+            if k == ord('q'): break
+            elif k == ord(' '): self.stop() if self.recording else self.start()
+            elif k == ord('c'):
+                self.typist.copy_only = not self.typist.copy_only
+                self.say('copy-only mode ' + ('on' if self.typist.copy_only else 'off'), 2)
+            elif ord('1') <= k <= ord('3'): self.choose_alternative(k - ord('1'))
+            elif k in (13, 10) and self.pending: self._type_result(self.pending)
+            elif k == 27 and self.pending: self.pending = None; self.status = 'dropped'
+            elif k == ord('t'): self.teach()
+            elif k == ord('r') and self.calib is not None: self.calib_redo()
+            elif k == ord('s') and self.calib is not None: self.calib_i += 1
         self.cam.close()
 
     def _draw(self, frame, lm):
@@ -214,29 +363,40 @@ class Hush:
             for x, y in lm[48:68]:
                 cv2.circle(frame, (int(w - x), int(y)), 1, (0, 255, 0) if self.recording else (200, 200, 200), -1)
             io = np.linalg.norm(lm[36:42].mean(0) - lm[42:48].mean(0))
-            if io < 35: cv2.putText(frame, 'Move closer to the camera', (10, h - 70), 0, 0.7, (0, 165, 255), 2)
+            if io < 35: cv2.putText(frame, 'Move closer to the camera', (10, 62), 0, 0.7, (0, 165, 255), 2)
+            elif abs(quality.yaw(lm)) > 0.22: cv2.putText(frame, 'Face the camera', (10, 62), 0, 0.7, (0, 165, 255), 2)
         else:
-            cv2.putText(frame, 'No face', (10, h - 70), 0, 0.7, (0, 0, 255), 2)
+            cv2.putText(frame, 'No face', (10, 62), 0, 0.7, (0, 0, 255), 2)
         color = (0, 0, 255) if self.recording else (255, 255, 255)
         cv2.putText(frame, ('REC  ' if self.recording else '') + self.status, (10, 30), 0, 0.8, color, 2)
+        if self.warn and time.time() < self.warn_until:
+            cv2.putText(frame, self.warn[:70], (10, 92), 0, 0.6, (0, 200, 255), 2)
         if self.calib is not None:
             p = self.calib[self.calib_i % len(self.calib)]
-            cv2.rectangle(frame, (0, h - 50), (w, h), (0, 0, 0), -1)
-            cv2.putText(frame, f'Mouth: "{p}"', (10, h - 18), 0, 0.7, (255, 255, 255), 2)
-        elif self.last:
-            cv2.putText(frame, self.last['text'][:70], (10, h - 40), 0, 0.7, (255, 255, 255), 2)
-            alts = '  '.join(f'[{i}] {t[:28]}' for i, t in enumerate(self.last['alts'][1:4], 1))
-            cv2.putText(frame, alts, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
+            cv2.rectangle(frame, (0, h - 60), (w, h), (0, 0, 0), -1)
+            cv2.putText(frame, f'Mouth: "{p}"', (10, h - 32), 0, 0.7, (255, 255, 255), 2)
+            cv2.putText(frame, f'{self.calib_count()}/{CALIB_TARGET}   r = redo last   s = skip', (10, h - 8), 0, 0.5, (180, 220, 255), 1)
+            return
+        shown = self.pending or self.last
+        if shown:
+            label = ('Not sure: ' if shown is self.pending else '') + shown['text']
+            cv2.putText(frame, label[:70], (10, h - 40), 0, 0.7, (0, 200, 255) if shown is self.pending else (255, 255, 255), 2)
+            alts = '  '.join(f'[{i}] {t[:26]}' for i, t in enumerate(shown['alts'][:3], 1))
+            hint = '   Enter=type  Esc=drop' if shown is self.pending else '   t=teach'
+            cv2.putText(frame, alts + hint, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
 
 
 def main():
     ap = argparse.ArgumentParser(description='Type by silently mouthing words.')
     ap.add_argument('--camera', type=int, default=0)
     ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
-    ap.add_argument('--key', default='alt_r', help='pynput Key name for push-to-talk (alt_r, ctrl_r, f8, ...)')
+    ap.add_argument('--key', default='alt_r', help='push-to-talk key (pynput name): alt_r, ctrl_r, cmd_r, f8, ...')
     ap.add_argument('--handsfree', action='store_true'); ap.add_argument('--calibrate', action='store_true')
     ap.add_argument('--beam', type=int, default=20)
-    ap.add_argument('--no-tta', action='store_true', help='disable mirror-image averaging (slightly faster, slightly less accurate)')
+    ap.add_argument('--no-tta', action='store_true', help='disable mirror-image averaging (slightly faster, less accurate)')
+    ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
+                    help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
+    ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not save corrections as training data')
     ap.add_argument('--rescorer', default='none', help="HF model for n-best re-ranking, e.g. Qwen/Qwen2.5-1.5B, or 'none'")
     ap.add_argument('--alpha', type=float, default=0.5)
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
