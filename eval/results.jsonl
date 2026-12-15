@@ -34,3 +34,30 @@
 {"tag": "adapt_sweep", "actor": "1048", "config": "auto_lo", "wer": 0.1333, "exact": 0.556, "lrs3": 0.3103, "minutes": 8.1}
 {"tag": "adapt_sweep", "actor": "1048", "config": "auto_lo_s", "wer": 0.1143, "exact": 0.583, "lrs3": 0.331, "minutes": 10.3}
 {"tag": "adapt_sweep", "actor": "1048", "config": "old_l2", "wer": 0.1238, "exact": 0.611, "lrs3": 0.269, "minutes": 3.7}
+{"tag": "tta_none", "n": 100, "offset": 200, "beam": 20, "wer": 0.3219, "sec_per_clip": 1.99}
+{"tag": "tta_flip", "n": 100, "offset": 200, "beam": 20, "wer": 0.329, "sec_per_clip": 2.52}
+{"tag": "tta_flip_s2", "n": 100, "offset": 200, "beam": 20, "wer": 0.3319, "sec_per_clip": 4.42}
+{"tag": "dec2_base", "n": 200, "offset": 300, "wer": 0.2429, "sec_per_clip": 1.92}
+{"tag": "dec2_flip", "n": 200, "offset": 300, "wer": 0.2476, "sec_per_clip": 2.07}
+{"tag": "dec2_lm0.5", "n": 200, "offset": 300, "wer": 0.249, "sec_per_clip": 1.94}
+{"tag": "dec2_lm0.15", "n": 200, "offset": 300, "wer": 0.2564, "sec_per_clip": 2.0}
+{"tag": "dec2_ctc0.3", "n": 200, "offset": 300, "wer": 0.2503, "sec_per_clip": 2.01}
+{"tag": "dec2_pen1", "n": 200, "offset": 300, "wer": 0.2497, "sec_per_clip": 2.18}
+{"tag": "rescore2", "base_A": 0.2473781616286243, "base_B": 0.2428958051420839, "reweight_only": {"test_B": 0.2550744248985115, "params_tuned_off_B": [0, 0, 0.1, 0.2], "test_A": 0.25354719309068474, "params_tuned_off_A": [0, 0, 0.1, 0.4], "mean": 0.2543108089945981}, "Qwen/Qwen2.5-1.5B": {"test_B": 0.24154262516914748, "params_tuned_off_B": [0.2, 1.0, 0.3, 0.3], "test_A": 0.25601480567550894, "params_tuned_off_A": [0.2, 0, 0.1, 0.3], "mean": 0.2487787154223282}, "Qwen/Qwen2.5-3B": {"test_B": 0.2469553450608931, "params_tuned_off_B": [0.3, 1.0, 0.3, 0.3], "test_A": 0.2529302899444787, "params_tuned_off_A": [0.1, 0, 0.1, 0.3], "mean": 0.24994281750268588}, "base_mean": 0.2451369833853541}
+{"tag": "adapt_sweep", "actor": "1015", "config": "n12", "wer": 0.3, "exact": 0.389, "lrs3": 0.2759, "minutes": 2.0}
+{"tag": "adapt_sweep", "actor": "1015", "config": "n20", "wer": 0.2905, "exact": 0.361, "lrs3": 0.269, "minutes": 2.6}
+{"tag": "adapt_sweep", "actor": "1015", "config": "ep8", "wer": 0.2381, "exact": 0.389, "lrs3": 0.2759, "minutes": 4.4}
+{"tag": "adapt_sweep", "actor": "1085", "config": "n12", "wer": 0.0619, "exact": 0.75, "lrs3": 0.2483, "minutes": 1.9}
+{"tag": "adapt_sweep", "actor": "1085", "config": "n20", "wer": 0.0905, "exact": 0.722, "lrs3": 0.2759, "minutes": 2.6}
+{"tag": "adapt_sweep", "actor": "1085", "config": "ep8", "wer": 0.0952, "exact": 0.75, "lrs3": 0.269, "minutes": 4.5}
+{"tag": "adapt_sweep", "actor": "1048", "config": "n12", "wer": 0.119, "exact": 0.556, "lrs3": 0.2345, "minutes": 2.1}
+{"tag": "adapt_sweep", "actor": "1048", "config": "n20", "wer": 0.1143, "exact": 0.556, "lrs3": 0.2483, "minutes": 2.6}
+{"tag": "adapt_sweep", "actor": "1048", "config": "ep8", "wer": 0.1381, "exact": 0.611, "lrs3": 0.2966, "minutes": 4.6}
+{"tag": "vocab_none", "n": 200, "n_words": 0, "wer": 0.2429, "rare_word_recall": 0.686, "sec_per_clip": 1.84}
+{"tag": "vocab_both_1", "n": 200, "n_words": 169, "wer": 0.2436, "rare_word_recall": 0.781, "sec_per_clip": 1.99}
+{"tag": "vocab_both_2", "n": 200, "n_words": 169, "wer": 0.274, "rare_word_recall": 0.818, "sec_per_clip": 2.69}
+{"tag": "vocab_both_3", "n": 200, "n_words": 169, "wer": 0.7869, "rare_word_recall": 0.73, "sec_per_clip": 4.12}
+{"tag": "vocab_distract_2", "n": 200, "n_words": 80, "wer": 0.2578, "rare_word_recall": 0.65, "sec_per_clip": 1.84}
+{"tag": "vocab_both_0.5", "n": 200, "n_words": 169, "wer": 0.2388, "rare_word_recall": 0.715, "sec_per_clip": 1.72}
+{"tag": "vocab_distract_1", "n": 200, "n_words": 80, "wer": 0.2388, "rare_word_recall": 0.686, "sec_per_clip": 1.68}
+{"tag": "cremad_redecode_b20", "n": 180, "wer": 0.0935, "sentence_exact": 0.767, "sec_per_clip": 1.54}

@@ -87,9 +87,14 @@ class Hush:
         dev = a.device or best_device()
         adapter = a.adapter or os.path.join(HOME, 'adapter.pt')
         print(f'Loading lip-reading model on {dev} ...')
-        self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter)
+        from hush.bias import load_words, VOCAB_FILE
+        self.vocab_file = a.vocab or VOCAB_FILE; self.vocab_dirty = False
+        words = load_words(self.vocab_file)
+        self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight)
         if self.rec.adapter_loaded:
             print(f'Using your personal adapter {adapter}')
+        if self.rec.vocab is not None:
+            print(f'Favoring {len(self.rec.vocab)} words from {a.vocab or VOCAB_FILE}')
         self.rescorer = self.ollama = None
         if a.rescorer != 'none':
             try:
@@ -185,7 +190,7 @@ class Hush:
         """Decode; long recordings are cut at pauses into pieces the model handles well."""
         cuts = quality.split_points(lms)
         pieces = np.split(crops, cuts) if cuts else [crops]
-        nbests = [self.rec(p, nbest=10, tta=not self.a.no_tta) for p in pieces if len(p) >= 10]
+        nbests = [self.rec(p, nbest=10, tta=self.a.tta) for p in pieces if len(p) >= 10]
         nbests = [nb for nb in nbests if nb and nb[0]['text']]
         if not nbests:
             return None
@@ -204,6 +209,9 @@ class Hush:
 
     def _process(self, frames):
         t0 = time.time()
+        if self.vocab_dirty and self.a.learn:  # words learned from a correction: rebuild the decoder between sentences
+            from hush.bias import load_words
+            self.vocab_dirty = False; self.rec.set_vocabulary(load_words(self.vocab_file), self.a.vocab_weight)
         crops, lms = self._crops(frames)
         if crops is None:
             self.status = 'ready'; return
@@ -259,6 +267,18 @@ class Hush:
         if self.a.learn:
             save_training_pair(target['crops'], alt, 'fix')
             self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
+            self._learn_words(alt)
+
+    def _learn_words(self, text):
+        """Rare words in a correction go into your vocabulary, so Hush favors them from the next sentence on."""
+        from hush import bias
+        try:
+            new = bias.add_words(bias.rare_words(text), self.vocab_file)
+        except Exception as e:
+            print('could not update vocabulary:', e); return
+        if new:
+            self.vocab_dirty = True
+            self.say('Learned: ' + ', '.join(w.lower() for w in new), 3)
 
     def teach(self):
         target = self.last
@@ -275,6 +295,7 @@ class Hush:
                 target['text'] = fixed
             if self.a.learn:
                 save_training_pair(target['crops'], fixed, 'fix'); self.say('Thanks - saved for training (run hush.adapt)', 3)
+                self._learn_words(fixed)
         threading.Thread(target=ask, daemon=True).start()
         self.say('Type the correct sentence in the terminal window', 3)
 
@@ -393,13 +414,15 @@ def main():
     ap.add_argument('--key', default='alt_r', help='push-to-talk key (pynput name): alt_r, ctrl_r, cmd_r, f8, ...')
     ap.add_argument('--handsfree', action='store_true'); ap.add_argument('--calibrate', action='store_true')
     ap.add_argument('--beam', type=int, default=20)
-    ap.add_argument('--no-tta', action='store_true', help='disable mirror-image averaging (slightly faster, less accurate)')
+    ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
     ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not save corrections as training data')
     ap.add_argument('--rescorer', default='none', help="HF model for n-best re-ranking, e.g. Qwen/Qwen2.5-1.5B, or 'none'")
     ap.add_argument('--alpha', type=float, default=0.5)
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
+    ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')
+    ap.add_argument('--vocab-weight', type=float, default=1.0, help='how strongly to favor your words (max 1.5; higher made errors worse)')
     ap.add_argument('--adapter', default=''); ap.add_argument('--device', default='')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')

@@ -48,6 +48,11 @@ Same model, same weights. The bugs that were fixed:
 - **It learns from your corrections.** When you pick an alternative, or press `t` and type what you
   actually said, Hush saves that clip with the right text. The next `python -m hush.adapt` trains on it
   together with your calibration clips (`--no-learn` turns this off).
+- **Your vocabulary** (`~/.hush/vocabulary.txt`, one word or phrase per line). Complex sentences often fail on
+  names, jargon and rare words, which the model has to spell from several pieces. List yours and Hush
+  favors them whenever your lips fit them. Words from your corrections are added automatically. On 200 hard
+  sentences, listing the rare words lifted how many came out right from 69% to 78%, and a list of words that
+  were never said did no harm (details below).
 - **Long takes are split at pauses.** The model was trained on single sentences and garbles long,
   multi-sentence takes. A take over 6 seconds is cut in the middle of each pause, and every piece is read on
   its own. On 13-second takes of four sentences: 7.5% of words wrong read whole, 5.6% split.
@@ -83,6 +88,11 @@ adaptation), stronger augmentation (16.4% / 31.0%), picking the epoch count on h
 27.6%), and an L2-SP pull toward the original weights (14.9% / 27.6%), versus 14.3% / 25.8% for the
 default. They remain available as `hush.adapt` options.
 
+How much calibration is enough (same test, average of the 3 speakers, 18.7% before adapting): 12 clips →
+16.0%, 20 clips → 16.5%, 31 clips → **14.3%**. Training 8 passes instead of 5 on 31 clips: 15.7%. So record
+at least 30 sentences; more data is the reliable lever, more training passes is not. 60 is recommended
+because more data kept helping up to the most we could test.
+
 ## Install
 
 ```bash
@@ -103,6 +113,7 @@ python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --calibrate      # mouth the sentence shown at the bottom, one per key-hold (r = redo, s = skip)
 python -m hush.adapt                # fine-tune on your calibration clips + saved corrections (~5 min on a laptop CPU)
 python -m hush.app --video clip.mp4 --no-preview --copy   # transcribe a recorded silent video (one take)
+echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also learned from corrections)
 ```
 
 Keys in the preview window: `1`-`3` swap in an alternative, `Enter` / `Esc` accept or drop a "Not sure"
@@ -123,9 +134,11 @@ Tips that matter a lot for accuracy:
 - Lip-reading is ambiguous by nature. Many sounds look identical on the lips (p/b/m, f/v, t/d/n,
   k/g). Most remaining errors in the test above are look-alikes: "Don't forget *a jacket*" read as
   "Don't forget *to check it*", or "the surface is *slick*" read as "*thick*" or "*sticky*".
-- On hard, open-vocabulary TED-talk sentences (LRS3), the model gets about 22-27% of words wrong
-  in our test, which is in line with the best publicly released lip-reading models. No public lip-reader
-  transcribes arbitrary complex sentences perfectly.
+- On hard, open-vocabulary TED-talk sentences (LRS3), the model gets about 24% of words wrong
+  in our tests (600 sentences, 22-32% depending on the batch). This is the best openly released
+  lip-reading model; published research systems reach 17-19%, without released weights or with 90,000 hours
+  of training data. No lip-reader transcribes arbitrary complex sentences perfectly. What measurably helps
+  on top: personalization (24% fewer errors) and your vocabulary for names and jargon.
 - The benchmarks above use people speaking aloud. Silent mouthing is harder; personalization is how
   you close that gap.
 
@@ -136,7 +149,9 @@ Not measurably, on hard, independent sentences (LRS3, TED talks):
 | Post-processing | Word error rate |
 |---|---|
 | Lip-reading model alone (top guess) | baseline |
-| Re-rank top 10 guesses with Qwen2.5-1.5B | 27.2% → 28.3% (held-out half; worse) |
+| Re-rank top 10 guesses with Qwen2.5-1.5B | 24.5% → 24.9% (400 sentences, weights tuned on the other half) |
+| Re-rank top 10 guesses with Qwen2.5-3B | 24.5% → 25.0% (same) |
+| Re-weight the model's own CTC / LM / length scores | 24.5% → 25.4% (same) |
 | qwen3:4b picks/merges from top 8 guesses | 30.2% → 29.7% (30 sentences; noise) |
 | Best possible pick from top 10 (oracle) | 18-19% |
 
@@ -148,21 +163,42 @@ context. Also note: Chaplin's correction call with the current `qwen3:4b` (a rea
 
 ## Decoder settings
 
-On 40 hard LRS3 sentences, averaging the encoder over the clip and its mirror image ("TTA") cuts
-errors by about 6% at almost no cost, and a beam of 20 is as accurate as 40 but faster:
+Measured on 200 fresh hard LRS3 sentences (clips 300-499, `eval/decode_sweep2.py`), beam 20:
 
-| Setting | Word error rate | CPU seconds / sentence |
+| Setting | Word error rate |
+|---|---|
+| **Hush default (CTC 0.1, LM 0.3, no length bonus)** | **24.3%** |
+| + mirror-image averaging (`--tta`) | 24.8% |
+| LM weight 0.5 / 0.15 | 24.9% / 25.6% |
+| CTC weight 0.3 | 25.0% |
+| Length bonus 1.0 | 25.0% |
+| Shifted-crop averaging (100 other clips) | no gain |
+
+Mirror averaging looked helpful on a first 40 clips (29.1% → 26.7%) but not on 300 more, so it is now off.
+On the CREMA-D clips beam 20 matches beam 40 (9.35% both) at 1.5 s instead of 2.2 s per sentence.
+
+## Personal vocabulary, measured
+
+200 hard sentences (`eval/vocab_bias.py`). The list held every rare word in those sentences (89) plus 80 rare
+words from *other* sentences, so most listed words are absent from any given sentence, as in real use:
+
+| Vocabulary weight | Word error rate | Rare words right |
 |---|---|---|
-| Beam 40 (Chaplin) | 28.8% | 2.75 |
-| Beam 10 | 29.1% | 1.24 |
-| **Beam 20 + mirror TTA (Hush default)** | **26.7%** | 1.87 |
+| none | 24.3% | 68.6% |
+| 0.5 | 23.9% | 71.5% |
+| **1.0 (default)** | 24.4% | **78.1%** |
+| 1.0, list of 80 words none of which were said | 23.9% | - |
+| 2.0 | 27.4% | 81.8% |
+| 3.0 | 78.7% (strings listed words together) | 73.0% |
 
-On the CREMA-D clips the default is just as accurate as beam 40 (9.3% vs 9.4%) and 26% faster.
+So the default fixes about 30% of the missed rare words without hurting anything else; heavier weights start
+forcing listed words into sentences and are capped (`--vocab-weight`, max 1.5).
 
 ## Evaluation (reproducible)
 
 `eval/` contains the benchmarks: `e2e_cremad.py` runs the full camera-to-text path on real video for
 both pipelines; `bench.py`, `cache_nbest.py` and `rescore_eval.py` cover the LRS3 test set;
-`adapt_sweep.py` compares personalization recipes; `edge_cases.py` measures dim light and long takes.
+`adapt_sweep.py` compares personalization recipes and calibration amounts; `edge_cases.py` measures dim light and
+long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py` and `vocab_bias.py` cover the hard-sentence experiments.
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.

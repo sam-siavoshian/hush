@@ -12,7 +12,8 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 class Recognizer:
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
-                 beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None):
+                 beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
+                 vocabulary=None, vocab_weight=1.0):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         units = os.path.join(ROOT, 'pipelines', 'tokens', 'unigram5000_units.txt')
@@ -38,7 +39,23 @@ class Recognizer:
         if device == 'mps':
             self.model.encoder.to('mps')
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
-        self.beam_search = get_beam_search_decoder(self.model, self.token_list, lm_path, lm_conf, penalty, ctc_weight, lm_weight, beam)
+        self.lm_files = (lm_path, lm_conf)
+        self.set_vocabulary(vocabulary or [], vocab_weight)
+
+    def set_vocabulary(self, words, weight=1.0):
+        """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
+        c = self.cfg
+        bs = get_beam_search_decoder(self.model, self.token_list, *self.lm_files, c['penalty'], c['ctc_weight'], c['lm_weight'], c['beam'])
+        self.vocab = None
+        if words:
+            from espnet.nets.batch_beam_search import BatchBeamSearch
+            from hush.bias import VocabularyBias
+            self.vocab = VocabularyBias(words, self.token_list, weight)
+            if len(self.vocab):
+                bs = BatchBeamSearch(beam_size=bs.beam_size, vocab_size=bs.n_vocab, weights=dict(bs.weights, vocab=1.0),
+                                     scorers=dict(bs.scorers, vocab=self.vocab), sos=bs.sos, eos=bs.eos,
+                                     token_list=bs.token_list, pre_beam_score_key='decoder')
+        self.beam_search = bs
         self.beam_search.to(self.device).eval()
 
     @staticmethod

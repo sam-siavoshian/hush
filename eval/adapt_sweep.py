@@ -18,6 +18,10 @@ CONFIGS = {
     'auto_lo':    dict(epochs=None, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False),
     'auto_lo_s':  dict(epochs=None, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=True),
     'old_l2':     dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=1e-2, strong=False),
+    # how much calibration is enough: the default recipe on a random subset of the adaptation clips
+    'n12':        dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, n=12),
+    'n20':        dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, n=20),
+    'ep8':        dict(epochs=8, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False),
 }
 TRAIN = {'IEO', 'TIE', 'IOM', 'IWW', 'TAI', 'MTI'}
 
@@ -56,7 +60,9 @@ for actor in a.actors.split(','):
     print(json.dumps(dict(actor=actor, config='none', n_adapt=len(tr), n_test=len(te), wer=round(w0, 4), exact=round(e0, 3), lrs3=round(l0, 4))), flush=True)
     for name in a.configs.split(','):
         rec.model.load_state_dict(base); t0 = time.time()
-        adapt(rec, tr, log=lambda *_: None, **CONFIGS[name])
+        cfg = dict(CONFIGS[name]); n = cfg.pop('n', None)
+        sub = [tr[i] for i in sorted(np.random.default_rng(0).choice(len(tr), n, replace=False))] if n else tr
+        adapt(rec, sub, log=lambda *_: None, **cfg)
         w, e, l = evaluate(te)
         out = dict(actor=actor, config=name, wer=round(w, 4), exact=round(e, 3), lrs3=round(l, 4), minutes=round((time.time() - t0) / 60, 1))
         print(json.dumps(out), flush=True)
