@@ -73,3 +73,27 @@
 {"tag": "adapt_sweep", "actor": "1048", "config": "wise0.75", "wer": 0.1238, "exact": 0.583, "lrs3": 0.2414}
 {"tag": "adapt_sweep", "actor": "1048", "config": "wise", "wer": 0.1143, "exact": 0.583, "lrs3": 0.2552, "minutes": 6.0}
 {"tag": "adapt_sweep", "actor": "1048", "config": "low", "wer": 0.1048, "exact": 0.583, "lrs3": 0.2966, "minutes": 3.9}
+{"tag": "ensemble_ens0.5", "lm": 0.3, "offset": 300, "n": 200, "wer": 0.2233, "sec_per_clip": 2.74}
+{"tag": "ensemble_m2", "lm": 0.3, "offset": 300, "n": 200, "wer": 0.249, "sec_per_clip": 1.7}
+{"tag": "ensemble_ens0.5", "lm": 0.3, "offset": 0, "n": 200, "wer": 0.2387, "sec_per_clip": 3.43}
+{"tag": "ensemble_m1", "lm": 0.3, "offset": 0, "n": 200, "wer": 0.2505, "sec_per_clip": 2.12}
+{"tag": "adapt_ensemble", "actor": "1015", "config": "base_m1", "n_adapt": 31, "n_test": 36, "wer": 0.2857}
+{"tag": "adapt_ensemble", "actor": "1015", "config": "base_ens", "wer": 0.281}
+{"tag": "adapt_ensemble", "actor": "1015", "config": "adapt1_m1", "wer": 0.2476, "minutes": 2.7}
+{"tag": "adapt_ensemble", "actor": "1015", "config": "adapt1_ens", "wer": 0.2476}
+{"tag": "adapt_ensemble", "actor": "1015", "config": "adapt12_ens", "wer": 0.2571}
+{"tag": "adapt_ensemble", "actor": "1085", "config": "base_m1", "n_adapt": 31, "n_test": 36, "wer": 0.0905}
+{"tag": "adapt_ensemble", "actor": "1085", "config": "base_ens", "wer": 0.0905}
+{"tag": "adapt_ensemble", "actor": "1085", "config": "adapt1_m1", "wer": 0.0667, "minutes": 2.9}
+{"tag": "adapt_ensemble", "actor": "1085", "config": "adapt1_ens", "wer": 0.1048}
+{"tag": "adapt_ensemble", "actor": "1085", "config": "adapt12_ens", "wer": 0.0762}
+{"tag": "adapt_ensemble", "actor": "1048", "config": "base_m1", "n_adapt": 31, "n_test": 36, "wer": 0.1857}
+{"tag": "adapt_ensemble", "actor": "1048", "config": "base_ens", "wer": 0.1429}
+{"tag": "adapt_ensemble", "actor": "1048", "config": "adapt1_m1", "wer": 0.1143, "minutes": 3.5}
+{"tag": "adapt_ensemble", "actor": "1048", "config": "adapt1_ens", "wer": 0.1}
+{"tag": "adapt_ensemble", "actor": "1048", "config": "adapt12_ens", "wer": 0.0857}
+{"tag": "vocab_none_ens", "n": 200, "n_words": 0, "wer": 0.2233, "rare_word_recall": 0.701, "sec_per_clip": 3.36}
+{"tag": "vocab_both_1_ens", "n": 200, "n_words": 169, "wer": 0.2219, "rare_word_recall": 0.781, "sec_per_clip": 3.39}
+{"tag": "vocab_distract_1_ens", "n": 200, "n_words": 80, "wer": 0.2219, "rare_word_recall": 0.693, "sec_per_clip": 3.08}
+{"tag": "confidence_ens_main", "held_back": 0.12, "wer_held_back": 0.72, "wer_rest": 0.175, "threshold_for_10pct": -0.948}
+{"tag": "confidence_ens_mean", "held_back": 0.11, "wer_held_back": 0.792, "wer_rest": 0.173, "threshold_for_10pct": -0.883}

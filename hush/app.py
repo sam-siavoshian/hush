@@ -88,7 +88,14 @@ class Hush:
         from hush.bias import load_words, VOCAB_FILE
         self.vocab_file = a.vocab or VOCAB_FILE; self.vocab_dirty = False
         words = load_words(self.vocab_file)
-        self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight)
+        from hush.ensemble import SECOND_MODEL
+        second = SECOND_MODEL if a.ensemble else None
+        if a.ensemble and not os.path.exists(SECOND_MODEL):
+            print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
+        self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
+                              second_model=second)
+        if self.rec.voting:
+            print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
             print(f'Using your personal adapter {adapter}')
         if self.rec.vocab is not None:
@@ -395,6 +402,7 @@ def main(argv=None):
     ap.add_argument('--hold', action='store_true', help='training mode: hold the key for each sentence instead of hands-free')
     ap.add_argument('--packs', default='', help='training mode: only these prompt packs, e.g. complex,questions')
     ap.add_argument('--beam', type=int, default=20)
+    ap.add_argument('--single-model', dest='ensemble', action='store_false', help='use one lip-reading model instead of two (about 1.5x faster)')
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')

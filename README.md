@@ -35,6 +35,10 @@ Same model, same weights. The bugs that were fixed:
 
 ## What Hush adds
 
+- **Two lip-reading models vote on every word.** A second, independently trained Auto-AVSR model scores
+  each candidate word together with the first, so a word wins only if both find it likely. On 400 hard
+  sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
+  `--single-model` for speed).
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
   when your lips move, with an adaptive noise floor.
 - **No temp video files.** Landmarks are tracked live while you mouth, so recognition starts the
@@ -44,7 +48,7 @@ Same model, same weights. The bugs that were fixed:
 - **"Not sure" instead of wrong text.** Each result gets a confidence score (the model's average
   log-probability per word piece). When it is low, Hush shows the guess in orange instead of typing it:
   Enter types it, 1-3 picks an alternative, Esc drops it. On hard LRS3 sentences, the 10% of results this
-  holds back had 70% of their words wrong; the rest had 23%. `--min-confidence -99` turns it off.
+  holds back had 70% of their words wrong; the rest had 23% (with two models voting, 11% held back: 79% vs 17%). `--min-confidence -99` turns it off.
 - **It learns from your corrections.** When you pick an alternative, or press `t` and type what you
   actually said, Hush saves that clip with the right text. The next training run uses it
   together with your training clips (`--no-learn` turns this off).
@@ -98,7 +102,7 @@ because more data kept helping up to the most we could test.
 
 ```bash
 git clone https://github.com/sam-siavoshian/hush && cd hush
-./setup_hush.sh                      # downloads ~1.3 GB of models
+./setup_hush.sh                      # downloads ~2.3 GB of models (HUSH_SINGLE=1 ./setup_hush.sh: 1.3 GB, one model)
 uv run --python 3.12 --with-requirements requirements-hush.txt python -m hush.app
 ```
 
@@ -128,7 +132,8 @@ How a session goes:
 3. At 30, 60, 100, 200... clips Hush suggests training. Press `t`. Training runs in the background, with
    time left shown. On a Mac with Apple Silicon it uses the GPU (falling back to CPU if that fails), and
    your new model is active as soon as it finishes. On our 4-core test CPU, 120 clips took about 3 minutes per
-   pass, so about 15 minutes for the default 5 passes.
+   pass, so about 15 minutes for the default 5 passes. With two models, both are trained (one after the
+   other), so it takes twice as long; that is what keeps them voting well (see "Two models voting").
 
 What it trains on:
 - **1,357 prompts** in 8 packs: the 720 Harvard sentences (phonetically balanced, so every English sound
@@ -158,6 +163,7 @@ Hush.
 ```bash
 python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, release
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
+python -m hush.app --single-model   # one model instead of two: about 1.5x faster, slightly less accurate
 python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
 python -m hush.app --video clip.mp4 --no-preview --copy   # transcribe a recorded silent video (one take)
 echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also learned from corrections)
@@ -181,8 +187,8 @@ Tips that matter a lot for accuracy:
 - Lip-reading is ambiguous by nature. Many sounds look identical on the lips (p/b/m, f/v, t/d/n,
   k/g). Most remaining errors in the test above are look-alikes: "Don't forget *a jacket*" read as
   "Don't forget *to check it*", or "the surface is *slick*" read as "*thick*" or "*sticky*".
-- On hard, open-vocabulary TED-talk sentences (LRS3), the model gets about 24% of words wrong
-  in our tests (600 sentences, 22-32% depending on the batch). This is the best openly released
+- On hard, open-vocabulary TED-talk sentences (LRS3), one model gets about 24% of words wrong
+  in our tests (600 sentences, 22-32% depending on the batch), and two voting about 23%. This is the best openly released
   lip-reading model; published research systems reach 17-19%, without released weights or with 90,000 hours
   of training data. No lip-reader transcribes arbitrary complex sentences perfectly. What measurably helps
   on top: personalization (24% fewer errors) and your vocabulary for names and jargon.
@@ -224,6 +230,35 @@ Measured on 200 fresh hard LRS3 sentences (clips 300-499, `eval/decode_sweep2.py
 Mirror averaging looked helpful on a first 40 clips (29.1% → 26.7%) but not on 300 more, so it is now off.
 On the CREMA-D clips beam 20 matches beam 40 (9.35% both) at 1.5 s instead of 2.2 s per sentence.
 
+## Two models voting
+
+Hush loads a second lip-reading model (Auto-AVSR's model trained on 3,291 hours of LRS2, LRS3, VoxCeleb2 and
+AVSpeech; same architecture and word pieces, separately trained). During the beam search, each candidate
+word piece gets the average of both models' decoder and CTC scores, plus the language model as before.
+Measured on hard LRS3 sentences, beam 20 (`eval/ensemble_eval.py`):
+
+| | Clips 300-499 | Clips 0-199 | Seconds per sentence (4-core CPU) |
+|---|---|---|---|
+| Main model alone | 24.3% | 25.1% | 1.8-2.1 |
+| Second model alone | 24.9% | - | 1.7 |
+| **Both voting (default)** | **22.3%** | **23.9%** | 2.7-3.4 |
+
+The gain held on both halves, unlike the mirror-image trick above. With personalization (same 3 CREMA-D speakers
+and split as "Personalization works", `eval/adapt_ensemble.py`), it matters that *both* models are trained:
+
+| Average of 3 speakers | Before training | After training |
+|---|---|---|
+| Main model alone | 18.7% | 14.3% |
+| Both voting, only the main model trained | 17.2% | 15.1% |
+| **Both voting, both trained (default)** | 17.2% | **14.0%** |
+
+So training mode trains both. A personal model made before this (main model only) still loads, and Hush then
+uses the main model alone until you train again (`python -m hush.train --fit`).
+
+`setup_hush.sh` downloads the second model (1 GB) from a Hugging Face mirror and checks its md5 sum
+(the file we verified, whose sum starts with the 49f77 prefix the Auto-AVSR authors list); without it, Hush
+runs with one model. Like the main model, it comes from the Auto-AVSR project and is subject to the terms of the datasets it was trained on.
+
 ## Personal vocabulary, measured
 
 200 hard sentences (`eval/vocab_bias.py`). The list held every rare word in those sentences (89) plus 80 rare
@@ -241,11 +276,15 @@ words from *other* sentences, so most listed words are absent from any given sen
 So the default fixes about 30% of the missed rare words without hurting anything else; heavier weights start
 forcing listed words into sentences and are capped (`--vocab-weight`, max 1.5).
 
+With two models voting (`vocab_bias.py --ensemble`): no list 22.3% (rare words right 70.1%), the default list
+22.2% (78.1%), the 80 words never said 22.2%. The vocabulary works the same on top of both models.
+
 ## Evaluation (reproducible)
 
 `eval/` contains the benchmarks: `e2e_cremad.py` runs the full camera-to-text path on real video for
 both pipelines; `bench.py`, `cache_nbest.py` and `rescore_eval.py` cover the LRS3 test set;
 `adapt_sweep.py` compares personalization recipes and calibration amounts; `edge_cases.py` measures dim light and
-long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py` and `vocab_bias.py` cover the hard-sentence experiments.
+long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py`, `vocab_bias.py` and `ensemble_eval.py` cover the
+hard-sentence experiments; `adapt_ensemble.py` checks personalization with two models.
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.

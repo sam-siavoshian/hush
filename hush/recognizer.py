@@ -13,7 +13,7 @@ class Recognizer:
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
                  beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
-                 vocabulary=None, vocab_weight=1.0):
+                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         units = os.path.join(ROOT, 'pipelines', 'tokens', 'unigram5000_units.txt')
@@ -21,16 +21,29 @@ class Recognizer:
         self.device = device
         self.model = E2E(len(self.token_list), self.train_args)
         self.model.load_state_dict(torch.load(model_path, map_location='cpu'))
-        self._orig = {}  # original weights of every parameter an adapter replaced, to swap adapters cleanly
+        # optional second model voting in the beam search (hush/ensemble.py): fewer errors on hard sentences
+        self.model2, self.second_weight = None, second_weight
+        if second_model and os.path.exists(second_model):
+            try:
+                from hush.ensemble import load_second_model
+                self.model2 = load_second_model(second_model, len(self.token_list), self.train_args)
+            except Exception as e:
+                print(f'Second model not used ({e}); continuing with one model')
+                self.model2 = None
+        self.voting = self.model2 is not None  # off while a personal model trained for the first model only is loaded
+        # original weights of every parameter an adapter replaced, to swap adapters cleanly
+        self._orig, self._orig2 = {}, {}
         self.adapter_loaded = False
+        self.beam_search = None
         if adapter_path and os.path.exists(adapter_path):
             self.load_adapter(adapter_path)
         # On Apple Silicon the conformer encoder is fast on the GPU, but beam search (many tiny ops) is faster on CPU.
         self.enc_device = device
         self.device = 'cpu' if device == 'mps' else device
-        self.model.to(self.device).eval()
-        if device == 'mps':
-            self.model.encoder.to('mps')
+        for m in self.models():
+            m.to(self.device).eval()
+            if device == 'mps':
+                m.encoder.to('mps')
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
         self.lm_files = (lm_path, lm_conf)
         self.set_vocabulary(vocabulary or [], vocab_weight)
@@ -38,6 +51,17 @@ class Recognizer:
     def set_vocabulary(self, words, weight=1.0):
         """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
         c = self.cfg
+        self._words, self._weight = words, weight
+        if self.voting:
+            from hush.ensemble import build_beam_search
+            self.vocab = None; extra = {}
+            if words:
+                from hush.bias import VocabularyBias
+                self.vocab = VocabularyBias(words, self.token_list, weight)
+                if len(self.vocab): extra['vocab'] = (self.vocab, 1.0)
+            self.beam_search, self._set_second = build_beam_search(self, self.model2, self.second_weight, extra)
+            self.beam_search.to(self.device).eval()
+            return
         bs = get_beam_search_decoder(self.model, self.token_list, *self.lm_files, c['penalty'], c['ctc_weight'], c['lm_weight'], c['beam'])
         self.vocab = None
         if words:
@@ -51,27 +75,47 @@ class Recognizer:
         self.beam_search = bs
         self.beam_search.to(self.device).eval()
 
+    def models(self):
+        return [self.model] + ([self.model2] if self.model2 is not None else [])
+
     def load_adapter(self, path):
         """Load (or replace) a personal adapter saved by hush.adapt. Returns False and keeps the current weights if
-        the file is unusable."""
+        the file is unusable. An adapter holds the first model's trained weights ('main') and, when training covered
+        both models, the second's ('second'); an older file is the first model's weights alone. With a second model
+        loaded but no weights for it, the two models stop voting: on 3 speakers a personal first model voting with
+        an untrained second one was worse (15.1% of words wrong) than the personal model alone (14.3%)."""
         try:
             sd = torch.load(path, map_location='cpu')
-            own = self.model.state_dict()
-            bad = [k for k, v in sd.items() if k not in own or own[k].shape != v.shape]
-            if bad or not sd:
-                raise ValueError(f'{len(bad)} parameters do not match this model')
+            main, second = (sd['main'], sd.get('second')) if isinstance(sd.get('main'), dict) else (sd, None)
+            _check(self.model, main)
+            if second is not None and self.model2 is not None:
+                _check(self.model2, second)
         except Exception as e:
-            print(f'Ignoring personal adapter {path}: {e}. Re-run: python -m hush.adapt')
+            print(f'Ignoring personal adapter {path}: {e}. Re-run: python -m hush.train --fit')
             return False
-        with torch.no_grad():
-            for k, v in self._orig.items():  # back to the original model first
-                own[k].copy_(v)
-            for k, v in sd.items():
-                if k not in self._orig:
-                    self._orig[k] = own[k].detach().clone()
-                own[k].copy_(v.to(own[k].device))
+        _swap_in(self.model, main, self._orig)
+        if self.model2 is not None:
+            _swap_in(self.model2, second or {}, self._orig2)
+            self._set_voting(second is not None)
+            if second is None:
+                print('Your personal model was trained for one model, so Hush uses that one alone. '
+                      'Train again (python -m hush.train --fit) to use both.')
         self.adapter_loaded = True
         return True
+
+    def unload_adapter(self):
+        """Back to the original weights (and two-model voting, if a second model is loaded)."""
+        _swap_in(self.model, {}, self._orig)
+        if self.model2 is not None:
+            _swap_in(self.model2, {}, self._orig2)
+            self._set_voting(True)
+        self.adapter_loaded = False
+
+    def _set_voting(self, on):
+        if on != self.voting:
+            self.voting = on
+            if self.beam_search is not None:
+                self.set_vocabulary(self._words, self._weight)
 
     @staticmethod
     def normalize(crops):
@@ -89,21 +133,35 @@ class Recognizer:
 
     @torch.no_grad()
     def encode(self, crops, tta=False):
+        """Encoder output, or (output, second model's output) when a second model is loaded."""
         if tta:  # test-time augmentation: average encoder features of the clip and its mirror image
-            return 0.5 * (self.encode(crops) + self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1])))
-        x = self.normalize(crops).to(self.enc_device)
+            a, b = self.encode(crops), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
+            return tuple(0.5 * (x + y) for x, y in zip(a, b)) if isinstance(a, tuple) else 0.5 * (a + b)
+        x = self.normalize(crops)
+        enc = self._run_encoder(self.model, x)
+        if not self.voting:
+            return enc
+        return enc, self._run_encoder(self.model2, x)
+
+    def _run_encoder(self, model, x):
         try:
-            enc, _ = self.model.encoder(x.unsqueeze(0), None)
+            enc, _ = model.encoder(x.to(self.enc_device).unsqueeze(0), None)
         except Exception as e:  # e.g. an op missing on MPS: fall back to CPU for good
             if self.enc_device == 'cpu':
                 raise
             print(f'GPU encode failed ({e}); using CPU')
-            self.enc_device = 'cpu'; self.model.encoder.to('cpu')
-            enc, _ = self.model.encoder(x.cpu().unsqueeze(0), None)
+            self.enc_device = 'cpu'
+            for m in self.models():
+                m.encoder.to('cpu')
+            enc, _ = model.encoder(x.cpu().unsqueeze(0), None)
         return enc.squeeze(0).to(self.device)
 
     @torch.no_grad()
     def decode(self, enc, nbest=10):
+        if isinstance(enc, tuple):
+            if self.voting:
+                self._set_second(enc[1])
+            enc = enc[0]
         hyps = self.beam_search(enc)
         seen, out = set(), []
         for h in hyps:
@@ -116,3 +174,22 @@ class Recognizer:
 
     def __call__(self, crops, nbest=10, tta=False):
         return self.decode(self.encode(crops, tta), nbest)
+
+
+def _check(model, sd):
+    own = model.state_dict()
+    bad = [k for k, v in sd.items() if k not in own or own[k].shape != v.shape]
+    if bad or not sd:
+        raise ValueError(f'{len(bad)} parameters do not match this model')
+
+
+@torch.no_grad()
+def _swap_in(model, sd, orig):
+    """Restore every parameter an earlier adapter replaced (kept in orig), then copy in sd."""
+    own = model.state_dict()
+    for k, v in orig.items():
+        own[k].copy_(v)
+    for k, v in sd.items():
+        if k not in orig:
+            orig[k] = own[k].detach().clone()
+        own[k].copy_(v.to(own[k].device))

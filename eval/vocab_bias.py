@@ -9,15 +9,21 @@ from eval.bench import load_clips
 from hush.recognizer import Recognizer
 from hush.bias import SPM
 
-ap = argparse.ArgumentParser(); ap.add_argument('--configs', default='none,both_1,both_2,both_3,distract_2'); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--configs', default='none,both_1,both_2,both_3,distract_2')
+ap.add_argument('--ensemble', action='store_true', help='two models voting (hush/ensemble.py)'); a = ap.parse_args()
 torch.set_num_threads(4)
 sp = spm.SentencePieceProcessor(model_file=SPM)
 refs_B = [r.strip() for _, r in load_clips(200, 300)]; refs_A = [r.strip() for _, r in load_clips(200, 0)]
 rare = lambda refs: sorted({w for r in refs for w in r.split() if len(sp.encode(w)) >= 2 and len(w) > 3})
 target = rare(refs_B); distract = [w for w in rare(refs_A) if w not in set(target)][:len(target)]
 print('target words', len(target), 'distractors', len(distract), 'e.g.', target[:12], flush=True)
-encs = torch.load('/home/user/data/enc_cache_300_200.pt')['plain']
-rec = Recognizer(beam=20)
+if a.ensemble:
+    from hush.ensemble import SECOND_MODEL
+    c = torch.load('/home/user/data/enc2_cache_300_200.pt'); encs = list(zip(c['e1'], c['e2']))
+    rec = Recognizer(beam=20, second_model=SECOND_MODEL)
+else:
+    encs = torch.load('/home/user/data/enc_cache_300_200.pt')['plain']
+    rec = Recognizer(beam=20)
 tset = set(target)
 def recall(hyps):
     hit = tot = 0
@@ -32,8 +38,9 @@ for name in a.configs.split(','):
         kind, wt = name.split('_'); wt = float(wt)
         words = target + distract if kind == 'both' else distract
     rec.set_vocabulary(words, wt); t0 = time.time()
-    hyps = [(rec.decode(e, 1) or [{'text': ''}])[0]['text'] for e in encs]
-    out = dict(tag=f'vocab_{name}', n=len(encs), n_words=len(words), wer=round(jiwer.wer(refs_B, [h or '<e>' for h in hyps]), 4),
+    with torch.no_grad():
+        hyps = [(rec.decode(e, 1) or [{'text': ''}])[0]['text'] for e in encs]
+    out = dict(tag=f'vocab_{name}' + ('_ens' if a.ensemble else ''), n=len(encs), n_words=len(words), wer=round(jiwer.wer(refs_B, [h or '<e>' for h in hyps]), 4),
                rare_word_recall=round(recall(hyps), 3), sec_per_clip=round((time.time() - t0) / len(encs), 2))
     print(json.dumps(out), flush=True)
     with open('eval/results.jsonl', 'a') as f: f.write(json.dumps(out) + '\n')

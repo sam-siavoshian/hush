@@ -224,6 +224,31 @@ def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong
     return {n: p.detach().clone() for n, p in model.named_parameters() if n in set(names)}
 
 
+def adapt_models(rec, pairs, device='cpu', **fit):
+    """Train the first model and, if loaded, the second one on the same clips (both vote in the app; training only
+    the first made the pair worse, see Recognizer.load_adapter). Leaves the trained weights in place and returns
+    the adapter to save: {'main': ..., 'second': ...}. rec.unload_adapter() still restores the originals."""
+    rec.unload_adapter()
+    out, main = {}, rec.model
+    for i, (key, model, orig) in enumerate([('main', rec.model, rec._orig), ('second', rec.model2, rec._orig2)]):
+        if model is None:
+            continue
+        if rec.model2 is not None:
+            print(f'model {i + 1} of 2', flush=True)
+        params = dict(model.named_parameters())
+        for n in trainable_names(model, fit.get('mode', 'frontend+norms')):  # keep the originals restorable
+            orig.setdefault(n, params[n].detach().cpu().clone())
+        rec.adapter_loaded = True
+        model.to(device); rec.model = model
+        try:
+            sd = adapt(rec, pairs, **fit)
+        finally:
+            rec.model = main; model.to('cpu')
+        out[key] = {k: v.detach().cpu() for k, v in sd.items()}
+    rec._set_voting(rec.model2 is not None)
+    return out
+
+
 def default_device():
     if torch.cuda.is_available():
         return 'cuda'
@@ -243,6 +268,7 @@ def main():
     ap.add_argument('--mode', default='frontend+norms', choices=['frontend', 'frontend+norms', 'frontend+low', 'all'])
     ap.add_argument('--device', default=default_device())
     ap.add_argument('--force', action='store_true', help='install the new model even if the check says it is not better')
+    ap.add_argument('--single-model', action='store_true', help='train only the first model (the app then uses it alone)')
     a = ap.parse_args()
     report_path = os.path.join(os.path.dirname(a.out), 'training_report.json')
     named = load_pairs(a.data, with_names=True)
@@ -252,10 +278,10 @@ def main():
     held = [(c, t) for n, c, t in named if is_heldout(n)]
     measure = len(held) >= 6
     train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]
-    rec = Recognizer(device='cpu', beam=10)
-    base_sd = {k: v.clone() for k, v in rec.model.state_dict().items()}
+    from hush.ensemble import SECOND_MODEL
+    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs),
-                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE)
+                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()))
     cur_wer = None
     if measure:
         print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)
@@ -263,27 +289,24 @@ def main():
         try:
             old = json.load(open(report_path)) if os.path.exists(report_path) else {}
             if os.path.exists(a.out) and old.get('heldout_rule') == HELDOUT_RULE and old.get('installed') and old.get('heldout'):
-                rec.model.load_state_dict(torch.load(a.out, map_location='cpu'), strict=False)
-                cur_wer = report['current_wer'] = word_error(rec, held)
-                rec.model.load_state_dict(base_sd)
+                if rec.load_adapter(a.out):  # measured the way the app would use it
+                    cur_wer = report['current_wer'] = word_error(rec, held)
+                rec.unload_adapter()
         except Exception as e:
             print('(could not check the current personal model:', e, ')')
         print(f'  original model: {report["original_wer"]:.1%} of words wrong'
               + (f', your current model: {cur_wer:.1%}' if cur_wer is not None else ''), flush=True)
     print(f'training on {len(train_pairs)} clips, {a.device}', flush=True)
     t0 = time.time()
+    fit = dict(epochs=a.epochs or None, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     try:
-        if a.device != 'cpu':
-            rec.model.to(a.device)
-        sd = adapt(rec, train_pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
+        sd = adapt_models(rec, train_pairs, a.device, **fit)
     except RuntimeError as e:
         if a.device == 'cpu':
             raise
         print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
-        rec.model.to('cpu'); rec.model.load_state_dict(base_sd)
-        sd = adapt(rec, train_pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
-    rec.model.to('cpu')
-    sd = {k: v.detach().cpu() for k, v in sd.items()}
+        rec.unload_adapter()
+        sd = adapt_models(rec, train_pairs, 'cpu', **fit)
     report['minutes'] = round((time.time() - t0) / 60, 1)
     install = True
     if measure:
@@ -295,7 +318,7 @@ def main():
     if install:
         tmp = a.out + '.tmp'
         torch.save(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
-        print('INSTALLED', a.out, f'({sum(v.numel() for v in sd.values()) / 1e6:.1f}M params)', flush=True)
+        print('INSTALLED', a.out, f'({sum(v.numel() for part in sd.values() for v in part.values()) / 1e6:.1f}M params)', flush=True)
     else:
         print('NOT INSTALLED: the new model was not better on your held-out clips, so the previous one stays. '
               'Record more clips (or use --force).', flush=True)

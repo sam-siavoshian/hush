@@ -81,3 +81,10 @@ def test_split_at_every_pause_in_a_multi_sentence_take():
 def test_correction_text_is_normalized_for_training():
     from hush.adapt import normalize_text
     assert normalize_text("Hi, I’m late. See you tomorrow?") == "HI I'M LATE SEE YOU TOMORROW"
+
+
+def test_confidence_two_models():
+    from hush.quality import confidence
+    one = dict(scores={'decoder': -4.0}, ntok=3)
+    two = dict(scores={'decoder': -4.0, 'decoder2': -8.0}, ntok=3)
+    assert confidence(one) == -1.0 and confidence(two) == -1.5

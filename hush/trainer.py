@@ -143,6 +143,8 @@ class TrainingSession:
         if n < 10:
             self.app.say(f'Record at least 10 clips first (30+ to see a real gain); you have {n}'); return
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
+        if self.app.rec.model2 is None:  # the app runs one model: train just that one
+            cmd.append('--single-model')
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))
