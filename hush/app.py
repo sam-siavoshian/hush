@@ -3,16 +3,16 @@
 Hold the talk key (default: right Alt / right Option), mouth a sentence, release. Text is typed at your cursor.
   python -m hush.app                 # push-to-talk
   python -m hush.app --handsfree     # starts/stops automatically when your lips move
-  python -m hush.app --calibrate     # record prompted sentences for personalization, then run hush.adapt
+  python -m hush.train               # training mode: mouth the sentences shown, then press t to train
 
 Keys in the preview window:
   1-3     replace the last sentence with that alternative (also teaches Hush: saved as training data)
   t       teach: type the right sentence in the terminal; it replaces the last one and is saved for training
   Enter   type a sentence Hush was unsure about (shown as "Not sure")      Esc  drop it
   Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
-Calibration mode: r = redo the last sentence, s = skip this sentence.
+Training mode (python -m hush.train): r = redo the last sentence, s = skip it, t = train now, space = pause.
 """
-import os, time, json, queue, random, argparse, threading
+import os, time, json, queue, argparse, threading
 import numpy as np
 import cv2
 import torch
@@ -27,8 +27,6 @@ from hush import quality
 
 HOME = os.path.expanduser('~/.hush')
 CALIB_DIR = os.path.join(HOME, 'calib')
-CALIB_PROMPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'calibration_sentences.txt')
-CALIB_TARGET = 60
 
 
 def best_device():
@@ -115,8 +113,15 @@ class Hush:
         self.pending = None   # low-confidence result waiting for Enter / 1-3 / Esc
         self.status = 'ready'; self.warn = ''; self.warn_until = 0
         self.preroll = []
-        self.act = MouthActivity() if a.handsfree else None
-        self.calib = self._load_prompts() if a.calibrate else None
+        a.train = a.train or a.calibrate
+        if a.train and not a.hold:
+            a.handsfree = True
+        # in training mode a sentence may have commas: wait longer before deciding it is over
+        self.act = (MouthActivity(stop_after_s=1.3) if a.train else MouthActivity()) if a.handsfree else None
+        self.train = None
+        if a.train:
+            from hush.trainer import TrainingSession
+            self.train = TrainingSession(self, a)
         self.lock = threading.Lock()
         threading.Thread(target=self._worker, daemon=True).start()
         if not a.video:
@@ -215,8 +220,8 @@ class Hush:
         crops, lms = self._crops(frames)
         if crops is None:
             self.status = 'ready'; return
-        if self.calib is not None:
-            self._save_calibration(crops); return
+        if self.train is not None:
+            self.train.on_clip(crops); return
         nbest = self._recognize(crops, lms)
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
@@ -273,7 +278,7 @@ class Hush:
         """Rare words in a correction go into your vocabulary, so Hush favors them from the next sentence on."""
         from hush import bias
         try:
-            new = bias.add_words(bias.rare_words(text), self.vocab_file)
+            new = bias.add_words(bias.rare_words(text), self.vocab_file, source='from a correction')
         except Exception as e:
             print('could not update vocabulary:', e); return
         if new:
@@ -305,33 +310,6 @@ class Hush:
         k = str(int(time.time() * 1000)); np.save(os.path.join(d, k + '.npy'), result['crops'])
         json.dump(dict(text=result['text'], alts=result['alts'], conf=result['conf']), open(os.path.join(d, k + '.json'), 'w'))
 
-    # ---------- calibration ----------
-    def _load_prompts(self):
-        p = [l.strip() for l in open(CALIB_PROMPTS) if l.strip()]
-        random.Random(int(time.time())).shuffle(p)
-        os.makedirs(CALIB_DIR, exist_ok=True)
-        self.calib_i = 0; self.calib_saved = []
-        return p
-
-    def calib_count(self):
-        return len([f for f in os.listdir(CALIB_DIR) if f.endswith('.txt') and not f.startswith('fix_')])
-
-    def _save_calibration(self, crops):
-        if len(crops) < 15:
-            self.say('Too short for calibration - mouth the whole sentence'); self.status = 'ready'; return
-        k = save_training_pair(crops, self.calib[self.calib_i % len(self.calib)], 'cal')
-        self.calib_saved.append(k); self.calib_i += 1
-        n = self.calib_count()
-        self.status = f'saved {n} clips' + (' - enough! press q, then run: python -m hush.adapt' if n >= CALIB_TARGET else '')
-
-    def calib_redo(self):
-        if not self.calib_saved: return
-        k = self.calib_saved.pop()
-        for ext in ('.npy', '.txt'):
-            try: os.remove(os.path.join(CALIB_DIR, k + ext))
-            except OSError: pass
-        self.calib_i = max(0, self.calib_i - 1); self.status = 'redo: mouth it again'
-
     # ---------- main loop ----------
     def run(self):
         seq = 0; win = 'Hush (q to quit)'; dark_frames = 0
@@ -354,8 +332,10 @@ class Hush:
                 self.start()  # video file without --handsfree: the whole file is one take
             if self.act:
                 ev = self.act.update(lm, t)
-                if ev == 'start' and not self.recording: self.start()
-                elif ev in ('stop', 'discard') and self.recording: self.stop(discard=(ev == 'discard'))
+                if ev == 'start' and not self.recording and (self.train is None or self.train.can_start()): self.start()
+                elif ev in ('stop', 'discard') and self.recording:
+                    self.stop(discard=(ev == 'discard'))
+                    if self.train is not None: self.train.on_stop()
             if self.recording:
                 self.buf.append(item)
                 if self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
@@ -365,6 +345,7 @@ class Hush:
             cv2.imshow(win, disp)
             k = cv2.waitKey(1) & 0xFF
             if k == ord('q'): break
+            elif self.train is not None and self.train.on_key(k): pass
             elif k == ord(' '): self.stop() if self.recording else self.start()
             elif k == ord('c'):
                 self.typist.copy_only = not self.typist.copy_only
@@ -373,8 +354,8 @@ class Hush:
             elif k in (13, 10) and self.pending: self._type_result(self.pending)
             elif k == 27 and self.pending: self.pending = None; self.status = 'dropped'
             elif k == ord('t'): self.teach()
-            elif k == ord('r') and self.calib is not None: self.calib_redo()
-            elif k == ord('s') and self.calib is not None: self.calib_i += 1
+        if self.train is not None and self.train.proc is not None:
+            print('Training continues in the background; the next start of Hush uses the new model if it passed the check.')
         self.cam.close()
 
     def _draw(self, frame, lm):
@@ -392,12 +373,8 @@ class Hush:
         cv2.putText(frame, ('REC  ' if self.recording else '') + self.status, (10, 30), 0, 0.8, color, 2)
         if self.warn and time.time() < self.warn_until:
             cv2.putText(frame, self.warn[:70], (10, 92), 0, 0.6, (0, 200, 255), 2)
-        if self.calib is not None:
-            p = self.calib[self.calib_i % len(self.calib)]
-            cv2.rectangle(frame, (0, h - 60), (w, h), (0, 0, 0), -1)
-            cv2.putText(frame, f'Mouth: "{p}"', (10, h - 32), 0, 0.7, (255, 255, 255), 2)
-            cv2.putText(frame, f'{self.calib_count()}/{CALIB_TARGET}   r = redo last   s = skip', (10, h - 8), 0, 0.5, (180, 220, 255), 1)
-            return
+        if self.train is not None:
+            self.train.draw(frame); return
         shown = self.pending or self.last
         if shown:
             label = ('Not sure: ' if shown is self.pending else '') + shown['text']
@@ -407,12 +384,16 @@ class Hush:
             cv2.putText(frame, alts + hint, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description='Type by silently mouthing words.')
     ap.add_argument('--camera', type=int, default=0)
     ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
     ap.add_argument('--key', default='alt_r', help='push-to-talk key (pynput name): alt_r, ctrl_r, cmd_r, f8, ...')
-    ap.add_argument('--handsfree', action='store_true'); ap.add_argument('--calibrate', action='store_true')
+    ap.add_argument('--handsfree', action='store_true')
+    ap.add_argument('--train', action='store_true', help='training mode (same as python -m hush.train)')
+    ap.add_argument('--calibrate', action='store_true', help=argparse.SUPPRESS)  # old name of --train
+    ap.add_argument('--hold', action='store_true', help='training mode: hold the key for each sentence instead of hands-free')
+    ap.add_argument('--packs', default='', help='training mode: only these prompt packs, e.g. complex,questions')
     ap.add_argument('--beam', type=int, default=20)
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
@@ -428,7 +409,7 @@ def main():
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')
     ap.add_argument('--video', default='', help='read from a video file instead of the camera (testing / transcribing recordings)')
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     Hush(a).run()
 
 

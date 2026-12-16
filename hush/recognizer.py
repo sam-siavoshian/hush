@@ -21,17 +21,10 @@ class Recognizer:
         self.device = device
         self.model = E2E(len(self.token_list), self.train_args)
         self.model.load_state_dict(torch.load(model_path, map_location='cpu'))
+        self._orig = {}  # original weights of every parameter an adapter replaced, to swap adapters cleanly
         self.adapter_loaded = False
         if adapter_path and os.path.exists(adapter_path):
-            try:
-                sd = torch.load(adapter_path, map_location='cpu')
-                own = self.model.state_dict()
-                bad = [k for k, v in sd.items() if k not in own or own[k].shape != v.shape]
-                if bad or not sd:
-                    raise ValueError(f'{len(bad)} parameters do not match this model')
-                self.model.load_state_dict(sd, strict=False); self.adapter_loaded = True
-            except Exception as e:
-                print(f'Ignoring personal adapter {adapter_path}: {e}. Re-run: python -m hush.adapt')
+            self.load_adapter(adapter_path)
         # On Apple Silicon the conformer encoder is fast on the GPU, but beam search (many tiny ops) is faster on CPU.
         self.enc_device = device
         self.device = 'cpu' if device == 'mps' else device
@@ -57,6 +50,28 @@ class Recognizer:
                                      token_list=bs.token_list, pre_beam_score_key='decoder')
         self.beam_search = bs
         self.beam_search.to(self.device).eval()
+
+    def load_adapter(self, path):
+        """Load (or replace) a personal adapter saved by hush.adapt. Returns False and keeps the current weights if
+        the file is unusable."""
+        try:
+            sd = torch.load(path, map_location='cpu')
+            own = self.model.state_dict()
+            bad = [k for k, v in sd.items() if k not in own or own[k].shape != v.shape]
+            if bad or not sd:
+                raise ValueError(f'{len(bad)} parameters do not match this model')
+        except Exception as e:
+            print(f'Ignoring personal adapter {path}: {e}. Re-run: python -m hush.adapt')
+            return False
+        with torch.no_grad():
+            for k, v in self._orig.items():  # back to the original model first
+                own[k].copy_(v)
+            for k, v in sd.items():
+                if k not in self._orig:
+                    self._orig[k] = own[k].detach().clone()
+                own[k].copy_(v.to(own[k].device))
+        self.adapter_loaded = True
+        return True
 
     @staticmethod
     def normalize(crops):

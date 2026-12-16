@@ -1,3 +1,4 @@
+# The original 100 calibration prompts: short everyday sentences and longer ones.
 Can you send me the file before lunch
 I will be there in about ten minutes
 Let's move the meeting to Thursday afternoon

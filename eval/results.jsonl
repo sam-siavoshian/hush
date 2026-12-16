@@ -61,3 +61,15 @@
 {"tag": "vocab_both_0.5", "n": 200, "n_words": 169, "wer": 0.2388, "rare_word_recall": 0.715, "sec_per_clip": 1.72}
 {"tag": "vocab_distract_1", "n": 200, "n_words": 80, "wer": 0.2388, "rare_word_recall": 0.686, "sec_per_clip": 1.68}
 {"tag": "cremad_redecode_b20", "n": 180, "wer": 0.0935, "sentence_exact": 0.767, "sec_per_clip": 1.54}
+{"tag": "adapt_sweep", "actor": "1015", "config": "wise0.5", "wer": 0.2667, "exact": 0.417, "lrs3": 0.2483}
+{"tag": "adapt_sweep", "actor": "1015", "config": "wise0.75", "wer": 0.281, "exact": 0.389, "lrs3": 0.2414}
+{"tag": "adapt_sweep", "actor": "1015", "config": "wise", "wer": 0.2476, "exact": 0.417, "lrs3": 0.2483, "minutes": 16.5}
+{"tag": "adapt_sweep", "actor": "1015", "config": "low", "wer": 0.3095, "exact": 0.361, "lrs3": 0.2345, "minutes": 3.5}
+{"tag": "adapt_sweep", "actor": "1085", "config": "wise0.5", "wer": 0.0714, "exact": 0.75, "lrs3": 0.2621}
+{"tag": "adapt_sweep", "actor": "1085", "config": "wise0.75", "wer": 0.0714, "exact": 0.75, "lrs3": 0.269}
+{"tag": "adapt_sweep", "actor": "1085", "config": "wise", "wer": 0.0667, "exact": 0.778, "lrs3": 0.269, "minutes": 6.1}
+{"tag": "adapt_sweep", "actor": "1085", "config": "low", "wer": 0.1, "exact": 0.722, "lrs3": 0.269, "minutes": 3.6}
+{"tag": "adapt_sweep", "actor": "1048", "config": "wise0.5", "wer": 0.1286, "exact": 0.583, "lrs3": 0.2345}
+{"tag": "adapt_sweep", "actor": "1048", "config": "wise0.75", "wer": 0.1238, "exact": 0.583, "lrs3": 0.2414}
+{"tag": "adapt_sweep", "actor": "1048", "config": "wise", "wer": 0.1143, "exact": 0.583, "lrs3": 0.2552, "minutes": 6.0}
+{"tag": "adapt_sweep", "actor": "1048", "config": "low", "wer": 0.1048, "exact": 0.583, "lrs3": 0.2966, "minutes": 3.9}

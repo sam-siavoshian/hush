@@ -46,8 +46,8 @@ Same model, same weights. The bugs that were fixed:
   Enter types it, 1-3 picks an alternative, Esc drops it. On hard LRS3 sentences, the 10% of results this
   holds back had 70% of their words wrong; the rest had 23%. `--min-confidence -99` turns it off.
 - **It learns from your corrections.** When you pick an alternative, or press `t` and type what you
-  actually said, Hush saves that clip with the right text. The next `python -m hush.adapt` trains on it
-  together with your calibration clips (`--no-learn` turns this off).
+  actually said, Hush saves that clip with the right text. The next training run uses it
+  together with your training clips (`--no-learn` turns this off).
 - **Your vocabulary** (`~/.hush/vocabulary.txt`, one word or phrase per line). Complex sentences often fail on
   names, jargon and rare words, which the model has to spell from several pieces. List yours and Hush
   favors them whenever your lips fit them. Words from your corrections are added automatically. On 200 hard
@@ -59,11 +59,10 @@ Same model, same weights. The bugs that were fixed:
 - **Checks that tell you what went wrong** instead of typing garbage: face lost during the take, head turned
   away, face too dark, too far from the camera, take too short. Typing waits until you let go of the
   talk key, so Alt is never held while text is typed.
-- **Personalization** (`--calibrate`, then `python -m hush.adapt`). The model learned from people
-  speaking out loud on TED, and silent mouthing looks different: smaller movements and no voicing.
-  You mouth prompted sentences (60 recommended, about 8 minutes; `r` redoes the last one, `s` skips a
-  prompt), and Hush fine-tunes the visual front-end on your face. This is the biggest remaining lever
-  for real silent use.
+- **Training on your lips** (`python -m hush.train`). The model learned from people speaking out loud on
+  TED, and your silent mouthing, lips and accent look different. Training mode shows a sentence, you mouth
+  it, and it moves on by itself. Press `t` and Hush trains in the background, checks the result, and switches
+  to it. This is the biggest lever for real silent use. See "Training on your lips" below.
 - **Optional language-model help** (`--rescorer`, `--ollama`). Off by default, because in our tests
   it did not reduce errors on independent sentences (see Evaluation).
 
@@ -86,7 +85,9 @@ Things that sound like they should help but measurably did not (average over the
 the speaker / on other faces): a 3x higher learning rate (1 speaker: 31.9% / 33.8%, worse than no
 adaptation), stronger augmentation (16.4% / 31.0%), picking the epoch count on held-out clips (16.4% /
 27.6%), and an L2-SP pull toward the original weights (14.9% / 27.6%), versus 14.3% / 25.8% for the
-default. They remain available as `hush.adapt` options.
+default. They remain available as `hush.adapt` options. Two more, tested later on the same 3 speakers:
+blending the personal weights back toward the original (halfway: 15.6%, three-quarters: 15.9%) and adapting
+the first 3 conformer blocks as well (17.1%, with more forgetting on other faces). Neither beat the default.
 
 How much calibration is enough (same test, average of the 3 speakers, 18.7% before adapting): 12 clips →
 16.0%, 20 clips → 16.5%, 31 clips → **14.3%**. Training 8 passes instead of 5 on 31 clips: 15.7%. So record
@@ -105,13 +106,59 @@ macOS: give your terminal **Camera** and **Accessibility** permission (Accessibi
 typing and for the global hotkey). An Apple Silicon or NVIDIA GPU is used automatically and is much
 faster than CPU.
 
+## Training on your lips
+
+```bash
+python -m hush.train                      # record: mouth the sentence shown, hands-free; press t to train
+python -m hush.train --import notes.txt   # add sentences from your own writing (emails, messages, notes)
+python -m hush.train --packs complex      # only some packs: starter, everyday, work, questions, tech,
+                                          #   complex, common_words, harvard
+python -m hush.train --status             # clips, words covered, last before/after result
+python -m hush.train --fit                # train without opening the camera
+python -m hush.train --hold               # hold the talk key for each sentence instead of hands-free
+```
+
+How a session goes:
+1. A sentence appears at the bottom of the window. Mouth it at a natural pace. Recording starts when your
+   lips move and stops when you pause; the clip is saved and the next sentence appears. You can pause at
+   commas: it waits 1.3 seconds before deciding you are done.
+2. After each clip you see how the *current* model read it. The ones it gets wrong teach it the most.
+   Clips that are far too short or too long for the sentence are rejected with a hint. `r` redoes the last
+   one, `s` skips a sentence for good, `space` pauses.
+3. At 30, 60, 100, 200... clips Hush suggests training. Press `t`. Training runs in the background, with
+   time left shown. On a Mac with Apple Silicon it uses the GPU (falling back to CPU if that fails), and
+   your new model is active as soon as it finishes. On our 4-core test CPU, 120 clips took about 3 minutes per
+   pass, so about 15 minutes for the default 5 passes.
+
+What it trains on:
+- **1,357 prompts** in 8 packs: the 720 Harvard sentences (phonetically balanced, so every English sound
+  shows up in natural proportions), everyday messages, work, questions, tech and science, 100 long complex
+  sentences, and sentences written to cover common words. Together they use 3,073 different words,
+  including 81% of the 1,000 most common English words.
+- **Your own sentences first.** `--import FILE` splits your own writing into sentences of 4-22 words
+  (links, code and very short lines are dropped). Training on what you actually say teaches both your lips
+  and your vocabulary. Rare words you use repeatedly (names, jargon) also go into your vocabulary list,
+  at most 100 per import.
+- **The next prompt is chosen to teach the most.** Prompts you recorded or skipped never come back. Among
+  the rest, Hush picks sentences with the most words you have not mouthed yet, alternating long and short
+  ones. In a simulation, 200 prompts covered 1,133 different words.
+- **Your corrections.** Every alternative you pick and every `t` teach in normal use is a training clip too.
+
+The safety net: about 1 clip in 10 is set aside for good and never trained on. Every run reports how many
+words the original model, your current model and the new model get wrong on those clips. The new model is
+installed only if it is at least as good as both, so more training can't silently make Hush worse.
+`--fit --force` overrides this. The check starts once 6 clips are set aside, at around 60-80 clips.
+
+How much to record: in our test (below), 12-20 clips barely helped, and 31 clips cut errors by 24%. More
+data kept helping, so aim for 100+ over a few short sessions, in the place and light where you will use
+Hush.
+
 ## Use
 
 ```bash
 python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, release
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
-python -m hush.app --calibrate      # mouth the sentence shown at the bottom, one per key-hold (r = redo, s = skip)
-python -m hush.adapt                # fine-tune on your calibration clips + saved corrections (~5 min on a laptop CPU)
+python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
 python -m hush.app --video clip.mp4 --no-preview --copy   # transcribe a recorded silent video (one take)
 echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also learned from corrections)
 ```

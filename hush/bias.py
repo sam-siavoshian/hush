@@ -40,7 +40,7 @@ def rare_words(text, spm_path=SPM):
     return [w for w in dict.fromkeys(normalize_text(text).split()) if len(w) > 3 and len(_sp.encode(w)) >= 2]
 
 
-def add_words(words, path=VOCAB_FILE, limit=500):
+def add_words(words, path=VOCAB_FILE, limit=500, source='learned'):
     """Append new words to the vocabulary file; returns the ones added."""
     have = {w.upper() for w in load_words(path)}
     new = [w for w in words if w.upper() not in have][:max(0, limit - len(have))]
@@ -50,7 +50,7 @@ def add_words(words, path=VOCAB_FILE, limit=500):
         with open(path, 'a', encoding='utf-8') as f:
             if fresh:
                 f.write('# Words Hush should favor: names, jargon, rare words. One per line; phrases are fine.\n')
-            f.write(''.join(w.lower() + '  # from a correction\n' for w in new))
+            f.write(''.join(w.lower() + f'  # {source}\n' for w in new))
     return new
 
 

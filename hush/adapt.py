@@ -9,7 +9,7 @@ Recipe (each part was measured, see README):
   * a held-out check picks how long to train, then it retrains on everything for that long;
   * an L2 pull toward the original weights, so it specializes without forgetting.
 """
-import os, re, glob, argparse, random, time, copy
+import os, re, glob, json, hashlib, argparse, random, time, copy
 import numpy as np
 import cv2
 import torch
@@ -144,31 +144,51 @@ def train(model, data, epochs, lr, names, l2sp, strong, rng, log, val=None):
             loss = loss_fn(model, x, ys)
             if l2sp > 0:
                 loss = loss + l2sp * sum(((p - a) ** 2).sum() for p, a in zip(train_p, anchor))
+            if not torch.isfinite(loss):
+                raise RuntimeError('training diverged (loss is not a number)')
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(train_p, 5.0); opt.step(); sched.step()
             tot += float(loss.detach())
         v = eval_loss(model, val) if val else float('nan')
         hist.append(v)
-        log(f'  epoch {ep + 1}/{epochs}  train loss {tot / len(data):.3f}' + (f'  held-out loss {v:.3f}' if val else '') + f'  ({time.time() - t0:.0f}s)')
+        log(f'  epoch {ep + 1}/{epochs}  train loss {tot / len(data):.3f}' + (f'  held-out loss {v:.3f}' if val else '') + f'  ({time.time() - t0:.0f}s'
+            + (f', about {(time.time() - t0) / (ep + 1) * (epochs - ep - 1) / 60:.0f} min left)' if ep + 1 < epochs else ')'))
     model.eval()
     for p in model.parameters():
         p.requires_grad = False
     return hist
 
 
-def load_pairs(data_dir):
+def load_pairs(data_dir, with_names=False):
+    """Calibration clips + corrections saved by the app: (crops, text) or (name, crops, text). Skips broken files."""
     pairs = []
     for f in sorted(glob.glob(os.path.join(data_dir, '*.npy'))):
         t = f[:-4] + '.txt'
         if not os.path.exists(t):
             continue
-        text = open(t).read().strip()
+        text = open(t, encoding='utf-8').read().strip()
         try:
             c = np.load(f)
         except Exception:
             continue
         if text and c.ndim == 3 and c.shape[1:] == (96, 96) and len(c) >= MIN_FRAMES:
-            pairs.append((c, text))
+            pairs.append((os.path.basename(f)[:-4], c, text) if with_names else (c, text))
     return pairs
+
+
+HELDOUT_RULE = 1  # bump if the held-out selection below changes
+
+
+def is_heldout(name):
+    """About 1 clip in 10 is never trained on and serves to check each new personal model. Fixed per clip, so a
+    clip stays held out as more clips are added, and older models never saw it either."""
+    return int(hashlib.md5(name.encode()).hexdigest(), 16) % 10 == 0
+
+
+def word_error(rec, pairs):
+    import jiwer
+    refs = [normalize_text(t) for _, t in pairs]
+    hyps = [normalize_text((rec(c, nbest=1) or [{'text': ''}])[0]['text']) or '-' for c, _ in pairs]
+    return jiwer.wer(refs, hyps)
 
 
 def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, seed=0, max_epochs=10, log=print):
@@ -204,8 +224,16 @@ def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong
     return {n: p.detach().clone() for n, p in model.named_parameters() if n in set(names)}
 
 
-if __name__ == '__main__':
-    ap = argparse.ArgumentParser()
+def default_device():
+    if torch.cuda.is_available():
+        return 'cuda'
+    if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available():
+        return 'mps'
+    return 'cpu'
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Train Hush on your own lips: clips from training mode and your corrections.')
     ap.add_argument('--data', default=os.path.expanduser('~/.hush/calib'))
     ap.add_argument('--out', default=os.path.expanduser('~/.hush/adapter.pt'))
     ap.add_argument('--epochs', type=int, default=5, help='training passes over your clips; 0 = choose on held-out clips')
@@ -213,24 +241,70 @@ if __name__ == '__main__':
     ap.add_argument('--l2sp', type=float, default=0.0, help='pull weights back toward the original model')
     ap.add_argument('--strong-aug', action='store_true', help='heavier augmentation (rotation, scale, speed); measured worse')
     ap.add_argument('--mode', default='frontend+norms', choices=['frontend', 'frontend+norms', 'frontend+low', 'all'])
-    ap.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
+    ap.add_argument('--device', default=default_device())
+    ap.add_argument('--force', action='store_true', help='install the new model even if the check says it is not better')
     a = ap.parse_args()
-    pairs = load_pairs(a.data)
-    print(f'{len(pairs)} usable calibration clips in {a.data}')
-    if len(pairs) < 10:
-        raise SystemExit('Need at least 10 clips. Run: python -m hush.app --calibrate')
-    rec = Recognizer(device='cpu')
-    if a.device != 'cpu':
-        rec.model.to(a.device)
-    print('training on', a.device)
+    report_path = os.path.join(os.path.dirname(a.out), 'training_report.json')
+    named = load_pairs(a.data, with_names=True)
+    print(f'{len(named)} usable clips in {a.data}', flush=True)
+    if len(named) < 10:
+        raise SystemExit('Need at least 10 clips (30+ recommended). Run: python -m hush.train')
+    held = [(c, t) for n, c, t in named if is_heldout(n)]
+    measure = len(held) >= 6
+    train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]
+    rec = Recognizer(device='cpu', beam=10)
+    base_sd = {k: v.clone() for k, v in rec.model.state_dict().items()}
+    report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs),
+                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE)
+    cur_wer = None
+    if measure:
+        print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)
+        report['original_wer'] = word_error(rec, held)
+        try:
+            old = json.load(open(report_path)) if os.path.exists(report_path) else {}
+            if os.path.exists(a.out) and old.get('heldout_rule') == HELDOUT_RULE and old.get('installed') and old.get('heldout'):
+                rec.model.load_state_dict(torch.load(a.out, map_location='cpu'), strict=False)
+                cur_wer = report['current_wer'] = word_error(rec, held)
+                rec.model.load_state_dict(base_sd)
+        except Exception as e:
+            print('(could not check the current personal model:', e, ')')
+        print(f'  original model: {report["original_wer"]:.1%} of words wrong'
+              + (f', your current model: {cur_wer:.1%}' if cur_wer is not None else ''), flush=True)
+    print(f'training on {len(train_pairs)} clips, {a.device}', flush=True)
+    t0 = time.time()
     try:
-        sd = adapt(rec, pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
+        if a.device != 'cpu':
+            rec.model.to(a.device)
+        sd = adapt(rec, train_pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
     except RuntimeError as e:
         if a.device == 'cpu':
             raise
-        print(f'{a.device} training failed ({e}); retrying on CPU')
-        rec = Recognizer(device='cpu'); sd = adapt(rec, pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
-    sd = {k: v.cpu() for k, v in sd.items()}
-    tmp = a.out + '.tmp'
-    torch.save(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
-    print('saved', a.out, f'({sum(v.numel() for v in sd.values()) / 1e6:.1f}M params)')
+        print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
+        rec.model.to('cpu'); rec.model.load_state_dict(base_sd)
+        sd = adapt(rec, train_pairs, a.epochs or None, a.lr, a.mode, a.l2sp, a.strong_aug)
+    rec.model.to('cpu')
+    sd = {k: v.detach().cpu() for k, v in sd.items()}
+    report['minutes'] = round((time.time() - t0) / 60, 1)
+    install = True
+    if measure:
+        report['new_wer'] = word_error(rec, held)
+        best_before = min(report['original_wer'], cur_wer if cur_wer is not None else 1e9)
+        install = a.force or report['new_wer'] <= best_before + 0.005
+        print(f'  new model: {report["new_wer"]:.1%} of words wrong (original {report["original_wer"]:.1%})', flush=True)
+    report['installed'] = install
+    if install:
+        tmp = a.out + '.tmp'
+        torch.save(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
+        print('INSTALLED', a.out, f'({sum(v.numel() for v in sd.values()) / 1e6:.1f}M params)', flush=True)
+    else:
+        print('NOT INSTALLED: the new model was not better on your held-out clips, so the previous one stays. '
+              'Record more clips (or use --force).', flush=True)
+    if not measure:
+        print(f'(No before/after check yet: about 1 clip in 10 is set aside for it and it needs 6 of them; '
+              f'you have {len(held)}. Keep recording.)', flush=True)
+    tmp = report_path + '.tmp'
+    json.dump(report, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
+
+
+if __name__ == '__main__':
+    main()

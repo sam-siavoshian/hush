@@ -22,6 +22,10 @@ CONFIGS = {
     'n12':        dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, n=12),
     'n20':        dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, n=20),
     'ep8':        dict(epochs=8, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False),
+    # adapt more of the network (front-end + first 3 conformer blocks), gentle lr
+    'low':        dict(epochs=5, lr=1e-4, mode='frontend+low', l2sp=0.0, strong=False),
+    # default recipe, then blend weights: base + alpha * (adapted - base) ("WiSE-FT"), alpha 0.5 / 0.75
+    'wise':       dict(epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, alphas=(0.5, 0.75)),
 }
 TRAIN = {'IEO', 'TIE', 'IOM', 'IWW', 'TAI', 'MTI'}
 
@@ -60,9 +64,17 @@ for actor in a.actors.split(','):
     print(json.dumps(dict(actor=actor, config='none', n_adapt=len(tr), n_test=len(te), wer=round(w0, 4), exact=round(e0, 3), lrs3=round(l0, 4))), flush=True)
     for name in a.configs.split(','):
         rec.model.load_state_dict(base); t0 = time.time()
-        cfg = dict(CONFIGS[name]); n = cfg.pop('n', None)
+        cfg = dict(CONFIGS[name]); n = cfg.pop('n', None); alphas = cfg.pop('alphas', ())
         sub = [tr[i] for i in sorted(np.random.default_rng(0).choice(len(tr), n, replace=False))] if n else tr
         adapt(rec, sub, log=lambda *_: None, **cfg)
+        tuned = {k: v.clone() for k, v in rec.model.state_dict().items()}
+        for al in alphas:
+            rec.model.load_state_dict({k: (base[k] + al * (tuned[k] - base[k])) if tuned[k].is_floating_point() else tuned[k] for k in tuned})
+            w, e, l = evaluate(te)
+            out = dict(actor=actor, config=f'{name}{al}', wer=round(w, 4), exact=round(e, 3), lrs3=round(l, 4))
+            print(json.dumps(out), flush=True)
+            with open('eval/results.jsonl', 'a') as f: f.write(json.dumps(dict(tag='adapt_sweep', **out)) + '\n')
+        rec.model.load_state_dict(tuned)
         w, e, l = evaluate(te)
         out = dict(actor=actor, config=name, wer=round(w, 4), exact=round(e, 3), lrs3=round(l, 4), minutes=round((time.time() - t0) / 60, 1))
         print(json.dumps(out), flush=True)
