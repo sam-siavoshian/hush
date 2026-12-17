@@ -313,12 +313,15 @@ class Hush:
 
     def teach(self):
         target = self.last
-        if not target: return
+        if not target or getattr(self, '_asking', False): return  # one question at a time in the terminal
         def ask():
+            self._asking = True
             try:
                 fixed = input(f'\nWhat did you actually say? (was: "{target["text"]}")\n> ').strip()
             except EOFError:
                 return
+            finally:
+                self._asking = False
             if not fixed: return
             fixed = finish(fixed)
             with self.lock:

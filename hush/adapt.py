@@ -185,10 +185,11 @@ def is_heldout(name):
 
 
 def word_error(rec, pairs):
-    import jiwer
+    """Share of words wrong (substituted, missing or extra words / words said), over all clips."""
+    from hush.trainer import word_errors
     refs = [normalize_text(t) for _, t in pairs]
-    hyps = [normalize_text((rec(c, nbest=1) or [{'text': ''}])[0]['text']) or '-' for c, _ in pairs]
-    return jiwer.wer(refs, hyps)
+    hyps = [normalize_text((rec(c, nbest=1) or [{'text': ''}])[0]['text']) for c, _ in pairs]
+    return sum(word_errors(r, h) for r, h in zip(refs, hyps)) / max(1, sum(len(r.split()) for r in refs))
 
 
 def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, seed=0, max_epochs=10, log=print):
