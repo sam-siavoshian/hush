@@ -12,7 +12,7 @@ Keys in the preview window:
   Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
 Training mode (python -m hush.train): r = redo the last sentence, s = skip it, t = train now, space = pause.
 """
-import os, time, json, queue, argparse, threading
+import os, sys, time, json, queue, argparse, threading
 import numpy as np
 import cv2
 import torch
@@ -48,6 +48,31 @@ def save_training_pair(crops, text, prefix):
     with open(os.path.join(CALIB_DIR, k + '.txt'), 'w') as f:
         f.write(text.strip().rstrip('.?!'))
     return k
+
+
+def prepare_keyboard():
+    """Call once on the main thread, before any pynput Controller or Listener exists.
+
+    On macOS, pynput reads the keyboard layout (TSMGetInputSourceProperty) each time a Controller is made and
+    each time a Listener starts, on whatever thread that happens. Recent macOS versions stop the whole process
+    when that is done off the main thread. Read the layout once here, and give pynput that copy from then on.
+    """
+    if sys.platform != 'darwin':
+        return
+    try:
+        import contextlib
+        from pynput._util import darwin as util
+        from pynput.keyboard import _darwin as kb
+        with util.keycode_context() as ctx:
+            ctx = tuple(ctx)
+
+        @contextlib.contextmanager
+        def cached():
+            yield ctx
+        util.keycode_context = cached
+        kb.keycode_context = cached
+    except Exception as e:  # pynput missing or changed: typing falls back to the clipboard as before
+        print('Keyboard setup skipped:', e)
 
 
 class Typist:
@@ -450,6 +475,7 @@ def parse_args(argv=None):
 
 
 def main(argv=None):
+    prepare_keyboard()
     Hush(parse_args(argv)).run()
 
 

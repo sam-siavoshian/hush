@@ -665,6 +665,7 @@ def main(argv=None):
     a = happ.parse_args(argv)
     if not os.path.exists(os.path.join(STATIC, 'index.html')):
         raise SystemExit('The window files are missing (hush/ui/static). Rebuild them: cd ui && npm install && npm run build')
+    happ.prepare_keyboard()  # must run here, on the main thread: the app itself is built on a loader thread
     hub = Hub(a)
     httpd, url = serve(hub, port)
     print(f'Hush is at {url}  (only this computer can open it)', flush=True)
