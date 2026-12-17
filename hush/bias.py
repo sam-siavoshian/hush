@@ -9,7 +9,7 @@ rate unchanged (24.3% -> 24.4%); a list of 80 words none of which were said did 
 to 27.4% and weight 3 made the decoder string listed words together (79%), hence the cap.
 """
 MAX_WEIGHT = 1.5
-import os
+import os, re
 import torch
 from espnet.nets.scorer_interface import BatchScorerInterface
 
@@ -40,8 +40,9 @@ def rare_words(text, spm_path=SPM):
     return [w for w in dict.fromkeys(normalize_text(text).split()) if len(w) > 3 and len(_sp.encode(w)) >= 2]
 
 
-def add_words(words, path=VOCAB_FILE, limit=500, source='learned'):
-    """Append new words to the vocabulary file; returns the ones added."""
+def add_words(words, path=VOCAB_FILE, limit=500, source='learned', keep_case=False):
+    """Append new words to the vocabulary file; returns the ones added. keep_case: store them as written (for words
+    the user typed, e.g. DB or OAuth); learned words are stored lower-case so they don't change how text is cased."""
     have = {w.upper() for w in load_words(path)}
     new = [w for w in words if w.upper() not in have][:max(0, limit - len(have))]
     if new:
@@ -50,8 +51,50 @@ def add_words(words, path=VOCAB_FILE, limit=500, source='learned'):
         with open(path, 'a', encoding='utf-8') as f:
             if fresh:
                 f.write('# Words Hush should favor: names, jargon, rare words. One per line; phrases are fine.\n')
-            f.write(''.join(w.lower() + f'  # {source}\n' for w in new))
+            f.write(''.join((w if keep_case else w.lower()) + f'  # {source}\n' for w in new))
     return new
+
+
+PACK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vocab_packs')
+
+
+def pack_words(name):
+    """Words of a built-in vocabulary pack (hush/vocab_packs/<name>.txt), or [] if there is none."""
+    return load_words(os.path.join(PACK_DIR, os.path.basename(name) + '.txt'))
+
+
+def vocab_pack_names():
+    return sorted(f[:-4] for f in os.listdir(PACK_DIR) if f.endswith('.txt')) if os.path.isdir(PACK_DIR) else []
+
+
+# The model writes acronyms as one word (its training text has DNA, CEO, TV). Hush lower-cases its output, so these
+# get their capitals back. Not IT or US, which are usually the words "it" and "us".
+ACRONYMS = ('API AWS CEO CIA CPU CSS DB DNA ETA FAQ FBI GPU HIV HTML HTTP JSON KPI LGTM MIT MVP NASA OKR PDF PR '
+            'SQL SSO TV UI UK UN URL USA UX VPN YAML AI ASAP CI GPS OK').split()
+
+
+def written_forms(words):
+    """{normalized phrase: written form} for vocabulary entries with capitals, plus common acronyms."""
+    from hush.adapt import normalize_text
+    forms = {a: a for a in ACRONYMS}
+    for w in words:
+        if any(c.isupper() for c in w):
+            forms[normalize_text(w)] = w.strip()
+    return forms
+
+
+def apply_casing(text, forms):
+    """Give vocabulary words and acronyms their written form in sentence-cased text: 'the db' -> 'the DB'."""
+    if not forms or not text:
+        return text
+    pattern = getattr(apply_casing, '_cache', {}).get(id(forms))
+    if pattern is None or pattern[0] is not forms:
+        keys = sorted(forms, key=len, reverse=True)  # longest first: "API key" before "API"
+        rx = re.compile(r"(?<![\w'])(" + '|'.join(re.escape(k).replace(r'\ ', r'\s+') for k in keys) + r")(?![\w'])", re.I)
+        pattern = (forms, rx, {k.upper(): v for k, v in forms.items()})
+        apply_casing._cache = {id(forms): pattern}
+    _, rx, up = pattern
+    return rx.sub(lambda m: up.get(re.sub(r'\s+', ' ', m.group(0).upper()), m.group(0)), text)
 
 
 class VocabularyBias(BatchScorerInterface):

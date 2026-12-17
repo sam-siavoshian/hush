@@ -88,12 +88,14 @@ class Hush:
         from hush.bias import load_words, VOCAB_FILE
         self.vocab_file = a.vocab or VOCAB_FILE; self.vocab_dirty = False
         words = load_words(self.vocab_file)
+        from hush.bias import written_forms
+        self.forms = written_forms(words)  # DB stays DB, OAuth stays OAuth when typed
         from hush.ensemble import SECOND_MODEL
         second = SECOND_MODEL if a.ensemble else None
         if a.ensemble and not os.path.exists(SECOND_MODEL):
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
         self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
-                              second_model=second)
+                              second_model=second, quantize=True)
         if self.rec.voting:
             print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
@@ -119,7 +121,7 @@ class Hush:
         self.last = None      # last typed result: text, alts, crops
         self.pending = None   # low-confidence result waiting for Enter / 1-3 / Esc
         self.status = 'ready'; self.warn = ''; self.warn_until = 0
-        self.preroll = []
+        self.preroll = []; self.dark_frames = 0
         a.train = a.train or a.calibrate
         if a.train and not a.hold:
             a.handsfree = True
@@ -223,7 +225,9 @@ class Hush:
         t0 = time.time()
         if self.vocab_dirty and self.a.learn:  # words learned from a correction: rebuild the decoder between sentences
             from hush.bias import load_words
-            self.vocab_dirty = False; self.rec.set_vocabulary(load_words(self.vocab_file), self.a.vocab_weight)
+            from hush.bias import written_forms
+            words = load_words(self.vocab_file)
+            self.vocab_dirty = False; self.rec.set_vocabulary(words, self.a.vocab_weight); self.forms = written_forms(words)
         crops, lms = self._crops(frames)
         if crops is None:
             self.status = 'ready'; return
@@ -235,11 +239,11 @@ class Hush:
         if self.rescorer:
             nbest = self.rescorer.rerank(nbest, self.context)
         conf = quality.confidence(nbest[0])
-        text = finish(to_sentence_case(nbest[0]['text']))
+        text = self.format(nbest[0]['text'])
         if self.ollama:
             try: text = finish(self.ollama.correct(nbest, self.context))
             except Exception as e: print('ollama error:', e)
-        alts = [finish(to_sentence_case(h['text'])) for h in nbest[1:6]]
+        alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
         took = time.time() - t0
@@ -249,8 +253,16 @@ class Hush:
             self.status = f'not sure ({took:.1f}s)'
             print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
             return
+        if self.a.learn:  # confident and typed as read: a training clip (see hush/autolearn.py)
+            from hush import autolearn
+            result['auto'] = autolearn.save(crops, text)
         self._type_result(result)
         self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
+
+    def format(self, raw):
+        """Model output (upper case, no punctuation) -> the text to type."""
+        from hush.bias import apply_casing
+        return finish(apply_casing(to_sentence_case(raw), getattr(self, 'forms', None)))
 
     def _type_result(self, result):
         # never type while the talk key (a modifier) is still held: Alt+letters would type symbols
@@ -277,9 +289,16 @@ class Hush:
                 self.typist.replace_last(alt + ' ')
                 target['alts'] = [target['text']] + [x for x in target['alts'] if x != alt]; target['text'] = alt
         if self.a.learn:
+            self._forget_auto(target)
             save_training_pair(target['crops'], alt, 'fix')
             self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
             self._learn_words(alt)
+
+    @staticmethod
+    def _forget_auto(result):
+        if result.get('auto'):
+            from hush import autolearn
+            autolearn.forget(result.pop('auto'))
 
     def _learn_words(self, text):
         """Rare words in a correction go into your vocabulary, so Hush favors them from the next sentence on."""
@@ -306,6 +325,7 @@ class Hush:
                 self.typist.replace_last(fixed + ' ')
                 target['text'] = fixed
             if self.a.learn:
+                self._forget_auto(target)
                 save_training_pair(target['crops'], fixed, 'fix'); self.say('Thanks - saved for training (run hush.adapt)', 3)
                 self._learn_words(fixed)
         threading.Thread(target=ask, daemon=True).start()
@@ -318,8 +338,32 @@ class Hush:
         json.dump(dict(text=result['text'], alts=result['alts'], conf=result['conf']), open(os.path.join(d, k + '.json'), 'w'))
 
     # ---------- main loop ----------
+    def step(self, t, frame):
+        """One camera frame: track the face, start/stop recording, buffer the take. Returns the landmarks.
+        Shared by the OpenCV window (run) and the app window (hush.ui)."""
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        lm, _ = self.lm.track(rgb, t * 1000)
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        item = (t, gray, lm)
+        self.preroll = (self.preroll + [item])[-18:]
+        if lm is not None:
+            self.dark_frames = self.dark_frames + 1 if quality.mouth_brightness(gray, lm) < 45 else 0
+            if self.dark_frames == 60: self.say('Your face is very dark - add light in front of you', 5)
+        if self.a.video and not self.act and not self.recording and not self.buf:
+            self.start()  # video file without --handsfree: the whole file is one take
+        if self.act:
+            ev = self.act.update(lm, t)
+            if ev == 'start' and not self.recording and (self.train is None or self.train.can_start()): self.start()
+            elif ev in ('stop', 'discard') and self.recording:
+                self.stop(discard=(ev == 'discard'))
+                if self.train is not None: self.train.on_stop()
+        if self.recording:
+            self.buf.append(item)
+            if self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
+        return lm
+
     def run(self):
-        seq = 0; win = 'Hush (q to quit)'; dark_frames = 0
+        seq = 0; win = 'Hush (q to quit)'
         while True:
             seq, t, frame = self.cam.read(seq)
             if frame is None:
@@ -327,25 +371,7 @@ class Hush:
                     if self.recording: self.stop()
                     self.jobs.join(); break
                 continue
-            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            lm, _ = self.lm.track(rgb, t * 1000)
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            item = (t, gray, lm)
-            self.preroll = (self.preroll + [item])[-18:]
-            if lm is not None:
-                dark_frames = dark_frames + 1 if quality.mouth_brightness(gray, lm) < 45 else 0
-                if dark_frames == 60: self.say('Your face is very dark - add light in front of you', 5)
-            if self.a.video and not self.act and not self.recording and not self.buf:
-                self.start()  # video file without --handsfree: the whole file is one take
-            if self.act:
-                ev = self.act.update(lm, t)
-                if ev == 'start' and not self.recording and (self.train is None or self.train.can_start()): self.start()
-                elif ev in ('stop', 'discard') and self.recording:
-                    self.stop(discard=(ev == 'discard'))
-                    if self.train is not None: self.train.on_stop()
-            if self.recording:
-                self.buf.append(item)
-                if self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
+            lm = self.step(t, frame)
             if self.a.no_preview:
                 continue
             disp = frame.copy(); self._draw(disp, lm)
@@ -391,7 +417,7 @@ class Hush:
             cv2.putText(frame, alts + hint, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
 
 
-def main(argv=None):
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description='Type by silently mouthing words.')
     ap.add_argument('--camera', type=int, default=0)
     ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
@@ -406,7 +432,7 @@ def main(argv=None):
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
-    ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not save corrections as training data')
+    ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not keep clips of your sentences or corrections as training data')
     ap.add_argument('--rescorer', default='none', help="HF model for n-best re-ranking, e.g. Qwen/Qwen2.5-1.5B, or 'none'")
     ap.add_argument('--alpha', type=float, default=0.5)
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
@@ -417,8 +443,11 @@ def main(argv=None):
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')
     ap.add_argument('--video', default='', help='read from a video file instead of the camera (testing / transcribing recordings)')
-    a = ap.parse_args(argv)
-    Hush(a).run()
+    return ap.parse_args(argv)
+
+
+def main(argv=None):
+    Hush(parse_args(argv)).run()
 
 
 if __name__ == '__main__':

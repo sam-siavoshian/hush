@@ -35,6 +35,18 @@ Same model, same weights. The bugs that were fixed:
 
 ## What Hush adds
 
+- **Fast.** Decoding a sentence went from 2.7 s to 0.9 s on a 4-core CPU with the same accuracy: the decoder
+  no longer recomputes the video features for every guess at every step (exact, 2x), and the decoders and
+  language model run in 8-bit (another 1.6x; 22.1% vs 22.3% of words wrong on 200 hard sentences). Details
+  under "Speed" below.
+- **Software words.** `python -m hush.train --words dev` adds 89 words developers say all day (auth, prod,
+  database, DB, push to prod, PR, staging, rollback ...) to your vocabulary, and `--packs dev` gives you 83
+  training sentences full of them, so Hush learns how *your* lips form them. Words keep their written form
+  when typed: DB, OAuth, PostgreSQL, API.
+- **It learns while you use it.** Sentences Hush types confidently are kept as training clips (labelled
+  with what it read; a correction replaces the label). The next training run uses them, checked against
+  your labelled clips. On 3 speakers, training on its own guesses without any labels cut errors from 18.7%
+  to 15.6% (correct labels: 14.3%). `--no-learn` turns it off.
 - **Two lip-reading models vote on every word.** A second, independently trained Auto-AVSR model scores
   each candidate word together with the first, so a word wins only if both find it likely. On 400 hard
   sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
@@ -110,6 +122,47 @@ macOS: give your terminal **Camera** and **Accessibility** permission (Accessibi
 typing and for the global hotkey). An Apple Silicon or NVIDIA GPU is used automatically and is much
 faster than CPU.
 
+## The app
+
+```bash
+uv run --python 3.12 --with-requirements requirements-hush.txt python -m hush.ui
+```
+
+One command opens Hush's window at once; the lip-reading model loads behind it (about 20 s on a CPU). It works
+like a dictation app: stay in the app you're writing in, hold Right Option (Right Alt on Windows and Linux),
+mouth a sentence, let go. Hush types it at your cursor. Esc stops a sentence without typing it.
+
+- **The bar.** A small capsule at the foot of the screen, over every app. It moves with your lips while Hush
+  listens, spins while it reads, and says what went wrong if something did ("Can't see your face"). It never
+  takes focus, so your cursor stays where it was. A press starts or stops, like the talk key.
+- **Home.** Your camera, so you can check that Hush sees your lips, and everything Hush typed, newest first.
+  Copy any sentence. If Hush got one wrong, press one of its other guesses, or Fix and write what you said:
+  Hush copies the right sentence for you to paste over the old one, and learns from it (the clip is saved as
+  training data, rare words go into your dictionary). Sentences Hush wasn't sure about are typed anyway and
+  marked "Not sure", with its other guesses beside them.
+- **Dictionary.** Names, jargon and short forms you use (auth, prod, DB, Kubernetes): Hush favors them when
+  your lips fit them. "Add from your writing" takes pasted emails or notes, adds the rare words you repeat
+  and puts your sentences first in Training. Same file as before: `~/.hush/vocabulary.txt`.
+- **Training.** The sentence to mouth, your camera, how Hush read the last one, progress toward 30
+  sentences, Train now, and the before and after on sentences it never trained on.
+- **Settings.** Hands-free (start when your lips move), copy instead of typing, and whether Hush learns from
+  what you type. Everything else stays a command-line option: `python -m hush.ui --camera 1 --single-model`
+  takes the same options as `python -m hush.app`.
+
+While Hush's own window is in front, a sentence would be typed into Hush itself, so it is copied instead.
+The window and the bar are a local page served on 127.0.0.1 only, shown in a native window by pywebview;
+without it (or with `--browser`), the window opens in Chrome or Edge as an app window, or in your browser,
+and there is no bar. The history is kept in `~/.hush/ui_history.json` (the last 200 sentences, text only).
+The OpenCV window (`python -m hush.app`) still works as before.
+
+The window is built with React and the @sam/design-system kit. The built files are committed in
+`hush/ui/static`, so running Hush never needs Node. To change the window, edit `ui/src` and rebuild:
+
+```bash
+git clone https://github.com/sam-siavoshian/sam-designsystem ../sam-designsystem   # the kit isn't on npm yet
+cd ui && npm install && npm run build && npm run check      # check: no hand-rolled colours or controls
+```
+
 ## Training on your lips
 
 ```bash
@@ -163,7 +216,9 @@ Hush.
 ```bash
 python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, release
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
-python -m hush.app --single-model   # one model instead of two: about 1.5x faster, slightly less accurate
+python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
+python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
+python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
 python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
 python -m hush.app --video clip.mp4 --no-preview --copy   # transcribe a recorded silent video (one take)
 echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also learned from corrections)
@@ -259,6 +314,34 @@ uses the main model alone until you train again (`python -m hush.train --fit`).
 (the file we verified, whose sum starts with the 49f77 prefix the Auto-AVSR authors list); without it, Hush
 runs with one model. Like the main model, it comes from the Auto-AVSR project and is subject to the terms of the datasets it was trained on.
 
+## Speed
+
+Where the time went (12 hard sentences, two models, profiled): 75% in the decoders, mostly recomputing the
+attention keys and values of every video frame for every hypothesis at every step, although the video does not
+change during a sentence. `hush/fast.py` computes them once per sentence; the n-best lists come out identical.
+Then the decoders and the language model run with 8-bit weights (PyTorch dynamic quantization, CPU; skipped
+where this PyTorch build lacks it). 200 hard sentences, two models, 4-core CPU (`eval/speed_eval.py`):
+
+| Decoding | Words wrong | Seconds per sentence |
+|---|---|---|
+| Before | 22.3% | 2.74 |
+| + video-feature cache (exact) | 22.3% | 1.6 |
+| **+ 8-bit (default in the app)** | **22.1%** | **0.94** |
+| beam 10 instead of 20 | 23.6% | - |
+
+The two encoders add about 0.3 s per sentence on this CPU (on Apple Silicon they run on the GPU). A smaller beam
+cost accuracy, so the beam stays at 20. Training always uses full precision.
+
+## Software words
+
+The model writes acronyms as one word (its training text has DNA, CEO, TV), so it can produce DB or API. The
+`dev` pack lists 89 words and phrases (`hush/vocab_packs/dev.txt`). With the whole pack listed, on 200 sentences
+that use none of these words: 22.5% of words wrong vs 22.1% without it, and no pack word was typed by mistake. We
+have no video of people mouthing these words, so how much the pack helps them is not measured; the same
+mechanism raised rare words typed right from 70% to 78% (below). Short words like auth, prod and DB look like
+other words on the lips, which is why `--packs dev` exists: 83 sentences such as "Push to prod after the auth
+tests pass" to train on.
+
 ## Personal vocabulary, measured
 
 200 hard sentences (`eval/vocab_bias.py`). The list held every rare word in those sentences (89) plus 80 rare
@@ -285,6 +368,7 @@ With two models voting (`vocab_bias.py --ensemble`): no list 22.3% (rare words r
 both pipelines; `bench.py`, `cache_nbest.py` and `rescore_eval.py` cover the LRS3 test set;
 `adapt_sweep.py` compares personalization recipes and calibration amounts; `edge_cases.py` measures dim light and
 long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py`, `vocab_bias.py` and `ensemble_eval.py` cover the
-hard-sentence experiments; `adapt_ensemble.py` checks personalization with two models.
+hard-sentence experiments; `adapt_ensemble.py` checks personalization with two models; `speed_eval.py` the speed
+options; `selftrain.py` learning from the model's own guesses.
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.

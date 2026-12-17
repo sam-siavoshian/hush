@@ -261,6 +261,8 @@ def main():
     ap = argparse.ArgumentParser(description='Train Hush on your own lips: clips from training mode and your corrections.')
     ap.add_argument('--data', default=os.path.expanduser('~/.hush/calib'))
     ap.add_argument('--out', default=os.path.expanduser('~/.hush/adapter.pt'))
+    ap.add_argument('--auto-data', default=os.path.expanduser('~/.hush/auto'),
+                    help="clips Hush typed in normal use, labelled with what it read (see hush/autolearn.py); '' = none")
     ap.add_argument('--epochs', type=int, default=5, help='training passes over your clips; 0 = choose on held-out clips')
     ap.add_argument('--lr', type=float, default=1e-4)
     ap.add_argument('--l2sp', type=float, default=0.0, help='pull weights back toward the original model')
@@ -278,10 +280,19 @@ def main():
     held = [(c, t) for n, c, t in named if is_heldout(n)]
     measure = len(held) >= 6
     train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]
+    auto = load_pairs(a.auto_data) if a.auto_data and os.path.isdir(a.auto_data) else []
+    if auto and measure:
+        print(f'+ {len(auto)} clips from normal use (labelled with what Hush read)', flush=True)
+        train_pairs += auto
+    elif auto:
+        print(f'({len(auto)} clips from normal use are waiting: they are used once the before/after check runs, '
+              f'at about 60-80 recorded clips)', flush=True)
+        auto = []
     from hush.ensemble import SECOND_MODEL
     rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs),
-                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()))
+                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()),
+                  from_use=len(auto))
     cur_wer = None
     if measure:
         print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)

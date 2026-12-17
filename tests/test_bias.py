@@ -43,3 +43,21 @@ def test_corrections_add_only_new_rare_words(tmp_path):
     assert add_words(words, p) == words
     assert add_words(words + ['NEWWORDZ'], p) == ['NEWWORDZ']
     assert [w.upper() for w in load_words(p)] == words + ['NEWWORDZ']
+
+
+def test_written_forms_keep_casing():
+    from hush.bias import written_forms, apply_casing, pack_words
+    f = written_forms(pack_words('dev'))
+    assert apply_casing('Push to prod after the db migration.', f) == 'Push to prod after the DB migration.'
+    assert apply_casing('The api key for oauth is in github.', f) == 'The API key for OAuth is in GitHub.'
+    assert apply_casing('It is up to us.', f) == 'It is up to us.'  # IT / US stay words
+    assert apply_casing('Ready.', {}) == 'Ready.'
+
+
+def test_dev_pack_words_tokenize():
+    from hush.bias import pack_words
+    words = pack_words('dev')
+    for w in ['auth', 'prod', 'database', 'DB', 'push to prod']:
+        assert w in words
+    bias = VocabularyBias(words, TOKENS, 1.0)
+    assert len(bias) == len(words)  # every entry can be spelled with the model's word pieces

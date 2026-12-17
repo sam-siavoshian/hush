@@ -8,4 +8,5 @@ pyperclip
 six
 setuptools  # provides distutils for the bundled espnet code on Python 3.12+
 matplotlib
+pywebview>=5  # python -m hush.ui: a native window, and the bar that floats over other apps without taking focus (a browser can't); without it the window opens in the browser
 # optional: LM re-ranking of the n-best list (pip install transformers)

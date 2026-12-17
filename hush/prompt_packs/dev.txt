@@ -1,0 +1,84 @@
+# Software work: the words developers say all day (auth, prod, database, DB, push to prod ...).
+Push to prod after the auth tests pass.
+Did you push to prod yet?
+The database is down in prod.
+Can you check the DB connection?
+The auth service is returning errors.
+I think the bug is in the auth flow.
+Let's roll back the last deploy.
+We pushed to prod this morning.
+Staging looks good, ready for prod.
+The migration broke the database schema.
+Run the migration on staging first.
+The API key expired again.
+Please review my pull request.
+I left a comment on your PR.
+The PR has a merge conflict.
+Can you rebase your branch on main?
+I merged it into the main branch.
+The build failed on CI.
+The pipeline is stuck again.
+The tests are flaky on CI.
+Add a unit test for that case.
+The test suite takes too long.
+Latency spiked after the release.
+We have an outage in production.
+Who is on call this week?
+Check the logs and the dashboard.
+The metrics look normal now.
+The cache is serving stale data.
+Clear the Redis cache and try again.
+The login page keeps timing out.
+The token is not refreshing.
+OAuth login fails on mobile.
+Single sign on is broken for some users.
+The endpoint returns a server error.
+The backend is slow today.
+The frontend needs a new build.
+Can you deploy the hotfix?
+Ship it when the review is done.
+Let's ship the fix before lunch.
+I'll write the ticket in Jira.
+Put it on the roadmap for next sprint.
+We can talk about it at standup.
+That's a regression from last week.
+I need to refactor this function first.
+The query is too slow on the big table.
+Add an index to the database table.
+The DB is almost out of disk space.
+Back up the database before the migration.
+The Docker image is too large.
+The Kubernetes cluster is out of memory.
+Scale up the cluster for the launch.
+The config file has the wrong value.
+Set the env var and restart the server.
+It works on localhost but not in prod.
+The JSON response is missing a field.
+Fix the YAML indentation in the config.
+Upgrade the dependency to the latest version.
+Put the new feature behind a feature flag.
+Turn off the feature flag in prod.
+The release notes are in the repo.
+Clone the repo and run the setup script.
+Push your branch and open a pull request.
+I committed the change an hour ago.
+LGTM, merge it when CI is green.
+What's the ETA on the fix?
+We need this for the MVP.
+The design is in Figma.
+Let's write it in TypeScript.
+The script is written in Python.
+Run npm install and start the server.
+The incident report is due tomorrow.
+Our uptime was great last month.
+I'll check the AWS bill this afternoon.
+The Postgres database needs a new index.
+The SQL query returns duplicate rows.
+Move the data from MySQL to Postgres.
+The auth token is stored in a cookie.
+Log out and log back in again.
+Can you give me access to the prod database?
+Don't run that query against prod.
+The deploy to staging went fine.
+Production is fine, staging is broken.
+Let's pair on this bug after lunch.

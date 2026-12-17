@@ -97,3 +97,19 @@
 {"tag": "vocab_distract_1_ens", "n": 200, "n_words": 80, "wer": 0.2219, "rare_word_recall": 0.693, "sec_per_clip": 3.08}
 {"tag": "confidence_ens_main", "held_back": 0.12, "wer_held_back": 0.72, "wer_rest": 0.175, "threshold_for_10pct": -0.948}
 {"tag": "confidence_ens_mean", "held_back": 0.11, "wer_held_back": 0.792, "wer_rest": 0.173, "threshold_for_10pct": -0.883}
+{"tag": "selftrain", "actor": "1015", "config": "all", "n_used": 31, "label_wer": 0.26, "all_guesses_wer": 0.26, "wer": 0.2762, "minutes": 4.6}
+{"tag": "selftrain", "actor": "1015", "config": "confident_low", "n_used": 29, "label_wer": 0.22, "all_guesses_wer": 0.26, "wer": 0.2905, "minutes": 4.2}
+{"tag": "selftrain", "actor": "1015", "config": "confident_mid", "n_used": 24, "label_wer": 0.147, "all_guesses_wer": 0.26, "wer": 0.2667, "minutes": 3.6}
+{"tag": "selftrain", "actor": "1085", "config": "all", "n_used": 31, "label_wer": 0.198, "all_guesses_wer": 0.198, "wer": 0.081, "minutes": 4.4}
+{"tag": "selftrain", "actor": "1085", "config": "confident_low", "n_used": 31, "label_wer": 0.198, "all_guesses_wer": 0.198, "wer": 0.081, "minutes": 4.7}
+{"tag": "selftrain", "actor": "1085", "config": "confident_mid", "n_used": 28, "label_wer": 0.131, "all_guesses_wer": 0.198, "wer": 0.0952, "minutes": 4.3}
+{"tag": "selftrain", "actor": "1048", "config": "all", "n_used": 31, "label_wer": 0.073, "all_guesses_wer": 0.073, "wer": 0.0952, "minutes": 4.9}
+{"tag": "selftrain", "actor": "1048", "config": "confident_low", "n_used": 31, "label_wer": 0.073, "all_guesses_wer": 0.073, "wer": 0.0952, "minutes": 4.7}
+{"tag": "selftrain", "actor": "1048", "config": "confident_mid", "n_used": 30, "label_wer": 0.076, "all_guesses_wer": 0.073, "wer": 0.1381, "minutes": 4.7}
+{"tag": "speed_exact_b20", "n": 12, "wer": 0.1193, "decode_s": 1.65, "encode_s": 0.28, "threads": 4}
+{"tag": "speed_q8_b20", "n": 12, "wer": 0.1101, "decode_s": 1.68, "encode_s": 0.29, "threads": 4}
+{"tag": "speed_q8_b20", "n": 12, "wer": 0.1101, "decode_s": 0.99, "encode_s": 0.26, "threads": 4}
+{"tag": "speed_exact_b20", "n": 12, "wer": 0.1193, "decode_s": 1.54, "encode_s": 0.24, "threads": 4}
+{"tag": "speed_q8_b20", "n": 200, "wer": 0.2212, "decode_s": 0.94, "encode_s": 0.4, "threads": 4}
+{"tag": "speed_q8_b10", "n": 200, "wer": 0.2361, "decode_s": 1.45, "encode_s": 0.54, "threads": 4}
+{"tag": "vocab_dev_1_ens", "n": 200, "n_words": 89, "wer": 0.2253, "rare_word_recall": 0.701, "listed_said": 1, "listed_typed": 0, "sec_per_clip": 0.92}

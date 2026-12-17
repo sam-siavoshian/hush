@@ -3,6 +3,8 @@
   python -m hush.train                      # record: mouth the sentence on screen (hands-free), t = train now
   python -m hush.train --import notes.txt   # add sentences from your own writing (emails, messages, notes)
   python -m hush.train --packs complex      # only some prompt packs (see --status for the list)
+  python -m hush.train --words dev           # favor software words: auth, prod, database, DB, push to prod ...
+  python -m hush.train --words "Acme, OAuth"   # favor your own words (written forms are kept: DB stays DB)
   python -m hush.train --status             # progress, words covered, last before/after check
   python -m hush.train --fit                # train now without opening the camera (same as python -m hush.adapt)
   python -m hush.train --hold               # hold the talk key for each sentence instead of hands-free
@@ -18,16 +20,30 @@ def status():
     b = PromptBank(); st = b.stats(); n = clip_count()
     goal = next((g for g in GOALS if g > n), GOALS[-1])
     print(f"Clips recorded: {n}  (next goal {goal}; 30+ needed for a real gain, more keeps helping)")
+    from hush import autolearn
+    print(f"Clips kept from normal use: {autolearn.count()} (used by the next training run; --no-learn in the app stops this)")
     print(f"Prompts: {st['prompts']} available, {st['recorded']} done, {st['skipped']} skipped, {st['mine']} of your own ({MY_SENTENCES})")
     print(f"Words mouthed so far: {st['words_mouthed']} of {st['words_in_library']} in the library")
     print('Packs:', ', '.join(pack_names()))
+    from hush.bias import vocab_pack_names, load_words
+    print(f'Vocabulary: {len(load_words())} words; built-in packs for --words: ' + ', '.join(vocab_pack_names()))
     print('Personal model:', describe_report(load_report()))
+
+
+def add_vocabulary(arg):
+    """A built-in pack name (see hush/vocab_packs) or comma-separated words/phrases -> ~/.hush/vocabulary.txt."""
+    from hush.bias import add_words, pack_words, vocab_pack_names, VOCAB_FILE
+    words = pack_words(arg.strip()) if arg.strip() in vocab_pack_names() else [w.strip() for w in arg.split(',') if w.strip()]
+    added = add_words(words, keep_case=True, source=f'pack {arg.strip()}' if arg.strip() in vocab_pack_names() else 'added by you')
+    print(f'Added {len(added)} words to {VOCAB_FILE}' + (': ' + ', '.join(added[:12]) + (' ...' if len(added) > 12 else '') if added else ' (all were there already)'))
+    print('Hush favors them from the next start. To train your lips on them: python -m hush.train --packs dev')
 
 
 def main():
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument('--import', dest='imp', metavar='FILE')
     ap.add_argument('--status', action='store_true')
+    ap.add_argument('--words', metavar='PACK_OR_WORDS')
     ap.add_argument('--fit', action='store_true')
     ap.add_argument('-h', '--help', action='store_true')
     a, rest = ap.parse_known_args()
@@ -51,6 +67,8 @@ def main():
             print(f'Added {len(words)} of your rare words (names, jargon) to {VOCAB_FILE}, e.g. '
                   + ', '.join(w.lower() for w in words[:8]))
         return
+    if a.words:
+        add_vocabulary(a.words); return
     if a.status:
         status(); return
     if a.fit:

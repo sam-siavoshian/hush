@@ -1,0 +1,91 @@
+# Software work: add with  python -m hush.train --words dev
+# Written forms are kept when Hush types them (DB stays DB, OAuth stays OAuth).
+auth
+OAuth
+SSO
+login
+logout
+token
+API
+API key
+endpoint
+backend
+frontend
+database
+DB
+the DB
+Postgres
+PostgreSQL
+MySQL
+SQL
+query
+schema
+migration
+Redis
+cache
+prod
+production
+staging
+deploy
+deployment
+push to prod
+pushed to prod
+ship it
+rollback
+roll back
+hotfix
+release
+CI
+pipeline
+Docker
+Kubernetes
+cluster
+server
+AWS
+repo
+GitHub
+branch
+main branch
+commit
+pull request
+PR
+merge
+merge conflict
+rebase
+code review
+LGTM
+bug
+ticket
+Jira
+sprint
+standup
+refactor
+regression
+unit test
+test suite
+flaky test
+latency
+uptime
+outage
+incident
+on call
+dashboard
+logs
+metrics
+config
+env var
+localhost
+JSON
+YAML
+TypeScript
+JavaScript
+Python
+npm
+dependency
+feature flag
+Figma
+MVP
+roadmap
+KPI
+ETA
+ASAP

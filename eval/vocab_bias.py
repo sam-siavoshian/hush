@@ -20,7 +20,7 @@ print('target words', len(target), 'distractors', len(distract), 'e.g.', target[
 if a.ensemble:
     from hush.ensemble import SECOND_MODEL
     c = torch.load('/home/user/data/enc2_cache_300_200.pt'); encs = list(zip(c['e1'], c['e2']))
-    rec = Recognizer(beam=20, second_model=SECOND_MODEL)
+    rec = Recognizer(beam=20, second_model=SECOND_MODEL, quantize=True)
 else:
     encs = torch.load('/home/user/data/enc_cache_300_200.pt')['plain']
     rec = Recognizer(beam=20)
@@ -32,15 +32,25 @@ def recall(hyps):
         for w in r.split():
             if w in tset: tot += 1; hit += w in hw
     return hit / max(tot, 1)
+def n_listed(texts, words):
+    from hush.adapt import normalize_text
+    ws = [normalize_text(w) for w in words]
+    return sum(len(re.findall(r'\b' + re.escape(w) + r'\b', t)) for t in texts for w in ws if w)
+
+
 for name in a.configs.split(','):
     words, wt = [], 0
     if name != 'none':
         kind, wt = name.split('_'); wt = float(wt)
-        words = target + distract if kind == 'both' else distract
+        if kind == 'dev':  # the built-in software pack: almost none of these words are said in these sentences
+            from hush.bias import pack_words
+            words = pack_words('dev')
+        else:
+            words = target + distract if kind == 'both' else distract
     rec.set_vocabulary(words, wt); t0 = time.time()
     with torch.no_grad():
         hyps = [(rec.decode(e, 1) or [{'text': ''}])[0]['text'] for e in encs]
     out = dict(tag=f'vocab_{name}' + ('_ens' if a.ensemble else ''), n=len(encs), n_words=len(words), wer=round(jiwer.wer(refs_B, [h or '<e>' for h in hyps]), 4),
-               rare_word_recall=round(recall(hyps), 3), sec_per_clip=round((time.time() - t0) / len(encs), 2))
+               rare_word_recall=round(recall(hyps), 3), listed_said=n_listed(refs_B, words), listed_typed=n_listed(hyps, words), sec_per_clip=round((time.time() - t0) / len(encs), 2))
     print(json.dumps(out), flush=True)
     with open('eval/results.jsonl', 'a') as f: f.write(json.dumps(out) + '\n')

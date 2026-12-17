@@ -13,7 +13,7 @@ class Recognizer:
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
                  beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
-                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5):
+                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         units = os.path.join(ROOT, 'pipelines', 'tokens', 'unigram5000_units.txt')
@@ -45,6 +45,14 @@ class Recognizer:
             if device == 'mps':
                 m.encoder.to('mps')
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
+        self.quantize = quantize and self.device == 'cpu'
+        if fast:  # same results, ~2x faster decoding (hush/fast.py)
+            from hush.fast import speed_up
+            for m in self.models():
+                speed_up(m)
+        if self.quantize:
+            for m in self.models():
+                _quantize(m.decoder)
         self.lm_files = (lm_path, lm_conf)
         self.set_vocabulary(vocabulary or [], vocab_weight)
 
@@ -61,6 +69,7 @@ class Recognizer:
                 if len(self.vocab): extra['vocab'] = (self.vocab, 1.0)
             self.beam_search, self._set_second = build_beam_search(self, self.model2, self.second_weight, extra)
             self.beam_search.to(self.device).eval()
+            self._quantize_lm()
             return
         bs = get_beam_search_decoder(self.model, self.token_list, *self.lm_files, c['penalty'], c['ctc_weight'], c['lm_weight'], c['beam'])
         self.vocab = None
@@ -74,6 +83,11 @@ class Recognizer:
                                      token_list=bs.token_list, pre_beam_score_key='decoder')
         self.beam_search = bs
         self.beam_search.to(self.device).eval()
+        self._quantize_lm()
+
+    def _quantize_lm(self):
+        if self.quantize and 'lm' in self.beam_search.scorers:
+            _quantize(self.beam_search.scorers['lm'])
 
     def models(self):
         return [self.model] + ([self.model2] if self.model2 is not None else [])
@@ -193,3 +207,35 @@ def _swap_in(model, sd, orig):
         if k not in orig:
             orig[k] = own[k].detach().clone()
         own[k].copy_(v.to(own[k].device))
+
+
+_Q8_OK = None
+
+
+def _q8_works():
+    """Try 8-bit linear layers on a tiny layer first, so a PyTorch build without them never half-converts a model."""
+    global _Q8_OK
+    if _Q8_OK is None:
+        try:
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                if torch.backends.quantized.engine == 'none' and 'qnnpack' in torch.backends.quantized.supported_engines:
+                    torch.backends.quantized.engine = 'qnnpack'  # Apple Silicon / ARM
+                m = torch.ao.quantization.quantize_dynamic(torch.nn.Sequential(torch.nn.Linear(8, 8)), {torch.nn.Linear}, dtype=torch.qint8)
+                with torch.no_grad():
+                    _Q8_OK = bool(torch.isfinite(m(torch.randn(2, 8))).all())
+        except Exception as e:
+            print('8-bit mode unavailable here, using full precision:', e)
+            _Q8_OK = False
+    return _Q8_OK
+
+
+def _quantize(module):
+    """8-bit weights for the linear layers of a module (CPU). Measured on 200 hard sentences with two models:
+    0.94 s instead of 1.6 s per sentence, 22.1% vs 22.3% of words wrong (eval/speed_eval.py)."""
+    if _q8_works():
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            torch.ao.quantization.quantize_dynamic(module, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)

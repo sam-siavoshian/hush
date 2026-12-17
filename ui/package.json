@@ -1,0 +1,27 @@
+{
+  "name": "hush-ui",
+  "private": true,
+  "type": "module",
+  "description": "Hush's window and its floating bar, built with @sam/design-system. The build lands in ../hush/ui/static, which is committed, so running Hush never needs Node.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "check": "sam-design-check src"
+  },
+  "dependencies": {
+    "@sam/design-system": "file:../../sam-designsystem/packages/design",
+    "lucide-react": "1.66.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "24.12.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  }
+}
