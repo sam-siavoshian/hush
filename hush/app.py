@@ -71,6 +71,9 @@ def prepare_keyboard():
             yield ctx
         util.keycode_context = cached
         kb.keycode_context = cached
+        # Each Listener checks this when it starts. PyObjC looks such names up lazily, and two listeners
+        # starting at once can race on that lookup (KeyError: 'AXIsProcessTrusted'). Look it up now, once.
+        util.HIServices.AXIsProcessTrusted
     except Exception as e:  # pynput missing or changed: typing falls back to the clipboard as before
         print('Keyboard setup skipped:', e)
 

@@ -12,7 +12,13 @@ def test_layout_read_once_on_main_thread_then_cached(monkeypatch):
         calls.append(threading.current_thread() is threading.main_thread())
         yield (40, b'layout')
 
+    looked_up = []
+    class LazyHIServices:  # stands in for PyObjC's lazy module
+        def __getattr__(self, name):
+            looked_up.append((name, threading.current_thread() is threading.main_thread()))
+            return lambda: True
     util = types.ModuleType('pynput._util.darwin'); util.keycode_context = real_context
+    util.HIServices = LazyHIServices()
     kb = types.ModuleType('pynput.keyboard._darwin'); kb.keycode_context = real_context
     pkg_util = types.ModuleType('pynput._util'); pkg_util.darwin = util
     pkg_kb = types.ModuleType('pynput.keyboard'); pkg_kb._darwin = kb
@@ -24,6 +30,7 @@ def test_layout_read_once_on_main_thread_then_cached(monkeypatch):
 
     app.prepare_keyboard()
     assert calls == [True]
+    assert looked_up == [('AXIsProcessTrusted', True)]
 
     seen = []
     def from_loader_thread():  # what Controller() and Listener._run do on the loader / listener threads
