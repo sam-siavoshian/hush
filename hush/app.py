@@ -111,6 +111,10 @@ class Hush:
         self.a = a
         os.makedirs(HOME, exist_ok=True)
         dev = a.device or best_device()
+        if dev == 'mps' and not a.device:
+            # One short sentence at a time is faster and steadier on the CPU: the Mac GPU rebuilds its kernels for
+            # each new clip length, and every sentence has a new length. Training still uses the GPU.
+            dev = 'cpu'
         adapter = a.adapter or os.path.join(HOME, 'adapter.pt')
         print(f'Loading lip-reading model on {dev} ...')
         from hush.bias import load_words, VOCAB_FILE
@@ -130,6 +134,7 @@ class Hush:
             print(f'Using your personal adapter {adapter}')
         if self.rec.vocab is not None:
             print(f'Favoring {len(self.rec.vocab)} words from {a.vocab or VOCAB_FILE}')
+        self.rec(np.zeros((40, 96, 96), np.uint8), nbest=1)  # warm up now, not on your first sentence
         self.rescorer = self.ollama = None
         if a.rescorer != 'none':
             try:
@@ -275,6 +280,7 @@ class Hush:
         alts = [x for x in dict.fromkeys(alts) if x != text]
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
         took = time.time() - t0
+        result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
             with self.lock:
                 self.pending = result
@@ -301,7 +307,7 @@ class Hush:
             self.typist.type(result['text'] + ' ')
             self.context = (self.context + ' ' + result['text'])[-600:]
             self.last = result; self.pending = None
-        print(f'> {result["text"]}    [alts: ' + ' | '.join(result['alts'][:3]) + ']', flush=True)
+        print(f'> {result["text"]}    [{result.get("timing", "")}]  alts: ' + ' | '.join(result['alts'][:3]), flush=True)
         self._log(result)
 
     def choose_alternative(self, i):

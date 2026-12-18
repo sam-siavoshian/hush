@@ -316,6 +316,11 @@ runs with one model. Like the main model, it comes from the Auto-AVSR project an
 
 ## Speed
 
+Every result line says how long it took (`[2.4s of video, read in 1.3s]`). If that is more than a few seconds,
+run `python -m hush.speed`: it times your own recorded clips with the app's setup and a few others, and shows
+whether seeing (the video encoders) or reading (the beam search) is slow. On a Mac the app reads on the CPU:
+one sentence at a time, the GPU rebuilds its kernels for each new clip length. Training still uses the GPU.
+
 Where the time went (12 hard sentences, two models, profiled): 75% in the decoders, mostly recomputing the
 attention keys and values of every video frame for every hypothesis at every step, although the video does not
 change during a sentence. `hush/fast.py` computes them once per sentence; the n-best lists come out identical.

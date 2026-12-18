@@ -1,0 +1,69 @@
+"""How long does one sentence take on this computer? Times the recognizer the way the app builds it, and a
+few other ways, on your own recorded clips (~/.hush/calib), and says which part is slow.
+
+    python -m hush.speed
+"""
+import glob, os, platform, sys, time
+
+import numpy as np
+import torch
+
+from hush.app import CALIB_DIR, HOME
+from hush.bias import VOCAB_FILE, load_words
+from hush.ensemble import SECOND_MODEL
+from hush.recognizer import Recognizer
+
+
+def clips(n=4):
+    found = []
+    for f in sorted(glob.glob(os.path.join(CALIB_DIR, '*.npy')), key=os.path.getmtime, reverse=True):
+        try:
+            c = np.load(f)
+        except Exception:
+            continue
+        if c.ndim == 3 and c.dtype == np.uint8 and len(c) >= 10:
+            found.append(c)
+        if len(found) == n:
+            break
+    if found:
+        return found, f'your last {len(found)} recorded clips'
+    rng = np.random.default_rng(0)
+    return [rng.integers(0, 255, (60, 96, 96), dtype=np.uint8) for _ in range(n)], 'made-up clips (none recorded yet)'
+
+
+def run(name, data, **kw):
+    t = time.time()
+    try:
+        rec = Recognizer(**kw)
+    except Exception as e:
+        print(f'  {name:<34} skipped: {e}'); return
+    load = time.time() - t
+    rec(data[0], nbest=1)  # warm-up, as the app does at start
+    enc = dec = 0.0
+    for c in data:
+        t = time.time(); e = rec.encode(c); enc += time.time() - t
+        t = time.time(); rec.decode(e); dec += time.time() - t
+    n = len(data)
+    print(f'  {name:<34} {(enc + dec) / n:5.2f}s per sentence  (seeing {enc / n:.2f}s, reading {dec / n:.2f}s)'
+          f'   [loaded in {load:.0f}s]', flush=True)
+
+
+def main():
+    data, what = clips()
+    print(f'{platform.platform()}, Python {sys.version.split()[0]}, torch {torch.__version__}, '
+          f'{torch.get_num_threads()} threads, 8-bit engine {torch.backends.quantized.engine}')
+    print(f'Timing on {what}, {np.mean([len(c) for c in data]) / 25:.1f}s of video each:', flush=True)
+    adapter = os.path.join(HOME, 'adapter.pt')
+    base = dict(beam=20, adapter_path=adapter if os.path.exists(adapter) else None, vocabulary=load_words(VOCAB_FILE))
+    two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
+    run('the app (CPU, both models, 8-bit)', data, device='cpu', second_model=two, quantize=True, **base)
+    if torch.backends.mps.is_available():
+        run('seeing on the Mac GPU (old way)', data, device='mps', second_model=two, quantize=True, **base)
+    run('without 8-bit', data, device='cpu', second_model=two, quantize=False, **base)
+    if two:
+        run('one model (--single-model)', data, device='cpu', second_model=None, quantize=True, **base)
+    print('Paste these lines into the chat if a sentence still takes more than a few seconds in the app.')
+
+
+if __name__ == '__main__':
+    main()
