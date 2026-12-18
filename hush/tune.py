@@ -55,19 +55,34 @@ def choose(verbose=True):
     threads = min(times, key=times.get)
     torch.set_num_threads(threads); THREADS = threads
     fp32 = times[threads]
-    q8 = None
+    # 8-bit speed depends on the engine: on a Mac with PyTorch 2.16, 'onednn' was 40x slower than full
+    # precision (116 ms vs 2.9 ms a step), so try each engine this build has and keep the fastest.
+    q8, engine = None, None
     from hush.recognizer import _q8_works
     if _q8_works():
         import copy, warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore')
-            mq = torch.ao.quantization.quantize_dynamic(copy.deepcopy(m), {torch.nn.Linear}, dtype=torch.qint8)
-        q8 = _time(mq, x)
+        first = torch.backends.quantized.engine
+        for e in [first] + [e for e in ('qnnpack', 'x86', 'fbgemm', 'onednn')
+                            if e != first and e in torch.backends.quantized.supported_engines]:
+            try:
+                torch.backends.quantized.engine = e
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore')
+                    mq = torch.ao.quantization.quantize_dynamic(copy.deepcopy(m), {torch.nn.Linear}, dtype=torch.qint8)
+                    with torch.no_grad():
+                        if not torch.allclose(mq(x), m(x), atol=0.05, rtol=0.05):
+                            continue
+                    t = _time(mq, x)
+            except Exception:
+                continue
+            if q8 is None or t < q8:
+                q8, engine = t, e
+        torch.backends.quantized.engine = engine or first
     use_q8 = q8 is not None and q8 < fp32 * 0.9
     if verbose:
         print(f'Speed check: {threads} threads, 8-bit {"on" if use_q8 else "off"} '
-              f'(one step: {fp32 * 1000:.1f} ms full precision' + (f', {q8 * 1000:.1f} ms 8-bit)' if q8 else ')'),
-              flush=True)
+              f'(one step: {fp32 * 1000:.1f} ms full precision'
+              + (f', {q8 * 1000:.1f} ms 8-bit with {engine})' if q8 else ')'), flush=True)
     _CHOICE = use_q8
     return use_q8
 
