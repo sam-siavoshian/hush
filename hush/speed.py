@@ -14,7 +14,7 @@ from hush.ensemble import SECOND_MODEL
 from hush.recognizer import Recognizer
 
 
-def clips(n=4):
+def clips(n=2):
     found = []
     for f in sorted(glob.glob(os.path.join(CALIB_DIR, '*.npy')), key=os.path.getmtime, reverse=True):
         try:
@@ -52,16 +52,19 @@ def main():
     data, what = clips()
     print(f'{platform.platform()}, Python {sys.version.split()[0]}, torch {torch.__version__}, '
           f'{torch.get_num_threads()} threads, 8-bit engine {torch.backends.quantized.engine}')
+    from hush.tune import choose
+    q8 = choose()
     print(f'Timing on {what}, {np.mean([len(c) for c in data]) / 25:.1f}s of video each:', flush=True)
     adapter = os.path.join(HOME, 'adapter.pt')
     base = dict(beam=20, adapter_path=adapter if os.path.exists(adapter) else None, vocabulary=load_words(VOCAB_FILE))
     two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
-    run('the app (CPU, both models, 8-bit)', data, device='cpu', second_model=two, quantize=True, **base)
+    run(f'the app (CPU, both models, 8-bit {"on" if q8 else "off"})', data, device='cpu', second_model=two,
+        quantize=q8, **base)
     if torch.backends.mps.is_available():
         run('seeing on the Mac GPU (old way)', data, device='mps', second_model=two, quantize=True, **base)
-    run('without 8-bit', data, device='cpu', second_model=two, quantize=False, **base)
+    run(f'8-bit {"off" if q8 else "on"}', data, device='cpu', second_model=two, quantize=not q8, **base)
     if two:
-        run('one model (--single-model)', data, device='cpu', second_model=None, quantize=True, **base)
+        run('one model (--single-model)', data, device='cpu', second_model=None, quantize=q8, **base)
     print('Paste these lines into the chat if a sentence still takes more than a few seconds in the app.')
 
 

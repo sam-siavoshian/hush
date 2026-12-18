@@ -127,14 +127,13 @@ class Hush:
         if a.ensemble and not os.path.exists(SECOND_MODEL):
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
         self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
-                              second_model=second, quantize=True)
+                              second_model=second, quantize=self._fast_settings(dev))
         if self.rec.voting:
             print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
             print(f'Using your personal adapter {adapter}')
         if self.rec.vocab is not None:
             print(f'Favoring {len(self.rec.vocab)} words from {a.vocab or VOCAB_FILE}')
-        self.rec(np.zeros((40, 96, 96), np.uint8), nbest=1)  # warm up now, not on your first sentence
         self.rescorer = self.ollama = None
         if a.rescorer != 'none':
             try:
@@ -210,7 +209,25 @@ class Hush:
         self.jobs.put(frames); self.status = 'reading lips...'
 
     # ---------- recognition ----------
+    @staticmethod
+    def _fast_settings(dev):
+        if dev != 'cpu':
+            return True
+        try:
+            from hush import tune
+            return tune.choose()
+        except Exception as e:
+            print('Speed check skipped:', e); return True
+
     def _worker(self):
+        try:
+            from hush import tune; tune.apply_threads()
+        except Exception:
+            pass
+        try:  # pay the one-time costs now, not on your first sentence (the camera is already running)
+            self.rec(np.zeros((40, 96, 96), np.uint8), nbest=1)
+        except Exception as e:
+            print('Warm-up failed:', e)
         while True:
             frames = self.jobs.get()
             try:
