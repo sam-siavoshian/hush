@@ -79,8 +79,11 @@ Same model, same weights. The bugs that were fixed:
   TED, and your silent mouthing, lips and accent look different. Training mode shows a sentence, you mouth
   it, and it moves on by itself. Press `t` and Hush trains in the background, checks the result, and switches
   to it. This is the biggest lever for real silent use. See "Training on your lips" below.
-- **Optional language-model help** (`--rescorer`, `--ollama`). Off by default, because in our tests
-  it did not reduce errors on independent sentences (see Evaluation).
+- **Context from what you just wrote** (`--context`, optional). A small language model (Qwen2.5-0.5B,
+  ~1 GB, downloaded once) uses your last ~100 words to pick between the lip-reader's top 10 guesses.
+  On TED talks with the true preceding text it cut word errors from 20.8% to 18.9%. It does nothing on
+  your first sentence, and the gain mostly goes away if earlier mistakes stay uncorrected, so fix them
+  (keys 1-3). See "Does an LLM fix-up step help?" below.
 
 ### Personalization works
 
@@ -217,6 +220,7 @@ Hush.
 python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, release
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
+python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
 python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
@@ -265,9 +269,30 @@ Not measurably, on hard, independent sentences (LRS3, TED talks):
 | Best possible pick from top 10 (oracle) | 18-19% |
 
 The right answer is often in the list (see the oracle row), but a general-purpose LLM can't tell which
-one it is without knowing what you're talking about. That's why Hush shows the alternatives (keys 1-3)
-and keeps LLM help optional. It may help more with `--ollama` when your previous sentences give it
-context. Also note: Chaplin's correction call with the current `qwen3:4b` (a reasoning model) spent
+one it is without knowing what you're talking about.
+
+**With context it does help.** We recovered the real text spoken just before each LRS3 test clip (624 of
+661 clips, from public TED transcripts) and re-ranked the production setup's top 10 (two models, beam 20)
+with Qwen2.5-0.5B, scoring `hush score + 0.7 * logP(guess | last 100 words) - 0.5 * logP(guess)`.
+The second term rewards what the context adds rather than plain fluency. Weights were tuned on one half of
+the talks and tested on the other, both ways (`eval/context_rescore.py`, full tables in
+`eval/context_rescore.log`):
+
+| Re-ranking the top 10 (387 sentences, 113 talks) | Word error rate |
+|---|---|
+| Top guess, no re-ranking | 20.8% |
+| LLM, no context | 21.6% (worse) |
+| LLM, last 100 words, plain score | 19.5% |
+| LLM, last 100 words, two weights (`--context`) | **18.9%** (95% CI of the change: -3.0 to -0.9 points; 70 sentences better, 33 worse) |
+| Same, with 25% of the context words wrong | between +0.1 and -1.2 points: not a reliable gain |
+| Best possible pick from top 10 (oracle) | 13.4% |
+
+So `--context` only re-ranks when there is context, and it uses the text as you accepted or corrected
+it. Caveats: TED talks stay on one topic more than chat or email do, and the LLM may have seen these
+public transcripts in training, so real dictation may gain less. A bigger LLM (1.5B) or the top 50
+guesses each gave about 0.5-1 point more, at 3-5x the cost. Swapping in look-alike words (p/b/m and so
+on) did not help: 98% of the errors are whole-phrase rewrites, not single look-alike words.
+`--ollama` is still available for a local chat model. Also note: Chaplin's correction call with the current `qwen3:4b` (a reasoning model) spent
 600+ hidden reasoning tokens per sentence in our test, about 65 s on a 4-core CPU, before typing anything.
 
 ## Decoder settings

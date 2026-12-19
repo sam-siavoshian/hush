@@ -135,12 +135,14 @@ class Hush:
         if self.rec.vocab is not None:
             print(f'Favoring {len(self.rec.vocab)} words from {a.vocab or VOCAB_FILE}')
         self.rescorer = self.ollama = None
-        if a.rescorer != 'none':
+        lm_name = a.rescorer if a.rescorer != 'none' else ('Qwen/Qwen2.5-0.5B' if a.context else None)
+        if lm_name:
             try:
                 from hush.llm import NBestRescorer
-                self.rescorer = NBestRescorer(a.rescorer, alpha=a.alpha); print('LM re-ranking with', a.rescorer)
+                self.rescorer = NBestRescorer(lm_name)
+                print(f'Using what you wrote before to pick between guesses ({lm_name})')
             except Exception as e:
-                print('LM re-ranking disabled:', e)
+                print('Context re-ranking off:', e, '(it needs: pip install transformers)')
         if a.ollama:
             from hush.llm import OllamaCorrector
             o = OllamaCorrector(a.ollama); self.ollama = o if o.available() else None
@@ -149,7 +151,8 @@ class Hush:
         self.lm = FaceLandmarks68(video_mode=True)
         self.typist = Typist(copy_only=a.copy)
         self.recording = False; self.key_down = False
-        self.buf = []; self.jobs = queue.Queue(); self.context = ''
+        self.buf = []; self.jobs = queue.Queue()
+        self.history = []  # sentences typed this session, as finally accepted or corrected: the context
         self.last = None      # last typed result: text, alts, crops
         self.pending = None   # low-confidence result waiting for Enter / 1-3 / Esc
         self.status = 'ready'; self.warn = ''; self.warn_until = 0
@@ -312,6 +315,8 @@ class Hush:
             from hush import autolearn
             result['auto'] = autolearn.save(crops, text)
         self._type_result(result)
+        if self.rescorer:  # read the new context now, while the next sentence is being mouthed
+            self.rescorer.prime(self.context)
         self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
 
     def format(self, raw):
@@ -326,7 +331,7 @@ class Hush:
             time.sleep(0.05)
         with self.lock:
             self.typist.type(result['text'] + ' ')
-            self.context = (self.context + ' ' + result['text'])[-600:]
+            self.history = (self.history + [result['text']])[-50:]
             self.last = result; self.pending = None
         print(f'> {result["text"]}    [{result.get("timing", "")}]  alts: ' + ' | '.join(result['alts'][:3]), flush=True)
         self._log(result)
@@ -343,11 +348,21 @@ class Hush:
             with self.lock:
                 self.typist.replace_last(alt + ' ')
                 target['alts'] = [target['text']] + [x for x in target['alts'] if x != alt]; target['text'] = alt
+                self._fix_history(alt)
         if self.a.learn:
             self._forget_auto(target)
             save_training_pair(target['crops'], alt, 'fix')
             self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
             self._learn_words(alt)
+
+    @property
+    def context(self):
+        return ' '.join(self.history)
+
+    def _fix_history(self, text):
+        """A correction of the last sentence: the context must hold what was meant, not what was misread."""
+        if self.history:
+            self.history[-1] = text
 
     @staticmethod
     def _forget_auto(result):
@@ -382,6 +397,7 @@ class Hush:
             with self.lock:
                 self.typist.replace_last(fixed + ' ')
                 target['text'] = fixed
+                self._fix_history(fixed)
             if self.a.learn:
                 self._forget_auto(target)
                 save_training_pair(target['crops'], fixed, 'fix'); self.say('Thanks - saved for training (run hush.adapt)', 3)
@@ -492,8 +508,9 @@ def parse_args(argv=None):
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
     ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not keep clips of your sentences or corrections as training data')
-    ap.add_argument('--rescorer', default='none', help="HF model for n-best re-ranking, e.g. Qwen/Qwen2.5-1.5B, or 'none'")
-    ap.add_argument('--alpha', type=float, default=0.5)
+    ap.add_argument('--context', action='store_true',
+                    help='use what you wrote before to pick between look-alike guesses (needs transformers; ~1 GB download once)')
+    ap.add_argument('--rescorer', default='none', help=argparse.SUPPRESS)  # a different HF model for --context, e.g. Qwen/Qwen2.5-1.5B
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
     ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')
     ap.add_argument('--vocab-weight', type=float, default=1.0, help='how strongly to favor your words (max 1.5; higher made errors worse)')

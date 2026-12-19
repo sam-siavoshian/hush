@@ -1,0 +1,489 @@
+=== Context-aware re-ranking of Hush's guesses on LRS3 (TED talks). 2026-12-19 ===
+Steps: eval/context_build.py (talk ids + true preceding text) -> eval/context_nbest_enc.py (beam-50 lists) -> eval/context_score.py (LLM scores) -> this.
+Context kinds: none | title (talk title) | s1 s2 s3 (true previous 1-3 sentences of the talk) | w100 w300 (true previous 100/300 words)
+  | s2n25 s2n50 w100n25 (same, 25/50% of the words replaced/dropped at random) | w100b25 (same error rate, in bursts: 55% of sentences perfect)
+  | snipT (true text of up to 3 earlier LRS3 test clips of the talk, not adjacent) | snipS (Hush's own top guess for those clips)
+
+################ 1. Main model alone (cached lists: eval/nbest_lrs3.jsonl beam 40, nbest2/base_300_200.jsonl beam 20), Qwen2.5-0.5B ################
+setup=single lm=Qwen2.5-0.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
+top-1 baseline      half0 24.90  half1 23.99  all 24.52
+oracle top-10       half0 17.39  half1 15.37  all 16.55
+
+-- hush_score + w * logP(hyp | context) + b * words   (tuned on the other half) --
+none [400 with ctx]        test half1 23.91 (-0.08)  test half0 25.12 (+0.22)  both 24.62 (+0.10)  CI95 [-0.63,+0.87]  better/worse 22/22 sign p=1.000  w=[(0.2, 0.5, 0), (0.15, 0.5, 0)]
+title [382 with ctx]       test half1 24.07 (+0.08)  test half0 24.41 (-0.50)  both 24.27 (-0.26)  CI95 [-1.07,+0.63]  better/worse 28/21 sign p=0.392  w=[(0.2, 0, 0), (0.2, 0.5, 0)]
+s1 [381 with ctx]          test half1 23.21 (-0.78)  test half0 25.23 (+0.33)  both 24.39 (-0.13)  CI95 [-1.38,+1.29]  better/worse 47/39 sign p=0.451  w=[(0.3, 0.5, 0), (0.2, 1.5, 0)]
+s2 [381 with ctx]          test half1 22.98 (-1.01)  test half0 24.63 (-0.28)  both 23.94 (-0.58)  CI95 [-1.84,+0.86]  better/worse 50/37 sign p=0.198  w=[(0.3, 0.5, 0), (0.3, 1.5, 0)]
+s3 [381 with ctx]          test half1 23.06 (-0.93)  test half0 24.24 (-0.66)  both 23.75 (-0.77)  CI95 [-1.98,+0.54]  better/worse 54/38 sign p=0.117  w=[(0.3, 0.5, 0), (0.4, 1.5, 0)]
+w100 [381 with ctx]        test half1 22.83 (-1.16)  test half0 23.69 (-1.21)  both 23.33 (-1.19)  CI95 [-2.18,-0.20]  better/worse 52/28 sign p=0.010  w=[(0.3, 0.5, 0), (0.3, 1, 0)]
+w300 [381 with ctx]        test half1 22.36 (-1.63)  test half0 24.02 (-0.88)  both 23.33 (-1.19)  CI95 [-2.12,-0.18]  better/worse 49/21 sign p=0.001  w=[(0.2, 0.5, 0), (0.2, 1, 0)]
+s2n25 [381 with ctx]       test half1 24.38 (+0.39)  test half0 24.52 (-0.39)  both 24.46 (-0.06)  CI95 [-1.34,+1.22]  better/worse 38/35 sign p=0.815  w=[(0.2, 0, 0), (0.4, 1.5, 0)]
+s2n50 [381 with ctx]       test half1 24.22 (+0.23)  test half0 24.85 (-0.06)  both 24.59 (+0.06)  CI95 [-0.89,+1.11]  better/worse 31/28 sign p=0.795  w=[(0.2, 0, 0), (0.3, 1, 0)]
+w100n25 [381 with ctx]     test half1 24.38 (+0.39)  test half0 24.79 (-0.11)  both 24.62 (+0.10)  CI95 [-1.04,+1.31]  better/worse 32/29 sign p=0.798  w=[(0.3, 0, 0), (0.2, 1, 0)]
+w100b25 [381 with ctx]     test half1 23.37 (-0.62)  test half0 24.52 (-0.39)  both 24.04 (-0.48)  CI95 [-1.59,+0.69]  better/worse 35/22 sign p=0.111  w=[(0.3, 0.5, 0), (0.2, 1, 0)]
+snipT [284 with ctx]       test half1 25.00 (+1.01)  test half0 24.74 (-0.17)  both 24.85 (+0.32)  CI95 [-0.41,+1.11]  better/worse 14/20 sign p=0.392  w=[(0.1, 0, 0), (0.15, 0.5, 0)]
+snipS [284 with ctx]       test half1 25.78 (+1.79)  test half0 24.79 (-0.11)  both 25.20 (+0.68)  CI95 [-0.20,+1.62]  better/worse 20/30 sign p=0.203  w=[(0.3, 0, 0), (0.15, 0.5, 0)]
+
+-- length-normalised: hush_score + w * logP / n_tokens --
+none /len                  test half1 23.99 (+0.00)  test half0 26.28 (+1.38)  both 25.33 (+0.81)  CI95 [-0.07,+1.93]  better/worse 10/25 sign p=0.017  w=[(0, 0, 0), (1, 0.5, 0)]
+title /len                 test half1 23.37 (-0.62)  test half0 25.95 (+1.05)  both 24.88 (+0.35)  CI95 [-0.62,+1.48]  better/worse 27/28 sign p=1.000  w=[(1, 0, 0), (1, 0.5, 0)]
+s1 /len                    test half1 23.14 (-0.85)  test half0 24.63 (-0.28)  both 24.01 (-0.52)  CI95 [-1.66,+0.72]  better/worse 41/28 sign p=0.148  w=[(2, 0, 0), (2, 0.5, 0)]
+s2 /len                    test half1 22.52 (-1.48)  test half0 25.07 (+0.17)  both 24.01 (-0.52)  CI95 [-1.88,+1.08]  better/worse 47/35 sign p=0.224  w=[(2, 0, 0), (3, 0.5, 0)]
+s3 /len                    test half1 22.98 (-1.01)  test half0 24.13 (-0.77)  both 23.65 (-0.87)  CI95 [-1.86,+0.15]  better/worse 37/18 sign p=0.014  w=[(1, 0, 0), (2, 0, 0)]
+w100 /len                  test half1 22.44 (-1.55)  test half0 24.74 (-0.17)  both 23.78 (-0.74)  CI95 [-2.08,+0.82]  better/worse 51/32 sign p=0.048  w=[(2, 0, 0), (3, 0.5, 0)]
+w300 /len                  test half1 22.13 (-1.86)  test half0 25.29 (+0.39)  both 23.98 (-0.55)  CI95 [-1.82,+0.97]  better/worse 53/38 sign p=0.142  w=[(2, 0, 0), (3, 0.5, 0)]
+s2n25 /len                 test half1 23.45 (-0.54)  test half0 25.68 (+0.77)  both 24.75 (+0.23)  CI95 [-0.70,+1.24]  better/worse 28/25 sign p=0.784  w=[(1, 0, 0), (1, 0.5, 0)]
+s2n50 /len                 test half1 23.99 (+0.00)  test half0 26.50 (+1.60)  both 25.46 (+0.94)  CI95 [-0.06,+2.24]  better/worse 13/25 sign p=0.073  w=[(0, 0, 0), (1, 0.5, 0)]
+w100n25 /len               test half1 23.21 (-0.78)  test half0 25.29 (+0.39)  both 24.43 (-0.10)  CI95 [-1.23,+1.18]  better/worse 34/28 sign p=0.526  w=[(1, 0, 0), (2, 0.5, 0)]
+w100b25 /len               test half1 22.75 (-1.24)  test half0 24.85 (-0.06)  both 23.98 (-0.55)  CI95 [-1.76,+0.77]  better/worse 45/31 sign p=0.135  w=[(3, 0, 0), (2, 0.5, 0)]
+snipT /len                 test half1 23.99 (+0.00)  test half0 26.17 (+1.27)  both 25.27 (+0.74)  CI95 [-0.07,+1.69]  better/worse 9/23 sign p=0.020  w=[(0, 0, 0), (1, 0.5, 0)]
+snipS /len                 test half1 23.99 (+0.00)  test half0 26.28 (+1.38)  both 25.33 (+0.81)  CI95 [-0.03,+1.82]  better/worse 9/24 sign p=0.014  w=[(0, 0, 0), (1, 0.5, 0)]
+
+-- two features: w1 * logP(hyp | context) + w2 * logP(hyp) (w2 < 0 = reward what the context adds) --
+title + none               test half1 24.07 (+0.08)  test half0 25.29 (+0.39)  both 24.78 (+0.26)  CI95 [-0.72,+1.32]  better/worse 31/34 sign p=0.804  w=[(0.2, 0, 0, 0), (0.15, 0.15, 1, 0)]
+s1 + none                  test half1 24.22 (+0.23)  test half0 24.52 (-0.39)  both 24.39 (-0.13)  CI95 [-1.34,+1.15]  better/worse 50/44 sign p=0.606  w=[(0.5, -0.15, 0, 0), (0.5, -0.3, 1, 0)]
+s2 + none                  test half1 23.52 (-0.47)  test half0 23.96 (-0.94)  both 23.78 (-0.74)  CI95 [-1.93,+0.47]  better/worse 55/35 sign p=0.045  w=[(0.4, -0.15, 0, 0), (0.5, -0.3, 1, 0)]
+s3 + none                  test half1 22.28 (-1.71)  test half0 23.58 (-1.33)  both 23.04 (-1.48)  CI95 [-2.54,-0.37]  better/worse 60/29 sign p=0.001  w=[(0.5, -0.3, 0, 0), (0.5, -0.3, 1, 0)]
+w100 + none                test half1 22.59 (-1.40)  test half0 23.25 (-1.66)  both 22.98 (-1.55)  CI95 [-2.48,-0.60]  better/worse 60/31 sign p=0.003  w=[(1.0, -0.5, 1, 0), (0.4, -0.3, 0, 0)]
+w300 + none                test half1 22.75 (-1.24)  test half0 24.13 (-0.77)  both 23.56 (-0.97)  CI95 [-1.93,+0.03]  better/worse 61/37 sign p=0.020  w=[(1.0, -0.7, 0, 0), (0.3, -0.15, 1, 0)]
+s2n25 + none               test half1 23.21 (-0.78)  test half0 23.74 (-1.16)  both 23.52 (-1.00)  CI95 [-2.12,+0.11]  better/worse 39/20 sign p=0.018  w=[(0.3, -0.15, 0, 0), (0.3, 0, 1, 0)]
+s2n50 + none               test half1 24.22 (+0.23)  test half0 24.85 (-0.06)  both 24.59 (+0.06)  CI95 [-0.89,+1.11]  better/worse 31/28 sign p=0.795  w=[(0.2, 0, 0, 0), (0.3, 0, 1, 0)]
+w100n25 + none             test half1 22.75 (-1.24)  test half0 23.74 (-1.16)  both 23.33 (-1.19)  CI95 [-2.39,+0.00]  better/worse 60/32 sign p=0.005  w=[(1.0, -0.5, 1, 0), (0.4, -0.15, 1, 0)]
+w100b25 + none             test half1 23.60 (-0.39)  test half0 24.52 (-0.39)  both 24.14 (-0.39)  CI95 [-1.60,+0.90]  better/worse 42/27 sign p=0.091  w=[(0.7, -0.3, 1, 0), (0.2, 0, 1, 0)]
+snipT + none               test half1 25.39 (+1.40)  test half0 26.06 (+1.16)  both 25.78 (+1.26)  CI95 [+0.17,+2.53]  better/worse 22/39 sign p=0.040  w=[(0.1, 0.15, 0, 0), (0.03, 0.15, 1, 0)]
+snipS + none               test half1 25.31 (+1.32)  test half0 26.06 (+1.16)  both 25.75 (+1.23)  CI95 [+0.13,+2.50]  better/worse 22/38 sign p=0.052  w=[(0.1, 0.15, 0, 0), (0.03, 0.15, 1, 0)]
+
+-- context as a difference (PMI): hush_score + w * [logP(hyp | context) - logP(hyp)] + b * words --
+title PMI                  test half1 23.99 (+0.00)  test half0 25.01 (+0.11)  both 24.59 (+0.06)  CI95 [-0.44,+0.50]  better/worse 8/10 sign p=0.815  w=[(0, 0, 0), (0.15, 0, 0)]
+s1 PMI                     test half1 22.90 (-1.09)  test half0 24.24 (-0.66)  both 23.69 (-0.84)  CI95 [-1.93,+0.18]  better/worse 42/23 sign p=0.025  w=[(0.4, 0, 0), (0.5, 0, 0)]
+s2 PMI                     test half1 23.06 (-0.93)  test half0 24.19 (-0.72)  both 23.72 (-0.81)  CI95 [-2.03,+0.36]  better/worse 62/46 sign p=0.149  w=[(1.0, 0.5, 0), (0.5, 0, 0)]
+s3 PMI                     test half1 22.44 (-1.55)  test half0 24.02 (-0.88)  both 23.36 (-1.16)  CI95 [-2.39,+0.00]  better/worse 63/40 sign p=0.030  w=[(0.7, 1, 0), (0.4, 0.5, 0)]
+w100 PMI                   test half1 22.20 (-1.79)  test half0 23.69 (-1.21)  both 23.07 (-1.45)  CI95 [-2.40,-0.53]  better/worse 57/29 sign p=0.003  w=[(0.7, 0, 0), (0.4, 0, 0)]
+w300 PMI                   test half1 23.14 (-0.85)  test half0 23.25 (-1.66)  both 23.20 (-1.32)  CI95 [-2.26,-0.42]  better/worse 59/34 sign p=0.012  w=[(1.0, 0, 0), (0.3, 0, 0)]
+s2n25 PMI                  test half1 23.21 (-0.78)  test half0 25.51 (+0.61)  both 24.56 (+0.03)  CI95 [-0.84,+0.96]  better/worse 23/23 sign p=1.000  w=[(0.2, 0, 0), (0.1, 0.5, 0)]
+s2n50 PMI                  test half1 23.99 (+0.00)  test half0 25.12 (+0.22)  both 24.65 (+0.13)  CI95 [-0.14,+0.43]  better/worse 5/6 sign p=1.000  w=[(0, 0, 0), (0.1, 0, 0)]
+w100n25 PMI                test half1 23.84 (-0.16)  test half0 25.51 (+0.61)  both 24.81 (+0.29)  CI95 [-0.61,+1.38]  better/worse 20/22 sign p=0.878  w=[(0.03, 0, 0), (0.2, 0.5, 0)]
+w100b25 PMI                test half1 23.91 (-0.08)  test half0 24.57 (-0.33)  both 24.30 (-0.23)  CI95 [-1.22,+0.76]  better/worse 35/30 sign p=0.620  w=[(0.4, 0, 0), (0.15, 0, 0)]
+snipT PMI                  test half1 23.99 (+0.00)  test half0 24.96 (+0.06)  both 24.56 (+0.03)  CI95 [-0.17,+0.25]  better/worse 4/5 sign p=1.000  w=[(0, 0, 0), (0.1, 0, 0)]
+snipS PMI                  test half1 23.99 (+0.00)  test half0 25.95 (+1.05)  both 25.14 (+0.61)  CI95 [-0.18,+1.61]  better/worse 7/17 sign p=0.064  w=[(0, 0, 0), (0.1, 0.5, 0)]
+
+-- how well does the LM alone tell right from wrong? clips whose exact reference is in the list (and is not the only entry) --
+none     254 clips: reference ranked first by hush 70%, by LM without context 18%, by LM with this context 18%, by PMI 70%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 82%
+title    243 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 23%, by PMI 12%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 77%
+s1       242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 36%, by PMI 23%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 64%
+s2       242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 41%, by PMI 32%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 59%
+s3       242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 43%, by PMI 35%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 57%
+w100     242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 45%, by PMI 33%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 55%
+w300     242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 47%, by PMI 37%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 53%
+s2n25    242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 32%, by PMI 15%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 68%
+s2n50    242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 21%, by PMI 9%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 79%
+w100n25  242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 31%, by PMI 11%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 69%
+w100b25  242 clips: reference ranked first by hush 70%, by LM without context 16%, by LM with this context 35%, by PMI 20%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 65%
+snipT    187 clips: reference ranked first by hush 70%, by LM without context 19%, by LM with this context 25%, by PMI 8%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 75%
+snipS    187 clips: reference ranked first by hush 70%, by LM without context 19%, by LM with this context 23%, by PMI 6%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 77%
+
+-- direct comparison with context vs without (same clips, weights each tuned on the other half) --
+title    on its 382 clips with context: top-1 24.27  no-context rerank 24.43  with context 24.07  oracle 16.32  better/worse vs no-context 18/8 (sign p=0.076)
+s1       on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 24.17  oracle 16.37  better/worse vs no-context 37/27 (sign p=0.260)
+s2       on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 23.81  oracle 16.37  better/worse vs no-context 35/20 (sign p=0.058)
+s3       on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 23.61  oracle 16.37  better/worse vs no-context 41/22 (sign p=0.023)
+w100     on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 23.17  oracle 16.37  better/worse vs no-context 41/14 (sign p=0.000)
+w300     on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 23.17  oracle 16.37  better/worse vs no-context 42/13 (sign p=0.000)
+s2n25    on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 24.34  oracle 16.37  better/worse vs no-context 31/24 (sign p=0.419)
+s2n50    on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 24.47  oracle 16.37  better/worse vs no-context 22/15 (sign p=0.324)
+w100n25  on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 24.44  oracle 16.37  better/worse vs no-context 27/22 (sign p=0.568)
+w100b25  on its 381 clips with context: top-1 24.34  no-context rerank 24.51  with context 23.84  oracle 16.37  better/worse vs no-context 30/14 (sign p=0.023)
+snipT    on its 284 clips with context: top-1 22.07  no-context rerank 22.21  with context 22.52  oracle 14.09  better/worse vs no-context 11/11 (sign p=1.000)
+snipS    on its 284 clips with context: top-1 22.07  no-context rerank 22.21  with context 22.75  oracle 14.09  better/worse vs no-context 12/14 (sign p=0.845)
+
+-- weights tuned on ALL clips (optimistic, shows the ceiling of this score combination) --
+none     24.17 (-0.35)  w=(0.2, 0.5, 0)
+title    23.65 (-0.87)  w=(0.2, 0.5, 0)
+s1       23.27 (-1.26)  w=(0.3, 0.5, 0)
+s2       23.07 (-1.45)  w=(0.2, 0.5, 0)
+s3       23.01 (-1.52)  w=(0.2, 0.5, 0)
+w100     22.78 (-1.74)  w=(0.4, 0.5, 0)
+w300     22.78 (-1.74)  w=(0.2, 0.5, 0)
+s2n25    23.20 (-1.32)  w=(0.3, 1, 0)
+s2n50    24.01 (-0.52)  w=(0.3, 0.5, 0)
+w100n25  23.33 (-1.19)  w=(0.4, 1, 0)
+w100b25  23.30 (-1.23)  w=(0.3, 0.5, 0)
+snipT    24.10 (-0.42)  w=(0.15, 0.5, 0)
+snipS    24.17 (-0.35)  w=(0.15, 0.5, 0)
+
+-- examples, context w100: FIXED (fewer errors than top-1): 52 sentences --
+  [1] context: ...This simple and powerful question inspired by a book written long before the days of bitcoin, fintech and digital technology has changed my life for the better.
+       ref:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU
+       top-1: TRY IT LET ME KNOW HOW IT WORKS FOR YOU  (1 errors)
+       new:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU  (0 errors)
+  [2] context: ...ally changing as fast as we can think, or maybe even faster? I started looking for answers. I spoke to many people, I spoke to my friends, I spoke to my family.
+       ref:   I EVEN READ MANY SELF HELP BOOKS
+       top-1: I EVEN READ MY SELF HELP BOOKS  (1 errors)
+       new:   I EVEN READ MANY SELF HELP BOOKS  (0 errors)
+  [5] context: ...ur bridges, your pipelines, your ports — wiped out. And if you don't have a port, you don't have a way to get in enough relief supplies to support a population.
+       ref:   THAT WAS A HUGE PROBLEM AT THE HAITI EARTHQUAKE
+       top-1: THAT WAS A HUGE PROBLEM I THINK ON THE WAY  (5 errors)
+       new:   THAT WAS A HUGE PROBLEM AT THE BEGINNING OF THE WEEK  (4 errors)
+  [12] context: ...ming, hip young man — was diagnosed with schizophrenia. I witnessed some of the friends we'd grown up with recoil. I heard the snickers. I heard the whispers. "
+       ref:   DID YOU HEAR HE HAS GONE MAD
+       top-1: DID YOU GET THAT  (5 errors)
+       new:   DID YOU HEAR THAT  (4 errors)
+  [26] context: ...hen I was 18. I decided that I needed Hebrew to get a job, and going to study Hebrew in that classroom was the first time I ever met Jews who were not soldiers.
+       ref:   AND WE CONNECTED OVER REALLY SMALL THINGS LIKE THE FACT THAT I LOVE COUNTRY MUSIC WHICH IS REALLY
+       top-1: AND WE CREATED OVER REALLY SMALL THINGS LIKE THAT I LOVE COUNTRY MUSIC WHICH IS REALLY  (3 errors)
+       new:   AND WE CREATED OVER REALLY SMALL THINGS LIKE THE FACT THAT I LOVE COUNTRY MUSIC WHICH IS REALLY  (1 errors)
+  [42] context: ...
+       ref:   I KNOW PLATFORMS I KNOW COMPUTERS THEY PUT ME ON THE INTERNET WHEN I WAS YOUNG
+       top-1: I OPENED UP FOR THE OTHER COMPUTERS THAT PUT ME ON THE INTERNET WHEN I WAS YOUNG  (6 errors)
+       new:   I DON'T PLAY FOOTBALL BECAUSE THEY PUT ME ON THE INTERNET WHEN I WAS YOUNG  (5 errors)
+  [43] context: ...
+       ref:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE
+       top-1: WHAT WAS THAT CHANGE ABOUT HOW WE LIVE  (1 errors)
+       new:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE  (0 errors)
+  [51] context: ... referred to as the problem of silos. Now, silos are understandable. They carve up our complex world into manageable chunks. They help us feel less overwhelmed.
+       ref:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WHEN SOMEBODY ELSE'S ISSUE
+       top-1: BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAIN TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (2 errors)
+       new:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (1 errors)
+  [56] context: ...king about one of them. A couple of years ago, a group of us in Canada decided that we were hitting the limits of what we could accomplish in our various silos.
+       ref:   SO WE LOCKED OURSELVES IN A ROOM FOR TWO DAYS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER
+       top-1: SO WE LOCKED OURSELVES IN A ROOM FOR TWO NIGHTS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER  (1 errors)
+       new:   SO WE LOCKED OURSELVES IN A ROOM FOR TWO DAYS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER  (0 errors)
+  [59] context: ...cancellation. And yet, this still doesn't add up to the kind of holistic and universalist vision of a different world than our predecessors had. So why is that?
+       ref:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS
+       top-1: WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED APARTMENTS THESE DAYS  (1 errors)
+       new:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS  (0 errors)
+  [88] context: ...an Diego, in October of 2007, people turned to Twitter to report what was happening and to find information from neighbors about what was happening around them.
+       ref:   BUT IT WASN'T JUST INDIVIDUALS
+       top-1: BUT IT WASN'T THIS INDIVIDUAL  (2 errors)
+       new:   BUT IT WASN'T JUST INDIVIDUALS  (0 errors)
+  [94] context: ... "The End of Nature." I disagree with this. I just disagree with this. I disagree with this definition of nature, because, fundamentally, we are animals. Right?
+       ref:   LIKE WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE
+       top-1: CAN WE EVOLVE ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (2 errors)
+       new:   WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (1 errors)
+
+-- examples, context w100: BROKEN (more errors than top-1): 28 sentences --
+  [9] context: ...world. The way I like to put this is: one idea. Ideas are meant to be shared, so one idea can serve one world, one market. One idea, one world, one market. Well
+       ref:   HOW ELSE CAN WE CREATE NEW IDEAS
+       top-1: HOWEVER WE CREATE NEW IDEAS  (3 errors)
+       new:   I WANT TO CREATE NEW IDEAS  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
+  [13] context: ...ted having ischemia to the heart. My heartbeat would go from 120 to 50, to 150, to 40, to 20, to 150 again. It would skip a beat. It would start. It would stop.
+       ref:   AND I FELT ALL THIS
+       top-1: BUT I FACED ALL THESE  (3 errors)
+       new:   IT AFFECTS ALL OF US  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
+  [24] context: ...f highly dynamic tasks. For the demos you will see today, however, we will use new localization technology developed by Verity Studios, a spin-off from our lab.
+       ref:   THERE ARE NO EXTERNAL CAMERAS
+       top-1: WE'RE GOING TO THE CAMPUS  (5 errors)
+       new:   WHAT DO YOU WANT TO DO ON CAMPUS  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by -4.7 nats
+  [62] context: ... likes to fit, to see itself replicated, to belong. That confirms its existence and its importance. And it is important. It has an extremely important function.
+       ref:   WITHOUT IT WE LITERALLY CAN'T INTERFACE WITH OTHERS
+       top-1: WITHOUT IT WE LITERALLY CAN'T INTERFERE WITH OTHERS  (1 errors)
+       new:   WITHOUT IT WE CAN'T INTERFERE WITH OTHERS  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.8 nats
+  [66] context: ...ference of Google Video versus YouTube. Who would have thought that two young guys and a start-up would beat out Google Video? Why? I actually have no idea why.
+       ref:   I DIDN'T TALK TO THEM
+       top-1: I DIDN'T TALK TO THEM  (0 errors)
+       new:   I NEED TO TALK TO THEM  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.7 nats
+  [69] context: ...our own, and that difference can be really illuminating. There's nowhere where that's more true than when it comes to one of our most consuming interests — sex.
+       ref:   NOW I WILL MAINTAIN
+       top-1: I REMEMBER I SAID  (4 errors)
+       new:   HOW DO YOU KNOW THAT  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
+  [72] context: ... centuries, some of the greatest minds in science, from Charles Darwin to E.O. Wilson, have drawn inspiration from studying some of the smallest minds on Earth.
+       ref:   WELL WHY IS THAT
+       top-1: WELL WHY IS THAT  (0 errors)
+       new:   WHY IS THAT  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.4 nats
+  [109] context: ...countries have been doing this for decades, and it's only now, with more evidence and new technology that it's possible to make this a model for delivering aid.
+       ref:   IT'S A PRETTY SIMPLE IDEA RIGHT
+       top-1: IT'S A PRETTY SIMPLE IDEA RIGHT  (0 errors)
+       new:   IT'S A PRETTY SIMPLE IDEA  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.3 nats
+  [113] context: ...First: cities need a plan and a strategy to implement it. I mean, it sounds crazy, but the vast majority of world cities don't actually have a plan or a vision.
+       ref:   THEY'RE TOO BUSY PUTTING OUT DAILY FIRES TO THINK AHEAD STRATEGICALLY
+       top-1: THEY'RE JUST BUSY PUTTING OUT DAILY FIRES TO THE LIGHTS TRADITIONALLY  (4 errors)
+       new:   THEY'RE JUST BUSY PUTTING OUT DAILY FIRES BECAUSE THEY CAN'T DO IT  (6 errors)   <- fluent but wrong: LM prefers it to the top-1 by 20.2 nats
+  [119] context: ... you yanked the wire from the wall and if you started to follow it. Where would it go? Was the Internet actually a place that you could visit? Could I go there?
+       ref:   WHO WOULD I MEET
+       top-1: WHAT I MEANT  (3 errors)
+       new:   I KNOW WHAT I MEANT  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 2.6 nats
+  [125] context: ...me to one of our hospitals missing a limb, no one will believe you till they get a CAT scan, MRI or orthopedic consult. I am not a Luddite. I teach at Stanford.
+       ref:   I'M A PHYSICIAN PRACTICING WITH CUTTING EDGE TECHNOLOGY
+       top-1: I'M A PHYSICIAN PRACTITIONER WITH CUTTING EDGE TECHNOLOGY  (1 errors)
+       new:   I'M A PHYSICIAN PRACTITIONER  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.0 nats
+  [133] context: ... are not trained in routine screening or treatment. Now, the exposure I'm talking about is not a pesticide or a packaging chemical. It's childhood trauma. Okay.
+       ref:   WHAT KIND OF TRAUMA AM I TALKING ABOUT HERE
+       top-1: WHEN I GET HOME WHEN I TALK ABOUT HERE  (6 errors)
+       new:   I DON'T KNOW WHAT WE MIGHT TALK ABOUT HERE  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.5 nats
+
+################ 2. Same lists, Qwen2.5-1.5B ################
+setup=single lm=Qwen2.5-1.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
+top-1 baseline      half0 24.90  half1 23.99  all 24.52
+oracle top-10       half0 17.39  half1 15.37  all 16.55
+
+-- hush_score + w * logP(hyp | context) + b * words   (tuned on the other half) --
+none [400 with ctx]        test half1 25.62 (+1.63)  test half0 25.51 (+0.61)  both 25.56 (+1.03)  CI95 [-0.10,+2.24]  better/worse 26/38 sign p=0.169  w=[(0.3, 0, 0), (0.15, 1, 0)]
+w100 [381 with ctx]        test half1 23.14 (-0.85)  test half0 23.08 (-1.82)  both 23.10 (-1.42)  CI95 [-2.38,-0.43]  better/worse 57/30 sign p=0.005  w=[(0.5, 1, 0), (0.3, 1, 0)]
+
+-- length-normalised: hush_score + w * logP / n_tokens --
+none /len                  test half1 23.99 (+0.00)  test half0 26.12 (+1.21)  both 25.23 (+0.71)  CI95 [-0.16,+1.75]  better/worse 14/24 sign p=0.143  w=[(0, 0, 0), (1, 0.5, 0)]
+w100 /len                  test half1 22.36 (-1.63)  test half0 23.96 (-0.94)  both 23.30 (-1.23)  CI95 [-2.28,-0.23]  better/worse 49/28 sign p=0.022  w=[(2, 0, 0), (2, 0.5, 0)]
+
+-- two features: w1 * logP(hyp | context) + w2 * logP(hyp) (w2 < 0 = reward what the context adds) --
+w100 + none                test half1 21.82 (-2.17)  test half0 21.76 (-3.15)  both 21.78 (-2.74)  CI95 [-3.86,-1.71]  better/worse 79/36 sign p=0.000  w=[(1.0, -0.7, 0, 0), (0.7, -0.3, 1, 0)]
+
+-- context as a difference (PMI): hush_score + w * [logP(hyp | context) - logP(hyp)] + b * words --
+w100 PMI                   test half1 22.20 (-1.79)  test half0 22.81 (-2.10)  both 22.56 (-1.97)  CI95 [-3.16,-0.91]  better/worse 77/51 sign p=0.027  w=[(0.7, 0, 0), (1.0, 0.5, 0)]
+
+-- how well does the LM alone tell right from wrong? clips whose exact reference is in the list (and is not the only entry) --
+none     254 clips: reference ranked first by hush 70%, by LM without context 22%, by LM with this context 22%, by PMI 70%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 78%
+w100     242 clips: reference ranked first by hush 70%, by LM without context 21%, by LM with this context 50%, by PMI 40%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 50%
+
+-- direct comparison with context vs without (same clips, weights each tuned on the other half) --
+w100     on its 381 clips with context: top-1 24.34  no-context rerank 25.41  with context 22.87  oracle 16.37  better/worse vs no-context 53/13 (sign p=0.000)
+
+-- weights tuned on ALL clips (optimistic, shows the ceiling of this score combination) --
+none     24.04 (-0.48)  w=(0.2, 0.5, 0)
+w100     22.52 (-2.00)  w=(0.3, 0.5, 0)
+
+################ 3. Production models (two voting, 8-bit), beam 50, top 10, Qwen2.5-0.5B ################
+setup=prod50 lm=Qwen2.5-0.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
+top-1 baseline      half0 22.86  half1 22.05  all 22.52
+oracle top-10       half0 15.13  half1 13.12  all 14.29
+
+-- hush_score + w * logP(hyp | context) + b * words   (tuned on the other half) --
+none [400 with ctx]        test half1 22.36 (+0.31)  test half0 24.96 (+2.10)  both 23.88 (+1.36)  CI95 [+0.42,+2.24]  better/worse 23/50 sign p=0.002  w=[(0.15, 0, 0), (0.3, 1.5, 0)]
+s1 [381 with ctx]          test half1 19.88 (-2.17)  test half0 22.20 (-0.66)  both 21.23 (-1.29)  CI95 [-2.20,-0.48]  better/worse 41/18 sign p=0.004  w=[(0.3, 0.5, 0), (0.3, 0.5, 0)]
+s2 [381 with ctx]          test half1 19.95 (-2.10)  test half0 22.47 (-0.39)  both 21.43 (-1.10)  CI95 [-2.15,-0.14]  better/worse 57/38 sign p=0.064  w=[(0.4, 0.5, 0), (0.5, 1.5, 0)]
+s3 [381 with ctx]          test half1 20.26 (-1.79)  test half0 22.14 (-0.72)  both 21.36 (-1.16)  CI95 [-2.15,-0.32]  better/worse 43/24 sign p=0.027  w=[(0.4, 0.5, 0), (0.2, 0.5, 0)]
+w100 [381 with ctx]        test half1 19.80 (-2.25)  test half0 21.70 (-1.16)  both 20.91 (-1.61)  CI95 [-2.81,-0.53]  better/worse 61/31 sign p=0.002  w=[(0.4, 0.5, 0), (0.3, 1, 0)]
+s2n25 [381 with ctx]       test half1 21.35 (-0.70)  test half0 22.36 (-0.50)  both 21.94 (-0.58)  CI95 [-1.67,+0.39]  better/worse 39/27 sign p=0.175  w=[(0.3, 0.5, 0), (0.3, 1, 0)]
+snipT [284 with ctx]       test half1 22.05 (+0.00)  test half0 22.92 (+0.06)  both 22.56 (+0.03)  CI95 [-0.68,+0.71]  better/worse 23/23 sign p=1.000  w=[(0.15, 0, 0), (0.2, 0.5, 0)]
+snipS [284 with ctx]       test half1 22.13 (+0.08)  test half0 23.74 (+0.88)  both 23.07 (+0.55)  CI95 [-0.34,+1.43]  better/worse 25/36 sign p=0.200  w=[(0.15, 0, 0), (0.3, 1, 0)]
+
+-- length-normalised: hush_score + w * logP / n_tokens --
+none /len                  test half1 22.05 (+0.00)  test half0 24.02 (+1.16)  both 23.20 (+0.68)  CI95 [+0.03,+1.33]  better/worse 4/21 sign p=0.001  w=[(0, 0, 0), (1, 0.5, 0)]
+s1 /len                    test half1 20.50 (-1.55)  test half0 22.92 (+0.06)  both 21.91 (-0.61)  CI95 [-1.41,+0.10]  better/worse 28/21 sign p=0.392  w=[(1, 0, 0), (2, 0, 0)]
+s2 /len                    test half1 20.19 (-1.86)  test half0 22.47 (-0.39)  both 21.52 (-1.00)  CI95 [-1.93,-0.16]  better/worse 44/26 sign p=0.041  w=[(3, 0, 0), (2, 0, 0)]
+s3 /len                    test half1 20.26 (-1.79)  test half0 23.58 (+0.72)  both 22.20 (-0.32)  CI95 [-1.63,+0.94]  better/worse 46/40 sign p=0.590  w=[(1, 0, 0), (5, 0.5, 0)]
+w100 /len                  test half1 20.11 (-1.94)  test half0 21.70 (-1.16)  both 21.04 (-1.48)  CI95 [-2.52,-0.54]  better/worse 52/31 sign p=0.028  w=[(3, 0, 0), (3, 0, 0)]
+s2n25 /len                 test half1 21.27 (-0.78)  test half0 22.97 (+0.11)  both 22.27 (-0.26)  CI95 [-1.09,+0.57]  better/worse 26/22 sign p=0.665  w=[(1, 0, 0), (2, 0, 0)]
+snipT /len                 test half1 21.20 (-0.85)  test half0 23.63 (+0.77)  both 22.62 (+0.10)  CI95 [-0.77,+0.91]  better/worse 18/23 sign p=0.533  w=[(1, 0, 0), (1, 0.5, 0)]
+snipS /len                 test half1 22.05 (+0.00)  test half0 23.96 (+1.10)  both 23.17 (+0.65)  CI95 [-0.16,+1.56]  better/worse 7/20 sign p=0.019  w=[(0, 0, 0), (1, 0.5, 0)]
+
+-- two features: w1 * logP(hyp | context) + w2 * logP(hyp) (w2 < 0 = reward what the context adds) --
+s1 + none                  test half1 20.34 (-1.71)  test half0 22.47 (-0.39)  both 21.59 (-0.94)  CI95 [-1.90,-0.03]  better/worse 48/33 sign p=0.119  w=[(0.5, -0.3, 0, 0), (0.7, -0.3, 1, 0)]
+s2 + none                  test half1 19.10 (-2.95)  test half0 21.65 (-1.21)  both 20.59 (-1.94)  CI95 [-3.16,-0.80]  better/worse 64/29 sign p=0.000  w=[(0.5, -0.3, 0, 0), (0.7, -0.5, 0, 0)]
+s3 + none                  test half1 19.33 (-2.72)  test half0 21.48 (-1.38)  both 20.59 (-1.94)  CI95 [-3.04,-0.89]  better/worse 62/24 sign p=0.000  w=[(0.4, -0.3, 0, 0), (0.7, -0.5, 0, 0)]
+w100 + none                test half1 20.11 (-1.94)  test half0 20.60 (-2.26)  both 20.39 (-2.13)  CI95 [-3.42,-0.93]  better/worse 74/37 sign p=0.001  w=[(1.0, -0.7, 0, 0), (0.7, -0.5, 0, 0)]
+s2n25 + none               test half1 21.43 (-0.62)  test half0 22.36 (-0.50)  both 21.97 (-0.55)  CI95 [-1.49,+0.29]  better/worse 34/23 sign p=0.185  w=[(0.3, -0.15, 0, 0), (0.3, 0, 1, 0)]
+snipT + none               test half1 21.20 (-0.85)  test half0 24.08 (+1.21)  both 22.88 (+0.35)  CI95 [-0.51,+1.16]  better/worse 21/31 sign p=0.212  w=[(0.3, -0.15, 0, 0), (0.03, 0.15, 1, 0)]
+snipS + none               test half1 21.82 (-0.23)  test half0 23.69 (+0.83)  both 22.91 (+0.39)  CI95 [-0.47,+1.20]  better/worse 29/39 sign p=0.275  w=[(0.3, -0.15, 0, 0), (0.2, 0.15, 1, 0)]
+
+-- context as a difference (PMI): hush_score + w * [logP(hyp | context) - logP(hyp)] + b * words --
+s1 PMI                     test half1 20.03 (-2.02)  test half0 22.20 (-0.66)  both 21.30 (-1.23)  CI95 [-2.28,-0.26]  better/worse 45/22 sign p=0.007  w=[(0.5, 0, 0), (0.7, 0, 0)]
+s2 PMI                     test half1 19.95 (-2.10)  test half0 21.65 (-1.21)  both 20.94 (-1.58)  CI95 [-2.86,-0.42]  better/worse 54/28 sign p=0.005  w=[(0.7, 0, 0), (0.5, 0, 0)]
+s3 PMI                     test half1 20.34 (-1.71)  test half0 21.37 (-1.49)  both 20.94 (-1.58)  CI95 [-2.87,-0.44]  better/worse 56/30 sign p=0.007  w=[(1.0, 0, 0), (0.4, 0, 0)]
+w100 PMI                   test half1 19.72 (-2.33)  test half0 21.42 (-1.44)  both 20.72 (-1.81)  CI95 [-3.05,-0.60]  better/worse 60/29 sign p=0.001  w=[(0.7, 0, 0), (0.5, 0, 0)]
+s2n25 PMI                  test half1 21.20 (-0.85)  test half0 22.92 (+0.06)  both 22.20 (-0.32)  CI95 [-1.19,+0.50]  better/worse 34/30 sign p=0.708  w=[(0.3, 0, 0), (0.5, 0, 0)]
+snipT PMI                  test half1 22.05 (+0.00)  test half0 23.58 (+0.72)  both 22.94 (+0.42)  CI95 [-0.28,+1.10]  better/worse 13/20 sign p=0.296  w=[(0.15, 0, 0), (0.4, 0, 0)]
+snipS PMI                  test half1 22.28 (+0.23)  test half0 23.80 (+0.94)  both 23.17 (+0.65)  CI95 [+0.10,+1.28]  better/worse 7/16 sign p=0.093  w=[(0.06, 0, 0), (0.1, 0.5, 0)]
+
+-- how well does the LM alone tell right from wrong? clips whose exact reference is in the list (and is not the only entry) --
+none     269 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 9%, by PMI 71%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 91%
+s1       255 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 27%, by PMI 24%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 73%
+s2       255 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 31%, by PMI 32%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 69%
+s3       255 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 34%, by PMI 33%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 66%
+w100     255 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 35%, by PMI 32%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 65%
+s2n25    255 clips: reference ranked first by hush 71%, by LM without context 9%, by LM with this context 18%, by PMI 16%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 82%
+snipT    198 clips: reference ranked first by hush 72%, by LM without context 8%, by LM with this context 16%, by PMI 11%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 84%
+snipS    198 clips: reference ranked first by hush 72%, by LM without context 8%, by LM with this context 16%, by PMI 10%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 84%
+
+-- direct comparison with context vs without (same clips, weights each tuned on the other half) --
+s1       on its 381 clips with context: top-1 22.34  no-context rerank 23.67  with context 21.14  oracle 14.14  better/worse vs no-context 54/10 (sign p=0.000)
+s2       on its 381 clips with context: top-1 22.34  no-context rerank 23.67  with context 21.21  oracle 14.14  better/worse vs no-context 62/17 (sign p=0.000)
+s3       on its 381 clips with context: top-1 22.34  no-context rerank 23.67  with context 21.27  oracle 14.14  better/worse vs no-context 57/15 (sign p=0.000)
+w100     on its 381 clips with context: top-1 22.34  no-context rerank 23.67  with context 20.74  oracle 14.14  better/worse vs no-context 65/12 (sign p=0.000)
+s2n25    on its 381 clips with context: top-1 22.34  no-context rerank 23.67  with context 21.81  oracle 14.14  better/worse vs no-context 48/10 (sign p=0.000)
+snipT    on its 284 clips with context: top-1 20.23  no-context rerank 21.71  with context 20.37  oracle 12.43  better/worse vs no-context 27/5 (sign p=0.000)
+snipS    on its 284 clips with context: top-1 20.23  no-context rerank 21.71  with context 20.86  oracle 12.43  better/worse vs no-context 25/10 (sign p=0.017)
+
+-- weights tuned on ALL clips (optimistic, shows the ceiling of this score combination) --
+none     22.39 (-0.13)  w=(0.03, 0, 0)
+s1       21.23 (-1.29)  w=(0.3, 0.5, 0)
+s2       20.75 (-1.77)  w=(0.4, 0.5, 0)
+s3       20.91 (-1.61)  w=(0.4, 1, 0)
+w100     20.52 (-2.00)  w=(0.4, 0.5, 0)
+s2n25    21.46 (-1.06)  w=(0.3, 0.5, 0)
+snipT    22.10 (-0.42)  w=(0.2, 0.5, 0)
+snipS    22.30 (-0.23)  w=(0.15, 0, 0)
+
+-- examples, context w100: FIXED (fewer errors than top-1): 61 sentences --
+  [1] context: ...This simple and powerful question inspired by a book written long before the days of bitcoin, fintech and digital technology has changed my life for the better.
+       ref:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU
+       top-1: LET ME KNOW HOW IT WORKS FOR YOU  (3 errors)
+       new:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU  (0 errors)
+  [20] context: ...ur subconsciously. So for example, what you see impacts how you feel, and the way you feel can literally change what you see. Numerous studies demonstrate this.
+       ref:   IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN IN A VIDEO FOR EXAMPLE YOUR ANSWER
+       top-1: IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN VIDEO FOR EXAMPLE TO ANSWER  (3 errors)
+       new:   IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN IN A VIDEO FOR EXAMPLE TO ANSWER  (1 errors)
+  [41] context: ...
+       ref:   A DIGITAL WORLD FARM
+       top-1: I SAID TO YOU CONFIRM  (5 errors)
+       new:   IT'S EASY TO CONFIRM  (4 errors)
+  [43] context: ...
+       ref:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE
+       top-1: WHAT WAS THAT CHANGE ABOUT HOW WE LIVE  (1 errors)
+       new:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE  (0 errors)
+  [48] context: ...e bedroom. And then there are those whose marriages are actually a veil for prostitution. They have been sold by their families, often to wealthy Arab tourists.
+       ref:   THIS IS JUST ONE FACE OF A BOOMING SEX TRADE ACROSS THE ARAB REGION
+       top-1: THIS IS JUST ONE PHASE OF A BOOMING SANCTUARY ACROSS THE ARAB REGION  (3 errors)
+       new:   THIS IS JUST ONE INVASION OF A BOOMING SEX TRADE ACROSS THE ARAB REGION  (1 errors)
+  [51] context: ... referred to as the problem of silos. Now, silos are understandable. They carve up our complex world into manageable chunks. They help us feel less overwhelmed.
+       ref:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WHEN SOMEBODY ELSE'S ISSUE
+       top-1: BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAIN TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (2 errors)
+       new:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (1 errors)
+  [59] context: ...cancellation. And yet, this still doesn't add up to the kind of holistic and universalist vision of a different world than our predecessors had. So why is that?
+       ref:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS
+       top-1: WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED APARTMENTS THESE DAYS  (1 errors)
+       new:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS  (0 errors)
+  [82] context: ...there was a girl in his avatar. I wrote him back and said ... "Is that your daughter? I feel a lot of fear that you may think about and talk to women this way."
+       ref:   AND HE SURPRISED ME BY SAYING YOU KNOW WHAT
+       top-1: HE SURPRISED ME BY SAYING YOU KNOW WHAT  (1 errors)
+       new:   AND HE SURPRISED ME BY SAYING YOU KNOW WHAT  (0 errors)
+  [83] context: ...id with dignity and respect, the sexism in your workplaces must end. (Applause) (Cheers) EDGE, the global standard for gender equality, is the minimum standard.
+       ref:   AND GUESS WHAT SILICON VALLEY
+       top-1: GUESS WHAT SILICON VALLEY  (1 errors)
+       new:   AND GUESS WHAT SILICON VALLEY  (0 errors)
+  [85] context: ...eling services — and not just in urban, 7-million-population Bangalore, but in the hardest to reach villages in the state of Karnataka. Even that wasn't enough.
+       ref:   SHE WANTED TO CHANGE POLICY AT THE GOVERNMENT LEVEL
+       top-1: IT WAS AN EXCHANGE POLICY AT THE GOVERNMENT LEVEL  (4 errors)
+       new:   SHE WANTED TO CHANGE POLICY AT THE GOVERNMENT LEVEL  (0 errors)
+  [89] context: ... I'm sure the figures are similar in other countries. And that doesn't even count your back garden, the urban creek, the empty lot. Everybody lives near nature.
+       ref:   EVERY KID LIVES NEAR NATURE
+       top-1: EVERY KID LIVES IN THEIR NATURE  (2 errors)
+       new:   EVERY KID LIVES NEAR NATURE  (0 errors)
+  [94] context: ... "The End of Nature." I disagree with this. I just disagree with this. I disagree with this definition of nature, because, fundamentally, we are animals. Right?
+       ref:   LIKE WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE
+       top-1: CAN WE EVOLVE ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (2 errors)
+       new:   WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (1 errors)
+
+-- examples, context w100: BROKEN (more errors than top-1): 31 sentences --
+  [13] context: ...ted having ischemia to the heart. My heartbeat would go from 120 to 50, to 150, to 40, to 20, to 150 again. It would skip a beat. It would start. It would stop.
+       ref:   AND I FELT ALL THIS
+       top-1: BUT I FACED ALL THESE  (3 errors)
+       new:   BUT I FACED ALL OF THESE  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.6 nats
+  [23] context: ...'t think you can do that." You say, perhaps, "Let me print some money. I think the economy needs a stimulus." The central bank governor will think you're crazy.
+       ref:   YOU MIGHT GET IMPEACHED FOR THAT
+       top-1: YOU MIGHT GET A PICTURE OF THAT  (3 errors)
+       new:   I'M NOT GOING TO DO THAT  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 13.5 nats
+  [32] context: ...hat keeps sexual harassment claims unheard." Here's what it is. Forced arbitration takes away your Seventh Amendment right to an open jury process. It's secret.
+       ref:   YOU DON'T GET THE SAME WITNESSES OR DEPOSITIONS
+       top-1: YOU KNOW IN THE SAME POSITION AS I  (5 errors)
+       new:   IN THE SAME PLACE IN THE SAME POSITION  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by 3.9 nats
+  [69] context: ...our own, and that difference can be really illuminating. There's nowhere where that's more true than when it comes to one of our most consuming interests — sex.
+       ref:   NOW I WILL MAINTAIN
+       top-1: I REMEMBER I SAID  (4 errors)
+       new:   I WANT TO GO BACK TO THAT  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
+  [72] context: ... centuries, some of the greatest minds in science, from Charles Darwin to E.O. Wilson, have drawn inspiration from studying some of the smallest minds on Earth.
+       ref:   WELL WHY IS THAT
+       top-1: WELL WHY IS THAT  (0 errors)
+       new:   WHY IS THAT  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
+  [109] context: ...countries have been doing this for decades, and it's only now, with more evidence and new technology that it's possible to make this a model for delivering aid.
+       ref:   IT'S A PRETTY SIMPLE IDEA RIGHT
+       top-1: IT'S A PRETTY SIMPLE IDEA RIGHT  (0 errors)
+       new:   IT'S A PRETTY SIMPLE IDEA  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.4 nats
+  [114] context: ...ntation. The elders of the Internet were willing to part with it for a short while, and she looks at it and she says, "This is the Internet? The whole Internet?
+       ref:   IS IT HEAVY
+       top-1: IS IT HEAVY  (0 errors)
+       new:   IT'S HEAVY  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.7 nats
+  [119] context: ... you yanked the wire from the wall and if you started to follow it. Where would it go? Was the Internet actually a place that you could visit? Could I go there?
+       ref:   WHO WOULD I MEET
+       top-1: WHAT I MEANT  (3 errors)
+       new:   YOU KNOW WHAT I MEAN  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.0 nats
+  [124] context: ... around from here to there. But," she said, "but they did not touch my breasts." Now you and I could argue that they probably did not need to touch her breasts.
+       ref:   THEY HAD HER SCANNED INSIDE OUT
+       top-1: THEY HAD TO STAND INSIDE OUT  (2 errors)
+       new:   THEY CAN'T UNDERSTAND EACH OTHER  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.5 nats
+  [127] context: ... joke, that if you come to one of our hospitals missing a limb, no one will believe you till they get a CAT scan, MRI or orthopedic consult. I am not a Luddite.
+       ref:   I TEACH AT STANFORD
+       top-1: AND THIS IS STANFORD  (3 errors)
+       new:   IT'S SAFER  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
+  [154] context: ... and he said, "Gov, these are my two daughters." He said, "I'm 48 years old, and I have worked at this factory for 30 years. I went from high school to factory.
+       ref:   MY FATHER WORKED AT THIS FACTORY HE SAID
+       top-1: MY FATHER WORKED AT THIS FACTORY HE SAID  (0 errors)
+       new:   MY FATHER WORKED AT THIS FACTORY  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 15.4 nats
+  [164] context: ... but fairly individually-centric people into something larger, into a tribe that becomes aware of its own existence. Stage Four tribes can do remarkable things.
+       ref:   BUT YOU'LL NOTICE WE'RE NOT AT THE TOP OF THE MOUNTAIN YET
+       top-1: BUT YOU'LL NOTICE WE'RE NOT AT THE TOP OF THE MOUNTAIN YET  (0 errors)
+       new:   BUT WE'RE NOT AT THE TOP OF THE MOUNTAIN YET  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.1 nats
+
+################ 4. Production models, beam 50, top 50 ################
+setup=prod50 lm=Qwen2.5-0.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
+top-1 baseline      half0 22.86  half1 22.05  all 22.52
+oracle top-50       half0 12.87  half1 11.26  all 12.20
+oracle top-10       half0 15.13  half1 13.12  all 14.29
+
+-- hush_score + w * logP(hyp | context) + b * words   (tuned on the other half) --
+none [400 with ctx]        test half1 22.36 (+0.31)  test half0 25.23 (+2.37)  both 24.04 (+1.52)  CI95 [+0.33,+2.71]  better/worse 24/53 sign p=0.001  w=[(0.15, 0, 0), (0.3, 1.5, 0)]
+w100 [381 with ctx]        test half1 19.57 (-2.48)  test half0 21.37 (-1.49)  both 20.62 (-1.90)  CI95 [-3.26,-0.65]  better/worse 64/33 sign p=0.002  w=[(0.4, 0.5, 0), (0.3, 1, 0)]
+
+-- length-normalised: hush_score + w * logP / n_tokens --
+none /len                  test half1 22.05 (+0.00)  test half0 24.02 (+1.16)  both 23.20 (+0.68)  CI95 [+0.03,+1.33]  better/worse 4/21 sign p=0.001  w=[(0, 0, 0), (1, 0.5, 0)]
+w100 /len                  test half1 19.64 (-2.41)  test half0 22.42 (-0.44)  both 21.26 (-1.26)  CI95 [-2.59,+0.03]  better/worse 55/37 sign p=0.076  w=[(3, 0, 0), (3, 0.5, 0)]
+
+-- two features: w1 * logP(hyp | context) + w2 * logP(hyp) (w2 < 0 = reward what the context adds) --
+w100 + none                test half1 19.88 (-2.17)  test half0 20.04 (-2.82)  both 19.97 (-2.55)  CI95 [-3.89,-1.28]  better/worse 81/38 sign p=0.000  w=[(1.0, -0.7, 1, 0), (0.7, -0.5, 0, 0)]
+
+-- context as a difference (PMI): hush_score + w * [logP(hyp | context) - logP(hyp)] + b * words --
+w100 PMI                   test half1 19.95 (-2.10)  test half0 20.93 (-1.93)  both 20.52 (-2.00)  CI95 [-3.32,-0.74]  better/worse 66/34 sign p=0.002  w=[(0.7, 0.5, 0), (0.5, 0, 0)]
+
+-- how well does the LM alone tell right from wrong? clips whose exact reference is in the list (and is not the only entry) --
+none     288 clips: reference ranked first by hush 66%, by LM without context 5%, by LM with this context 5%, by PMI 66%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 95%
+w100     274 clips: reference ranked first by hush 66%, by LM without context 4%, by LM with this context 25%, by PMI 16%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 75%
+
+-- direct comparison with context vs without (same clips, weights each tuned on the other half) --
+w100     on its 381 clips with context: top-1 22.34  no-context rerank 23.84  with context 20.47  oracle 12.07  better/worse vs no-context 65/13 (sign p=0.000)
+
+-- weights tuned on ALL clips (optimistic, shows the ceiling of this score combination) --
+none     22.39 (-0.13)  w=(0.03, 0, 0)
+w100     20.07 (-2.45)  w=(0.4, 0.5, 0)
+
+################ 5. Production models, beam 20 (the app's setting; lists from eval/usr_nbest.py, LLM scores reused from 3-4) ################
+setup=prod lm=Qwen2.5-0.5B clips=387 (talks 113); halves by talk: 227 / 160 clips, 1746 / 1217 words
+(13 clips dropped: not all hypotheses have a cached LLM score)
+top-1 baseline      half0 21.53  half1 19.80  all 20.82
+oracle top-10       half0 14.43  half1 11.91  all 13.40
+
+-- hush_score + w * logP(hyp | context) + b * words   (tuned on the other half) --
+none [387 with ctx]        test half1 20.13 (+0.33)  test half0 22.68 (+1.15)  both 21.63 (+0.81)  CI95 [+0.28,+1.40]  better/worse 14/30 sign p=0.023  w=[(0.1, 0, 0), (0.3, 1, 0)]
+w100 [369 with ctx]        test half1 18.08 (-1.73)  test half0 20.45 (-1.09)  both 19.47 (-1.35)  CI95 [-2.33,-0.42]  better/worse 50/25 sign p=0.005  w=[(0.3, 0.5, 0), (0.3, 1, 0)]
+
+-- length-normalised: hush_score + w * logP / n_tokens --
+none /len                  test half1 19.80 (+0.00)  test half0 22.05 (+0.52)  both 21.13 (+0.30)  CI95 [-0.31,+0.86]  better/worse 5/16 sign p=0.027  w=[(0, 0, 0), (1, 0.5, 0)]
+w100 /len                  test half1 19.15 (-0.66)  test half0 20.79 (-0.74)  both 20.11 (-0.71)  CI95 [-1.47,+0.00]  better/worse 29/20 sign p=0.253  w=[(1, 0, 0), (2, 0, 0)]
+
+-- two features: w1 * logP(hyp | context) + w2 * logP(hyp) (w2 < 0 = reward what the context adds) --
+w100 + none                test half1 18.16 (-1.64)  test half0 19.42 (-2.12)  both 18.90 (-1.92)  CI95 [-2.98,-0.85]  better/worse 70/33 sign p=0.000  w=[(1.0, -0.7, 1, 0), (0.7, -0.5, 0, 0)]
+
+-- context as a difference (PMI): hush_score + w * [logP(hyp | context) - logP(hyp)] + b * words --
+w100 PMI                   test half1 18.08 (-1.73)  test half0 19.76 (-1.78)  both 19.07 (-1.75)  CI95 [-2.90,-0.72]  better/worse 52/21 sign p=0.000  w=[(0.7, 0, 0), (0.4, 0, 0)]
+
+-- how well does the LM alone tell right from wrong? clips whose exact reference is in the list (and is not the only entry) --
+none     267 clips: reference ranked first by hush 72%, by LM without context 14%, by LM with this context 14%, by PMI 72%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 86%
+w100     253 clips: reference ranked first by hush 72%, by LM without context 13%, by LM with this context 39%, by PMI 32%;  "fluent but wrong": a wrong entry beats the reference under the LM with context in 61%
+
+-- direct comparison with context vs without (same clips, weights each tuned on the other half) --
+w100     on its 369 clips with context: top-1 20.70  no-context rerank 21.50  with context 19.38  oracle 13.34  better/worse vs no-context 55/15 (sign p=0.000)
+
+-- weights tuned on ALL clips (optimistic, shows the ceiling of this score combination) --
+none     20.69 (-0.13)  w=(0, 0.5, 0)
+w100     19.24 (-1.59)  w=(0.3, 0.5, 0)
+
+################ 6. Homophene expansion (eval/context_homophene.py --analyze): single-word look-alike swaps of the top 2 guesses ################
+WRITE -> ['RIGHT', 'RUN', 'RIDE', 'RON', 'WRIGHT']
+top-1 word errors by type: {'equal': 2406, 'delete': 168, 'substitute': 525, 'insert': 67}
+substituted word pairs with identical viseme sequence: 12 of 525 ['THIS->THESE', 'HANDS->CATS', 'KILL->HIT', 'THEN->THAT', 'THESE->THIS', 'WRITING->RUNNING', 'ONE->WHAT', "I'LL->I'D", 'VENUE->VALUE', 'DID->NEED', 'MEN->MAN', 'IN->IT']
+pairs within 1/3 edit distance in visemes: 98 of 524;  within 1/3 edit distance in phonemes (sound-alike, would also be heard wrong): 44
+oracle WER top-10 16.55%  ->  with homophene variants 16.36%
+
+################ 7. Speed (eval/context_speed.py; machine shared with other jobs, see 'load') ################
+(the 4-thread line was measured while 6+ other processes competed for 4 cores: thread oversubscription, not representative)
+{"tag": "context_speed", "lm": "Qwen/Qwen2.5-0.5B", "dtype": "bfloat16", "threads": 4, "kind": "w100", "n": 15, "ctx_tokens": 133, "hyp_tokens": 9, "read_context_s": 5.368, "score_hyps_s": 6.14, "load": 5.90966796875}
+{"tag": "context_speed", "lm": "Qwen/Qwen2.5-0.5B", "dtype": "bfloat16", "threads": 1, "kind": "w100", "n": 8, "ctx_tokens": 129, "hyp_tokens": 10, "read_context_s": 0.34, "score_hyps_s": 0.33, "load": 5.72119140625}
+{"tag": "context_speed", "lm": "Qwen/Qwen2.5-0.5B", "dtype": "float32", "threads": 1, "kind": "w100", "n": 8, "ctx_tokens": 129, "hyp_tokens": 10, "read_context_s": 1.005, "score_hyps_s": 0.905, "load": 4.88525390625}
