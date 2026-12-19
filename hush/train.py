@@ -8,6 +8,7 @@
   python -m hush.train --status             # progress, words covered, last before/after check
   python -m hush.train --fit                # train now without opening the camera (same as python -m hush.adapt)
   python -m hush.train --hold               # hold the talk key for each sentence instead of hands-free
+  python -m hush.train --study diagnostic   # research: 30 sentences aloud + silently, never trained on (hush/study.py)
 
 Any other option is passed on to the app (e.g. --camera 1).
 """

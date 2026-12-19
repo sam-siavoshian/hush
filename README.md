@@ -243,10 +243,11 @@ Tips that matter a lot for accuracy:
   k/g). Most remaining errors in the test above are look-alikes: "Don't forget *a jacket*" read as
   "Don't forget *to check it*", or "the surface is *slick*" read as "*thick*" or "*sticky*".
 - On hard, open-vocabulary TED-talk sentences (LRS3), one model gets about 24% of words wrong
-  in our tests (600 sentences, 22-32% depending on the batch), and two voting about 23%. This is the best openly released
-  lip-reading model; published research systems reach 17-19%, without released weights or with 90,000 hours
-  of training data. No lip-reader transcribes arbitrary complex sentences perfectly. What measurably helps
-  on top: personalization (24% fewer errors) and your vocabulary for names and jargon.
+  in our tests (600 sentences, 22-32% depending on the batch), and two voting about 23%. Published research
+  systems reach 17-19%. The one with released weights, USR 2.0 Huge (17.6%), is too slow to run live on a
+  laptop; we are testing it as a second-opinion checker (see `docs/research/plan.md`).
+  No lip-reader transcribes arbitrary complex sentences perfectly. What measurably helps on top:
+  personalization (24% fewer errors) and your vocabulary for names and jargon.
 - The benchmarks above use people speaking aloud. Silent mouthing is harder; personalization is how
   you close that gap.
 

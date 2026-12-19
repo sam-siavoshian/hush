@@ -161,8 +161,12 @@ class Hush:
         self.act = (MouthActivity(stop_after_s=1.3) if a.train else MouthActivity()) if a.handsfree else None
         self.train = None
         if a.train:
-            from hush.trainer import TrainingSession
-            self.train = TrainingSession(self, a)
+            if a.study:  # research recordings: measured, never trained on (hush/study.py)
+                from hush.study import StudySession
+                self.train = StudySession(self, a)
+            else:
+                from hush.trainer import TrainingSession
+                self.train = TrainingSession(self, a)
         self.lock = threading.Lock()
         threading.Thread(target=self._worker, daemon=True).start()
         if not a.video:
@@ -480,6 +484,7 @@ def parse_args(argv=None):
     ap.add_argument('--train', action='store_true', help='training mode (same as python -m hush.train)')
     ap.add_argument('--calibrate', action='store_true', help=argparse.SUPPRESS)  # old name of --train
     ap.add_argument('--hold', action='store_true', help='training mode: hold the key for each sentence instead of hands-free')
+    ap.add_argument('--study', default='', help='research recording, never trained on: diagnostic or test (see hush/study.py)')
     ap.add_argument('--packs', default='', help='training mode: only these prompt packs, e.g. complex,questions')
     ap.add_argument('--beam', type=int, default=20)
     ap.add_argument('--single-model', dest='ensemble', action='store_false', help='use one lip-reading model instead of two (about 1.5x faster)')

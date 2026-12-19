@@ -75,7 +75,8 @@ class PromptBank:
         self.skipped = set(st.get('skipped', []))
         self.covered = collections.Counter()
         self.done = set()
-        for t in glob.glob(os.path.join(calib_dir, '*.txt')):
+        # sentences in research sessions (hush/study.py) are test material: never offer them for training
+        for t in glob.glob(os.path.join(calib_dir, '*.txt')) + glob.glob(os.path.join(HOME, 'study', '*', '*.txt')):
             try:
                 self.mark_done(open(t, encoding='utf-8').read())
             except Exception:
