@@ -1,0 +1,18 @@
+{"actor": "M007", "config": "none", "n_train": 150, "n_train_sentences": 107, "n_test": 50, "test_words": 462, "wer": 0.4416, "exact": 0.06, "lrs3": 0.2032}
+{"actor": "M007", "config": "default", "n_train": 150, "wer": 0.3247, "exact": 0.12, "lrs3": 0.3068, "train_minutes": 19.2, "threads": 2}
+{"actor": "M007", "config": "low", "n_train": 150, "wer": 0.3355, "exact": 0.14, "lrs3": 0.247, "train_minutes": 20.8, "threads": 2}
+{"actor": "M007", "config": "lora", "n_train": 150, "wer": 0.3398, "exact": 0.16, "lrs3": 0.2908, "train_minutes": 18.2, "threads": 2}
+{"actor": "M007", "config": "ep10", "n_train": 150, "wer": 0.3117, "exact": 0.14, "lrs3": 0.3227, "train_minutes": 36.7, "threads": 2}
+{"actor": "M007", "config": "n50", "n_train": 50, "wer": 0.381, "exact": 0.12, "lrs3": 0.239, "train_minutes": 5.8, "threads": 2}
+{"actor": "W040", "config": "none", "n_train": 150, "n_train_sentences": 115, "n_test": 50, "test_words": 431, "wer": 0.5916, "exact": 0.04, "lrs3": 0.2032}
+{"actor": "W040", "config": "default", "n_train": 150, "wer": 0.4548, "exact": 0.08, "lrs3": 0.2749, "train_minutes": 20.7, "threads": 2}
+{"actor": "W040", "config": "low", "n_train": 150, "wer": 0.4687, "exact": 0.08, "lrs3": 0.2709, "train_minutes": 22.0, "threads": 2}
+{"actor": "W040", "config": "lora", "n_train": 150, "wer": 0.4316, "exact": 0.1, "lrs3": 0.259, "train_minutes": 19.6, "threads": 2}
+{"actor": "W040", "config": "ep10", "n_train": 150, "wer": 0.4432, "exact": 0.1, "lrs3": 0.2789, "train_minutes": 39.2, "threads": 2}
+{"actor": "W040", "config": "n50", "n_train": 50, "wer": 0.4988, "exact": 0.06, "lrs3": 0.2351, "train_minutes": 4.6, "threads": 4}
+{"actor": "M005", "config": "none", "n_train": 150, "n_train_sentences": 96, "n_test": 50, "test_words": 471, "wer": 0.4098, "exact": 0.06, "lrs3": 0.2032}
+{"actor": "M005", "config": "default", "n_train": 150, "wer": 0.2972, "exact": 0.12, "lrs3": 0.239, "train_minutes": 13.4, "threads": 4}
+{"actor": "M005", "config": "low", "n_train": 150, "wer": 0.2845, "exact": 0.12, "lrs3": 0.2908, "train_minutes": 14.8, "threads": 4}
+{"actor": "M005", "config": "lora", "n_train": 150, "wer": 0.3057, "exact": 0.12, "lrs3": 0.239, "train_minutes": 13.8, "threads": 4}
+{"actor": "M005", "config": "ep10", "n_train": 150, "wer": 0.2887, "exact": 0.12, "lrs3": 0.247, "train_minutes": 26.1, "threads": 4}
+{"actor": "M005", "config": "n50", "n_train": 50, "wer": 0.3418, "exact": 0.1, "lrs3": 0.239, "train_minutes": 4.6, "threads": 4}

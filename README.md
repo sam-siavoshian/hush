@@ -113,6 +113,30 @@ How much calibration is enough (same test, average of the 3 speakers, 18.7% befo
 at least 30 sentences; more data is the reliable lever, more training passes is not. 60 is recommended
 because more data kept helping up to the most we could test.
 
+With many clips (150 per speaker), does a different recipe win? CREMA-D has only 12 sentences, so this test
+uses MEAD: 3 actors (M007, W040, M005) reading varied sentences in 8 emotions, front camera, cropped by Hush's
+own pipeline at 1280x720, references transcribed by Whisper from the audio (`eval/mead_fetch.py`). Per actor:
+trained on 150 clips (about 100 different sentences), tested on 50 clips of 50 *other* sentences, main model
+alone (`eval/adapt_many.py`). Words wrong:
+
+| Recipe (150 clips) | M007 | W040 | M005 | Average | Other faces | CPU training |
+|---|---|---|---|---|---|---|
+| Before training | 44.2% | 59.2% | 41.0% | 48.1% | 20.3% | - |
+| Default (front-end + norms, 5 passes), 50 clips | 38.1% | 49.9% | 34.2% | 40.7% | 23.8% | 5 min |
+| **Default, 150 clips** | 32.5% | 45.5% | 29.7% | **35.9%** | 27.4% | 13 min |
+| 10 passes | 31.2% | 44.3% | 28.9% | 34.8% | 28.3% | 26 min |
+| + first 3 conformer blocks | 33.6% | 46.9% | 28.4% | 36.3% | 27.0% | 15 min |
+| + low-rank (LoRA, rank 8) adapters in all 12 encoder blocks | 34.0% | 43.2% | 30.6% | 35.9% | 26.3% | 14 min |
+
+(CPU training: M005 on 4 free cores, one model; two models take twice as long.) With 50 test sentences per speaker,
+differences under about 1.5 points are noise. 10 passes was a little better for all 3 speakers (1.1 points on
+average, each under the noise level), takes twice as long and forgets a little more; the other two were better
+for one speaker and worse for another. So the default stays at any number of clips. Training the whole model
+was not tested: by our estimate it needs about 10 GB of memory, and it would make a 1 GB personal file per model.
+Data is again what helps: 50 → 150 clips took the average from 40.7% to 35.9%.
+Training makes the model worse on other people's faces ("Other faces": 20.3% → 27.4%). That is expected and
+harmless, because your trained model is yours alone; the original stays untouched for anyone else.
+
 ## Install
 
 ```bash
