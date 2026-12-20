@@ -6,7 +6,9 @@ are never offered as training prompts, so the numbers stay honest (docs/research
   python -m hush.study                      # decode them all and print the results
 
 The diagnostic separates two causes of errors: this camera and face (aloud is also bad) versus silent mouthing
-itself (aloud is fine, silent is not). That decides which research direction is worth it.
+itself (aloud is fine, silent is not). That decides which research direction is worth it. With the diagnostic's
+sentence pairs the report also measures how your silent mouthing moves compared with your speech, and whether undoing
+the difference helps (hush/silent.py, docs/research/silent_gap.md).
 """
 import os, sys, json, glob, random, time
 
@@ -168,6 +170,55 @@ def read(rec, crops):
     return nb[0]['text'] if nb else ''
 
 
+def paired_clips(clips):
+    """[(aloud clip, silent clip), ...] for sentences recorded both ways."""
+    by = {}
+    for c in clips:
+        by.setdefault(c['i'], {})[c['mode']] = c
+    return [(p['aloud'], p['silent']) for _, p in sorted(by.items()) if 'aloud' in p and 'silent' in p]
+
+
+def silent_gap(rec, label, pairs, results, folds=5):
+    """How does this person's silent mouthing differ from their speech, and does undoing the difference help?
+    (hush/silent.py, docs/research/silent_gap.md.) Uses the sentence pairs of the diagnostic; no training."""
+    from hush import silent as S
+    words = lambda c: len(key(c['text']).split())
+    med = lambda xs: float(np.median(xs))
+    st = {m: [S.motion_stats(c['crops']) for c in cs] for m, cs in (('aloud', [a for a, _ in pairs]), ('silent', [b for _, b in pairs]))}
+    out = dict(n_pairs=len(pairs))
+    for k, m in enumerate(('aloud', 'silent')):
+        out[m] = dict(words_per_s=med([words(p[k]) / (len(p[k]['crops']) / 25.0) for p in pairs]),
+                      movement_px=med([x['amp'] for x in st[m]]), speed_px_per_frame=med([x['speed'] for x in st[m]]))
+    ratio = {k: med([b[k] / max(a[k], 1e-6) for a, b in zip(st['aloud'], st['silent'])]) for k in ('amp', 'speed')}
+    out['silent_over_aloud'] = dict(movement=ratio['amp'], speed=ratio['speed'])
+    print(f"  how you move: aloud {out['aloud']['words_per_s']:.1f} words/s, silent {out['silent']['words_per_s']:.1f} "
+          f"(the model's training speech: {S.VOICED['words_per_s']:.1f}); silent mouth movement is {ratio['amp']:.2f}x as large "
+          f"and {ratio['speed']:.2f}x as fast per frame as aloud", flush=True)
+    silent = [b for _, b in pairs]
+    base = [(c['text'], read(rec, c['crops'])) for c in silent]
+    rows = {'as recorded': wer(base)}
+    # 1. movement size: scale the silent clip's mouth movement to this person's own aloud size, and a fixed step each way
+    match = float(np.clip(1.0 / max(ratio['amp'], 1e-6), 0.5, 2.5))
+    for name, f in ((f'movement matched to aloud (x{match:.2f})', match), ('movement x1.4', 1.4), ('movement x0.7', 0.7)):
+        if abs(f - 1.0) > 0.05:
+            rows[name] = wer([(c['text'], read(rec, S.magnify(c['crops'], f))) for c in silent])
+    # 2. mode map: silent features -> this person's voiced features, fitted on other sentence pairs (cross-validated)
+    feats = [(S.frontend_features(rec, a['crops']), S.frontend_features(rec, b['crops'])) for a, b in pairs]
+    n_models = len(feats[0][0]) if feats else 0
+    for kind in ('mean', 'linear'):
+        hyps = []
+        for i, (_, b) in enumerate(pairs):
+            tr = [j for j in range(len(pairs)) if j % folds != i % folds]
+            maps = [S.fit_mode_map([feats[j][1][k] for j in tr], [feats[j][0][k] for j in tr], kind) for k in range(n_models)]
+            nb = rec.decode(S.encode_mapped(rec, feats[i][1], maps), 1)
+            hyps.append((b['text'], nb[0]['text'] if nb else ''))
+        rows[f'silent-to-aloud feature map ({kind}), fitted on your other pairs'] = wer(hyps)
+    out['silent_wer'] = rows
+    for name, v in rows.items():
+        print(f'    silent, {name:<62} {v:6.1%} of words wrong', flush=True)
+    results['silent_gap/' + label] = out
+
+
 def main():
     sessions = [n for n in PLANS if glob.glob(os.path.join(STUDY_DIR, n, '*.npy'))]
     if not sessions:
@@ -196,6 +247,11 @@ def main():
                 print(f'  speaking-rate check on silent clips ({label}): '
                       + '  '.join(f'x{f}: {v:.1%}' for f, v in sweep.items()), flush=True)
     diag = load_session('diagnostic') if 'diagnostic' in sessions else []
+    if len(paired_clips(diag)) >= 5:
+        try:
+            silent_gap(rec, label, paired_clips(diag), results)
+        except Exception as e:  # research extras must never cost the main numbers above
+            print(f'  (silent-gap analysis skipped: {e})')
     pairs = {}
     for c in diag:
         pairs.setdefault(c['i'], {})[c['mode']] = len(c['crops'])

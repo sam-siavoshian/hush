@@ -1,0 +1,106 @@
+lrs3_A ctc none|none                                WER 28.6% conf -0.086  (116s)
+lrs3_A ctc fb:0.5|none                              WER 38.5% conf -0.105  (167s)
+lrs3_A ctc fb:0.7|none                              WER 33.5% conf -0.092  (41s)
+Killed
+Terminated
+lrs3_A ctc flow:0.5|none                            WER 48.8% conf -0.134  (36s)
+Terminated
+Terminated
+Terminated
+lrs3_A ctc rate:0.75|none                           WER 36.1% conf -0.080  (15s)
+lrs3_A ctc flow:1.5|none                            WER 39.2% conf -0.113  (193s)
+lrs3_A ctc flow:2|none                              WER 54.3% conf -0.136  (215s)
+lrs3_A ctc eul:1.5|none                             WER 32.9% conf -0.089  (177s)
+lrs3_A ctc eulb:2|none                              WER 36.5% conf -0.099  (167s)
+lrs3_A ctc feat:1.5|none                            WER 28.6% conf -0.086  (132s)
+lrs3_A ctc rate:1.2|none                            WER 37.7% conf -0.110  (108s)
+lombard_plain ctc none|none                                WER 65.6% conf -0.110  (676s)
+lombard_lombard ctc none|none                                WER 64.0% conf -0.103  (694s)
+lrs3_A ctc fb:0.5|flow:1.5                          WER 43.4% conf -0.112  (216s)
+lrs3_A ctc fb:0.5|flow:2                            WER 54.1% conf -0.136  (290s)
+mead ctc none|none                                WER 53.1% conf -0.088  (410s)
+lrs3_A ctc fb:0.5|eul:2                             WER 46.6% conf -0.119  (241s)
+lombard_plain ctc flowm:1.3|none                           WER 66.0% conf -0.112  (757s)
+mead ctc rate:1.2|none                            WER 57.7% conf -0.119  (424s)
+lrs3_A ctc fb:0.5|eulb:2                            WER 45.0% conf -0.119  (211s)
+lrs3_A ctc fb:0.5|feat:1.5                          WER 40.7% conf -0.108  (160s)
+lrs3_A ctc ratenn:1.2|none                          WER 34.0% conf -0.107  (145s)
+mead ctc rate:1.4|none                            WER 60.7% conf -0.143  (260s)
+lrs3_A ctc fb:0.5|cmvn:1                            WER 39.0% conf -0.105  (189s)
+lrs3_A ctc ratenn:0.75|none                         WER 34.0% conf -0.079  (301s)
+lrs3_A ctc mrate:1.2|none                           WER 46.6% conf -0.121  (269s)
+lrs3_A ctc fb:0.5|autoamp                           WER 45.9% conf -0.123  (488s)
+lrs3_A ctc ratemc:1.2|none                          WER 37.1% conf -0.106  (375s)
+lrs3_A ctc none|autoamp                             WER 35.9% conf -0.109  (324s)
+lrs3_A ctc ratemc:0.75|none                         WER 33.5% conf -0.078  (355s)
+lrs3_A ctc none|cmvn:1                              WER 30.3% conf -0.090  (166s)
+lrs3_A ctc ratemc:0.75|ratemc:1.3333                WER 33.0% conf -0.089  (232s)
+lrs3_A ctc ratemc:0.75|ratenn:1.3333                WER 32.3% conf -0.091  (163s)
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 voiced 25.3%  simulated-silent 43.8%
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 mean: 42.9%  vs silent -0.8 [-2.9,+1.1] better 18 worse 12
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 affine: 42.8%  vs silent -1.0 [-3.6,+1.6] better 21 worse 14
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 0.3: 41.4%  vs silent -2.3 [-7.1,+2.5] better 26 worse 17
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 1.0: 39.9%  vs silent -3.8 [-8.1,+0.4] better 27 worse 18
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 3.0: 39.1%  vs silent -4.7 [-8.4,-0.9] better 27 worse 13
+lrs3_A ctc flowm:1.3|none                           WER 34.8% conf -0.096  (179s)
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 voiced 25.3%  simulated-silent 43.8%
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 10.0: 41.1%  vs silent -2.7 [-5.7,+0.4] better 23 worse 12
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 30.0: 41.4%  vs silent -2.3 [-5.3,+0.5] better 25 worse 13
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 100.0: 42.6%  vs silent -1.2 [-3.8,+1.2] better 22 worse 12
+lrs3_A ctc flowm:1.6|none                           WER 40.9% conf -0.111  (157s)
+lrs3_A ctc fb:0.5|flowm:1.6                         WER 48.6% conf -0.126  (178s)
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 voiced 25.3%  simulated-silent 43.8%
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 3.0 ctx 1: 39.9%  vs silent -3.8 [-8.6,+1.1] better 26 worse 14
+pair lrs3_A fb:0.5+ratenn:0.8 fit30 test70 linear ridge 10.0 ctx 1: 39.4%  vs silent -4.3 [-8.4,-0.5] better 26 worse 15
+pair lrs3_A fb:0.5+ratenn:0.8 fit60 test40 voiced 22.8%  simulated-silent 46.9%
+pair lrs3_A fb:0.5+ratenn:0.8 fit60 test40 linear ridge 1.0 ctx 0: 39.1%  vs silent -7.8 [-13.9,-1.5] better 19 worse 9
+pair lrs3_A fb:0.5+ratenn:0.8 fit60 test40 linear ridge 3.0 ctx 0: 40.1%  vs silent -6.8 [-12.1,-0.8] better 19 worse 7
+lrs3_A ctc fb:0.5|fbm:2                             WER 37.5% conf -0.105  (136s)
+lrs3_A ctc feat:1.5|none                            WER 30.8% conf -0.090  (123s)
+pair lrs3_A fb:0.5+ratenn:0.8 fit15 test85 voiced 27.7%  simulated-silent 43.8%
+pair lrs3_A fb:0.5+ratenn:0.8 fit15 test85 linear ridge 3.0 ctx 0: 40.1%  vs silent -3.7 [-7.3,-0.3] better 27 worse 16
+pair lrs3_A fb:0.5+ratenn:0.8 fit15 test85 linear ridge 10.0 ctx 0: 40.3%  vs silent -3.5 [-6.7,-0.6] better 27 worse 14
+lrs3_B ctc none|none                                WER 29.9% conf -0.081  (230s)
+lrs3_A ctc feat:1.25|none                           WER 29.6% conf -0.088  (116s)
+lrs3_A ctc fb:0.5|fb:2                              WER 36.9% conf -0.103  (144s)
+lrs3_B ctc fb:0.5|none                              WER 38.5% conf -0.103  (226s)
+lrs3_B ctc fb:0.7|none                              WER 32.2% conf -0.088  (214s)
+lrs3_B ctc flowm:1.3|none                           WER 36.1% conf -0.096  (253s)
+lrs3_B ctc eul:1.5|none                             WER 33.2% conf -0.087  (163s)
+lrs3_B ctc ratenn:1.2|none                          WER 35.5% conf -0.110  (209s)
+lrs3_B beam none|none                                WER 23.9% conf -1.556  (427s)
+lrs3_B ctc ratenn:0.75|none                         WER 36.2% conf -0.079  (307s)
+mead ctc none|none                                WER 54.8% conf -0.091  (237s)
+Killed
+Killed
+Killed
+Killed
+mead ctc flowm:1.3|none                           WER 56.0% conf -0.094  (461s)
+lrs3_B ctc ratemc:0.75|none                         WER 40.2% conf -0.083  (601s)
+pair mead mead_att0.5 fit50 test100 voiced 52.6%  simulated-silent 59.4%
+pair mead mead_att0.5 fit50 test100 mean: 58.7%  vs silent -0.7 [-1.7,+0.3] better 12 worse 6
+pair mead mead_att0.5 fit50 test100 affine: 58.2%  vs silent -1.2 [-2.8,+0.2] better 16 worse 8
+pair mead mead_att0.5 fit50 test100 linear ridge 3.0 ctx 0: 57.5%  vs silent -1.9 [-3.9,+0.1] better 27 worse 15
+lrs3_B beam fb:0.5|none                              WER 36.7% conf -1.599  (225s)
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 voiced 31.0%  simulated-silent 45.5%
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 mean: 42.9%  vs silent -2.6 [-4.2,-1.0] better 44 worse 19
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 affine: 43.6%  vs silent -1.9 [-3.8,-0.1] better 45 worse 31
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 linear ridge 3.0 ctx 0: 41.8%  vs silent -3.8 [-6.3,-1.1] better 61 worse 38
+pair mead mead_att0.5 fit50 test100 voiced 52.6%  simulated-silent 59.4%
+pair mead mead_att0.5 fit50 test100 mean: 58.7%  vs silent -0.7 [-1.7,+0.3] better 12 worse 6
+pair mead mead_att0.5 fit50 test100 affine: 58.2%  vs silent -1.2 [-2.8,+0.2] better 16 worse 8
+pair mead mead_att0.5 fit50 test100 linear ridge 3.0 ctx 0: 57.5%  vs silent -1.9 [-3.9,+0.1] better 27 worse 15
+pair-beam lrs3_B fb:0.5+ratenn:0.8 fit30 test70 voiced 26.5%  simulated-silent 48.2%
+pair-beam lrs3_B fb:0.5+ratenn:0.8 fit30 test70 linear ridge 3.0 ctx 0: 41.4%  vs silent -6.8 [-12.2,-1.3] better 22 worse 8
+pair lrs3_B flow:0.7 fit30 test170 voiced 31.0%  simulated-silent 38.6%
+pair lrs3_B flow:0.7 fit30 test170 linear ridge 3.0 ctx 0: 37.4%  vs silent -1.2 [-2.8,+0.3] better 37 worse 26
+lrs3_B ctc fb:0.5|flowm:1.6                         WER 46.3% conf -0.126  (149s)
+lrs3_B ctc fb:0.5|feat:1.5                          WER 40.5% conf -0.107  (138s)
+lrs3_B ctc feat:1.5|none                            WER 33.1% conf -0.086  (125s)
+mead30 ctc ratenn:1.2|none                          WER 53.2% conf -0.089  (64s)
+mead30 ctc ratemc:1.2|none                          WER 53.7% conf -0.093  (268s)
+mead30 ctc rate:1.2|none                            WER 54.3% conf -0.092  (150s)
+mead_att0.5 ctc none|none                                WER 61.7% conf -0.107  (145s)
+mead_att1.4 ctc none|none                                WER 59.5% conf -0.102  (146s)
+lrs3_B beam flowm:1.3|none                           WER 29.1% conf -1.618  (242s)
+lrs3_B beam ratenn:1.2|none                          WER 33.6% conf -1.598  (275s)

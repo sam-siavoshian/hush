@@ -1,0 +1,22 @@
+lrs3_B ctc fb:0.5|flowm:1.6                         WER 46.3% conf -0.126  (149s)
+lrs3_B ctc fb:0.5|feat:1.5                          WER 40.5% conf -0.107  (138s)
+lrs3_B ctc feat:1.5|none                            WER 33.1% conf -0.086  (125s)
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 voiced 31.0%  simulated-silent 45.5%
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 mean: 42.9%  vs silent -2.6 [-4.2,-1.0] better 44 worse 19
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 affine: 43.6%  vs silent -1.9 [-3.8,-0.1] better 45 worse 31
+pair lrs3_B fb:0.5+ratenn:0.8 fit30 test170 linear ridge 3.0 ctx 0: 41.8%  vs silent -3.8 [-6.3,-1.1] better 61 worse 38
+pair mead mead_att0.5 fit50 test100 voiced 52.6%  simulated-silent 59.4%
+pair mead mead_att0.5 fit50 test100 mean: 58.7%  vs silent -0.7 [-1.7,+0.3] better 12 worse 6
+pair mead mead_att0.5 fit50 test100 affine: 58.2%  vs silent -1.2 [-2.8,+0.2] better 16 worse 8
+pair mead mead_att0.5 fit50 test100 linear ridge 3.0 ctx 0: 57.5%  vs silent -1.9 [-3.9,+0.1] better 27 worse 15
+mead30 ctc ratenn:1.2|none                          WER 53.2% conf -0.089  (64s)
+mead30 ctc ratemc:1.2|none                          WER 53.7% conf -0.093  (268s)
+mead30 ctc rate:1.2|none                            WER 54.3% conf -0.092  (150s)
+mead_att0.5 ctc none|none                                WER 61.7% conf -0.107  (145s)
+mead_att1.4 ctc none|none                                WER 59.5% conf -0.102  (146s)
+lrs3_B beam flowm:1.3|none                           WER 29.1% conf -1.618  (242s)
+lrs3_B beam ratenn:1.2|none                          WER 33.6% conf -1.598  (275s)
+pair-beam lrs3_B fb:0.5+ratenn:0.8 fit30 test70 voiced 26.5%  simulated-silent 48.2%
+pair-beam lrs3_B fb:0.5+ratenn:0.8 fit30 test70 linear ridge 3.0 ctx 0: 41.4%  vs silent -6.8 [-12.2,-1.3] better 22 worse 8
+pair lrs3_B flow:0.7 fit30 test170 voiced 31.0%  simulated-silent 38.6%
+pair lrs3_B flow:0.7 fit30 test170 linear ridge 3.0 ctx 0: 37.4%  vs silent -1.2 [-2.8,+0.3] better 37 worse 26
