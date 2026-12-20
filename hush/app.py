@@ -19,7 +19,7 @@ import torch
 
 from hush.capture import Camera, VideoFileCamera
 from hush.landmarks import FaceLandmarks68
-from hush.roi import mouth_crops, resample_to_25fps
+from hush.roi import capture_fps, mouth_crops, resample_to_25fps
 from hush.recognizer import Recognizer
 from hush.segmenter import MouthActivity
 from hush.llm import to_sentence_case
@@ -252,6 +252,9 @@ class Hush:
             self.say('Face lost during recording - keep your whole face in view'); return None, None
         if quality.mostly_turned(lms):
             self.say('Face the camera directly for best results')
+        fps = capture_fps([f[0] for f in frames])
+        if 0 < fps < 23.5:  # measured on MEAD: a camera at 20 fps instead of 30 added 4.7 points of word errors, 15 fps 7.8 (eval/roi_results.log)
+            self.say(f'Only {fps:.0f} frames per second from the camera (25 needed) - add light on your face', 6)
         crops = mouth_crops([frames[i][1] for i in sel], lms)
         if crops is None:
             self.say('No face found'); return None, None

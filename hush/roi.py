@@ -61,3 +61,14 @@ def resample_to_25fps(timestamps, n_out=None, fps=25.0):
     left = ts[idx - 1]; right = ts[idx]
     idx = np.where(np.abs(ticks - left) <= np.abs(right - ticks), idx - 1, idx)
     return idx
+
+
+def capture_fps(timestamps):
+    """Frames per second the camera really delivered during a take (from the median gap between frames, so a
+    few dropped frames do not count). Webcams quietly fall to 15-20 fps in dim light; see eval/roi_results.log
+    for what that costs."""
+    ts = np.asarray(timestamps, dtype=np.float64)
+    if len(ts) < 3:
+        return 0.0
+    gap = float(np.median(np.diff(ts)))
+    return 1.0 / gap if gap > 0 else 0.0
