@@ -128,6 +128,9 @@ class Hush:
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
         self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
                               second_model=second, quantize=self._fast_settings(dev))
+        if not getattr(a, 'no_accel', False):
+            # run the video encoders with the engine hush.accel_bench found fastest here, if it ran (hush/accel.py)
+            self.rec.enable_accel(verbose=True, explore=False)
         if self.rec.voting:
             print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
@@ -233,6 +236,9 @@ class Hush:
             pass
         try:  # pay the one-time costs now, not on your first sentence (the camera is already running)
             self.rec(np.zeros((40, 96, 96), np.uint8), nbest=1)
+            if self.rec.accel is not None:  # each clip-length bucket once, so no sentence waits for a compile
+                for m in self.rec.models():
+                    self.rec.accel.warm(m.encoder)
         except Exception as e:
             print('Warm-up failed:', e)
         while True:
@@ -518,6 +524,7 @@ def parse_args(argv=None):
     ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')
     ap.add_argument('--vocab-weight', type=float, default=1.0, help='how strongly to favor your words (max 1.5; higher made errors worse)')
     ap.add_argument('--adapter', default=''); ap.add_argument('--device', default='')
+    ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')

@@ -1,0 +1,11 @@
+[baseplus] timing, 2 threads, 15 clips of mean 2.2s video (random weights, shared CPU): encoder 1.48s, scoring 10 hyps 0.64s per sentence
+[large] timing, 2 threads, 15 clips of mean 2.2s video (random weights, shared CPU): encoder 1.97s, scoring 10 hyps 1.12s per sentence
+[huge] timing, 2 threads, 15 clips of mean 2.2s video (random weights, shared CPU): encoder 3.41s, scoring 10 hyps 1.71s per sentence
+tokenizer (eval/usr2_tok.py, no .model published): Viterbi over the 1047 unigram1000 units with piece log-probs from piece
+  counts in RAVEn's official LRS3-test token ids, excluding all eval sentences; reproduces the official ids exactly for
+  377/401 held-out eval-split sentences (94%) and 896/920 fit sentences; mismatches are alternative splits of rare words.
+plumbing checks (random weights): teacher-forced USR decoder log-prob == sum of incremental beam-search step scores
+  (exact, per token); eval/hush_tf.py teacher-forced Hush total == beam score within ~0.1-0.3 (8-bit decoder/LM).
+Hush production n-best (2 models, beam 20, 8-bit), split A (0-199): top-1 WER 0.2369, oracle top-10 0.1629 (split B still decoding at hand-back)
+STATUS 2026-12-19T01:17:22Z: USR 2.0 checkpoints NOT obtained - every Google Drive download (Base+, Large, Huge, and low-resource Base+) answers 'Quota exceeded / too many downloads, try again later', repeatedly between 23:56 and 01:12 UTC. No USR WER numbers yet.
+STATUS 2026-12-20T07:47Z: USR 2.0 checkpoints still NOT obtained - one plain download each of Base+ high-resource (06:48 and again 07:47 UTC), Large and Huge (07:48 UTC) from Google Drive answered 'Quota exceeded: too many users have viewed or downloaded this file recently ... up to 24 hours'. Not retried further (no quota workarounds). eval/usr_run.sh <size> <file> is unchanged and ready.

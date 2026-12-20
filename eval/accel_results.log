@@ -1,0 +1,29 @@
+STATUS 2026-12-20T07:47Z: USR 2.0 checkpoints still NOT obtained - one plain download each of Base+ high-resource (06:48 and again 07:47 UTC), Large and Huge (07:48 UTC) from Google Drive answered 'Quota exceeded: too many users have viewed or downloaded this file recently ... up to 24 hours'. Not retried further (no quota workarounds). eval/usr_run.sh <size> <file> is unchanged and ready.
+[parity] 2026-12-20T08:51Z LRS3-test split A, 40 clips, two models, beam 20, 8-bit decoders; encoder output vs plain PyTorch (largest per-frame relative error over both models) and sentences whose first choice changed:
+  buckets  n=40  rel. error median 2.9e-06 max 1.7e-05; changed sentences 1/40; words wrong 0.3297 (PyTorch on the same clips 0.3226)
+  coreml   n=6   rel. error median 3.0e-03 max 1.7e-02; changed sentences 0/6; words wrong 0.1591 (PyTorch on the same clips 0.1591)
+  half     n=12  rel. error median 1.1e-02 max 3.2e-02; changed sentences 0/12; words wrong 0.1705 (PyTorch on the same clips 0.1705)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: torch    1.42s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: buckets  1.56s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: onnx     1.19s per clip (mean 2.2s of video, n=40)
+[parity] 2026-12-20T09:37Z LRS3-test split A, 40 clips, two models, beam 20, 8-bit decoders; encoder output vs plain PyTorch (largest per-frame relative error over both models) and sentences whose first choice changed:
+  buckets  n=40  rel. error median 2.9e-06 max 1.7e-05; changed sentences 1/40; words wrong 0.3297 (PyTorch on the same clips 0.3226)
+  onnx     n=40  rel. error median 4.0e-06 max 4.9e-05; changed sentences 2/40; words wrong 0.3262 (PyTorch on the same clips 0.3226)
+  coreml   n=11  rel. error median 1.9e-03 max 1.7e-02; changed sentences 0/11; words wrong 0.1807 (PyTorch on the same clips 0.1807)
+  half     n=12  rel. error median 1.1e-02 max 3.2e-02; changed sentences 0/12; words wrong 0.1705 (PyTorch on the same clips 0.1705)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: torch    1.42s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: buckets  1.56s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: onnx     0.85s per clip (mean 2.2s of video, n=80)
+[parity note] The 1/40 and 2/40 changed sentences for 'buckets' / 'onnx' (encoder differences of 1e-6..5e-5) come from the 8-bit decoders, not the encoders: clip 7, same two encoder outputs differing by 1.4e-6, 8-bit decoders give 'BUT SOME ...' -16.6371 vs -16.6833 and 'I MEAN SOME ...' -16.8197 vs -16.6786 (order flips); with full-precision decoders both give -16.5329 / -16.5684 / -17.4182 exactly. 8-bit dynamic quantization rounds activations, so scores jitter by ~0.05-0.15 under float-level input noise and near-ties flip either way (16-bit variants: 0/11 and 0/12 changed).
+[coreml graph] Both converted packages (8 fixed-length functions L32..L300 each, weights shared: 373 MB per model at 16-bit) executed op by op with eval/accel_mil.py on 11 real clips: rel. error median 1.9e-3, max 1.7e-2 vs PyTorch (16-bit weight rounding), first choices unchanged. Core ML itself (CPU/GPU/Neural Engine) NOT run: needs macOS.
+[estimate] eval/accel_estimate.py: per 2.6 s sentence, billions of multiply-adds: one current encoder 32.2 (ResNet front-end 20.6), app today seeing 64.5 + reading 44.7 (LM 14.8); USR 2.0 encoders Base+ 27.1, Large 43.9, Huge 69.0; USR beam-20 decoding 20.1 / 53.3 / 83.1; scoring a 10-best 10.1 / 26.6 / 41.6.
+[parity] 2026-12-20T09:47Z LRS3-test split A, 40 clips, two models, beam 20, 8-bit decoders; encoder output vs plain PyTorch (largest per-frame relative error over both models) and sentences whose first choice changed:
+  buckets  n=40  rel. error median 2.9e-06 max 1.7e-05; changed sentences 1/40; words wrong 0.3297 (PyTorch on the same clips 0.3226)
+  onnx     n=40  rel. error median 4.0e-06 max 4.9e-05; changed sentences 2/40; words wrong 0.3262 (PyTorch on the same clips 0.3226)
+  coreml   n=11  rel. error median 1.9e-03 max 1.7e-02; changed sentences 0/11; words wrong 0.1807 (PyTorch on the same clips 0.1807)
+  half     n=12  rel. error median 1.1e-02 max 3.2e-02; changed sentences 0/12; words wrong 0.1705 (PyTorch on the same clips 0.1705)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: torch    1.42s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: buckets  1.56s per clip (mean 2.2s of video, n=80)
+  time, one encoder, 1 threads on the shared (overloaded) CPU: onnx     0.85s per clip (mean 2.2s of video, n=80)
+[integration] 2026-12-20T10:03Z 6 LRS3 clips, one model, beam 20, full-precision decoders: engines ['onnx-cpu']; identical 10-best lists 6/6, identical first choice 6/6; 3.70s -> 3.93s per sentence (shared CPU, 1 threads, engine forced). With an adapter loaded: engines ['torch-cpu-buckets'], output equals plain PyTorch with the adapter on 6/6 (the adapter changed 6/6 lists, so a stale graph would show). After unloading: engines ['torch-cpu-buckets'], equal to before on 6/6.
+[linux timing] one encoder, 2.2 s clips, 1 thread, machine at load ~25: PyTorch 1.42 s, PyTorch on bucket lengths 1.56 s, ONNX Runtime 0.85-1.19 s; in a 4-thread run on synthetic 2.6 s clips ONNX Runtime showed no gain (1.66 s both). Not reliable enough to pick an engine here; the app measures at start-up.

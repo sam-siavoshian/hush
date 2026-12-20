@@ -387,6 +387,28 @@ where this PyTorch build lacks it). 200 hard sentences, two models, 4-core CPU (
 The two encoders add about 0.3 s per sentence on this CPU (on Apple Silicon they run on the GPU). A smaller beam
 cost accuracy, so the beam stays at 20. Training always uses full precision.
 
+**Faster seeing (`hush/accel.py`).** Counted in multiply-adds, a 2.6 s sentence costs 64 billion for the two
+encoders (two thirds of it in the ResNet front-end) and 45 billion for the beam search
+(`eval/accel_estimate.py`), so on a Mac, where everything ran on the CPU, seeing is a large part of the wait.
+The encoders are one fixed computation per sentence, which GPUs and graph runtimes do well; what kept them off
+the Mac GPU is that every sentence has a new length. `hush/accel.py` runs the same encoder on clips padded to
+one of eight fixed lengths, with masking that makes the padded result equal the unpadded one (difference 2e-5,
+float rounding), and can export it to ONNX and to Core ML (one package, one fixed-shape function per length,
+weights shared, 3-D convolution rewritten as 2-D so the Neural Engine can take it). The benchmark below times
+every engine against plain PyTorch on four clips of new lengths and records one only if it reproduces
+PyTorch's output and takes at most 85% of its time. The app then uses that engine, re-checking it at each
+start; until the benchmark has run, or if anything is missing or fails, it uses plain PyTorch (`--no-accel`
+turns this off).
+
+    python -m hush.accel_bench    # builds the ONNX / Core ML encoders (a few minutes, ~1.2 GB per model), times every engine
+
+It prints, per model, PyTorch CPU / Mac GPU, ONNX Runtime (CPU, CoreML provider), Core ML (CPU, GPU, Neural
+Engine, all), a whole sentence with and without the winner, and the cost of encoders of USR 2.0's sizes.
+Exported encoders live in `~/.hush/accel/` and are tied to the weights: after training a personal model, run
+`python -m hush.accel build` again (until then the app uses the engines that need no export). Checked on
+Linux only: ONNX Runtime reproduces PyTorch to 1e-5 and the converted Core ML graph, executed op by op
+(`eval/accel_mil.py`), to 16-bit weight rounding; Core ML and the Mac GPU themselves have not been run yet.
+
 ## Software words
 
 The model writes acronyms as one word (its training text has DNA, CEO, TV), so it can produce DB or API. The

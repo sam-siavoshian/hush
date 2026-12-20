@@ -16,6 +16,7 @@ class Recognizer:
                  vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
+        self.accel = None  # optional faster encoder engines (hush/accel.py); see enable_accel
         units = os.path.join(ROOT, 'pipelines', 'tokens', 'unigram5000_units.txt')
         self.token_list = ['<blank>'] + [w.split()[0] for w in open(units).read().splitlines()] + ['<eos>']
         self.device = device
@@ -55,6 +56,26 @@ class Recognizer:
                 _quantize(m.decoder)
         self.lm_files = (lm_path, lm_conf)
         self.set_vocabulary(vocabulary or [], vocab_weight)
+
+    def enable_accel(self, verbose=False, warm=False, explore=True):
+        """Let hush/accel.py run the encoders with the fastest engine that reproduces PyTorch here (ONNX Runtime,
+        Core ML, or the Mac GPU on fixed lengths). With explore, measured per model on first use; without it, only
+        an engine that `python -m hush.accel_bench` / `hush.accel check` recorded. Plain PyTorch otherwise."""
+        try:
+            from hush.accel import Accel
+            self.accel = Accel(verbose, explore)
+            for m in self.models():
+                self.accel.backend(m.encoder)
+                if warm:
+                    self.accel.warm(m.encoder)
+        except Exception as e:
+            if verbose: print('Faster encoder engines not used:', e)
+            self.accel = None
+        return self.accel is not None and any(self.accel.chosen.get(id(m.encoder)) is not None for m in self.models())
+
+    def _weights_changed(self):
+        if self.accel is not None:
+            self.accel.weights_changed([m.encoder for m in self.models()])
 
     def set_vocabulary(self, words, weight=1.0):
         """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
@@ -114,6 +135,7 @@ class Recognizer:
             if second is None:
                 print('Your personal model was trained for one model, so Hush uses that one alone. '
                       'Train again (python -m hush.train --fit) to use both.')
+        self._weights_changed()
         self.adapter_loaded = True
         return True
 
@@ -123,6 +145,7 @@ class Recognizer:
         if self.model2 is not None:
             _swap_in(self.model2, {}, self._orig2)
             self._set_voting(True)
+        self._weights_changed()
         self.adapter_loaded = False
 
     def _set_voting(self, on):
@@ -158,10 +181,15 @@ class Recognizer:
         return enc, self._run_encoder(self.model2, x)
 
     def _run_encoder(self, model, x):
+        if self.accel is not None:
+            out = self.accel.run(model.encoder, x[0])
+            if out is not None:
+                return out.to(self.device)
+        dev = next(model.encoder.parameters()).device  # the chosen engine may keep an encoder on the Mac GPU
         try:
-            enc, _ = model.encoder(x.to(self.enc_device).unsqueeze(0), None)
+            enc, _ = model.encoder(x.to(dev).unsqueeze(0), None)
         except Exception as e:  # e.g. an op missing on MPS: fall back to CPU for good
-            if self.enc_device == 'cpu':
+            if dev.type == 'cpu':
                 raise
             print(f'GPU encode failed ({e}); using CPU')
             self.enc_device = 'cpu'

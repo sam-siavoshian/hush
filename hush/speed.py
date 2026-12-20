@@ -33,8 +33,14 @@ def clips(n=2):
 
 def run(name, data, **kw):
     t = time.time()
+    accel = kw.pop('accel', False)
     try:
         rec = Recognizer(**kw)
+        if accel:  # the fastest encoder engine that reproduces PyTorch here (hush/accel.py), as the app picks it
+            if not rec.enable_accel(warm=True):
+                print(f'  {name:<34} no faster engine here (python -m hush.accel_bench shows why)'); return
+            name = 'seeing with ' + ' + '.join(sorted({rec.accel.chosen[id(m.encoder)].name for m in rec.models()
+                                                       if rec.accel.chosen.get(id(m.encoder)) is not None}))
     except Exception as e:
         print(f'  {name:<34} skipped: {e}'); return
     load = time.time() - t
@@ -60,6 +66,7 @@ def main():
     two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
     run(f'the app (CPU, both models, 8-bit {"on" if q8 else "off"})', data, device='cpu', second_model=two,
         quantize=q8, **base)
+    run('faster encoder engine', data, device='cpu', second_model=two, quantize=q8, accel=True, **base)
     if torch.backends.mps.is_available():
         run('seeing on the Mac GPU (old way)', data, device='mps', second_model=two, quantize=True, **base)
     run(f'8-bit {"off" if q8 else "on"}', data, device='cpu', second_model=two, quantize=not q8, **base)
