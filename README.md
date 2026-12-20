@@ -364,6 +364,31 @@ uses the main model alone until you train again (`python -m hush.train --fit`).
 (the file we verified, whose sum starts with the 49f77 prefix the Auto-AVSR authors list); without it, Hush
 runs with one model. Like the main model, it comes from the Auto-AVSR project and is subject to the terms of the datasets it was trained on.
 
+### Picking by consensus instead of top score: no gain
+
+The beam search ends with about 70 guesses per sentence, and the right one is often among them. We tried
+choosing the guess that agrees most with the others, weighted by probability (minimum-Bayes-risk decoding), and
+voting word by word across each model's own list (ROVER). Settings were tuned on clips 0-199 and tested once on
+clips 300-499 (200 sentences, 1,478 words; `eval/mbr_eval.py`, full tables in `eval/mbr_results.log`):
+
+| Choice of answer | Word error rate | Change (95% interval) | Sentences better / worse | Extra reading time |
+|---|---|---|---|---|
+| **Top of the two-model list (default)** | **22.1%** | | | |
+| Consensus (MBR) over that list | 22.2% | +0.1 (-0.3 to +0.4) | 3 / 4 | 1 ms |
+| Word voting over that list | 22.1% | 0.0 (-0.3 to +0.3) | 3 / 3 | milliseconds |
+| Each model searches alone, lists re-ranked with the joint score | 22.0% | -0.1 (-1.5 to +1.3) | 9 / 5 | +33% |
+| Each model searches alone, word voting (ROVER) | 22.9% | +0.8 (-0.8 to +2.5) | 22 / 26 | +33% |
+| All three lists together, re-ranked with the joint score | 21.6% | -0.5 (-1.6 to +0.7) | 7 / 3 | +200% |
+| All three lists together, consensus (MBR) | 22.3% | +0.1 (-1.0 to +1.2) | 11 / 13 | +200% |
+| A bonus per word (length calibration), tuned | 22.4% | +0.3 (-0.1 to +0.7) | 1 / 6 | 0 |
+
+No interval excludes zero, so nothing changed in the app. The reason is visible in the scores: the top guess
+holds two thirds of the probability on a typical sentence, and above one half a consensus pick cannot differ
+from it; flattening the probabilities to give the other guesses a say makes things worse (+1.3 points at
+temperature 2, +2.7 at 4). Voting inside the beam search (what the app does) already beats combining the two
+models' lists afterwards. The best entry of the three lists together would be 11.7% against 13.9% for the
+list the app has, but finding it needs outside knowledge, such as the context re-ranking above.
+
 ## Speed
 
 Every result line says how long it took (`[2.4s of video, read in 1.3s]`). If that is more than a few seconds,
@@ -446,6 +471,7 @@ both pipelines; `bench.py`, `cache_nbest.py` and `rescore_eval.py` cover the LRS
 `adapt_sweep.py` compares personalization recipes and calibration amounts; `edge_cases.py` measures dim light and
 long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py`, `vocab_bias.py` and `ensemble_eval.py` cover the
 hard-sentence experiments; `adapt_ensemble.py` checks personalization with two models; `speed_eval.py` the speed
-options; `selftrain.py` learning from the model's own guesses.
+options; `selftrain.py` learning from the model's own guesses; `mbr_nbest.py` and `mbr_eval.py` consensus picking and
+list combination (results in `eval/mbr_results.log`).
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.

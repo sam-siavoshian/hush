@@ -1,0 +1,63 @@
+################ MBR / system combination over n-best lists (eval/mbr_eval.py) ################
+split A = clips 0-199 (200 sentences, 1621 words): tuning only.  split B = clips 300-499 (200 sentences, 1478 words): reported.
+lists: every ended hypothesis of a beam-20 search (8-bit decoders, as the app), one per text. fused = both models voting (the app);
+m1 / m2 = each model alone. Columns: word error % (change vs the app; on A also better/worse sentences), 95% paired bootstrap
+interval of the change on B (10,000 resamples of sentences), sentences better/worse on B, error types on B.
+mean list length: fused 70, m1 72, m2 70
+
+-- references --
+fused top-1 (the app today)                                A 23.94 (+0.00, 0/0)   B 22.12 (+0.00)  CI95 [+0.00,+0.00]  better/worse 0/0  sub/del/ins 227/60/40  
+model 1 alone, top-1                                       A 24.92 (+0.99, 20/33)   B 25.91 (+3.79)  CI95 [+1.38,+6.30]  better/worse 24/42  sub/del/ins 255/86/42  
+model 2 alone, top-1                                       A 27.58 (+3.64, 28/45)   B 25.03 (+2.91)  CI95 [+1.06,+4.93]  better/worse 16/30  sub/del/ins 248/67/55  
+oracle (best entry) of fused top 10                 A 16.35   B 14.82
+oracle (best entry) of fused top 20                 A 15.98   B 13.94
+oracle (best entry) of fused all                    A 15.92   B 13.87
+oracle (best entry) of m1+m2 top 20 each            A 12.95   B 12.38
+oracle (best entry) of fused+m1+m2 top 20 each      A 12.40   B 11.71
+
+-- 1. word-level MBR over the fused list (free: uses only what the search already returns) --
+MBR, fused list, fused-score posterior                     A 23.44 (-0.49, 7/3)   B 22.19 (+0.07)  CI95 [-0.27,+0.42]  better/worse 3/4  sub/del/ins 229/60/39  <- tuned on A: {'n': 20, 'T': 1} (36 settings)
+   A grid (errors on A; rows n, columns T=0.5,0.75,1,1.5,2,3,4,6,10); baseline 388
+     n=10    386  385  381  385  386  397  395  405  405
+     n=20    386  383  380  385  389  393  402  407  421
+     n=40    386  383  380  385  389  392  405  426  449
+     n=None  386  383  380  385  389  392  410  436  481
+   the same grid on B (NOT used for selection; shows how flat the surface is); baseline 327
+     n=10    326  326  328  334  340  359  364  366  369
+     n=20    326  326  328  332  346  353  359  368  371
+     n=40    326  326  328  333  346  350  367  383  416
+     n=None  326  326  328  333  346  350  367  388  447
+MBR, fused list, average of the two models' posteriors     A 23.69 (-0.25, 7/4)   B 22.67 (+0.54)  CI95 [-0.21,+1.50]  better/worse 6/8  sub/del/ins 234/63/38  <- tuned on A: {'n': 10, 'T': 0.5} (36 settings)
+MBR on letters instead of words, fused list                A 23.20 (-0.74, 9/3)   B 22.26 (+0.14)  CI95 [-0.19,+0.47]  better/worse 2/4  sub/del/ins 229/60/40  <- tuned on A: {'n': 20, 'T': 1} (36 settings)
+  fixed setting: words, n=all, T=1                         A 23.44 (-0.49, 7/3)   B 22.19 (+0.07)  CI95 [-0.27,+0.42]  better/worse 3/4  sub/del/ins 229/60/39  
+  fixed setting: words, n=all, T=2                         A 24.00 (+0.06, 14/17)   B 23.41 (+1.29)  CI95 [+0.35,+2.36]  better/worse 7/17  sub/del/ins 240/58/48  
+  fixed setting: words, n=all, T=4                         A 25.29 (+1.36, 24/39)   B 24.83 (+2.71)  CI95 [+1.28,+4.24]  better/worse 10/34  sub/del/ins 259/48/60  
+   why so little changes, split A: at T=1 the top guess holds 65% of the probability (median; 68% of sentences above one half, where MBR cannot change the answer); the MBR answer differs from the top guess in 16 of 200 sentences
+   why so little changes, split B: at T=1 the top guess holds 67% of the probability (median; 70% of sentences above one half, where MBR cannot change the answer); the MBR answer differs from the top guess in 11 of 200 sentences
+
+-- 2. combining each model's own list (needs two more searches) --
+re-rank m1+m2 lists with the fused score                   A 24.18 (+0.25, 12/12)   B 21.99 (-0.14)  CI95 [-1.46,+1.32]  better/worse 9/5  sub/del/ins 225/68/32  <- tuned on A: {'k': 10} (3 settings)
+MBR over m1+m2 lists, fused-score posterior                A 23.69 (-0.25, 18/13)   B 22.40 (+0.27)  CI95 [-0.92,+1.54]  better/worse 9/10  sub/del/ins 222/75/34  <- tuned on A: {'k': 20, 'T': 1} (27 settings)
+MBR over m1+m2 lists, average of model posteriors          A 22.83 (-1.11, 21/16)   B 22.73 (+0.61)  CI95 [-1.00,+2.26]  better/worse 18/19  sub/del/ins 222/79/35  <- tuned on A: {'k': 20, 'T': 1} (27 settings)
+ROVER word voting, m1+m2 lists, own posteriors             A 23.57 (-0.37, 31/26)   B 22.94 (+0.81)  CI95 [-0.84,+2.52]  better/worse 22/26  sub/del/ins 223/82/34  <- tuned on A: {'k': 10, 'T': 2, 'null_scale': 1.0} (36 settings)
+ROVER word voting, m1+m2 lists, fused-score posterior      A 23.44 (-0.49, 21/11)   B 22.53 (+0.41)  CI95 [-0.74,+1.62]  better/worse 7/12  sub/del/ins 230/65/38  <- tuned on A: {'k': 10, 'T': 1, 'null_scale': 0.7} (36 settings)
+ROVER word voting, fused list only (free)                  A 23.32 (-0.62, 11/5)   B 22.12 (+0.00)  CI95 [-0.33,+0.33]  better/worse 3/3  sub/del/ins 228/60/39  <- tuned on A: {'k': 10, 'T': 1, 'null_scale': 1.0} (36 settings)
+
+-- 3. union of the fused list and both single-model lists (fused search + two more searches + re-scoring) --
+re-rank the union with the fused score                     A 24.24 (+0.31, 9/10)   B 21.65 (-0.47)  CI95 [-1.60,+0.66]  better/worse 7/3  sub/del/ins 217/68/35  <- tuned on A: {'k': 10} (3 settings)
+MBR over the union, fused-score posterior                  A 23.38 (-0.56, 21/16)   B 22.26 (+0.14)  CI95 [-0.99,+1.20]  better/worse 11/13  sub/del/ins 221/69/39  <- tuned on A: {'k': 30, 'T': 2} (27 settings)
+MBR over the union, average of model posteriors            A 23.20 (-0.74, 20/15)   B 22.53 (+0.41)  CI95 [-1.17,+2.00]  better/worse 18/18  sub/del/ins 216/81/36  <- tuned on A: {'k': 10, 'T': 1} (27 settings)
+ROVER word voting over the union, fused-score posterior    A 23.44 (-0.49, 21/11)   B 22.12 (+0.00)  CI95 [-0.98,+0.83]  better/worse 8/11  sub/del/ins 222/63/42  <- tuned on A: {'k': 20, 'T': 1, 'null_scale': 0.7} (36 settings)
+
+-- 4. length calibration: bonus per word added to the fused score, on the fused list --
+re-rank fused list with a word bonus                       A 23.13 (-0.80, 10/2)   B 22.40 (+0.27)  CI95 [-0.14,+0.69]  better/worse 1/6  sub/del/ins 231/54/46  <- tuned on A: {'bonus': 0.5} (8 settings)
+MBR with a word bonus                                      A 23.44 (-0.49, 7/3)   B 22.19 (+0.07)  CI95 [-0.27,+0.42]  better/worse 3/4  sub/del/ins 229/60/39  <- tuned on A: {'bonus': 0.0, 'T': 1} (32 settings)
+   split A: top-1 has 1593 words for 1621 reference words (98.3%), sub/del/ins 284/66/38; the tuned MBR answer has 1597 words (98.5%)
+   split B: top-1 has 1458 words for 1478 reference words (98.6%), sub/del/ins 227/60/40; the tuned MBR answer has 1457 words (98.6%)
+
+-- timing of the searches (1 thread, 8-bit, shared CPU; seconds per sentence, from eval/mbr_nbest.py) --
+   split A: fused search 2.17  m1 alone 1.44  m2 alone 1.44  re-scoring ~61 union entries 1.38  => m1+m2 instead of fused x1.33, all three + re-scoring x2.97 of today's reading time
+   split B: fused search 1.99  m1 alone 1.32  m2 alone 1.34  re-scoring ~60 union entries 1.25  => m1+m2 instead of fused x1.34, all three + re-scoring x2.96 of today's reading time
+   the MBR choice itself: 1.3 ms per sentence over the whole fused list (mean 70 entries)
+   note, score noise: the same hypothesis scored again in one batch differs from the score the search recorded by (mean abs.) decoder 0.15, decoder2 0.18, ctc 0.00, ctc2 0.00, lm 0.53; 8-bit layers pick their value range per batch. CTC (not 8-bit) is exact.
+
