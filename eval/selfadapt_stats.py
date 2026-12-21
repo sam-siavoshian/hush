@@ -48,9 +48,13 @@ for tag in a.tags.split(','):
             s = avg_wer(sup, actors, pick)[0]
             recs.append((b - x) / (b - s) if b - s > 1e-9 else np.nan)
     lo, hi = np.percentile(diffs, [2.5, 97.5])
+    d_sent = [t[ac][n][0] - base[ac][n][0] for ac in actors for n in base[ac]]   # errors per sentence, tag minus base
+    counts = dict(sent_better=sum(d < 0 for d in d_sent), sent_worse=sum(d > 0 for d in d_sent), sent_same=sum(d == 0 for d in d_sent),
+                  spk_better=sum(w < wb for w, wb in zip(ws, avg_wer(base, actors)[1])), spk_worse=sum(w > wb for w, wb in zip(ws, avg_wer(base, actors)[1])))
     line = f'{tag:>16}: avg {m:.1%} (base {mb:.1%}, change {100 * (m - mb):+.1f} pts, 95% CI {100 * lo:+.1f} to {100 * hi:+.1f}) | ' + ' '.join(f'{ac} {w:.1%}' for ac, w in zip(actors, ws))
     res = dict(step='result', tag=tag, base=a.base, set=a.set, actors=actors, wer=round(m, 4), base_wer=round(mb, 4), ci=[round(lo, 4), round(hi, 4)],
-               per_actor=[round(w, 4) for w in ws])
+               per_actor=[round(w, 4) for w in ws], **counts)
+    line += ' | sentences better/worse/same {sent_better}/{sent_worse}/{sent_same}, speakers better/worse {spk_better}/{spk_worse}'.format(**counts)
     if sup:
         ms = avg_wer(sup, actors)[0]
         rl, rh = np.nanpercentile(recs, [2.5, 97.5])

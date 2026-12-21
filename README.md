@@ -151,7 +151,10 @@ and with 50 recorded sentences the unlabelled clips added nothing. So recording 
 never record, `python -m hush.adapt` now trains on 60 or more kept clips of normal use, checking only that the
 result has not collapsed (nothing without true text can tell a slightly worse model from a better one). Batch-norm
 re-estimation, entropy minimisation, extra rounds and confidence filtering were also measured and did not beat
-this. Details: `docs/research/label_free_personalization.md`.
+this. When recorded clips and kept clips of normal use are trained on together, each model now learns from the use
+clips first and then from the recorded clips alone: with 20 recorded sentences and 130 use clips this read 40.6%
+against 42.8% for one mixed run (-2.2 points, 95% interval -4.1 to -0.5, 6 speakers, none worse), and the mixed
+run was no better than the 20 recorded sentences alone (42.3%). Details: `docs/research/label_free_personalization.md`.
 
 ## Install
 

@@ -1,7 +1,7 @@
 """Learning from normal use. Each sentence Hush types with confidence is kept as a training clip, labelled with
 what Hush read, in ~/.hush/auto. If you then correct it, the clip moves to your labelled clips with the right
-text instead. Training (hush.adapt) adds these clips to your labelled ones, but only when its before/after check
-on labelled clips can run, so a bad guess can't slip a worse model in unnoticed.
+text instead. Training (hush.adapt) learns from these clips first and then from your labelled ones alone, but only
+when its before/after check on labelled clips can run, so a bad guess can't slip a worse model in unnoticed.
 
 Measured on 3 CREMA-D speakers (eval/selftrain.py): training on the model's own guesses for 31 clips, with no
 labels, took words wrong from 18.7% to 15.6% on sentences it never trained on (only the guesses confident enough

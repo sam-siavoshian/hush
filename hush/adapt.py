@@ -250,10 +250,14 @@ def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong
     return {n: p.detach().clone() for n, p in model.named_parameters() if n in set(names)}
 
 
-def adapt_models(rec, pairs, device='cpu', **fit):
+def adapt_models(rec, pairs, device='cpu', first=None, **fit):
     """Train the first model and, if loaded, the second one on the same clips (both vote in the app; training only
     the first made the pair worse, see Recognizer.load_adapter). Leaves the trained weights in place and returns
-    the adapter to save: {'main': ..., 'second': ...}. rec.unload_adapter() still restores the originals."""
+    the adapter to save: {'main': ..., 'second': ...}. rec.unload_adapter() still restores the originals.
+    first: clips kept from normal use (labelled with what Hush read), trained on before the recorded `pairs`, which
+    then get a run of their own. On 6 MEAD speakers (20 recorded + 130 use clips, both models, the app's decoding)
+    this beat one run on both mixed: 40.6% vs 42.8% of words wrong (-2.2, 95% interval -4.1 to -0.5; 5 speakers
+    better, none worse; docs/research/label_free_personalization.md)."""
     rec.unload_adapter()
     out, main = {}, rec.model
     for i, (key, model, orig) in enumerate([('main', rec.model, rec._orig), ('second', rec.model2, rec._orig2)]):
@@ -267,6 +271,8 @@ def adapt_models(rec, pairs, device='cpu', **fit):
         rec.adapter_loaded = True
         model.to(device); rec.model = model
         try:
+            if first:
+                adapt(rec, first, **dict(fit, epochs=fit.get('epochs') or 5))
             sd = adapt(rec, pairs, **fit)
         finally:
             rec.model = main; model.to('cpu')
@@ -291,7 +297,9 @@ def fit_from_use(a, named, auto_named, report_path):
     There is no true text to check the result on, so it is only checked for a collapse (use_check_ok)."""
     from hush.ensemble import SECOND_MODEL
     held = [(c, t) for n, c, t in auto_named if is_heldout(n)]
-    train_pairs = [(c, t) for _, c, t in named] + [(c, t) for n, c, t in auto_named if not is_heldout(n)]
+    recorded = [(c, t) for _, c, t in named]
+    use = [(c, t) for n, c, t in auto_named if not is_heldout(n)]
+    train_pairs = recorded + use
     print(f'Fewer than 10 recorded clips: learning from {len(train_pairs)} sentences of normal use, labelled with what Hush '
           f'read. (Recording 20 sentences helps more, and the result is checked: python -m hush.train)', flush=True)
     rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
@@ -300,14 +308,15 @@ def fit_from_use(a, named, auto_named, report_path):
     before = use_check(rec, held) if len(held) >= 4 else None
     t0 = time.time()
     fit = dict(epochs=a.epochs or 5, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
+    stages = dict(pairs=recorded, first=use) if recorded else dict(pairs=use)  # use clips first, then the recorded ones
     try:
-        sd = adapt_models(rec, train_pairs, a.device, **fit)
+        sd = adapt_models(rec, device=a.device, **stages, **fit)
     except RuntimeError as e:
         if a.device == 'cpu':
             raise
         print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
         rec.unload_adapter()
-        sd = adapt_models(rec, train_pairs, 'cpu', **fit)
+        sd = adapt_models(rec, device='cpu', **stages, **fit)
     report['minutes'] = round((time.time() - t0) / 60, 1)
     install = True
     if before is not None:
@@ -357,15 +366,14 @@ def main():
     train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]
     auto = load_pairs(a.auto_data) if a.auto_data and os.path.isdir(a.auto_data) else []
     if auto and measure:
-        print(f'+ {len(auto)} clips from normal use (labelled with what Hush read)', flush=True)
-        train_pairs += auto
+        print(f'+ {len(auto)} clips from normal use (labelled with what Hush read), trained on first', flush=True)
     elif auto:
         print(f'({len(auto)} clips from normal use are waiting: they are used once the before/after check runs, '
               f'at about 60-80 recorded clips)', flush=True)
         auto = []
     from hush.ensemble import SECOND_MODEL
     rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
-    report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs),
+    report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs) + len(auto),
                   heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()),
                   from_use=len(auto))
     cur_wer = None
@@ -382,17 +390,17 @@ def main():
             print('(could not check the current personal model:', e, ')')
         print(f'  original model: {report["original_wer"]:.1%} of words wrong'
               + (f', your current model: {cur_wer:.1%}' if cur_wer is not None else ''), flush=True)
-    print(f'training on {len(train_pairs)} clips, {a.device}', flush=True)
+    print(f'training on {len(train_pairs)} clips' + (f' (after {len(auto)} clips from normal use)' if auto else '') + f', {a.device}', flush=True)
     t0 = time.time()
     fit = dict(epochs=a.epochs or None, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     try:
-        sd = adapt_models(rec, train_pairs, a.device, **fit)
+        sd = adapt_models(rec, train_pairs, a.device, first=auto, **fit)
     except RuntimeError as e:
         if a.device == 'cpu':
             raise
         print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
         rec.unload_adapter()
-        sd = adapt_models(rec, train_pairs, 'cpu', **fit)
+        sd = adapt_models(rec, train_pairs, 'cpu', first=auto, **fit)
     report['minutes'] = round((time.time() - t0) / 60, 1)
     install = True
     if measure:

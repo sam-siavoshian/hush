@@ -16,10 +16,13 @@ labelled with what the two models read (37-60% of the words wrong).
    mostly because the second model's knowledge moves into it through the labels.
 2. **Twenty recorded sentences beat 150 unlabelled clips**: 42.3% vs 45.8% (-3.5 [-5.7, -1.2], six speakers, app
    decoding), in 4 minutes of training per model instead of 28.
-3. **Unlabelled clips first, recorded sentences second, is the best 20-sentence recipe measured**: 37.6% vs 40.4%
-   for the 20 alone (-2.8 [-5.5, -0.2], three speakers, app decoding). Mixing the two kinds in one run, which is
-   what `hush/adapt.py` does today, sits in between (39.3%; vs 20 alone -1.1 [-4.1, +1.8]; two stages vs mixed
-   -1.7 [-4.3, +0.7]). The order effect is consistent in three ways of measuring but not settled.
+3. **Unlabelled clips first, recorded sentences second, beats mixing the two in one run**: 40.6% vs 42.8%
+   (-2.2 [-4.1, -0.5], six speakers, both models, app decoding; 5 speakers better, 1 tied, none worse; 70 test
+   sentences better, 55 worse). It held on the three speakers added to test it (-2.8 [-5.4, -0.2]), after
+   -1.7 [-4.3, +0.7] on the first three. Against the 20 recorded sentences alone (42.3%) two stages is -1.7
+   [-3.7, +0.3] (4 speakers better, 2 worse): likely a gain, not settled. Mixing, what `hush/adapt.py` did, gains
+   nothing over the 20 alone (+0.6 [-1.4, +2.5], 2 speakers better, 4 worse), so the order matters more than the
+   extra clips.
 4. **With 50 recorded sentences the unlabelled clips stop mattering** (single model: 40.5% vs 40.9% with 100 added).
 5. **Nothing without true text can tell a slightly worse model from a better one.** A collapse is easy to catch
    (confidence falls 0.10-0.19 and under 15% of earlier words survive); a mild loss is not: entropy training made
@@ -27,7 +30,12 @@ labelled with what the two models read (37-60% of the words wrong).
 
 Change in the app: `python -m hush.adapt` with fewer than 10 recorded clips used to stop. With 60 or more clips kept
 from normal use it now trains on those (`fit_from_use`), checks only for a collapse on 1 clip in 10, and says that
-recording 20 sentences helps more. Everything else is unchanged.
+recording 20 sentences helps more. Second change, after the six-speaker result in point 3: wherever
+`python -m hush.adapt` trains on recorded clips and kept use clips together (60+ recorded clips with the held-out
+check, or under 10 recorded clips next to 60+ use clips), each model now trains on the use clips first and then on
+the recorded clips alone, instead of one mixed run (`adapt_models(..., first=use clips)`). The held-out check and
+the rule for when use clips are used are unchanged; with 10-59 recorded clips the use clips still wait. Not measured:
+the two stages with under 10 or over 20 recorded clips (with 50, unlabelled clips stopped mattering, point 4).
 
 A caution on method: re-scoring each model's list with the other model (a cheap stand-in for the app's joint beam
 search, used for the label step) understates these gains: it shows -1.6 [-4.2, +1.2] for unlabelled training of the
@@ -68,6 +76,12 @@ Both models trained, both voting in one beam search (the app's decoding), six sp
 | none | 48.1% | | 41.8 56.4 36.3 62.3 48.1 43.8 |
 | 150 unlabelled | 45.8% | -2.3 [-4.3, -0.5] | 40.3 52.2 31.8 61.9 44.9 43.6 |
 | 20 recorded | 42.3% | -5.8 [-8.0, -3.6] | 36.4 49.4 35.5 59.6 37.6 35.2 |
+| 20 recorded + 130 unlabelled mixed | 42.8% | -5.3 [-7.5, -3.1] | 33.5 54.5 29.9 60.9 39.3 38.9 |
+| 150 unlabelled, then 20 recorded | 40.6% | -7.5 [-10.0, -5.2] | 33.3 49.7 29.9 58.3 38.0 34.4 |
+
+Paired, six speakers: two stages vs mixed -2.2 [-4.1, -0.5] (speakers 5 better / 0 worse, sentences 70 / 55, 175
+the same); two stages vs 20 alone -1.7 [-3.7, +0.3] (4 / 2, sentences 84 / 65); mixed vs 20 alone +0.6
+[-1.4, +2.5] (2 / 4, sentences 83 / 81). The mixed run has 126 unlabelled clips for W036 (its pool has 146).
 
 Same, first three speakers only (none = 44.8%):
 
@@ -99,7 +113,10 @@ Other people (30 LRS3 clips, unadapted 20.3%): every personal model is 3-8 point
 - **Consensus over repeated sentences**: clips of the same sentence can be grouped without text (94-96% pure), and a
   word-by-word vote over a group's takes cuts label errors by about 15% in groups of 3 or more (38.6 -> 32.7%,
   44.1 -> 36.9%, 30.1 -> 25.8%). MEAD repeats every sentence several times; real use repeats far less.
-  Training result: see the log (`pl_cons` vs `pl_all`).
+  Training on the voted labels (M007 only, main model alone, all 349 clips, labels 41.5% wrong instead of 45.1%):
+  40.0% against 42.2% for the same clips with plain labels (-2.2 [-5.7, +1.4]; 15 sentences better, 11 worse),
+  and no better than plain labels on the first 150 clips alone (38.5%; +1.5 [-2.2, +5.5]). Cleaner labels help a
+  little, not enough to make up for the noisier extra clips, at 60 minutes of training per model. Not worth building.
 
 Failure pattern of training on readings: substitutions fall (pair: 35.1 -> 31.7 per 100 words) but dropped words
 rise (8.0 -> 10.4), mostly first and last words, because the readings themselves drop them. Twenty recorded
@@ -115,8 +132,10 @@ clips with both models first: about 25 minutes more.
 - Keep the recorded-sentence session as the main way to personalize: 20 sentences beat 150 unlabelled clips.
 - Training from use clips alone is now possible for people who never record (see the change above). It is worth
   about 2 points here and cannot be checked on true text, so the app should keep nudging toward recording.
-- Worth a follow-up on more speakers before changing the default: train on the use clips first and on the recorded
-  sentences alone afterwards, instead of mixing them (37.6% vs 39.3% on three speakers, not yet significant).
+- Train on the use clips first and on the recorded sentences alone afterwards, never mixed (done in `hush/adapt.py`:
+  40.6% vs 42.8% on six speakers). Whether use clips should also be trained on with 10-59 recorded clips, where
+  the app still holds them back, is open: two stages vs 20 alone is -1.7 [-3.7, +0.3], a likely gain at seven times
+  the training time, and there are too few held-out clips there for the before/after check.
 - The confidence rule for keeping use clips (>= -0.87) is fine as it is; a cap on how many are used would bound
   training time (150 clips already cost 28 minutes per model) at no measured loss.
 - Do not retrain repeatedly from use clips alone expecting more: a second round did not help.
