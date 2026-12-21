@@ -192,6 +192,31 @@ def word_error(rec, pairs):
     return sum(word_errors(r, h) for r, h in zip(refs, hyps)) / max(1, sum(len(r.split()) for r in refs))
 
 
+AUTO_ONLY_MIN = 60  # clips kept from normal use that are enough to train with (almost) no recorded clips
+
+
+def use_check(rec, pairs):
+    """What can be checked without true text, on clips from normal use that were not trained on:
+    (average confidence of the reading, share of the words Hush typed back then that the model still reads)."""
+    from hush.quality import confidence
+    from hush.trainer import word_errors
+    confs, err, words = [], 0, 0
+    for c, t in pairs:
+        h = (rec(c, nbest=1) or [None])[0]
+        ref = normalize_text(t)
+        confs.append(confidence(h) if h else -5.0)
+        err += word_errors(ref, normalize_text(h['text']) if h else ''); words += len(ref.split())
+    return float(np.mean(confs)) if confs else float('nan'), 1.0 - err / max(1, words)
+
+
+def use_check_ok(before, after, conf_drop=0.03, min_same=0.3):
+    """Accept a model trained on Hush's own readings unless it looks broken. Measured on the MEAD proxy
+    (eval/selfadapt_*.py): models that got better read 54-77% of the earlier guesses' words the same and were
+    0.03-0.10 MORE confident; a broken model (batch-norm statistics re-estimated) kept 4-13% and was 0.10-0.19
+    less confident. This catches a collapse, not a slightly worse model: nothing without true text can."""
+    return after[0] >= before[0] - conf_drop and after[1] >= min_same
+
+
 def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong=False, seed=0, max_epochs=10, log=print):
     """Fine-tune rec.model in place. epochs=None: pick the count on a held-out split, then retrain on all data.
     The defaults won a comparison on 3 speakers (eval/adapt_sweep.py): a higher learning rate, strong augmentation,
@@ -258,6 +283,51 @@ def default_device():
     return 'cpu'
 
 
+def fit_from_use(a, named, auto_named, report_path):
+    """Train with no (or under 10) recorded clips, on the sentences Hush typed in normal use, labelled with what it
+    read. Measured on 6 MEAD speakers with 150 such clips each and no true text at all (both models voting, as in
+    the app; docs/research/label_free_personalization.md): 48.1% -> 45.8% of words wrong on sentences never trained
+    on (-2.3, 95% interval -4.3 to -0.5; no speaker worse). 20 recorded sentences gave 42.3% in a tenth of the time.
+    There is no true text to check the result on, so it is only checked for a collapse (use_check_ok)."""
+    from hush.ensemble import SECOND_MODEL
+    held = [(c, t) for n, c, t in auto_named if is_heldout(n)]
+    train_pairs = [(c, t) for _, c, t in named] + [(c, t) for n, c, t in auto_named if not is_heldout(n)]
+    print(f'Fewer than 10 recorded clips: learning from {len(train_pairs)} sentences of normal use, labelled with what Hush '
+          f'read. (Recording 20 sentences helps more, and the result is checked: python -m hush.train)', flush=True)
+    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
+    report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs), heldout=0,
+                  heldout_rule=HELDOUT_RULE, models=len(rec.models()), from_use=len(auto_named), mode='from_use')
+    before = use_check(rec, held) if len(held) >= 4 else None
+    t0 = time.time()
+    fit = dict(epochs=a.epochs or 5, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
+    try:
+        sd = adapt_models(rec, train_pairs, a.device, **fit)
+    except RuntimeError as e:
+        if a.device == 'cpu':
+            raise
+        print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
+        rec.unload_adapter()
+        sd = adapt_models(rec, train_pairs, 'cpu', **fit)
+    report['minutes'] = round((time.time() - t0) / 60, 1)
+    install = True
+    if before is not None:
+        after = use_check(rec, held)
+        report['use_check'] = dict(clips=len(held), confidence_before=round(before[0], 3), confidence_after=round(after[0], 3),
+                                   same_words_after=round(after[1], 3))
+        install = a.force or use_check_ok(before, after)
+        print(f'  sanity check on {len(held)} unseen sentences of normal use: confidence {before[0]:.2f} -> {after[0]:.2f}, '
+              f'{after[1]:.0%} of the words read as before', flush=True)
+    report['installed'] = install
+    if install:
+        tmp = a.out + '.tmp'
+        torch.save(sd, tmp); os.replace(tmp, a.out)
+        print('INSTALLED', a.out, '(from normal use; no before/after check is possible without recorded clips)', flush=True)
+    else:
+        print('NOT INSTALLED: the new model looks broken on unseen sentences, so nothing changes (--force installs it anyway).', flush=True)
+    tmp = report_path + '.tmp'
+    json.dump(report, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Train Hush on your own lips: clips from training mode and your corrections.')
     ap.add_argument('--data', default=os.path.expanduser('~/.hush/calib'))
@@ -277,7 +347,11 @@ def main():
     named = load_pairs(a.data, with_names=True)
     print(f'{len(named)} usable clips in {a.data}', flush=True)
     if len(named) < 10:
-        raise SystemExit('Need at least 10 clips (30+ recommended). Run: python -m hush.train')
+        auto_named = load_pairs(a.auto_data, with_names=True) if a.auto_data and os.path.isdir(a.auto_data) else []
+        if len(auto_named) < AUTO_ONLY_MIN:
+            raise SystemExit(f'Need at least 10 recorded clips (30+ recommended; run: python -m hush.train), or '
+                             f'{AUTO_ONLY_MIN} clips kept from normal use (you have {len(auto_named)}).')
+        return fit_from_use(a, named, auto_named, report_path)
     held = [(c, t) for n, c, t in named if is_heldout(n)]
     measure = len(held) >= 6
     train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]

@@ -143,6 +143,16 @@ Data is again what helps: 50 → 150 clips took the average from 40.7% to 35.9%.
 Training makes the model worse on other people's faces ("Other faces": 20.3% → 27.4%). That is expected and
 harmless, because your trained model is yours alone; the original stays untouched for anyone else.
 
+**Without recording anything.** Can Hush learn from the sentences you mouth in normal use, with no true text,
+labelled only with what it read? On 6 MEAD speakers with 150 such clips each, both models trained on their own
+joint readings went from 48.1% to 45.8% of words wrong on sentences never trained on (-2.3 points, 95% interval
+-4.3 to -0.5; no speaker worse). Twenty recorded sentences did better (42.3%, in a tenth of the training time),
+and with 50 recorded sentences the unlabelled clips added nothing. So recording stays the main way; for people who
+never record, `python -m hush.adapt` now trains on 60 or more kept clips of normal use, checking only that the
+result has not collapsed (nothing without true text can tell a slightly worse model from a better one). Batch-norm
+re-estimation, entropy minimisation, extra rounds and confidence filtering were also measured and did not beat
+this. Details: `docs/research/label_free_personalization.md`.
+
 ## Install
 
 ```bash
