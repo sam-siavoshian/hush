@@ -389,6 +389,40 @@ temperature 2, +2.7 at 4). Voting inside the beam search (what the app does) alr
 models' lists afterwards. The best entry of the three lists together would be 11.7% against 13.9% for the
 list the app has, but finding it needs outside knowledge, such as the context re-ranking above.
 
+### A third model: it helps when it brings its own guesses, but the one that helps cannot ship
+
+Would a third, differently trained model pick the right sentence? We surveyed the lip-reading models whose
+weights are public (`docs/research/third_model.md`) and measured the ones a plain download gave us: BRAVEn
+Large (self-supervised, 494 M parameters, MIT code, 20.9% reported on LRS3) and ViSpeR (a five-language model
+of the same shape as ours, CC BY-NC). Each reads the same mouth crops. Weights were tuned on clips 0-199 and
+tested on clips 300-499 (B); 261 further test clips (C) that no setting was ever tuned on serve as a second
+check (`eval/third_eval.py`, raw output in `eval/third_results.log`):
+
+| Answer chosen by | B: words wrong | Change (95% interval) | Sentences better / worse | B+C, 461 sentences: change (95% interval) |
+|---|---|---|---|---|
+| **The app today (two models)** | **22.1%** | | | (24.1%) |
+| BRAVEn alone / ViSpeR alone | 25.3% / 24.7% | +3.2 / +2.6 | 35/64, 37/58 | +3.3 / +3.6 |
+| BRAVEn re-ranks the app's top 10 | 21.7% | -0.4 (-1.7 to +0.9) | 24 / 18 | -0.8 (-1.8 to +0.3) |
+| ViSpeR re-ranks the app's top 10 | 22.5% | +0.3 (-0.7 to +1.4) | 11 / 13 | 0.0 (-0.8 to +0.8) |
+| BRAVEn adds its own 10 guesses, all re-ranked together | 21.2% | -0.9 (-2.8 to +0.8) | 28 / 23 | -0.9 (-2.4 to +0.5) |
+| **ViSpeR adds its own 10 guesses, all re-ranked together** | **20.0%** | **-2.1 (-4.2 to -0.2)** | 29 / 19 | **-2.0 (-3.4 to -0.6)** |
+| Both add their guesses, all re-ranked together | 18.5% | -3.6 (-6.0 to -1.3) | 38 / 20 | -2.7 (-4.4 to -1.1) |
+| The same longer lists, re-ranked without the new models' scores | 22.2-22.4% | +0.1 to +0.3 | | +0.1 to +0.4 |
+
+So a third model does not help as a judge of the list the app already has, and it does help, by about two
+points, when it also proposes sentences (the best entry of the joint list is 9-12% against 14-16%). Neither
+model is in the app:
+
+- **Licence.** The model that wins, ViSpeR, is CC BY-NC: fine for this measurement, never bundled with or
+  downloaded by the app. BRAVEn's code is MIT but its own interval includes zero.
+- **Time.** Proposing sentences needs a third encoder and a third beam search. Scaled from timings on the
+  test machine, that is about +2.8 s per sentence on the Mac's CPU (5.4 s instead of 2.62 s, budget 3 s);
+  re-ranking alone would cost +0.6 to +0.8 s and brings nothing. Nothing was timed on a Mac.
+
+What would be allowed and fast enough is a third model of our own shape and word pieces voting inside the one
+beam search, as the second model does. The Auto-AVSR model trained on LRS3+VoxCeleb2 (24.6%) is that, but its
+download was refused (Google Drive quota) and no mirror was used; USR 2.0 is blocked the same way.
+
 ## Speed
 
 Every result line says how long it took (`[2.4s of video, read in 1.3s]`). If that is more than a few seconds,

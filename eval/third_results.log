@@ -1,0 +1,181 @@
+# eval/third_*.py results. Sanity lines first (written while developing; the two 6-clip lines were timed before the decoder cache), then eval/third_eval.py.
+[braven] alone, split A first 6: own beam 10 (decoder + 0.1 CTC, no LM) WER 0.159, CTC greedy WER 0.159; encoder 1.15s, beam search 6.24s per sentence (2 threads, shared CPU); peak memory 2.34 GB
+[visper] alone, split A first 6: own beam 10 (decoder + 0.1 CTC, no LM) WER 0.250, CTC greedy WER 0.273; encoder 0.74s, beam search 4.33s per sentence (2 threads, shared CPU); peak memory 1.58 GB; reference log-prob upper -658.5 vs lower -36.2
+[decoder cache] hush/fast.py on the BRAVEn decoder, 3 clips: largest change of a candidate's decoder score 5e-5, own 10-best identical; scoring 1.9-3.1 s -> 1.3-2.0 s, own beam search 6.0-7.0 s -> 3.0-3.3 s
+[download refused] 2026-12-20T23:05Z vsr_trlrs3vox2_base.pth (Auto-AVSR, Google Drive id 1shcWXUK2iauRhW9NbwCc25FjU1CoMm8i): 'Too many users have viewed or downloaded this file recently'. One attempt; not retried; no mirror.
+[simon] alone, split A first 20: own beam 10 (decoder + 0.1 CTC, no LM) WER 1.811, CTC greedy WER 0.962; encoder 0.55s, beam search 3.32s per sentence (2 threads, shared CPU); peak memory 2.21 GB
+
+===== third model: braven   2026-12-21T02:33Z   LRS3 test, A = clips 0-199 (200), B = clips 300-499 (200) =====
+app today: top of the two-model list                 A 23.94                 B 22.12
+braven alone (own beam 10, no LM)                    A 25.11 (+1.17, 41/50)   B 25.30 (+3.18)  CI95 [+0.14,+6.29]  better/worse 35/64
+best entry of the app list, top 10                   A 16.35 (-7.59, 74/0)   B 14.82 (-7.31)  CI95 [-8.94,-5.74]  better/worse 71/0
+best entry of the whole app list                     A 15.92 (-8.02, 77/0)   B 13.87 (-8.25)  CI95 [-10.12,-6.50]  better/worse 73/0
+best entry of app list + own top 10                  A 12.46 (-11.47, 92/0)   B 10.69 (-11.43)  CI95 [-13.82,-9.23]  better/worse 88/0
+rescore app top 5, tuned on A                        A 22.52 (-1.42, 29/15)   B 21.85 (-0.27)  CI95 [-1.51,+0.96]  better/worse 20/16  <- ((0.8, 0), 0.0)
+   check: tuned on B, tested on A                    A 22.83 (-1.11)  CI95 [-2.25,+0.00]  better/worse 25/13  <- ((0.6, 0), 0.0)
+rescore app top 10, equal vote (no tuning)           A 22.64 (-1.30, 25/12)   B 21.18 (-0.95)  CI95 [-2.39,+0.36]  better/worse 21/13
+rescore app top 10, tuned on A                       A 22.33 (-1.60, 30/15)   B 21.72 (-0.41)  CI95 [-1.74,+0.91]  better/worse 24/18  <- ((0.8, 0), 0.0)
+   check: tuned on B, tested on A                    A 22.76 (-1.17)  CI95 [-2.45,+0.06]  better/worse 24/14  <- ((0.3, 0.2), 0.0)
+rescore app top 20, tuned on A                       A 22.52 (-1.42, 23/10)   B 21.99 (-0.14)  CI95 [-1.54,+1.24]  better/worse 15/13  <- ((0, 0.2), 0.5)
+   check: tuned on B, tested on A                    A 22.76 (-1.17)  CI95 [-2.45,+0.06]  better/worse 24/14  <- ((0.3, 0.2), 0.0)
+rescore whole app list, tuned on A                   A 22.52 (-1.42, 23/10)   B 21.99 (-0.14)  CI95 [-1.54,+1.24]  better/worse 15/13  <- ((0, 0.2), 0.5)
+   check: tuned on B, tested on A                    A 22.76 (-1.17)  CI95 [-2.45,+0.06]  better/worse 24/14  <- ((0.3, 0.2), 0.0)
+union: app list + own top 10, equal vote (no tuning) A 23.13 (-0.80, 26/20)   B 20.50 (-1.62)  CI95 [-3.33,+0.00]  better/worse 27/16
+union: app list + own top 10, tuned on A             A 22.76 (-1.17, 31/24)   B 21.18 (-0.95)  CI95 [-2.75,+0.82]  better/worse 28/23  <- ((0.6, 0.1), 0.5)
+   check: tuned on B, tested on A                    A 23.32 (-0.62)  CI95 [-2.30,+1.10]  better/worse 26/24  <- ((0.45, 0.1), 0.0)
+union, third-model scores NOT used (ablation)        A 23.01 (-0.93, 13/5)   B 22.19 (+0.07)  CI95 [-0.42,+0.55]  better/worse 4/6  <- ((0.0, 0.0), 0.5)
+CHOSEN ON A: rescore K=10 weights ((0.8, 0), 0.0):  B 21.72 (-0.41)  CI95 [-1.74,+0.91]  better/worse 24/18  => interval includes zero
+union of app top 10 + own top 10, tuned on A         A 22.64 (-1.30, 33/26)   B 21.72 (-0.41)  CI95 [-2.35,+1.49]  better/worse 29/28  <- ((1.0, 0.05), 0.5)  (post hoc)
+union of app top 10 + own top 1, tuned on A          A 22.46 (-1.48, 32/20)   B 20.64 (-1.49)  CI95 [-3.19,+0.13]  better/worse 26/16  <- ((0.6, 0.05), 0.0)  (post hoc)
+union of app top 10 + own top 3, tuned on A          A 22.27 (-1.67, 34/22)   B 20.97 (-1.15)  CI95 [-2.79,+0.43]  better/worse 28/20  <- ((0.8, 0), 0.0)  (post hoc)
+union of app top 10 + own top 5, tuned on A          A 22.52 (-1.42, 30/20)   B 20.57 (-1.56)  CI95 [-3.31,+0.14]  better/worse 29/19  <- ((0.6, 0.05), 0.0)  (post hoc)
+-- confirmation set C: clips 200-299 and 500-660 (261), nothing tuned on it; weights are the ones tuned on A --
+app today                                            C 25.53
+braven alone                                         C 28.97 (+3.44)  CI95 [+0.78,+6.23]  better/worse 55/68   |  B+C (461) 27.38 (+3.33)  CI95 [+1.26,+5.42]  better/worse 90/132
+rescore app top 10, tuned on A                       C 24.49 (-1.04)  CI95 [-2.56,+0.52]  better/worse 37/19   |  B+C (461) 23.29 (-0.77)  CI95 [-1.80,+0.31]  better/worse 61/37
+rescore whole app list, tuned on A                   C 25.79 (+0.26)  CI95 [-1.23,+1.83]  better/worse 25/22   |  B+C (461) 24.14 (+0.09)  CI95 [-0.93,+1.17]  better/worse 40/35
+union, tuned on A                                    C 24.60 (-0.94)  CI95 [-3.06,+1.14]  better/worse 43/28   |  B+C (461) 23.11 (-0.94)  CI95 [-2.39,+0.52]  better/worse 71/51
+union, equal vote (no tuning)                        C 24.13 (-1.41)  CI95 [-3.45,+0.60]  better/worse 39/21   |  B+C (461) 22.55 (-1.50)  CI95 [-2.85,-0.12]  better/worse 66/37
+union, third-model scores NOT used (ablation)        C 25.74 (+0.21)  CI95 [-1.04,+1.52]  better/worse 11/10   |  B+C (461) 24.20 (+0.15)  CI95 [-0.57,+0.93]  better/worse 15/16
+union of app top 10 + own top 10, tuned on A         C 24.75 (-0.78)  CI95 [-3.06,+1.50]  better/worse 49/31   |  B+C (461) 23.43 (-0.62)  CI95 [-2.15,+0.95]  better/worse 78/59
+union of app top 10 + own top 1, tuned on A          C 24.39 (-1.15)  CI95 [-2.93,+0.63]  better/worse 38/20   |  B+C (461) 22.76 (-1.30)  CI95 [-2.53,-0.06]  better/worse 64/36
+union of app top 10 + own top 3, tuned on A          C 24.13 (-1.41)  CI95 [-3.31,+0.47]  better/worse 40/23   |  B+C (461) 22.76 (-1.30)  CI95 [-2.56,+0.00]  better/worse 68/43
+union of app top 10 + own top 5, tuned on A          C 24.13 (-1.41)  CI95 [-3.37,+0.54]  better/worse 40/22   |  B+C (461) 22.58 (-1.47)  CI95 [-2.81,-0.09]  better/worse 69/41
+CHOSEN ON A (rescore K=10)                           C 24.49 (-1.04)  CI95 [-2.56,+0.52]  better/worse 37/19   |  B+C (461) 23.29 (-0.77)  CI95 [-1.80,+0.31]  better/worse 61/37
+best entry of app list + own top 10                  C 11.57
+two-fold, A and B pooled (400): rescore top 10       22.27 (-0.81)  CI95 [-1.73,+0.13]  better/worse 48/32
+two-fold, A and B pooled (400): rescore whole list   22.39 (-0.68)  CI95 [-1.63,+0.26]  better/worse 39/27
+two-fold, A and B pooled (400): union                22.30 (-0.77)  CI95 [-2.02,+0.46]  better/worse 54/47
+time, braven, split B, 2 threads on the shared CPU, mean 2.3 s of video: encoder 0.89 s, scoring 60 candidates 1.85 s (0.31 s per 10), own beam search 3.31 s per sentence
+-- latency, split C (261 clips), here: Hush two encoders 1.28 s, fused search (beam 20, 8-bit) 2.45 s; Mac today 2.62 s = 2 x 0.5 + 1.62 --
+   braven: here encoder 0.80 s, own beam 10 (full precision) 2.83 s, scoring 10 candidates 0.26 s  => Mac CPU about: encoder 0.63 s, own beam 1.87 s, scoring 10 0.17 s, Hush scoring its 10 new candidates 0.17 s
+   braven: re-rank the app top 10: +0.80 s;  union (encoder + own beam + score 20 + Hush on 10 new): +3.01 s one after the other
+   total per sentence: re-rank 3.42 s, union 5.63 s (budget 3 s; today 2.62 s). Assumes the Mac speeds every step up alike; nothing was run on a Mac.
+
+===== third model: visper   2026-12-21T02:33Z   LRS3 test, A = clips 0-199 (200), B = clips 300-499 (200) =====
+app today: top of the two-model list                 A 23.94                 B 22.12
+visper alone (own beam 10, no LM)                    A 24.68 (+0.74, 45/55)   B 24.70 (+2.57)  CI95 [-0.62,+5.66]  better/worse 37/58
+best entry of the app list, top 10                   A 16.35 (-7.59, 74/0)   B 14.82 (-7.31)  CI95 [-8.94,-5.74]  better/worse 71/0
+best entry of the whole app list                     A 15.92 (-8.02, 77/0)   B 13.87 (-8.25)  CI95 [-10.12,-6.50]  better/worse 73/0
+best entry of app list + own top 10                  A 10.67 (-13.26, 96/0)   B  9.34 (-12.79)  CI95 [-15.53,-10.22]  better/worse 88/0
+rescore app top 5, tuned on A                        A 22.70 (-1.23, 20/9)   B 22.46 (+0.34)  CI95 [-0.69,+1.37]  better/worse 11/13  <- ((0.3, 0), 0.0)
+   check: tuned on B, tested on A                    A 23.57 (-0.37)  CI95 [-1.53,+0.84]  better/worse 19/15  <- ((0.2, 0.1), 0.0)
+rescore app top 10, equal vote (no tuning)           A 22.95 (-0.99, 24/17)   B 22.67 (+0.54)  CI95 [-0.61,+1.71]  better/worse 15/17
+rescore app top 10, tuned on A                       A 22.33 (-1.60, 21/9)   B 22.46 (+0.34)  CI95 [-0.69,+1.37]  better/worse 11/13  <- ((0.3, 0), 0.0)
+   check: tuned on B, tested on A                    A 23.20 (-0.74)  CI95 [-2.15,+0.63]  better/worse 20/15  <- ((0.2, 0.1), 0.0)
+rescore app top 20, tuned on A                       A 22.33 (-1.60, 21/9)   B 22.46 (+0.34)  CI95 [-0.69,+1.37]  better/worse 11/13  <- ((0.3, 0), 0.0)
+   check: tuned on B, tested on A                    A 23.20 (-0.74)  CI95 [-2.15,+0.63]  better/worse 20/15  <- ((0.2, 0.1), 0.0)
+rescore whole app list, tuned on A                   A 22.33 (-1.60, 21/9)   B 22.46 (+0.34)  CI95 [-0.69,+1.37]  better/worse 11/13  <- ((0.3, 0), 0.0)
+   check: tuned on B, tested on A                    A 23.20 (-0.74)  CI95 [-2.15,+0.63]  better/worse 20/15  <- ((0.2, 0.1), 0.0)
+union: app list + own top 10, equal vote (no tuning) A 21.28 (-2.65, 31/21)   B 20.43 (-1.69)  CI95 [-3.69,+0.13]  better/worse 25/16
+union: app list + own top 10, tuned on A             A 21.04 (-2.90, 32/20)   B 20.03 (-2.10)  CI95 [-4.18,-0.19]  better/worse 29/19  <- ((0.6, 0), 0.5)
+   check: tuned on B, tested on A                    A 22.21 (-1.73)  CI95 [-3.81,+0.29]  better/worse 24/19  <- ((0, 0.2), 0.0)
+union, third-model scores NOT used (ablation)        A 23.07 (-0.86, 13/4)   B 22.40 (+0.27)  CI95 [-0.20,+0.73]  better/worse 2/7  <- ((0.0, 0.0), 0.5)
+CHOSEN ON A: union K=100 weights ((0.6, 0), 0.5):  B 20.03 (-2.10)  CI95 [-4.18,-0.19]  better/worse 29/19  => interval excludes zero
+union of app top 10 + own top 10, tuned on A         A 21.04 (-2.90, 32/20)   B 20.03 (-2.10)  CI95 [-4.18,-0.19]  better/worse 29/19  <- ((0.6, 0), 0.5)  (post hoc)
+union of app top 10 + own top 1, tuned on A          A 20.85 (-3.08, 32/18)   B 20.64 (-1.49)  CI95 [-3.64,+0.42]  better/worse 25/18  <- ((0.45, 0.05), 0.5)  (post hoc)
+union of app top 10 + own top 3, tuned on A          A 21.04 (-2.90, 34/21)   B 19.82 (-2.30)  CI95 [-4.58,-0.27]  better/worse 29/19  <- ((0.6, 0), 0.5)  (post hoc)
+union of app top 10 + own top 5, tuned on A          A 21.10 (-2.84, 33/21)   B 20.03 (-2.10)  CI95 [-4.18,-0.19]  better/worse 29/19  <- ((0.6, 0), 0.5)  (post hoc)
+-- confirmation set C: clips 200-299 and 500-660 (261), nothing tuned on it; weights are the ones tuned on A --
+app today                                            C 25.53
+visper alone                                         C 29.86 (+4.33)  CI95 [+1.12,+7.57]  better/worse 64/74   |  B+C (461) 27.61 (+3.56)  CI95 [+1.31,+5.83]  better/worse 101/132
+rescore app top 10, tuned on A                       C 25.27 (-0.26)  CI95 [-1.37,+0.98]  better/worse 19/10   |  B+C (461) 24.05 (+0.00)  CI95 [-0.79,+0.80]  better/worse 30/23
+rescore whole app list, tuned on A                   C 25.27 (-0.26)  CI95 [-1.37,+0.98]  better/worse 19/10   |  B+C (461) 24.05 (+0.00)  CI95 [-0.79,+0.80]  better/worse 30/23
+union, tuned on A                                    C 23.66 (-1.88)  CI95 [-3.74,+0.00]  better/worse 44/21   |  B+C (461) 22.08 (-1.97)  CI95 [-3.37,-0.62]  better/worse 73/40
+union, equal vote (no tuning)                        C 23.40 (-2.14)  CI95 [-4.07,-0.16]  better/worse 45/15   |  B+C (461) 22.11 (-1.94)  CI95 [-3.35,-0.57]  better/worse 70/31
+union, third-model scores NOT used (ablation)        C 25.95 (+0.42)  CI95 [-0.82,+1.75]  better/worse 12/13   |  B+C (461) 24.40 (+0.35)  CI95 [-0.36,+1.15]  better/worse 14/20
+union of app top 10 + own top 10, tuned on A         C 23.71 (-1.82)  CI95 [-3.69,+0.05]  better/worse 44/22   |  B+C (461) 22.11 (-1.94)  CI95 [-3.35,-0.59]  better/worse 73/41
+union of app top 10 + own top 1, tuned on A          C 24.34 (-1.20)  CI95 [-3.05,+0.73]  better/worse 41/19   |  B+C (461) 22.73 (-1.32)  CI95 [-2.70,+0.03]  better/worse 66/37
+union of app top 10 + own top 3, tuned on A          C 23.81 (-1.72)  CI95 [-3.54,+0.16]  better/worse 44/23   |  B+C (461) 22.08 (-1.97)  CI95 [-3.40,-0.58]  better/worse 73/42
+union of app top 10 + own top 5, tuned on A          C 23.81 (-1.72)  CI95 [-3.57,+0.16]  better/worse 44/23   |  B+C (461) 22.17 (-1.88)  CI95 [-3.27,-0.53]  better/worse 73/42
+CHOSEN ON A (union K=100)                            C 23.66 (-1.88)  CI95 [-3.74,+0.00]  better/worse 44/21   |  B+C (461) 22.08 (-1.97)  CI95 [-3.37,-0.62]  better/worse 73/40
+best entry of app list + own top 10                  C 11.00
+two-fold, A and B pooled (400): rescore top 10       22.85 (-0.23)  CI95 [-1.11,+0.64]  better/worse 31/28
+two-fold, A and B pooled (400): rescore whole list   22.85 (-0.23)  CI95 [-1.11,+0.64]  better/worse 31/28
+two-fold, A and B pooled (400): union                21.17 (-1.90)  CI95 [-3.38,-0.50]  better/worse 53/38
+time, visper, split B, 2 threads on the shared CPU, mean 2.3 s of video: encoder 0.62 s, scoring 60 candidates 1.28 s (0.22 s per 10), own beam search 2.60 s per sentence
+-- latency, split C (261 clips), here: Hush two encoders 1.28 s, fused search (beam 20, 8-bit) 2.45 s; Mac today 2.62 s = 2 x 0.5 + 1.62 --
+   visper: here encoder 0.63 s, own beam 10 (full precision) 2.82 s, scoring 10 candidates 0.22 s  => Mac CPU about: encoder 0.49 s, own beam 1.86 s, scoring 10 0.15 s, Hush scoring its 10 new candidates 0.17 s
+   visper: re-rank the app top 10: +0.64 s;  union (encoder + own beam + score 20 + Hush on 10 new): +2.82 s one after the other
+   total per sentence: re-rank 3.26 s, union 5.44 s (budget 3 s; today 2.62 s). Assumes the Mac speeds every step up alike; nothing was run on a Mac.
+
+===== third model: raven   2026-12-21T02:34Z   LRS3 test, A = clips 0-199 (200), B = clips 300-499 (200) =====
+app today: top of the two-model list                 A 23.94                 B 22.12
+raven alone (own beam 10, no LM)                     A 30.17 (+6.23, 33/75)   B 31.53 (+9.40)  CI95 [+6.16,+12.78]  better/worse 21/79
+best entry of the app list, top 10                   A 16.35 (-7.59, 74/0)   B 14.82 (-7.31)  CI95 [-8.94,-5.74]  better/worse 71/0
+best entry of the whole app list                     A 15.92 (-8.02, 77/0)   B 13.87 (-8.25)  CI95 [-10.12,-6.50]  better/worse 73/0
+best entry of app list + own top 10                  A 13.51 (-10.43, 89/0)   B 12.45 (-9.68)  CI95 [-11.76,-7.76]  better/worse 81/0
+rescore app top 5, tuned on A                        A 22.70 (-1.23, 16/5)   B 22.53 (+0.41)  CI95 [-0.14,+1.01]  better/worse 2/7  <- ((0, 0.05), 0.5)
+   check: tuned on B, tested on A                    A 23.94 (+0.00)  CI95 [+0.00,+0.00]  better/worse 0/0  <- ((0, 0), 0.0)
+rescore app top 10, equal vote (no tuning)           A 23.44 (-0.49, 23/16)   B 22.73 (+0.61)  CI95 [-0.58,+1.83]  better/worse 15/20
+rescore app top 10, tuned on A                       A 22.70 (-1.23, 16/5)   B 22.53 (+0.41)  CI95 [-0.14,+1.01]  better/worse 2/7  <- ((0, 0.05), 0.5)
+   check: tuned on B, tested on A                    A 23.94 (+0.00)  CI95 [+0.00,+0.00]  better/worse 0/0  <- ((0, 0), 0.0)
+rescore app top 20, tuned on A                       A 22.70 (-1.23, 16/5)   B 22.53 (+0.41)  CI95 [-0.14,+1.01]  better/worse 2/7  <- ((0, 0.05), 0.5)
+   check: tuned on B, tested on A                    A 23.94 (+0.00)  CI95 [+0.00,+0.00]  better/worse 0/0  <- ((0, 0), 0.0)
+rescore whole app list, tuned on A                   A 22.70 (-1.23, 16/5)   B 22.53 (+0.41)  CI95 [-0.14,+1.01]  better/worse 2/7  <- ((0, 0.05), 0.5)
+   check: tuned on B, tested on A                    A 23.94 (+0.00)  CI95 [+0.00,+0.00]  better/worse 0/0  <- ((0, 0), 0.0)
+union: app list + own top 10, equal vote (no tuning) A 22.46 (-1.48, 29/20)   B 22.73 (+0.61)  CI95 [-0.64,+1.91]  better/worse 16/21
+union: app list + own top 10, tuned on A             A 21.84 (-2.10, 30/15)   B 22.80 (+0.68)  CI95 [-0.41,+1.79]  better/worse 14/21  <- ((0.45, 0), 0.5)
+   check: tuned on B, tested on A                    A 22.46 (-1.48)  CI95 [-3.41,+0.31]  better/worse 31/22  <- ((0.45, 0.05), 1.0)
+union, third-model scores NOT used (ablation)        A 23.13 (-0.80, 12/4)   B 22.40 (+0.27)  CI95 [-0.20,+0.74]  better/worse 2/7  <- ((0.0, 0.0), 0.5)
+CHOSEN ON A: union K=100 weights ((0.45, 0), 0.5):  B 22.80 (+0.68)  CI95 [-0.41,+1.79]  better/worse 14/21  => interval includes zero
+union of app top 10 + own top 10, tuned on A         A 21.84 (-2.10, 30/15)   B 22.80 (+0.68)  CI95 [-0.41,+1.79]  better/worse 14/21  <- ((0.45, 0), 0.5)  (post hoc)
+union of app top 10 + own top 1, tuned on A          A 22.27 (-1.67, 26/12)   B 22.67 (+0.54)  CI95 [-0.95,+1.97]  better/worse 15/23  <- ((0.3, 0), 1.0)  (post hoc)
+union of app top 10 + own top 3, tuned on A          A 22.39 (-1.54, 25/13)   B 22.67 (+0.54)  CI95 [-0.93,+1.99]  better/worse 15/23  <- ((0.3, 0), 1.0)  (post hoc)
+union of app top 10 + own top 5, tuned on A          A 22.21 (-1.73, 30/18)   B 22.40 (+0.27)  CI95 [-1.25,+1.78]  better/worse 17/21  <- ((0.45, 0.05), 0.5)  (post hoc)
+two-fold, A and B pooled (400): rescore top 10       23.27 (+0.19)  CI95 [-0.06,+0.47]  better/worse 2/7
+two-fold, A and B pooled (400): rescore whole list   23.27 (+0.19)  CI95 [-0.06,+0.47]  better/worse 2/7
+two-fold, A and B pooled (400): union                22.62 (-0.45)  CI95 [-1.58,+0.64]  better/worse 45/43
+time, raven, split B, 2 threads on the shared CPU, mean 2.3 s of video: encoder 0.69 s, scoring 60 candidates 1.47 s (0.25 s per 10), own beam search 2.55 s per sentence
+
+===== third model: braven+visper   2026-12-21T02:35Z   LRS3 test, A = clips 0-199 (200), B = clips 300-499 (200) =====
+app today: top of the two-model list                 A 23.94                 B 22.12
+braven alone (own beam 10, no LM)                    A 25.11 (+1.17, 41/50)   B 25.30 (+3.18)  CI95 [+0.14,+6.29]  better/worse 35/64
+visper alone (own beam 10, no LM)                    A 24.68 (+0.74, 45/55)   B 24.70 (+2.57)  CI95 [-0.62,+5.66]  better/worse 37/58
+best entry of the app list, top 10                   A 16.35 (-7.59, 74/0)   B 14.82 (-7.31)  CI95 [-8.94,-5.74]  better/worse 71/0
+best entry of the whole app list                     A 15.92 (-8.02, 77/0)   B 13.87 (-8.25)  CI95 [-10.12,-6.50]  better/worse 73/0
+best entry of app list + own top 10                  A  9.44 (-14.50, 99/0)   B  8.25 (-13.87)  CI95 [-16.75,-11.20]  better/worse 93/0
+rescore app top 5, tuned on A                        A 22.39 (-1.54, 24/12)   B 22.26 (+0.14)  CI95 [-0.99,+1.28]  better/worse 19/18  <- ((0.3, 0), (0, 0.15), 1.0)
+   check: tuned on B, tested on A                    A 22.76 (-1.17)  CI95 [-2.40,+0.00]  better/worse 23/16  <- ((0, 0.15), (0.3, 0.05), 0.0)
+rescore app top 10, equal vote (no tuning)           A 22.09 (-1.85, 31/16)   B 21.72 (-0.41)  CI95 [-1.74,+0.90]  better/worse 25/18
+rescore app top 10, tuned on A                       A 21.90 (-2.04, 33/18)   B 21.92 (-0.20)  CI95 [-1.58,+1.16]  better/worse 26/22  <- ((0.7, 0), (0.7, 0.05), 0.0)
+   check: tuned on B, tested on A                    A 23.01 (-0.93)  CI95 [-2.12,+0.23]  better/worse 23/16  <- ((0.15, 0.15), (0.3, 0), 0.0)
+rescore app top 20, tuned on A                       A 21.90 (-2.04, 33/18)   B 21.99 (-0.14)  CI95 [-1.50,+1.23]  better/worse 25/22  <- ((0.7, 0), (0.7, 0.05), 0.0)
+   check: tuned on B, tested on A                    A 23.01 (-0.93)  CI95 [-2.12,+0.23]  better/worse 23/16  <- ((0.15, 0.15), (0.3, 0), 0.0)
+rescore whole app list, tuned on A                   A 21.96 (-1.97, 26/12)   B 21.92 (-0.20)  CI95 [-1.41,+1.00]  better/worse 22/15  <- ((0.3, 0), (0.3, 0.05), 0.0)
+   check: tuned on B, tested on A                    A 23.01 (-0.93)  CI95 [-2.12,+0.23]  better/worse 23/16  <- ((0.15, 0.15), (0.3, 0), 0.0)
+union: app list + own top 10, equal vote (no tuning) A 20.79 (-3.15, 38/23)   B 19.49 (-2.64)  CI95 [-4.55,-0.83]  better/worse 36/18
+union: app list + own top 10, tuned on A             A 19.93 (-4.01, 45/23)   B 18.54 (-3.59)  CI95 [-6.00,-1.34]  better/worse 38/20  <- ((0.45, 0.05), (1.0, 0), 0.5)
+   check: tuned on B, tested on A                    A 21.41 (-2.53)  CI95 [-4.77,-0.45]  better/worse 36/28  <- ((0.15, 0.15), (0.45, 0.05), 0.0)
+union, third-model scores NOT used (ablation)        A 22.83 (-1.11, 15/6)   B 22.19 (+0.07)  CI95 [-0.46,+0.59]  better/worse 5/7  <- ((0.0, 0.0), (0.0, 0.0), 0.5)
+CHOSEN ON A: union K=100 weights ((0.45, 0.05), (1.0, 0), 0.5):  B 18.54 (-3.59)  CI95 [-6.00,-1.34]  better/worse 38/20  => interval excludes zero
+union of app top 10 + own top 10, tuned on A         A 19.93 (-4.01, 45/23)   B 18.54 (-3.59)  CI95 [-6.00,-1.34]  better/worse 38/20  <- ((0.45, 0.05), (1.0, 0), 0.5)  (post hoc)
+union of app top 10 + own top 1, tuned on A          A 20.05 (-3.89, 46/24)   B 18.94 (-3.18)  CI95 [-5.71,-0.91]  better/worse 35/20  <- ((0.45, 0.05), (1.0, 0), 0.5)  (post hoc)
+union of app top 10 + own top 3, tuned on A          A 19.80 (-4.13, 46/22)   B 19.35 (-2.77)  CI95 [-4.87,-0.81]  better/worse 37/20  <- ((0.45, 0.05), (1.0, 0), 0.5)  (post hoc)
+union of app top 10 + own top 5, tuned on A          A 19.80 (-4.13, 45/23)   B 18.88 (-3.25)  CI95 [-5.60,-1.08]  better/worse 37/20  <- ((0.45, 0.05), (1.0, 0), 0.5)  (post hoc)
+-- confirmation set C: clips 200-299 and 500-660 (261), nothing tuned on it; weights are the ones tuned on A --
+app today                                            C 25.53
+braven alone                                         C 28.97 (+3.44)  CI95 [+0.78,+6.23]  better/worse 55/68   |  B+C (461) 27.38 (+3.33)  CI95 [+1.26,+5.42]  better/worse 90/132
+visper alone                                         C 29.86 (+4.33)  CI95 [+1.12,+7.57]  better/worse 64/74   |  B+C (461) 27.61 (+3.56)  CI95 [+1.31,+5.83]  better/worse 101/132
+rescore app top 10, tuned on A                       C 23.19 (-2.34)  CI95 [-3.96,-0.68]  better/worse 52/21   |  B+C (461) 22.64 (-1.41)  CI95 [-2.51,-0.29]  better/worse 78/43
+rescore whole app list, tuned on A                   C 24.08 (-1.46)  CI95 [-2.79,-0.10]  better/worse 35/14   |  B+C (461) 23.14 (-0.91)  CI95 [-1.82,+0.03]  better/worse 57/29
+union, tuned on A                                    C 23.45 (-2.08)  CI95 [-4.30,+0.11]  better/worse 58/34   |  B+C (461) 21.31 (-2.74)  CI95 [-4.36,-1.13]  better/worse 96/54
+union, equal vote (no tuning)                        C 22.93 (-2.61)  CI95 [-4.84,-0.40]  better/worse 54/26   |  B+C (461) 21.43 (-2.62)  CI95 [-4.11,-1.13]  better/worse 90/44
+union, third-model scores NOT used (ablation)        C 25.85 (+0.31)  CI95 [-0.97,+1.67]  better/worse 12/12   |  B+C (461) 24.26 (+0.21)  CI95 [-0.54,+1.01]  better/worse 17/19
+union of app top 10 + own top 10, tuned on A         C 23.08 (-2.45)  CI95 [-4.64,-0.27]  better/worse 58/31   |  B+C (461) 21.11 (-2.94)  CI95 [-4.56,-1.34]  better/worse 96/51
+union of app top 10 + own top 1, tuned on A          C 23.03 (-2.50)  CI95 [-4.53,-0.48]  better/worse 56/25   |  B+C (461) 21.25 (-2.80)  CI95 [-4.38,-1.25]  better/worse 91/45
+union of app top 10 + own top 3, tuned on A          C 22.82 (-2.71)  CI95 [-4.83,-0.60]  better/worse 58/29   |  B+C (461) 21.31 (-2.74)  CI95 [-4.25,-1.24]  better/worse 95/49
+union of app top 10 + own top 5, tuned on A          C 22.77 (-2.76)  CI95 [-4.90,-0.64]  better/worse 59/28   |  B+C (461) 21.08 (-2.97)  CI95 [-4.55,-1.43]  better/worse 96/48
+CHOSEN ON A (union K=100)                            C 23.45 (-2.08)  CI95 [-4.30,+0.11]  better/worse 58/34   |  B+C (461) 21.31 (-2.74)  CI95 [-4.36,-1.13]  better/worse 96/54
+best entry of app list + own top 10                  C  9.64
+two-fold, A and B pooled (400): rescore top 10       22.49 (-0.58)  CI95 [-1.48,+0.32]  better/worse 49/38
+two-fold, A and B pooled (400): rescore whole list   22.49 (-0.58)  CI95 [-1.43,+0.27]  better/worse 45/31
+two-fold, A and B pooled (400): union                20.04 (-3.03)  CI95 [-4.68,-1.47]  better/worse 74/48
+time, braven, split B, 2 threads on the shared CPU, mean 2.3 s of video: encoder 0.89 s, scoring 60 candidates 1.85 s (0.31 s per 10), own beam search 3.31 s per sentence
+time, visper, split B, 2 threads on the shared CPU, mean 2.3 s of video: encoder 0.62 s, scoring 60 candidates 1.28 s (0.22 s per 10), own beam search 2.60 s per sentence
+-- latency, split C (261 clips), here: Hush two encoders 1.28 s, fused search (beam 20, 8-bit) 2.45 s; Mac today 2.62 s = 2 x 0.5 + 1.62 --
+   braven: here encoder 0.80 s, own beam 10 (full precision) 2.83 s, scoring 10 candidates 0.26 s  => Mac CPU about: encoder 0.63 s, own beam 1.87 s, scoring 10 0.17 s, Hush scoring its 10 new candidates 0.17 s
+   braven: re-rank the app top 10: +0.80 s;  union (encoder + own beam + score 20 + Hush on 10 new): +3.01 s one after the other
+   visper: here encoder 0.63 s, own beam 10 (full precision) 2.82 s, scoring 10 candidates 0.22 s  => Mac CPU about: encoder 0.49 s, own beam 1.86 s, scoring 10 0.15 s, Hush scoring its 10 new candidates 0.17 s
+   visper: re-rank the app top 10: +0.64 s;  union (encoder + own beam + score 20 + Hush on 10 new): +2.82 s one after the other
+   total per sentence: re-rank 4.06 s, union 8.45 s (budget 3 s; today 2.62 s). Assumes the Mac speeds every step up alike; nothing was run on a Mac.
