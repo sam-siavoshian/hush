@@ -53,6 +53,12 @@ Same model, same weights. The bugs that were fixed:
   `--single-model` for speed).
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
   when your lips move, with an adaptive noise floor.
+- **It doesn't clip your last word.** Lips start a sentence about 0.3 s before the first sound and finish about
+  0.3 s after the last, and a clip cut right at the sound misreads 2-4 times as many words. Push-to-talk now keeps
+  recording 0.23 s after you let go (`--post-roll`): with simulated key timing on held-out CREMA-D speakers,
+  22.6% -> 10.2% of words wrong (if you release exactly on the last sound: 9.8% -> 5.4%), for 0.23 s more wait.
+  Hands-free reads only 0.3 s past your last lip movement instead of the whole pause, so results come sooner at
+  the same accuracy. Details: `docs/research/boundaries.md`.
 - **No temp video files.** Landmarks are tracked live while you mouth, so recognition starts the
   moment you stop.
 - **Alternatives.** The top guesses appear under the preview. Press 1-3 to swap the last typed

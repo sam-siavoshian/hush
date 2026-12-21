@@ -28,6 +28,14 @@ from hush import quality
 HOME = os.path.expanduser('~/.hush')
 CALIB_DIR = os.path.join(HOME, 'calib')
 
+# Where a take is cut matters as much as the model (docs/research/boundaries.md): the lips start a sentence about
+# 0.3 s before its first sound and finish about 0.3 s after its last, and a take cut right at the sound read 3-4
+# times as many words wrong as one with 0.3 s to spare on each side. Extra still video beyond that did no harm.
+PRE_ROLL = 9        # push-to-talk: camera frames kept from before the key press (0.3 s at 30 fps)
+PRE_ROLL_HF = 18    # hands-free: frames kept from before the first lip movement that was noticed
+POST_ROLL_S = 0.23  # push-to-talk: seconds recorded after the key is let go (people let go on the last syllable)
+TAIL_S = 0.3        # hands-free: seconds kept after the last lip movement; the rest of the wait is not read
+
 
 def best_device():
     if torch.cuda.is_available(): return 'cuda'
@@ -154,6 +162,7 @@ class Hush:
         self.lm = FaceLandmarks68(video_mode=True)
         self.typist = Typist(copy_only=a.copy)
         self.recording = False; self.key_down = False
+        self.stop_at = None   # push-to-talk: the camera time at which a take whose key was let go ends
         self.buf = []; self.jobs = queue.Queue()
         self.history = []  # sentences typed this session, as finally accepted or corrected: the context
         self.last = None      # last typed result: text, alts, crops
@@ -197,21 +206,34 @@ class Hush:
             if k == key:
                 self.key_down = True
                 if not self.recording: self.start()
+                else: self.stop_at = None   # pressed again within the post-roll: the same take goes on
 
         def on_release(k):
             if k == key:
                 self.key_down = False
-                if self.recording: self.stop()
+                if self.recording: self.release()
         keyboard.Listener(on_press=on_press, on_release=on_release, daemon=True).start()
 
     def start(self):
         # keep a little video from before the trigger so the first syllable is not cut off
-        self.buf = list(self.preroll) if self.act else list(self.preroll[-9:])
+        self.buf = list(self.preroll[-(PRE_ROLL_HF if self.act else PRE_ROLL):])
+        self.stop_at = None
         self.recording = True; self.status = 'listening'
 
-    def stop(self, discard=False):
-        self.recording = False
+    def release(self):
+        """The talk key was let go: record a moment longer, so the end of the last word is not cut off. step() ends
+        the take once the camera has delivered that much more video (POST_ROLL_S, --post-roll)."""
+        post = getattr(self.a, 'post_roll', POST_ROLL_S)
+        if post <= 0 or not self.buf:
+            self.stop(); return
+        self.stop_at = self.buf[-1][0] + post
+
+    def stop(self, discard=False, keep_until=None):
+        """End the take. keep_until: drop the frames after this camera time (hands-free: the still wait)."""
+        self.recording = False; self.stop_at = None
         frames = self.buf; self.buf = []
+        if keep_until is not None:
+            frames = [f for f in frames if f[0] <= keep_until]
         if discard:
             self.status = 'ready'; return
         if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
@@ -428,7 +450,7 @@ class Hush:
         lm, _ = self.lm.track(rgb, t * 1000)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         item = (t, gray, lm)
-        self.preroll = (self.preroll + [item])[-18:]
+        self.preroll = (self.preroll + [item])[-max(PRE_ROLL, PRE_ROLL_HF):]
         if lm is not None:
             self.dark_frames = self.dark_frames + 1 if quality.mouth_brightness(gray, lm) < 45 else 0
             if self.dark_frames == 60: self.say('Your face is very dark - add light in front of you', 5)
@@ -438,11 +460,13 @@ class Hush:
             ev = self.act.update(lm, t)
             if ev == 'start' and not self.recording and (self.train is None or self.train.can_start()): self.start()
             elif ev in ('stop', 'discard') and self.recording:
-                self.stop(discard=(ev == 'discard'))
+                self.stop(discard=(ev == 'discard'), keep_until=self.act.t_last_active + TAIL_S)
                 if self.train is not None: self.train.on_stop()
         if self.recording:
-            self.buf.append(item)
-            if self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
+            if not self.buf or self.buf[-1] is not item:  # a take started on this frame already holds it
+                self.buf.append(item)
+            if self.stop_at is not None and t >= self.stop_at: self.stop()  # the post-roll after the key release is over
+            elif self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
         return lm
 
     def run(self):
@@ -506,6 +530,8 @@ def parse_args(argv=None):
     ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
     ap.add_argument('--key', default='alt_r', help='push-to-talk key (pynput name): alt_r, ctrl_r, cmd_r, f8, ...')
     ap.add_argument('--handsfree', action='store_true')
+    ap.add_argument('--post-roll', type=float, default=POST_ROLL_S,
+                    help='seconds recorded after the talk key is let go, so the last word is not cut off (0 = stop at once)')
     ap.add_argument('--train', action='store_true', help='training mode (same as python -m hush.train)')
     ap.add_argument('--calibrate', action='store_true', help=argparse.SUPPRESS)  # old name of --train
     ap.add_argument('--hold', action='store_true', help='training mode: hold the key for each sentence instead of hands-free')
