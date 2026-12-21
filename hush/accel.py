@@ -310,8 +310,8 @@ class OnnxBackend:
     def __call__(self, x):
         T = x.shape[0]
         L = bucket_for(T, self.buckets) if self.fixed_shapes else T
-        if L is None:
-            raise ValueError('clip longer than the largest bucket')
+        if L is None or T > max(self.buckets) or T < 8:  # outside what every export accepts: this sentence only
+            raise ValueError('clip outside the exported lengths')
         xp, mask = pad_clip(x, L)
         out = self.sess.run(['enc'], {'x': xp.numpy().astype(np.float32), 'mask': mask.numpy().astype(np.float32)})[0]
         return torch.from_numpy(out[:T].astype(np.float32))
@@ -441,6 +441,14 @@ def measure(encoder, cheap=False, tolerance=TOLERANCE, only=None, try_mps=True, 
         encoder.to('cpu')
     t_ref, refs = time_backend(lambda v: reference(encoder, v), clips)
     rows = [('torch-cpu (plain)', t_ref, 0.0, '')]
+    if start != 'cpu':  # the app runs this encoder on the GPU: that, not the CPU, is what a backend has to beat
+        try:
+            encoder.to(start)
+            t_ref = time_backend(lambda v: reference(encoder, v), clips)[0]
+            rows.append((f'torch-{start} (plain, what the app uses)', t_ref, None, ''))
+        except Exception:
+            pass
+        encoder.to('cpu')
     best, best_t = None, t_ref * MIN_GAIN
 
     def consider(name, make):
@@ -477,6 +485,8 @@ def measure(encoder, cheap=False, tolerance=TOLERANCE, only=None, try_mps=True, 
                 rows.append(('torch-mps', None, None, f'{type(e).__name__}: {str(e)[:110]}'))
             if not won:
                 encoder.to('cpu')
+    if best is None or not getattr(best, 'live', False):
+        encoder.to(start)  # nothing runs these weights elsewhere: back where the app had them
     return rows, best
 
 
@@ -550,12 +560,13 @@ class Accel:
     def backend(self, encoder):
         key = id(encoder)
         if key not in self.chosen:
+            dev = next(encoder.parameters()).device
             try:
                 self.chosen[key] = choose_backend(encoder, self.verbose, self.explore)
             except Exception:
                 self.chosen[key] = None
                 try:
-                    encoder.to('cpu')
+                    encoder.to(dev)  # a failed check must not leave the encoder somewhere the app did not put it
                 except Exception:
                     pass
         return self.chosen[key]

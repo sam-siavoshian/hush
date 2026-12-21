@@ -224,9 +224,12 @@ class Hush:
         """The talk key was let go: record a moment longer, so the end of the last word is not cut off. step() ends
         the take once the camera has delivered that much more video (POST_ROLL_S, --post-roll)."""
         post = getattr(self.a, 'post_roll', POST_ROLL_S)
-        if post <= 0 or not self.buf:
+        buf = self.buf  # runs on the key listener's thread: the camera thread may end the take and swap buf meanwhile
+        if not self.recording:
+            return
+        if post <= 0 or not buf:
             self.stop(); return
-        self.stop_at = self.buf[-1][0] + post
+        self.stop_at = buf[-1][0] + post
 
     def stop(self, discard=False, keep_until=None):
         """End the take. keep_until: drop the frames after this camera time (hands-free: the still wait)."""

@@ -296,9 +296,13 @@ def fit_from_use(a, named, auto_named, report_path):
     on (-2.3, 95% interval -4.3 to -0.5; no speaker worse). 20 recorded sentences gave 42.3% in a tenth of the time.
     There is no true text to check the result on, so it is only checked for a collapse (use_check_ok)."""
     from hush.ensemble import SECOND_MODEL
-    held = [(c, t) for n, c, t in auto_named if is_heldout(n)]
+    held_names = {n for n, _, _ in auto_named if is_heldout(n)}
+    if len(held_names) < 6:  # the collapse check needs a few unseen clips: always keep at least 6 back
+        rest = sorted(n for n, _, _ in auto_named if n not in held_names)
+        held_names |= set(rest[-(6 - len(held_names)):])
+    held = [(c, t) for n, c, t in auto_named if n in held_names]
     recorded = [(c, t) for _, c, t in named]
-    use = [(c, t) for n, c, t in auto_named if not is_heldout(n)]
+    use = [(c, t) for n, c, t in auto_named if n not in held_names]
     train_pairs = recorded + use
     print(f'Fewer than 10 recorded clips: learning from {len(train_pairs)} sentences of normal use, labelled with what Hush '
           f'read. (Recording 20 sentences helps more, and the result is checked: python -m hush.train)', flush=True)
