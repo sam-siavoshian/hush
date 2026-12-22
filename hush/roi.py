@@ -31,22 +31,34 @@ def mouth_crops(frames_gray, landmarks, window_margin=12, crop=96):
     if lm is None:
         return None
     lm = np.stack(lm)
-    out = []
     T = len(frames_gray)
-    for i, frame in enumerate(frames_gray):
-        m = min(window_margin // 2, i, T - 1 - i)
-        smoothed = lm[i - m:i + m + 1].mean(0)
-        smoothed += lm[i].mean(0) - smoothed.mean(0)
-        M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF, method=cv2.LMEDS)[0]
-        if M is None:
-            M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF)[0]
-        warped = cv2.warpAffine(frame, M, (256, 256), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-        tl = smoothed @ M[:, :2].T + M[:, 2]
-        cx, cy = tl[48:68].mean(0)
-        h = crop // 2
-        x0 = int(round(np.clip(cx - h, 0, 256 - crop))); y0 = int(round(np.clip(cy - h, 0, 256 - crop)))
-        out.append(warped[y0:y0 + crop, x0:x0 + crop])
-    return np.stack(out)
+    return np.stack([crop_mouth(frame, smoothed_landmarks(lm, i, window_margin, T), crop)
+                     for i, frame in enumerate(frames_gray)])
+
+
+def smoothed_landmarks(lm, i, window_margin=12, T=None):
+    """Landmarks of frame i averaged over up to window_margin // 2 frames on each side (fewer near the ends of
+    the take, which has T frames; default len(lm)), re-centred on frame i. lm: (n, 68, 2) after interpolate().
+    Frame i needs lm[i - 6 : i + 7] only, so hush/stream.py can call it on the take so far with the final T."""
+    T = len(lm) if T is None else T
+    m = min(window_margin // 2, i, T - 1 - i)
+    smoothed = lm[i - m:i + m + 1].mean(0)
+    smoothed += lm[i].mean(0) - smoothed.mean(0)
+    return smoothed
+
+
+def crop_mouth(frame, smoothed, crop=96):
+    """One frame: align the face to the mean face by its stable points and cut the crop x crop square on the lips.
+    Depends only on the frame and its smoothed landmarks (OpenCV's LMEDS is seeded the same on every call)."""
+    M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF, method=cv2.LMEDS)[0]
+    if M is None:
+        M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF)[0]
+    warped = cv2.warpAffine(frame, M, (256, 256), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    tl = smoothed @ M[:, :2].T + M[:, 2]
+    cx, cy = tl[48:68].mean(0)
+    h = crop // 2
+    x0 = int(round(np.clip(cx - h, 0, 256 - crop))); y0 = int(round(np.clip(cy - h, 0, 256 - crop)))
+    return warped[y0:y0 + crop, x0:x0 + crop]
 
 
 def resample_to_25fps(timestamps, n_out=None, fps=25.0):

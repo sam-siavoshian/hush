@@ -17,6 +17,7 @@ class Recognizer:
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         self.accel = None  # optional faster encoder engines (hush/accel.py); see enable_accel
+        self.weights_version = 0  # changes whenever encoder weights change (adapters): hush/stream.py checks it
         units = os.path.join(ROOT, 'pipelines', 'tokens', 'unigram5000_units.txt')
         self.token_list = ['<blank>'] + [w.split()[0] for w in open(units).read().splitlines()] + ['<eos>']
         self.device = device
@@ -74,6 +75,7 @@ class Recognizer:
         return self.accel is not None and any(self.accel.chosen.get(id(m.encoder)) is not None for m in self.models())
 
     def _weights_changed(self):
+        self.weights_version += 1
         if self.accel is not None:
             self.accel.weights_changed([m.encoder for m in self.models()])
 
@@ -169,23 +171,29 @@ class Recognizer:
         return ''.join(t for t in toks if t not in ('<eos>', '<blank>')).replace('▁', ' ').strip()
 
     @torch.no_grad()
-    def encode(self, crops, tta=False):
-        """Encoder output, or (output, second model's output) when a second model is loaded."""
+    def encode(self, crops, tta=False, features=None):
+        """Encoder output, or (output, second model's output) when a second model is loaded.
+        features: optional function encoder -> its front-end output for these crops ((T, 512), computed while the
+        take was recorded, hush/stream.py) or None; only the conformer layers then run here."""
         if tta:  # test-time augmentation: average encoder features of the clip and its mirror image
-            a, b = self.encode(crops), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
+            a, b = self.encode(crops, features=features), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
             return tuple(0.5 * (x + y) for x, y in zip(a, b)) if isinstance(a, tuple) else 0.5 * (a + b)
         x = self.normalize(crops)
-        enc = self._run_encoder(self.model, x)
+        enc = self._run_encoder(self.model, x, features)
         if not self.voting:
             return enc
-        return enc, self._run_encoder(self.model2, x)
+        return enc, self._run_encoder(self.model2, x, features)
 
-    def _run_encoder(self, model, x):
+    def _run_encoder(self, model, x, features=None):
         if self.accel is not None:
             out = self.accel.run(model.encoder, x[0])
             if out is not None:
                 return out.to(self.device)
         dev = next(model.encoder.parameters()).device  # the chosen engine may keep an encoder on the Mac GPU
+        f = features(model.encoder) if features is not None and dev.type == 'cpu' else None
+        if f is not None:
+            from hush.stream import encoder_tail
+            return encoder_tail(model.encoder, f.unsqueeze(0)).squeeze(0).to(self.device)
         try:
             enc, _ = model.encoder(x.to(dev).unsqueeze(0), None)
         except Exception as e:  # e.g. an op missing on MPS: fall back to CPU for good
@@ -214,8 +222,8 @@ class Recognizer:
             if len(out) >= nbest: break
         return out
 
-    def __call__(self, crops, nbest=10, tta=False):
-        return self.decode(self.encode(crops, tta), nbest)
+    def __call__(self, crops, nbest=10, tta=False, features=None):
+        return self.decode(self.encode(crops, tta, features), nbest)
 
 
 def _check(model, sd):

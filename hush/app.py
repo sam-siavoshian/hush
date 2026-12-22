@@ -37,6 +37,11 @@ POST_ROLL_S = 0.23  # push-to-talk: seconds recorded after the key is let go (pe
 TAIL_S = 0.3        # hands-free: seconds kept after the last lip movement; the rest of the wait is not read
 
 
+class Take(list):
+    """A take's frames, as queued for decoding, with .stream: what hush/stream.py read during the take."""
+    stream = None
+
+
 def best_device():
     if torch.cuda.is_available(): return 'cuda'
     if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available(): return 'mps'
@@ -115,6 +120,9 @@ class Typist:
 
 
 class Hush:
+    streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
+    take = None      # the current take's TakeStream
+
     def __init__(self, a):
         self.a = a
         os.makedirs(HOME, exist_ok=True)
@@ -183,6 +191,11 @@ class Hush:
                 from hush.trainer import TrainingSession
                 self.train = TrainingSession(self, a)
         self.lock = threading.Lock()
+        # read the video while you mouth: crops and the encoders' front-ends during the take (hush/stream.py)
+        self.streamer = self.take = None
+        if not getattr(a, 'no_stream', False) and self.train is None:
+            from hush.stream import Streamer
+            self.streamer = Streamer(self.rec)
         threading.Thread(target=self._worker, daemon=True).start()
         if not a.video:
             self._setup_hotkey()
@@ -214,10 +227,12 @@ class Hush:
                 if self.recording: self.release()
         keyboard.Listener(on_press=on_press, on_release=on_release, daemon=True).start()
 
-    def start(self):
-        # keep a little video from before the trigger so the first syllable is not cut off
-        self.buf = list(self.preroll[-(PRE_ROLL_HF if self.act else PRE_ROLL):])
+    def start(self, frames=None):
+        # keep a little video from before the trigger so the first syllable is not cut off (frames: start with these)
+        self.buf = list(self.preroll[-(PRE_ROLL_HF if self.act else PRE_ROLL):] if frames is None else frames)
         self.stop_at = None
+        if self.streamer is not None and self.train is None:  # training only keeps the crops
+            self.take = self.streamer.begin(self.buf)
         self.recording = True; self.status = 'listening'
 
     def release(self):
@@ -235,12 +250,17 @@ class Hush:
         """End the take. keep_until: drop the frames after this camera time (hands-free: the still wait)."""
         self.recording = False; self.stop_at = None
         frames = self.buf; self.buf = []
+        take, self.take = self.take, None
+        if self.streamer is not None:
+            self.streamer.end(take)
         if keep_until is not None:
             frames = [f for f in frames if f[0] <= keep_until]
         if discard:
             self.status = 'ready'; return
         if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
             self.status = 'ready'; self.say('Too short - mouth a whole sentence'); return
+        if take is not None:  # what was read during the take goes along (a plain list is read the offline way)
+            frames = Take(frames); frames.stream = take
         self.jobs.put(frames); self.status = 'reading lips...'
 
     # ---------- recognition ----------
@@ -286,16 +306,21 @@ class Hush:
         fps = capture_fps([f[0] for f in frames])
         if 0 < fps < 23.5:  # measured on MEAD: a camera at 20 fps instead of 30 added 4.7 points of word errors, 15 fps 7.8 (eval/roi_results.log)
             self.say(f'Only {fps:.0f} frames per second from the camera (25 needed) - add light on your face', 6)
-        crops = mouth_crops([frames[i][1] for i in sel], lms)
+        stream = getattr(frames, 'stream', None)  # the same crops, mostly made during the take (hush/stream.py)
+        crops = (stream.mouth_crops if stream is not None else mouth_crops)([frames[i][1] for i in sel], lms)
         if crops is None:
             self.say('No face found'); return None, None
         return crops, lms  # measured: re-normalizing dim clips did not help (eval/edge_cases.py)
 
-    def _recognize(self, crops, lms):
-        """Decode; long recordings are cut at pauses into pieces the model handles well."""
+    def _recognize(self, crops, lms, stream=None):
+        """Decode; long recordings are cut at pauses into pieces the model handles well. stream: the take's
+        TakeStream, whose front-end rows the encoders reuse."""
         cuts = quality.split_points(lms)
-        pieces = np.split(crops, cuts) if cuts else [crops]
-        nbests = [self.rec(p, nbest=10, tta=self.a.tta) for p in pieces if len(p) >= 10]
+        bounds = list(zip([0] + list(cuts), list(cuts) + [len(crops)]))
+        def read(s, e):
+            f = stream.features(s, e) if stream is not None else None
+            return self.rec(crops[s:e], nbest=10, tta=self.a.tta, **({'features': f} if f is not None else {}))
+        nbests = [read(s, e) for s, e in bounds if e - s >= 10]
         nbests = [nb for nb in nbests if nb and nb[0]['text']]
         if not nbests:
             return None
@@ -306,11 +331,13 @@ class Hush:
         text = '. '.join(h['text'] for h in best)
         conf = min(quality.confidence(h) for h in best)
         weak = int(np.argmin([quality.confidence(h) for h in best]))
-        alts = []
+        total = sum(h['score'] for h in best)
+        alts = []  # an alternative's score is the joined best's with the weak piece's score swapped (--context adds to it)
         for h in nbests[weak][1:6]:
-            alts.append('. '.join(h['text'] if i == weak else b['text'] for i, b in enumerate(best)))
-        head = dict(text=text, score=sum(h['score'] for h in best), scores=dict(decoder=conf), ntok=0)
-        return [head] + [dict(text=t, score=0, scores=dict(decoder=conf), ntok=0) for t in alts]
+            alts.append(('. '.join(h['text'] if i == weak else b['text'] for i, b in enumerate(best)),
+                         total - best[weak]['score'] + h['score']))
+        head = dict(text=text, score=total, scores=dict(decoder=conf), ntok=0)
+        return [head] + [dict(text=t, score=s, scores=dict(decoder=conf), ntok=0) for t, s in alts]
 
     def _process(self, frames):
         t0 = time.time()
@@ -324,7 +351,7 @@ class Hush:
             self.status = 'ready'; return
         if self.train is not None:
             self.train.on_clip(crops); return
-        nbest = self._recognize(crops, lms)
+        nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
         if self.rescorer:
@@ -377,15 +404,15 @@ class Hush:
             alt = target['alts'][i]
             was_pending = target is self.pending
         if was_pending:
-            self._type_result(dict(target, text=alt, alts=[target['text']] + [x for x in target['alts'] if x != alt]))
+            typed = dict(target, text=alt, alts=[target['text']] + [x for x in target['alts'] if x != alt])
+            self._type_result(typed); target = typed  # what a later correction of this sentence replaces
         else:
             with self.lock:
                 self.typist.replace_last(alt + ' ')
                 target['alts'] = [target['text']] + [x for x in target['alts'] if x != alt]; target['text'] = alt
                 self._fix_history(alt)
         if self.a.learn:
-            self._forget_auto(target)
-            save_training_pair(target['crops'], alt, 'fix')
+            self._save_correction(target, alt)
             self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
             self._learn_words(alt)
 
@@ -397,6 +424,17 @@ class Hush:
         """A correction of the last sentence: the context must hold what was meant, not what was misread."""
         if self.history:
             self.history[-1] = text
+
+    def _save_correction(self, result, text):
+        """Keep the clip with the corrected text for training. Correcting the same sentence again replaces that clip,
+        so one video is never saved with two different texts."""
+        self._forget_auto(result)
+        old = result.pop('fix', None)
+        if old:
+            for ext in ('.npy', '.txt'):
+                try: os.remove(os.path.join(CALIB_DIR, old + ext))
+                except OSError: pass
+        result['fix'] = save_training_pair(result['crops'], text, 'fix')
 
     @staticmethod
     def _forget_auto(result):
@@ -429,12 +467,15 @@ class Hush:
             if not fixed: return
             fixed = finish(fixed)
             with self.lock:
-                self.typist.replace_last(fixed + ' ')
+                replace = self.last is target  # else a newer sentence was typed meanwhile: its keys would be deleted
+                if replace:
+                    self.typist.replace_last(fixed + ' ')
+                    self._fix_history(fixed)
                 target['text'] = fixed
-                self._fix_history(fixed)
+            if not replace:
+                self.say('A newer sentence was typed since, so the text on screen was left as it is', 4)
             if self.a.learn:
-                self._forget_auto(target)
-                save_training_pair(target['crops'], fixed, 'fix'); self.say('Thanks - saved for training (run hush.adapt)', 3)
+                self._save_correction(target, fixed); self.say('Thanks - saved for training (run hush.adapt)', 3)
                 self._learn_words(fixed)
         threading.Thread(target=ask, daemon=True).start()
         self.say('Type the correct sentence in the terminal window', 3)
@@ -468,8 +509,17 @@ class Hush:
         if self.recording:
             if not self.buf or self.buf[-1] is not item:  # a take started on this frame already holds it
                 self.buf.append(item)
+            take = self.take
+            if take is not None:  # hush/stream.py reads the take while it grows
+                if self.buf and (take.items[0] if take.items else None) is not self.buf[0]:  # restarted with other frames
+                    self.take = self.streamer.begin(self.buf)
+                else:
+                    take.push(item)
             if self.stop_at is not None and t >= self.stop_at: self.stop()  # the post-roll after the key release is over
-            elif self.buf[-1][0] - self.buf[0][0] > 30: self.stop()  # hard limit; long takes are split at pauses
+            elif self.buf[-1][0] - self.buf[0][0] > 30:  # hard limit; long takes are split at pauses
+                self.stop()
+                if self.key_down or (self.act is not None and self.act.active):
+                    self.start([item])  # still talking: go on in a new take (no video read twice)
         return lm
 
     def run(self):
@@ -554,6 +604,8 @@ def parse_args(argv=None):
     ap.add_argument('--vocab-weight', type=float, default=1.0, help='how strongly to favor your words (max 1.5; higher made errors worse)')
     ap.add_argument('--adapter', default=''); ap.add_argument('--device', default='')
     ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
+    ap.add_argument('--no-stream', action='store_true',
+                    help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')

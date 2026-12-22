@@ -487,6 +487,42 @@ Exported encoders live in `~/.hush/accel/` and are tied to the weights: after tr
 Linux only: ONNX Runtime reproduces PyTorch to 1e-5 and the converted Core ML graph, executed op by op
 (`eval/accel_mil.py`), to 16-bit weight rounding; Core ML and the Mac GPU themselves have not been run yet.
 
+**Reading while you mouth (`hush/stream.py`).** Most of the encoders' work does not need the whole sentence. The
+ResNet front-end (20.6 of each encoder's 32.2 billion multiply-adds for a 2.6 s sentence) turns each frame into
+features from that frame and the two on either side only, and a mouth crop is final about 0.24 s after it was filmed
+(landmarks are smoothed over 6 frames each way). So while you hold the key, a background worker makes the crops and
+both models' front-end features as the frames arrive. After you let go, only the last ~0.3 s of frames and the
+conformer layers (which need the whole clip) are left before the beam search. Each crop and feature row is stored
+with the exact inputs it was made from and reused only when the finished take has the same inputs. So the end of the
+take, a hands-free take trimmed at the end, and the pieces of a long take simply recompute what changed. Results
+are unchanged: crops byte-identical, and on 300 LRS3 clips both encoders' outputs bit-identical, with the same
+10-best lists and scores (`eval/stream_parity.py`). Replayed videos gave the same text and alternatives every time.
+One caveat: the CPU's convolution code can round batches of different sizes differently. Forced into chunks of 1-3
+frames, which the stream never makes, 1 clip in 10 differed by float rounding (5e-5 at the encoder output). That
+reordered a few near-tied alternatives but never the best text. A Mac's CPU may round differently;
+`eval/stream_parity.py` checks it there.
+
+The real app, fed recorded video at camera pace (both models, push-to-talk with the 0.23 s post-roll, 19 clips of
+1.2-12 s, mean 3.6 s, this 4-core x86 CPU, `eval/stream_wait.py`; another agent's jobs shared the CPU, so the
+beam search was slower than usual):
+
+| | Key release → text (mean) | Seeing (encoders) | Crops |
+|---|---|---|---|
+| `--no-stream` (before) | 5.11 s | 1.32 s | 0.05 s |
+| **reading while you mouth (default)** | **4.59 s** | **0.80 s** | **0.01 s** |
+
+Every clip came out faster: 0.52 s on average, median 0.34 s (clips of 4 s or less: 3.98 → 3.59 s). An earlier,
+quieter run gave 4.35 → 3.78 s. The beam search, unchanged, varies by ±0.5 s between runs. The worker kept up with
+25 fps on the app's 4 threads, busy about half the time. It was never more than the last 7 crops and ~10 front-end
+rows per model behind, and the camera loop was never late because of it (0 of 1875 frames).
+
+Here the conformer layers take more of the time than their share of multiply-adds, so about 40% of the seeing time
+goes, not 64%. On a Mac, where seeing takes about 1 s of a 2.6-2.85 s wait, that projects to roughly 0.35-0.55 s
+saved. This has not been measured on a Mac yet: `python eval/stream_wait.py some_face_video.mp4` measures it there.
+It applies to encoders that run in plain PyTorch on the CPU, which is the app's default here and on a Mac. An
+encoder that `hush.accel_bench` gave to another engine, or one on the GPU (`--device mps`), still runs whole after
+the take, as before, but its crops are made during the take. `--no-stream` turns this off.
+
 ## Software words
 
 The model writes acronyms as one word (its training text has DNA, CEO, TV), so it can produce DB or API. The
