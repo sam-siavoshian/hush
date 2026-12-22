@@ -481,6 +481,11 @@ user's real silent clips at word boundaries, and splice words from different cli
 overfitting to the 190 prompts. Test as an extra arm in H1. Expect a small gain; coarticulation at the
 joins is wrong.
 
+**Status (cheap version).** Measured on the MEAD proxy (voiced, six speakers), not shipped
+(`docs/research/augmentation.md`). With 20 recorded clips: no gain (-0.5 [-2.3, +1.4]). With 10: about -2 points
+(both models: -2.1 [-3.9, -0.1] on six speakers, -1.5 [-4.2, +1.1] on the three test speakers), not settled.
+Not yet tried on real silent clips, where it was meant to be an arm of H1.
+
 **Novelty.** Speaker-specific synthetic data for lip-reading adaptation is unpublished as far as we
 could find, so a negative result is still reportable in a sentence.
 

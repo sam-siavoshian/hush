@@ -168,6 +168,15 @@ clips first and then from the recorded clips alone: with 20 recorded sentences a
 against 42.8% for one mixed run (-2.2 points, 95% interval -4.1 to -0.5, 6 speakers, none worse), and the mixed
 run was no better than the 20 recorded sentences alone (42.3%). Details: `docs/research/label_free_personalization.md`.
 
+**Augmenting a handful of recorded clips.** Can 10-20 recorded clips be stretched by cutting them at word
+boundaries (found with the model's own CTC output) and splicing the words into new sentences? Same 6 MEAD
+speakers. With 20 clips: no (-0.5 points, 95% interval -2.3 to +1.4, main model alone, twice the training
+time). With 10 clips: perhaps about 2 points, not settled (both models, the app's decoding: 44.8% -> 42.7%, -2.1, interval
+-3.9 to -0.1 on six speakers; -1.5, interval -4.2 to +1.1 on the three speakers held back as the test, which
+was the bar), so training is unchanged; recording 10 more clips is worth 2.5 points and is certain. A
+speaking-rate change of 0.9-1.1x was not a clear gain either (-1.0, interval -2.9 to +0.9), and brightness,
+crop shift and time masking were already in the recipe. Details: `docs/research/augmentation.md`.
+
 ## Install
 
 ```bash
@@ -640,6 +649,7 @@ hard-sentence experiments; `adapt_ensemble.py` checks personalization with two m
 options; `selftrain.py` learning from the model's own guesses; `mbr_nbest.py` and `mbr_eval.py` consensus picking and
 list combination (results in `eval/mbr_results.log`); `e2e_harness.py` and `e2e_run.py` drive the whole app headless
 on continuous video; `seg_pause.py` and `seg_hf.py` measure pauses inside a take and hands-free take boundaries
-(results in `eval/seg_results.log`).
+(results in `eval/seg_results.log`); `aug_run.sh` and `aug_*.py` word-splice and speed augmentation for 10-20
+recorded clips (results in `eval/aug_results.log`).
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.
