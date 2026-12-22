@@ -1,0 +1,214 @@
+"""Word-level confusion network from the recogniser's n-best list (docs/research/word_correction.md).
+
+The n-best list is whole sentences. The right words are often in it, but spread over several sentences. This turns
+the list into one slot per word position. A slot holds the first guess's word (top; '' where the first guess has no
+word there) and the other candidates' words at that position, each with a posterior: the share of the list's
+probability (softmax of the sentence scores) held by the sentences with that word in that slot.
+
+No model is needed and nothing is re-decoded: plain Python on 40 short word lists, 2-4 ms (eval/wc_time.py).
+Two ways to line the candidates up (measured in eval/wc_eval.py):
+  pivot   every candidate is aligned to the first guess (Levenshtein); words a candidate adds between two words
+          of the first guess go into a gap slot there.
+  rover   candidates are merged one at a time into the growing network (as in ROVER, Fiscus 1997).
+"""
+import math
+
+# Chosen on LRS3 clips 0-199 for the fewest simulated key presses (eval/wc_sim.py); reported on clips 300-499.
+DEPTH = 40        # candidates used (the search ends with about 70; sentence alternatives still come from the first 6)
+TEMPERATURE = 1.5  # softmax temperature of the sentence scores
+FLAG = 0.9        # a slot whose first-guess word holds less than this is flagged
+METHOD = 'pivot'
+MAX_ALTS = 3      # other words offered per slot
+MIN_ALT = 0.0     # an alternative must hold at least this much to be offered
+
+
+def posteriors(scores, temperature=1.0):
+    m = max(scores)
+    p = [math.exp((s - m) / max(temperature, 1e-6)) for s in scores]
+    z = sum(p)
+    return [x / z for x in p]
+
+
+_sim = {}
+
+
+def _char_dist(a, b):
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def sub_cost(a, b, similar=True):
+    """0 for the same word, else 1 to 1.5: words that are spelled alike are cheaper to put in one slot, so an
+    alignment with several equally short solutions pairs SIR with SURE and not with YOU."""
+    if a == b:
+        return 0.0
+    if not similar:
+        return 1.0
+    k = (a, b)
+    c = _sim.get(k)
+    if c is None:
+        if len(_sim) > 50000:
+            _sim.clear()
+        c = _sim[k] = 1.0 + 0.5 * _char_dist(a, b) / max(len(a), len(b), 1)
+    return c
+
+
+def align(a, b, cost=None, similar=True):
+    """Levenshtein alignment of two sequences: [(i, j)] with None for a gap on that side.
+    cost(x, y): substitution cost (default sub_cost on words); insertions and deletions cost 1."""
+    if cost is None:
+        cost = lambda x, y: sub_cost(x, y, similar)
+    n, m = len(a), len(b)
+    d = [[0.0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1): d[i][0] = float(i)
+    for j in range(1, m + 1): d[0][j] = float(j)
+    for i in range(1, n + 1):
+        ai, di, dp = a[i - 1], d[i], d[i - 1]
+        for j in range(1, m + 1):
+            di[j] = min(dp[j - 1] + cost(ai, b[j - 1]), dp[j] + 1.0, di[j - 1] + 1.0)
+    out, i, j = [], n, m
+    while i or j:
+        if i and j and abs(d[i][j] - (d[i - 1][j - 1] + cost(a[i - 1], b[j - 1]))) < 1e-9:
+            i -= 1; j -= 1; out.append((i, j))
+        elif i and abs(d[i][j] - (d[i - 1][j] + 1.0)) < 1e-9:
+            i -= 1; out.append((i, None))
+        else:
+            j -= 1; out.append((None, j))
+    return out[::-1]
+
+
+def _slot(top, weights):
+    words = sorted(weights.items(), key=lambda kv: -kv[1])   # stable: ties keep the order the words first came in
+    return dict(top=top, words=words, p=weights.get(top, 0.0))
+
+
+def _pivot(cands, post, similar):
+    top = cands[0]
+    words = [dict() for _ in top]
+    gaps = [[] for _ in range(len(top) + 1)]   # gap g sits before word g of the first guess; a gap can hold several slots
+    for c, p in zip(cands, post):
+        g = k = 0
+        for i, j in align(top, c, similar=similar):
+            if i is None:
+                if k == len(gaps[g]): gaps[g].append({})
+                gaps[g][k][c[j]] = gaps[g][k].get(c[j], 0.0) + p; k += 1
+            else:
+                w = c[j] if j is not None else ''
+                words[i][w] = words[i].get(w, 0.0) + p; g, k = i + 1, 0
+    out = []
+    for g in range(len(top) + 1):
+        for s in gaps[g]:
+            s = dict(s); s[''] = max(0.0, 1.0 - sum(s.values()))
+            out.append(_slot('', s))
+        if g < len(top):
+            out.append(_slot(top[g], words[g]))
+    return out
+
+
+def _rover(cands, post, similar):
+    net = [dict(top=w, w={w: post[0]}) for w in cands[0]]
+    mass = post[0]
+    for c, p in zip(cands[1:], post[1:]):
+        def cost(slot, word):
+            return min(sub_cost(x, word, similar) if x else 1.0 for x in slot['w'])
+        new = []
+        for i, j in align(net, c, cost=cost):
+            if i is None:
+                new.append(dict(top='', w={'': mass, c[j]: p}))
+            else:
+                s = net[i]; w = c[j] if j is not None else ''
+                s['w'][w] = s['w'].get(w, 0.0) + p; new.append(s)
+        net = new; mass += p
+    return [_slot(s['top'], s['w']) for s in net]
+
+
+def build(texts, scores, method=METHOD, depth=DEPTH, temperature=TEMPERATURE, similar=True):
+    """Slots for an n-best list, best first: texts (strings or word lists) and their scores (log domain).
+    Each slot: top (the first guess's word, '' in a gap), words [(word, posterior)] best first ('' = no word
+    here), p (the posterior of top). ' '.join(s['top'] for s in slots if s['top']) is the first guess."""
+    cands = [t.split() if isinstance(t, str) else list(t) for t in texts[:depth]]
+    if not cands:
+        return []
+    post = posteriors(list(scores[:depth]), temperature)
+    return (_rover if method == 'rover' else _pivot)(cands, post, similar)
+
+
+def alternatives(slot, k=MAX_ALTS, min_p=MIN_ALT):
+    """The other words offered in a slot, best first ('' means: drop the word)."""
+    return [w for w, p in slot['words'] if w != slot['top'] and p >= min_p][:k]
+
+
+def flagged(slot, threshold=FLAG):
+    """Is the first guess's word here in doubt? In a gap: is a word likely missing here?"""
+    return slot['p'] < threshold and bool(alternatives(slot))
+
+
+class WordEdit:
+    """One result's words as the preview window shows and edits them (hush/app.py).
+
+    Shown slots: every word of the first guess, and a gap only where a word is likely missing (a flagged gap).
+    Each: top (the first guess's word), alts (other words offered, best first; '' = no word), flag,
+    cur (what stands there now: a word, '' or typed text). sel: the selected slot's index, or None."""
+
+    def __init__(self, texts, scores, **kw):
+        self.slots = []
+        for s in build(texts, scores, **kw):
+            f = flagged(s)
+            if s['top'] or f:
+                self.slots.append(dict(top=s['top'], alts=alternatives(s), flag=f, cur=s['top']))
+        self.sel = None
+
+    def words(self):
+        return [s['cur'] for s in self.slots if s['cur']]
+
+    def tab(self):
+        """Select the next flagged slot; after the last one, none."""
+        start = -1 if self.sel is None else self.sel
+        self.sel = next((i for i in range(start + 1, len(self.slots)) if self.slots[i]['flag']), None)
+        return self.sel
+
+    def move(self, step):
+        """One slot right (+1) or left (-1). From none: the first or the last. Past either end: none."""
+        if self.sel is None:
+            i = 0 if step > 0 else len(self.slots) - 1
+        else:
+            i = self.sel + step
+        self.sel = i if 0 <= i < len(self.slots) else None
+        return self.sel
+
+    def _put(self, s, new):
+        old, s['cur'] = s['cur'], new
+        if not self.words():   # a sentence keeps at least one word
+            s['cur'] = old
+        return s['cur'] != old
+
+    def cycle(self):
+        """The selected slot's next word: the first guess, then each other word, then round again."""
+        if self.sel is None:
+            return False
+        s = self.slots[self.sel]
+        ring = [s['top']] + [w for w in s['alts'] if w != s['top']]
+        k = ring.index(s['cur']) if s['cur'] in ring else 0
+        for step in range(1, len(ring)):
+            if self._put(s, ring[(k + step) % len(ring)]):
+                return True
+        return False
+
+    def put(self, text):
+        """Typed text for the selected slot: one word, several, or '' for no word."""
+        if self.sel is None:
+            return False
+        return self._put(self.slots[self.sel], ' '.join(text.split()))
+
+    def spans(self):
+        """For drawing: [(text, flagged, selected)]; an empty slot is shown as '_' while flagged or selected."""
+        out = []
+        for i, s in enumerate(self.slots):
+            if s['cur'] or s['flag'] or i == self.sel:
+                out.append((s['cur'] or '_', s['flag'], i == self.sel))
+        return out

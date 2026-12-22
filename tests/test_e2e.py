@@ -1,5 +1,5 @@
 """End to end through the real app (hush/app.py Hush.run) on real face video, headless (eval/e2e_harness.py):
-real camera reader (VideoFileCamera), real MediaPipe landmarks, real takes, worker, typing, alternatives, teach,
+real camera reader (VideoFileCamera), real MediaPipe landmarks, real takes, worker, typing, alternatives, word fixes, teach,
 autolearn, training and study sessions. Only the lip-reading model is a stand-in that reports how many frames it
 got, so the whole file runs in 2-4 minutes. The same harness with the real models: eval/e2e_run.py.
 
@@ -374,6 +374,109 @@ def test_a_second_unsure_result_says_which_one_it_replaced(home, streams):
     first = r.app.rec.calls[1]
     assert any(m == f'Dropped the earlier unsure sentence: Take of {first} frames.' for _, m in r.messages)
     assert r.app.pending is not None and r.screen.text == ''
+
+
+# ------------------------------------------------------------------------------------------------ word-level fixes
+WORD_LIST = [('WE CHANGED THE ECONOMICS FOR THE BAD GUYS', -5.0), ('WE CHANGE THE ECONOMICS FOR THE BAD GUYS', -6.0),
+             ('WE CHANGED THE ECONOMICS OF THE BAD GUYS', -7.0), ('WE CHANGED THE ECONOMICS FOR THE BAD GUY', -8.0)]
+
+
+class Words(Rec):
+    """A realistic list: the alternatives differ from the first guess in one word each."""
+    def __call__(self, crops, nbest=10, tta=False, **kw):
+        super().__call__(crops, nbest, tta, **kw)
+        self.asked = nbest
+        sc = self.conf * (self.ntok + 1)
+        return [dict(text=t, score=s, scores=dict(decoder=sc), ntok=self.ntok) for t, s in WORD_LIST][:nbest]
+
+
+class UnsureWords(Words):
+    conf = -2.0
+
+
+def keys(cam, t, seq, wait):
+    for i, k in enumerate(seq):
+        cam.key_at(t + 0.02 * i, k, wait=wait)
+
+
+def backspaces(r, since):
+    return sum(1 for _, kind, k, _ in r.screen.log[since:] if kind == 'press' and k == H.Key.backspace)
+
+
+def test_tab_and_x_fix_one_word_and_retype_only_from_that_word(home, streams):
+    from hush import wordnet
+    marks = {}
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        cam.at(s[0]['off'] + 0.45, lambda: marks.update(n=len(r.screen.log)), wait=r.typed_count(1))
+        keys(cam, s[0]['off'] + 0.5, [9, 'x'], r.typed_count(1))              # Tab: "changed" is in doubt; x: "change"
+    r = run(home, streams['three'], script=script, recognizer=Words)
+    assert r.screen.text == 'We change the economics for the bad guys. '
+    assert r.app.rec.asked >= wordnet.DEPTH
+    typed = [s for _, s, _ in r.screen.typed()]
+    assert typed == ['We changed the economics for the bad guys. ', ' the economics for the bad guys. ']
+    assert backspaces(r, marks['n']) == len('d the economics for the bad guys. ')   # "We change" was never touched
+    fixes = files(home, 'calib')
+    assert [open(f).read() for f in fixes] == ['We change the economics for the bad guys']
+    assert files(home, 'auto') == []                  # the clip kept from use was moved, not doubled
+    assert r.app.history == ['We change the economics for the bad guys.']
+    assert r.app.last['words_ms'] < 50                # building the slots is not felt
+
+
+def test_several_word_fixes_and_a_typed_word_make_one_training_pair(home, streams):
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        seq = [9, 'x', 9, 'x', '.', '.', '.', 'e'] + list('quiet tactics') + [13]
+        keys(cam, s[0]['off'] + 0.5, seq, r.typed_count(1))
+    r = run(home, streams['three'], script=script, recognizer=Words)
+    # q, t, c and space were letters of the word, not quit / teach / copy-only / start recording
+    assert r.screen.text == 'We change the economics of the bad quiet tactics. '
+    assert len(r.takes) == 1 and r.questions == [] and not r.app.typist.copy_only
+    fixes = files(home, 'calib')
+    assert [open(f).read() for f in fixes] == ['We change the economics of the bad quiet tactics']
+    assert files(home, 'auto') == []
+    assert r.app.history == ['We change the economics of the bad quiet tactics.']
+
+
+def test_esc_cancels_a_typed_word_and_the_old_keys_work_after_word_fixes(home, streams):
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        seq = [9, 'e', 'z', 'z', 27,          # typing cancelled: nothing changes
+               27,                            # nothing selected any more
+               'x',                           # so x does nothing
+               '2',                           # the second sentence alternative, as before
+               9, 'x']                        # and its words can be fixed: "changed" is still in doubt in it
+        keys(cam, s[0]['off'] + 0.5, seq, r.typed_count(1))
+    r = run(home, streams['three'], script=script, recognizer=Words)
+    assert r.screen.text == 'We change the economics of the bad guys. '
+    fixes = files(home, 'calib')
+    assert len(fixes) == 1 and open(fixes[0]).read() + '. ' == r.screen.text
+    assert any('Select a word first' in m for _, m in r.messages)
+
+
+def test_word_fixes_on_an_unsure_sentence_are_typed_and_saved_on_enter(home, streams):
+    seen = {}
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        waiting = lambda: r.app.pending is not None
+        keys(cam, s[0]['off'] + 0.5, [9, 'x'], waiting)
+        cam.at(s[0]['off'] + 0.7, lambda: seen.update(text=r.screen.text, pending=r.app.pending['text'],
+                                                      fixes=files(home, 'calib')),
+               wait=lambda: r.app.pending is not None and r.app.pending.get('edited'))
+        cam.key_at(s[0]['off'] + 0.8, 13, wait=lambda: 'text' in seen)
+    r = run(home, streams['three'], script=script, recognizer=UnsureWords)
+    assert seen == dict(text='', pending='We change the economics for the bad guys.', fixes=[])   # nothing typed before Enter
+    assert r.screen.text == 'We change the economics for the bad guys. ' and r.app.pending is None
+    assert [open(f).read() for f in files(home, 'calib')] == ['We change the economics for the bad guys']
+
+
+def test_no_learn_saves_no_word_fix(home, streams):
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        keys(cam, s[0]['off'] + 0.5, [9, 'x'], r.typed_count(1))
+    r = run(home, streams['three'], argv=['--no-learn'], script=script, recognizer=Words)
+    assert r.screen.text == 'We change the economics for the bad guys. '
+    assert files(home, 'auto') == [] and files(home, 'calib') == []
 
 
 # ------------------------------------------------------------------------------------------------ context

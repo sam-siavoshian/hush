@@ -287,6 +287,9 @@ echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also lea
 Keys in the preview window: `1`-`3` swap in an alternative, `Enter` / `Esc` accept or drop a "Not sure"
 result (it stays until you do; typed after a newer sentence, it lands after that sentence), `t` teach (type the right sentence in the terminal), `space` start/stop without the hotkey,
 `c` toggle copy-only mode, `q` quit.
+To fix one word: `Tab` selects the next word Hush doubts (underlined in orange), `,` and `.` select the word
+to the left or right, `x` swaps it for the next other guess, `e` lets you type it (Enter keeps it, Esc cancels).
+Only the text from that word on is retyped, and the fixed sentence is saved as training data, like `1`-`3` and `t`.
 
 Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
@@ -420,6 +423,35 @@ from it; flattening the probabilities to give the other guesses a say makes thin
 temperature 2, +2.7 at 4). Voting inside the beam search (what the app does) already beats combining the two
 models' lists afterwards. The best entry of the three lists together would be 11.7% against 13.9% for the
 list the app has, but finding it needs outside knowledge, such as the context re-ranking above.
+
+### Fixing one word instead of the whole sentence
+
+The alternatives on keys 1-3 are whole sentences. Often the right words are all in the list, but in different
+sentences. Hush now lines the 40 best guesses up word by word, underlines the words they disagree on, and lets
+you swap or retype a single word (`Tab`, `x`, `e` in the preview window). The first guess does not change.
+Measured on 200 held-out LRS3 sentences (1,478 words; settings chosen on 200 others; `eval/wc_eval.py`,
+`eval/wc_sim.py`, full write-up in `docs/research/word_correction.md`):
+
+| The best text you can reach | Words wrong (95% interval) |
+|---|---|
+| First guess | 22.1% (18.0 to 26.6) |
+| First guess or sentence 1-3 (before) | 17.3% (13.4 to 21.4) |
+| Picking among 3 words per position | 12.6% (9.5 to 16.0) |
+
+| Getting the sentence fully right, simulated user | Key presses per word (95% interval) |
+|---|---|
+| Typing it on the keyboard | 4.98 |
+| Before: 1-3, else retype the sentence with `t` | 2.05 (1.65 to 2.47) |
+| Retyping single words, no suggestions (control) + 1-3 | 1.29 (1.03 to 1.58) |
+| **Now: word guesses + 1-3** | **1.08 (0.85 to 1.34)** |
+
+Read these with care. No person has tried it yet: the simulated user knows the sentence, sees every wrong word
+at once and reads for free, so real effort is higher in every row. Most of the saving comes from being able to
+retype one word at all; the word guesses themselves add 0.21 key presses per word (0.15 to 0.28). About 11%
+of words stay wrong whichever guesses you pick, and must be typed. The underline finds 71% of the wrong words, and 44% of
+underlined words are wrong. Our own target for the middle row of the first table was under 12%; it was missed.
+Building the word list takes 2-4 ms per sentence. It works in the preview window (`python -m hush.app`), not
+yet in the app window, and not for long takes that were cut at pauses.
 
 ### A third model: it helps when it brings its own guesses, but the one that helps cannot ship
 

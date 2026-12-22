@@ -8,6 +8,9 @@ Hold the talk key (default: right Alt / right Option), mouth a sentence, release
 Keys in the preview window:
   1-3     replace the last sentence with that alternative (also teaches Hush: saved as training data)
   t       teach: type the right sentence in the terminal; it replaces the last one and is saved for training
+  Tab     fix one word: select the next word Hush doubts (underlined)    , .  select the word to the left / right
+          x = that word's next other guess    e = type the word (Enter = done, Esc = cancel)
+          (only what changes is retyped; the fixed sentence is saved as training data, like 1-3 and t)
   Enter   type a sentence Hush was unsure about (shown as "Not sure")      Esc  drop it
           (it waits until you do one of these, also while later sentences are typed)
   Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
@@ -24,7 +27,7 @@ from hush.roi import capture_fps, mouth_crops, resample_to_25fps
 from hush.recognizer import Recognizer
 from hush.segmenter import MouthActivity
 from hush.llm import to_sentence_case
-from hush import quality
+from hush import quality, wordnet
 
 HOME = os.path.expanduser('~/.hush')
 CALIB_DIR = os.path.join(HOME, 'calib')
@@ -120,11 +123,27 @@ class Typist:
                 self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
         self.type(text)
 
+    def replace_tail(self, old, new):
+        """Change the text typed last from old to new and touch only what differs: the start they share stays, the
+        rest is deleted and typed again (a key press can only delete from the end). Fixing one word of a sentence
+        retypes from that word on, not the whole sentence."""
+        if self.kb is None or self.copy_only or self.last_len != len(old):
+            self.replace_last(new); return
+        keep = 0
+        while keep < min(len(old), len(new)) and old[keep] == new[keep]:
+            keep += 1
+        for _ in range(len(old) - keep):
+            self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
+        if new[keep:]:
+            self.kb.type(new[keep:])
+        self.last_len = len(new)
+
 
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     take = None      # the current take's TakeStream
     held = None      # training mode: the frames since a start that was refused (see step); [] once given up on
+    typing = None    # the preview window: the letters typed so far for the selected word (e), None when not typing
 
     def __init__(self, a):
         self.a = a
@@ -324,7 +343,7 @@ class Hush:
         bounds = quality.read_spans(lms)
         def read(s, e):
             f = stream.features(s, e) if stream is not None else None
-            return self.rec(crops[s:e], nbest=10, tta=self.a.tta, **({'features': f} if f is not None else {}))
+            return self.rec(crops[s:e], nbest=max(10, wordnet.DEPTH), tta=self.a.tta, **({'features': f} if f is not None else {}))
         nbests = [read(s, e) for s, e in bounds if e - s >= 10]
         nbests = [nb for nb in nbests if nb and nb[0]['text']]
         if not nbests:
@@ -364,11 +383,13 @@ class Hush:
         conf = quality.confidence(nbest[0])
         text = self.format(nbest[0]['text'])
         if self.ollama:
-            try: text = finish(self.ollama.correct(nbest, self.context))
+            try: text = finish(self.ollama.correct(nbest[:10], self.context))
             except Exception as e: print('ollama error:', e)
         alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
+        result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
+        result['words'] = self._word_edit(result, text)
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
@@ -391,6 +412,113 @@ class Hush:
         """Model output (upper case, no punctuation) -> the text to type."""
         from hush.bias import apply_casing
         return finish(apply_casing(to_sentence_case(raw), getattr(self, 'forms', None)))
+
+    # ---------- word-level correction (hush/wordnet.py, docs/research/word_correction.md) ----------
+    def _words(self, raw):
+        """Model output -> its words as they are typed, without the sentence's capital letter and full stop."""
+        from hush.bias import apply_casing
+        t = to_sentence_case(raw)
+        if t and not (t == 'I' or t.startswith(('I ', "I'"))):
+            t = t[0].lower() + t[1:]
+        return apply_casing(t, getattr(self, 'forms', None)).split()
+
+    def _sentence(self, words):
+        """Words (as edited) -> the sentence to type."""
+        from hush.bias import apply_casing
+        t = ' '.join(words)
+        return finish(apply_casing(t[:1].upper() + t[1:], getattr(self, 'forms', None)))
+
+    def _word_edit(self, result, text):
+        """Word slots for a result whose text is one of its candidates, with that candidate as the first guess.
+        None when there is nothing to build from: a long take read in pieces, a text from --ollama, a taught text."""
+        cands = result.get('cands') or []
+        try:
+            i = next((i for i, (w, _) in enumerate(cands) if self._sentence(w) == text), None)
+            if i is None:
+                return None
+            t0 = time.perf_counter()
+            order = [cands[i]] + cands[:i] + cands[i + 1:]
+            we = wordnet.WordEdit([w for w, _ in order], [s for _, s in order])
+            result['words_ms'] = (time.perf_counter() - t0) * 1000   # a few ms; shown by eval/wc_time.py
+            return we if self._sentence(we.words()) == text else None
+        except Exception as e:  # never lose a sentence to its word slots
+            print('word slots skipped:', e); return None
+
+    def _word_target(self):
+        target = self.pending or self.last
+        return target if target and target.get('words') is not None else None
+
+    def word_select(self, how):
+        """Tab: the next word in doubt. ',' and '.': one word left / right."""
+        target = self._word_target()
+        if target is None: return
+        we = target['words']
+        if how == 'tab':
+            if we.tab() is None and not any(s['flag'] for s in we.slots):
+                self.say('No word in doubt here: , and . select any word', 3)
+        else:
+            we.move(how)
+
+    def word_cycle(self):
+        target = self._word_target()
+        if target is None or target['words'].sel is None:
+            return self.say('Select a word first: Tab, or , and .', 3)
+        if target['words'].cycle():
+            self._apply_words(target)
+        else:
+            self.say('No other guess for this word: e types it', 3)
+
+    def word_key(self, k):
+        """A key while a word is being typed in the preview window (after e)."""
+        target = self._word_target()
+        if target is None or target['words'].sel is None or k == 27:
+            self.typing = None
+        elif k in (13, 10):
+            typed, self.typing = self.typing, None
+            if target['words'].put(typed):
+                self._apply_words(target, typed=True)
+        elif k in (8, 127):
+            self.typing = self.typing[:-1]
+        elif 32 <= k < 127 and len(self.typing) < 60:
+            self.typing += chr(k)
+
+    def word_type(self):
+        target = self._word_target()
+        if target is None or target['words'].sel is None:
+            return self.say('Select a word first: Tab, or , and .', 3)
+        self.typing = ''
+
+    def _apply_words(self, target, typed=False):
+        """The words of a result were changed: retype what differs, fix the context, keep the clip for training."""
+        new = self._sentence(target['words'].words())
+        with self.lock:
+            old = target['text']
+            if new == old: return
+            pending = target is self.pending
+            if not pending and self.last is not target:  # a newer sentence was typed meanwhile: its keys would be deleted
+                target['words'] = None; return
+            if not pending:
+                self.typist.replace_tail(old + ' ', new + ' ')
+                self._fix_history(new)
+            target['text'] = new; target['alts'] = [x for x in target['alts'] if x != new]
+            target['edited'] = True; target['typed_word'] = target.get('typed_word', False) or typed
+        if not pending:   # an unsure sentence is saved when Enter types it (accept_pending)
+            self._learn_from_words(target)
+
+    def _learn_from_words(self, target):
+        if not self.a.learn: return
+        self._save_correction(target, target['text'])
+        self.say('Saved as training data - run hush.adapt later to learn from it', 2.5)
+        if target.get('typed_word'):   # only words you typed: a guess passed while pressing x is not your word
+            self._learn_words(target['text'])
+
+    def accept_pending(self):
+        """Enter: type the unsure sentence, as it stands after any word fixes."""
+        target = self.pending
+        if target is None: return
+        self._type_result(target)
+        if target.get('edited'):
+            self._learn_from_words(target)
 
     def _type_result(self, result):
         # never type while the talk key (a modifier) is still held: Alt+letters would type symbols
@@ -419,11 +547,13 @@ class Hush:
             if was_pending: self.pending = None
         if was_pending:
             typed = dict(target, text=alt, alts=[target['text']] + [x for x in target['alts'] if x != alt])
+            typed['words'] = self._word_edit(typed, alt)
             self._type_result(typed); target = typed  # what a later correction of this sentence replaces
         else:
             with self.lock:
                 self.typist.replace_last(alt + ' ')
                 target['alts'] = [target['text']] + [x for x in target['alts'] if x != alt]; target['text'] = alt
+                target['words'] = self._word_edit(target, alt)   # the word slots now start from this sentence
                 self._fix_history(alt)
         if self.a.learn:
             self._save_correction(target, alt)
@@ -485,7 +615,7 @@ class Hush:
                 if replace:
                     self.typist.replace_last(fixed + ' ')
                     self._fix_history(fixed)
-                target['text'] = fixed
+                target['text'] = fixed; target['words'] = None
             if not replace:
                 self.say('A newer sentence was typed since, so the text on screen was left as it is', 4)
             if self.a.learn:
@@ -568,6 +698,9 @@ class Hush:
             disp = frame.copy(); self._draw(disp, lm)
             cv2.imshow(win, disp)
             k = cv2.waitKey(1) & 0xFF
+            if self.typing is not None:   # a word is being typed (e): every key is a letter until Enter or Esc
+                if k != 255: self.word_key(k)
+                continue
             if k == ord('q'): break
             elif self.train is not None and self.train.on_key(k): pass
             elif k == ord(' '): self.stop() if self.recording else self.start()
@@ -575,9 +708,14 @@ class Hush:
                 self.typist.copy_only = not self.typist.copy_only
                 self.say('copy-only mode ' + ('on' if self.typist.copy_only else 'off'), 2)
             elif ord('1') <= k <= ord('3'): self.choose_alternative(k - ord('1'))
-            elif k in (13, 10) and self.pending: self._type_result(self.pending)
+            elif k in (13, 10) and self.pending: self.accept_pending()
             elif k == 27 and self.pending: self.pending = None; self.status = 'dropped'
             elif k == ord('t'): self.teach()
+            elif k == 9: self.word_select('tab')
+            elif k in (ord(','), ord('.')): self.word_select(1 if k == ord('.') else -1)
+            elif k == ord('x'): self.word_cycle()
+            elif k == ord('e'): self.word_type()
+            elif k == 27 and self._word_target(): self._word_target()['words'].sel = None
         if self.train is not None and self.train.proc is not None:
             print('Training continues in the background; the next start of Hush uses the new model if it passed the check.')
         self.cam.close()
@@ -602,10 +740,46 @@ class Hush:
         shown = self.pending or self.last
         if shown:
             label = ('Not sure: ' if shown is self.pending else '') + shown['text']
-            cv2.putText(frame, label[:70], (10, h - 40), 0, 0.7, (0, 200, 255) if shown is self.pending else (255, 255, 255), 2)
+            color = (0, 200, 255) if shown is self.pending else (255, 255, 255)
+            we = shown.get('words')
+            if we is None:
+                cv2.putText(frame, label[:70], (10, h - 40), 0, 0.7, color, 2)
+            else:
+                self._draw_words(frame, shown, we, color)
             alts = '  '.join(f'[{i}] {t[:26]}' for i, t in enumerate(shown['alts'][:3], 1))
             hint = '   Enter=type  Esc=drop' if shown is self.pending else '   t=teach'
+            if we is not None and we.sel is None and any(s['flag'] for s in we.slots):
+                hint += '  Tab=fix a word'
             cv2.putText(frame, alts + hint, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
+
+    def _draw_words(self, frame, shown, we, color):
+        """The sentence word by word: words in doubt underlined in orange, the selected word in a box, and above it
+        that word's other guesses (or the letters being typed)."""
+        h, w = frame.shape[:2]
+        x, y = 10, h - 40
+        if shown is self.pending:
+            cv2.putText(frame, 'Not sure:', (x, y), 0, 0.7, color, 2); x += cv2.getTextSize('Not sure: ', 0, 0.7, 2)[0][0]
+        spans = we.spans()
+        first = next((i for i, sp in enumerate(spans) if sp[0] != '_'), None)
+        last = max((i for i, sp in enumerate(spans) if sp[0] != '_'), default=None)
+        for i, (word, flag, sel) in enumerate(spans):
+            if i == first: word = word[:1].upper() + word[1:]
+            if i == last: word += shown['text'][-1:] if shown['text'][-1:] in '.?!' else ''
+            tw = cv2.getTextSize(word, 0, 0.7, 2)[0][0]
+            if x + tw > w - 10: break
+            orange = (0, 140, 255)
+            cv2.putText(frame, word, (x, y), 0, 0.7, orange if flag else color, 2)
+            if flag: cv2.line(frame, (x, y + 6), (x + tw, y + 6), orange, 2)
+            if sel: cv2.rectangle(frame, (x - 4, y - 24), (x + tw + 4, y + 10), (0, 255, 0), 1)
+            x += tw + cv2.getTextSize(' ', 0, 0.7, 2)[0][0]
+        if we.sel is not None:
+            s = we.slots[we.sel]
+            if self.typing is not None:
+                tip = f'type the word: {self.typing}_    Enter=done  Esc=cancel'
+            else:
+                others = [a or '(no word)' for a in s['alts'] if a != s['cur']]
+                tip = ('x: ' + ' | '.join(others) if others else 'no other guess') + '    e=type it   , .=other word   Tab=next in doubt'
+            cv2.putText(frame, tip[:110], (10, h - 68), 0, 0.5, (0, 255, 0), 1)
 
 
 def parse_args(argv=None):

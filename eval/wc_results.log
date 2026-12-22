@@ -1,0 +1,237 @@
+
+################ word-level confusion networks: oracles and calibration (eval/wc_eval.py) ################
+split A = clips 0-199 (200 sentences, 1621 words): tuning only.  split B = clips 300-499 (200 sentences, 1478 words): reported.
+list: the fused two-model beam-20 search, best first, one entry per text (the app keeps the first 10 of about 70).
+"k words per slot" = the first guess's word and its k-1 most probable other words; a gap slot's first-guess word is "no word".
+
+-- 1. sentence-level references, split B (word error %, 95% interval) --
+first guess                                                          A 23.94   B 22.12  [17.97, 26.57]
+best of top 3 sentences                                              A 19.06   B 18.00  [14.09, 22.24]
+best of first guess + alternatives 1-3 (what the keys offer today)   A 18.45   B 17.25  [13.41, 21.43]
+best of top 10 sentences                                             A 16.35   B 14.82  [11.32, 18.64]
+best of top 20                                                       A 15.98   B 13.94  [10.48, 17.68]
+best of the whole list                                               A 15.92   B 13.87  [10.39, 17.62]
+
+-- 2. slot oracle on A: word error % with 3 words per slot (2 words; all words), by method, list depth, temperature --
+  pivot look-alike cost depth  10  T=0.5: 15.36 (17.21; 14.50)  T=1.0: 15.36 (17.33; 14.50)  T=1.5: 15.36 (17.15; 14.50)  T=2.0: 15.30 (17.21; 14.50)  T=3.0: 15.24 (17.27; 14.50)   slots/sentence 9.8
+  pivot look-alike cost depth  20  T=0.5: 14.93 (16.96; 13.70)  T=1.0: 14.93 (17.15; 13.70)  T=1.5: 14.93 (16.96; 13.70)  T=2.0: 14.81 (17.15; 13.70)  T=3.0: 14.81 (17.27; 13.70)   slots/sentence 11.4
+  pivot look-alike cost depth  40  T=0.5: 14.74 (16.96; 13.26)  T=1.0: 14.74 (17.15; 13.26)  T=1.5: 14.74 (16.96; 13.26)  T=2.0: 14.68 (17.09; 13.26)  T=3.0: 14.74 (17.21; 13.26)   slots/sentence 14.0
+  pivot look-alike cost depth all  T=0.5: 14.56 (16.84; 12.95)  T=1.0: 14.56 (17.03; 12.95)  T=1.5: 14.56 (16.84; 12.95)  T=2.0: 14.50 (16.96; 12.95)  T=3.0: 14.62 (17.15; 12.95)   slots/sentence 18.2
+  pivot plain cost      depth  10  T=0.5: 15.61 (17.27; 14.44)  T=1.0: 15.55 (17.21; 14.44)  T=1.5: 15.55 (17.15; 14.44)  T=2.0: 15.48 (17.27; 14.44)  T=3.0: 15.48 (17.27; 14.44)   slots/sentence 9.7
+  pivot plain cost      depth  20  T=0.5: 15.24 (17.09; 13.76)  T=1.0: 15.18 (16.90; 13.76)  T=1.5: 15.18 (17.03; 13.76)  T=2.0: 15.11 (17.21; 13.76)  T=3.0: 15.18 (17.27; 13.76)   slots/sentence 11.3
+  pivot plain cost      depth  40  T=0.5: 15.18 (17.09; 13.39)  T=1.0: 15.11 (16.90; 13.39)  T=1.5: 15.18 (17.09; 13.39)  T=2.0: 15.05 (17.27; 13.39)  T=3.0: 15.48 (17.33; 13.39)   slots/sentence 13.9
+  pivot plain cost      depth all  T=0.5: 15.11 (16.96; 13.14)  T=1.0: 15.05 (16.78; 13.14)  T=1.5: 15.11 (16.90; 13.14)  T=2.0: 15.05 (17.09; 13.14)  T=3.0: 15.48 (17.21; 13.14)   slots/sentence 17.8
+  rover look-alike cost depth  10  T=0.5: 15.48 (17.15; 14.13)  T=1.0: 15.42 (17.27; 14.13)  T=1.5: 15.48 (17.09; 14.13)  T=2.0: 15.42 (17.15; 14.13)  T=3.0: 15.30 (17.21; 14.13)   slots/sentence 9.5
+  rover look-alike cost depth  20  T=0.5: 14.99 (16.84; 13.14)  T=1.0: 15.05 (16.84; 13.14)  T=1.5: 15.05 (16.78; 13.14)  T=2.0: 14.87 (16.96; 13.14)  T=3.0: 14.81 (17.03; 13.14)   slots/sentence 10.5
+  rover look-alike cost depth  40  T=0.5: 14.87 (16.84; 12.65)  T=1.0: 14.93 (16.90; 12.65)  T=1.5: 14.93 (16.78; 12.65)  T=2.0: 14.68 (16.90; 12.65)  T=3.0: 14.81 (17.09; 12.65)   slots/sentence 12.1
+  rover look-alike cost depth all  T=0.5: 14.74 (16.78; 12.52)  T=1.0: 14.81 (16.90; 12.52)  T=1.5: 14.87 (16.78; 12.52)  T=2.0: 14.68 (16.90; 12.52)  T=3.0: 14.74 (17.15; 12.52)   slots/sentence 14.4
+  rover plain cost      depth  10  T=0.5: 15.55 (17.15; 14.25)  T=1.0: 15.48 (17.15; 14.25)  T=1.5: 15.61 (17.09; 14.25)  T=2.0: 15.55 (17.09; 14.25)  T=3.0: 15.55 (17.15; 14.25)   slots/sentence 9.4
+  rover plain cost      depth  20  T=0.5: 15.05 (17.03; 13.39)  T=1.0: 15.11 (16.96; 13.39)  T=1.5: 15.18 (17.03; 13.39)  T=2.0: 15.05 (17.21; 13.39)  T=3.0: 15.05 (17.21; 13.39)   slots/sentence 10.4
+  rover plain cost      depth  40  T=0.5: 14.99 (17.03; 12.83)  T=1.0: 15.05 (17.03; 12.83)  T=1.5: 15.11 (17.03; 12.83)  T=2.0: 14.93 (17.15; 12.83)  T=3.0: 15.11 (17.21; 12.83)   slots/sentence 12.0
+  rover plain cost      depth all  T=0.5: 14.87 (16.96; 12.71)  T=1.0: 14.93 (17.03; 12.71)  T=1.5: 15.05 (17.03; 12.71)  T=2.0: 14.93 (17.15; 12.71)  T=3.0: 15.05 (17.21; 12.71)   slots/sentence 14.3
+chosen on A: method=pivot, depth=all, T=2.0, look-alike cost=True
+
+-- 3. slot oracle on B (word error %, 95% interval; change against the sentence oracles, paired) --
+tuned on A: method=pivot, depth=all, T=2.0, look-alike cost=True
+     1 words per slot   22.12  [17.97, 26.57]   vs first guess +0.00 [+0.00, +0.00]   vs today's keys +4.87 [+3.71, +6.14]   vs sentence top 3 +4.13 [+3.08, +5.27]   vs sentence top 10 +7.31 [+5.74, +8.94]
+     2 words per slot   14.61  [11.25, 18.28]   vs first guess -7.51 [-9.26, -5.89]   vs today's keys -2.64 [-4.07, -1.39]   vs sentence top 3 -3.38 [-4.85, -2.07]   vs sentence top 10 -0.20 [-1.21, +0.81]
+     3 words per slot   12.58  [9.47, 16.01]   vs first guess -9.54 [-11.59, -7.66]   vs today's keys -4.67 [-6.27, -3.25]   vs sentence top 3 -5.41 [-7.11, -3.90]   vs sentence top 10 -2.23 [-3.37, -1.22]
+     5 words per slot   11.30  [8.33, 14.58]   vs first guess -10.83 [-13.09, -8.76]   vs today's keys -5.95 [-7.79, -4.36]   vs sentence top 3 -6.70 [-8.58, -4.99]   vs sentence top 10 -3.52 [-4.80, -2.41]
+   all words per slot   10.76  [7.96, 13.90]   vs first guess -11.37 [-13.65, -9.26]   vs today's keys -6.50 [-8.40, -4.84]   vs sentence top 3 -7.24 [-9.20, -5.48]   vs sentence top 10 -4.06 [-5.43, -2.88]
+the app's settings (chosen on A for the fewest simulated keys, eval/wc_sim.py): method=pivot, depth=40, T=1.5, look-alike cost=True
+     1 words per slot   22.12  [17.97, 26.57]   vs first guess +0.00 [+0.00, +0.00]   vs today's keys +4.87 [+3.71, +6.14]   vs sentence top 3 +4.13 [+3.08, +5.27]   vs sentence top 10 +7.31 [+5.74, +8.94]
+     2 words per slot   14.68  [11.31, 18.35]   vs first guess -7.44 [-9.19, -5.82]   vs today's keys -2.57 [-4.00, -1.33]   vs sentence top 3 -3.32 [-4.79, -2.03]   vs sentence top 10 -0.14 [-1.14, +0.84]
+     3 words per slot   12.58  [9.47, 16.02]   vs first guess -9.54 [-11.59, -7.66]   vs today's keys -4.67 [-6.26, -3.26]   vs sentence top 3 -5.41 [-7.09, -3.91]   vs sentence top 10 -2.23 [-3.36, -1.22]
+     5 words per slot   11.37  [8.40, 14.66]   vs first guess -10.76 [-13.01, -8.71]   vs today's keys -5.89 [-7.71, -4.30]   vs sentence top 3 -6.63 [-8.51, -4.94]   vs sentence top 10 -3.45 [-4.73, -2.36]
+   all words per slot   11.03  [8.14, 14.20]   vs first guess -11.10 [-13.37, -9.00]   vs today's keys -6.22 [-8.08, -4.60]   vs sentence top 3 -6.97 [-8.88, -5.23]   vs sentence top 10 -3.79 [-5.10, -2.66]
+fixed, not tuned (the list the app has today): method=pivot, depth=10, T=1.0, look-alike cost=True
+     1 words per slot   22.12  [17.97, 26.57]   vs first guess +0.00 [+0.00, +0.00]   vs today's keys +4.87 [+3.71, +6.14]   vs sentence top 3 +4.13 [+3.08, +5.27]   vs sentence top 10 +7.31 [+5.74, +8.94]
+     2 words per slot   15.43  [11.92, 19.25]   vs first guess -6.70 [-8.33, -5.23]   vs today's keys -1.83 [-3.07, -0.78]   vs sentence top 3 -2.57 [-3.91, -1.43]   vs sentence top 10 +0.61 [-0.20, +1.44]
+     3 words per slot   13.40  [10.13, 16.93]   vs first guess -8.73 [-10.70, -6.92]   vs today's keys -3.86 [-5.30, -2.59]   vs sentence top 3 -4.60 [-6.13, -3.22]   vs sentence top 10 -1.42 [-2.32, -0.62]
+     5 words per slot   12.65  [9.51, 16.12]   vs first guess -9.47 [-11.53, -7.61]   vs today's keys -4.60 [-6.14, -3.23]   vs sentence top 3 -5.35 [-6.99, -3.89]   vs sentence top 10 -2.17 [-3.09, -1.34]
+   all words per slot   12.45  [9.36, 15.87]   vs first guess -9.68 [-11.76, -7.79]   vs today's keys -4.80 [-6.37, -3.42]   vs sentence top 3 -5.55 [-7.20, -4.07]   vs sentence top 10 -2.37 [-3.29, -1.55]
+fixed, not tuned (the list the app has today): method=rover, depth=10, T=1.0, look-alike cost=True
+     1 words per slot   22.12  [17.97, 26.57]   vs first guess +0.00 [+0.00, +0.00]   vs today's keys +4.87 [+3.71, +6.14]   vs sentence top 3 +4.13 [+3.08, +5.27]   vs sentence top 10 +7.31 [+5.74, +8.94]
+     2 words per slot   15.76  [12.23, 19.56]   vs first guess -6.36 [-7.97, -4.92]   vs today's keys -1.49 [-2.75, -0.46]   vs sentence top 3 -2.23 [-3.53, -1.16]   vs sentence top 10 +0.95 [+0.07, +1.85]
+     3 words per slot   13.73  [10.42, 17.31]   vs first guess -8.39 [-10.28, -6.66]   vs today's keys -3.52 [-4.94, -2.29]   vs sentence top 3 -4.26 [-5.74, -2.93]   vs sentence top 10 -1.08 [-1.96, -0.27]
+     5 words per slot   12.86  [9.70, 16.30]   vs first guess -9.27 [-11.26, -7.45]   vs today's keys -4.40 [-5.91, -3.07]   vs sentence top 3 -5.14 [-6.73, -3.73]   vs sentence top 10 -1.96 [-2.81, -1.21]
+   all words per slot   12.52  [9.42, 15.92]   vs first guess -9.61 [-11.69, -7.74]   vs today's keys -4.74 [-6.32, -3.36]   vs sentence top 3 -5.48 [-7.13, -4.00]   vs sentence top 10 -2.30 [-3.25, -1.46]
+
+-- 4. does a low posterior pick out the wrong words? (words of the first guess; wrong = substituted or extra) --
+tuned on A: method=pivot, depth=all, T=2.0
+  split A: 1593 words, 320 wrong (20.1%), plus 68 reference words left out; AUC 0.791
+     flag below 0.5 : flags  8.0% of words   precision 73.4%   recall 29.4%    left-out words with a flagged gap there 17/68, word offered 17/68
+     flag below 0.8 : flags 21.8% of words   precision 53.2%   recall 57.8%    left-out words with a flagged gap there 43/68, word offered 33/68
+     flag below 0.9 : flags 31.1% of words   precision 45.0%   recall 69.7%    left-out words with a flagged gap there 47/68, word offered 37/68
+     flag below 0.95: flags 39.4% of words   precision 37.9%   recall 74.4%    left-out words with a flagged gap there 51/68, word offered 39/68
+     flag below 0.99: flags 53.8% of words   precision 30.7%   recall 82.2%    left-out words with a flagged gap there 56/68, word offered 41/68
+  split B: 1458 words, 262 wrong (18.0%), plus 67 reference words left out; AUC 0.807
+     flag below 0.5 : flags  8.9% of words [7, 11]  precision 63.1% [53, 72]  recall 31.3% [24, 39]   left-out words with a flagged gap there 6/67, word offered 3/67
+     flag below 0.8 : flags 24.6% of words [22, 28]  precision 47.8% [41, 54]  recall 65.3% [58, 73]   left-out words with a flagged gap there 27/67, word offered 15/67
+     flag below 0.9 : flags 34.3% of words [31, 38]  precision 38.8% [33, 45]  recall 74.0% [66, 82]   left-out words with a flagged gap there 35/67, word offered 19/67
+     flag below 0.95: flags 43.3% of words [40, 47]  precision 33.5% [28, 39]  recall 80.9% [73, 88]   left-out words with a flagged gap there 40/67, word offered 21/67
+     flag below 0.99: flags 59.4% of words [56, 63]  precision 26.1% [21, 31]  recall 86.3% [81, 91]   left-out words with a flagged gap there 48/67, word offered 28/67
+the app's settings: method=pivot, depth=40, T=1.5
+  split A: 1593 words, 320 wrong (20.1%), plus 68 reference words left out; AUC 0.788
+     flag below 0.5 : flags  5.8% of words   precision 82.6%   recall 23.8%    left-out words with a flagged gap there 11/68, word offered 11/68
+     flag below 0.8 : flags 18.1% of words   precision 56.9%   recall 51.2%    left-out words with a flagged gap there 35/68, word offered 29/68
+     flag below 0.9 : flags 26.1% of words   precision 50.4%   recall 65.3%    left-out words with a flagged gap there 45/68, word offered 37/68
+     flag below 0.95: flags 32.0% of words   precision 42.9%   recall 68.4%    left-out words with a flagged gap there 47/68, word offered 38/68
+     flag below 0.99: flags 46.0% of words   precision 34.4%   recall 78.8%    left-out words with a flagged gap there 54/68, word offered 40/68
+  split B: 1458 words, 262 wrong (18.0%), plus 67 reference words left out; AUC 0.804
+     flag below 0.5 : flags  5.6% of words [4, 7]  precision 64.6% [52, 76]  recall 20.2% [15, 26]   left-out words with a flagged gap there 3/67, word offered 2/67
+     flag below 0.8 : flags 20.6% of words [18, 24]  precision 53.2% [46, 60]  recall 61.1% [54, 68]   left-out words with a flagged gap there 22/67, word offered 13/67
+     flag below 0.9 : flags 28.9% of words [26, 32]  precision 43.8% [37, 50]  recall 70.6% [62, 79]   left-out words with a flagged gap there 28/67, word offered 15/67
+     flag below 0.95: flags 36.5% of words [33, 40]  precision 37.8% [32, 44]  recall 76.7% [68, 85]   left-out words with a flagged gap there 39/67, word offered 21/67
+     flag below 0.99: flags 51.2% of words [48, 55]  precision 28.7% [24, 34]  recall 81.7% [74, 89]   left-out words with a flagged gap there 45/67, word offered 25/67
+fixed: pivot, depth 10, T=1: method=pivot, depth=10, T=1.0
+  split A: 1593 words, 320 wrong (20.1%), plus 68 reference words left out; AUC 0.768
+     flag below 0.5 : flags  3.7% of words   precision 89.8%   recall 16.6%    left-out words with a flagged gap there 5/68, word offered 5/68
+     flag below 0.8 : flags 12.5% of words   precision 64.8%   recall 40.3%    left-out words with a flagged gap there 24/68, word offered 22/68
+     flag below 0.9 : flags 18.7% of words   precision 59.1%   recall 55.0%    left-out words with a flagged gap there 31/68, word offered 28/68
+     flag below 0.95: flags 23.7% of words   precision 53.1%   recall 62.5%    left-out words with a flagged gap there 40/68, word offered 32/68
+     flag below 0.99: flags 33.5% of words   precision 42.1%   recall 70.3%    left-out words with a flagged gap there 49/68, word offered 38/68
+  split B: 1458 words, 262 wrong (18.0%), plus 67 reference words left out; AUC 0.800
+     flag below 0.5 : flags  2.6% of words [2, 4]  precision 76.3% [62, 90]  recall 11.1% [7, 15]   left-out words with a flagged gap there 1/67, word offered 1/67
+     flag below 0.8 : flags 13.0% of words [11, 15]  precision 59.5% [50, 68]  recall 43.1% [35, 51]   left-out words with a flagged gap there 16/67, word offered 7/67
+     flag below 0.9 : flags 19.9% of words [17, 23]  precision 54.1% [46, 62]  recall 59.9% [52, 68]   left-out words with a flagged gap there 19/67, word offered 10/67
+     flag below 0.95: flags 26.5% of words [23, 30]  precision 48.7% [42, 55]  recall 71.8% [64, 80]   left-out words with a flagged gap there 27/67, word offered 14/67
+     flag below 0.99: flags 37.3% of words [34, 41]  precision 36.9% [31, 43]  recall 76.7% [68, 85]   left-out words with a flagged gap there 40/67, word offered 19/67
+fixed: rover, depth 10, T=1: method=rover, depth=10, T=1.0
+  split A: 1593 words, 320 wrong (20.1%), plus 68 reference words left out; AUC 0.776
+     flag below 0.5 : flags  4.0% of words   precision 89.1%   recall 17.8%    left-out words with a flagged gap there 8/68, word offered 5/68
+     flag below 0.8 : flags 12.6% of words   precision 65.0%   recall 40.6%    left-out words with a flagged gap there 24/68, word offered 22/68
+     flag below 0.9 : flags 18.8% of words   precision 59.2%   recall 55.3%    left-out words with a flagged gap there 34/68, word offered 30/68
+     flag below 0.95: flags 23.7% of words   precision 53.1%   recall 62.5%    left-out words with a flagged gap there 40/68, word offered 32/68
+     flag below 0.99: flags 33.6% of words   precision 42.2%   recall 70.6%    left-out words with a flagged gap there 45/68, word offered 35/68
+  split B: 1458 words, 262 wrong (18.0%), plus 67 reference words left out; AUC 0.800
+     flag below 0.5 : flags  2.7% of words [2, 4]  precision 76.9% [63, 90]  recall 11.5% [8, 16]   left-out words with a flagged gap there 5/67, word offered 2/67
+     flag below 0.8 : flags 13.1% of words [11, 16]  precision 59.2% [50, 68]  recall 43.1% [35, 51]   left-out words with a flagged gap there 17/67, word offered 7/67
+     flag below 0.9 : flags 19.9% of words [17, 23]  precision 54.1% [46, 62]  recall 59.9% [52, 68]   left-out words with a flagged gap there 21/67, word offered 9/67
+     flag below 0.95: flags 26.5% of words [23, 30]  precision 48.7% [42, 55]  recall 71.8% [64, 80]   left-out words with a flagged gap there 24/67, word offered 12/67
+     flag below 0.99: flags 37.4% of words [34, 41]  precision 36.9% [31, 43]  recall 76.7% [68, 85]   left-out words with a flagged gap there 33/67, word offered 17/67
+
+-- 4b. the sentence confidence (hush/quality.py) as a word flag, and both together (settings: the app's) --
+  AUC, slot posterior alone:       A 0.788   B 0.804
+  AUC, sentence confidence alone:  A 0.846   B 0.864
+  AUC, both (logistic, fit on A):  A 0.906   B 0.912
+  flagging the 20% least sure words of B:  slot posterior: precision 54% recall 61% (flags 20%)  sentence confidence: precision 53% recall 60% (flags 20%)  both: precision 59% recall 66% (flags 20%)
+  flagging the 35% least sure words of B:  slot posterior: precision 39% recall 76% (flags 35%)  sentence confidence: precision 42% recall 82% (flags 35%)  both: precision 46% recall 90% (flags 35%)
+
+-- 5. time to build one network (plain Python, one thread) --
+  pivot depth  10: median 0.84 ms, 95th percentile 3.29 ms, max 7.20 ms
+  rover depth  10: median 1.58 ms, 95th percentile 4.87 ms, max 12.45 ms
+  pivot depth  20: median 0.86 ms, 95th percentile 3.65 ms, max 12.62 ms
+  rover depth  20: median 4.37 ms, 95th percentile 14.60 ms, max 25.67 ms
+  pivot depth all: median 4.41 ms, 95th percentile 17.72 ms, max 44.30 ms
+  rover depth all: median 28.85 ms, 95th percentile 79.91 ms, max 154.60 ms
+
+################ simulated correction: keys per correct word (eval/wc_sim.py) ################
+cost model: see the top of eval/wc_sim.py. split A (clips 0-199): tuning only. split B (clips 300-499): reported once.
+
+-- 1. tuning on A: total keys of the complete word-slot flow (today complete: 3852; keyboard only: 8292) --
+  pivot depth  10 T=0.5  flag below 0.5: 2514  0.7: 2430  0.8: 2396  0.9: 2355  0.95: 2317  0.99: 2260  1.01: 2263   (best of 3 smallest-posterior settings)
+  pivot depth  10 T=1.0  flag below 0.5: 2484  0.7: 2361  0.8: 2308  0.9: 2246  0.95: 2237  0.99: 2210  1.01: 2265   (best of 3 smallest-posterior settings)
+  pivot depth  10 T=1.5  flag below 0.5: 2457  0.7: 2295  0.8: 2234  0.9: 2203  0.95: 2203  0.99: 2236  1.01: 2261   (best of 3 smallest-posterior settings)
+  pivot depth  10 T=2.0  flag below 0.5: 2410  0.7: 2247  0.8: 2211  0.9: 2196  0.95: 2211  0.99: 2240  1.01: 2258   (best of 3 smallest-posterior settings)
+  pivot depth  10 T=3.0  flag below 0.5: 2342  0.7: 2227  0.8: 2208  0.9: 2206  0.95: 2229  0.99: 2259  1.01: 2267   (best of 3 smallest-posterior settings)
+  pivot depth  20 T=0.5  flag below 0.5: 2492  0.7: 2408  0.8: 2374  0.9: 2334  0.95: 2295  0.99: 2242  1.01: 2347   (best of 3 smallest-posterior settings)
+  pivot depth  20 T=1.0  flag below 0.5: 2460  0.7: 2331  0.8: 2277  0.9: 2224  0.95: 2209  0.99: 2203  1.01: 2348   (best of 3 smallest-posterior settings)
+  pivot depth  20 T=1.5  flag below 0.5: 2412  0.7: 2260  0.8: 2197  0.9: 2170  0.95: 2188  0.99: 2245  1.01: 2336   (best of 3 smallest-posterior settings)
+  pivot depth  20 T=2.0  flag below 0.5: 2330  0.7: 2207  0.8: 2183  0.9: 2181  0.95: 2213  0.99: 2283  1.01: 2346   (best of 3 smallest-posterior settings)
+  pivot depth  20 T=3.0  flag below 0.5: 2282  0.7: 2180  0.8: 2180  0.9: 2207  0.95: 2241  0.99: 2335  1.01: 2350   (best of 3 smallest-posterior settings)
+  pivot depth  40 T=0.5  flag below 0.5: 2488  0.7: 2404  0.8: 2370  0.9: 2330  0.95: 2291  0.99: 2238  1.01: 2474   (best of 3 smallest-posterior settings)
+  pivot depth  40 T=1.0  flag below 0.5: 2456  0.7: 2327  0.8: 2274  0.9: 2220  0.95: 2205  0.99: 2201  1.01: 2477   (best of 3 smallest-posterior settings)
+  pivot depth  40 T=1.5  flag below 0.5: 2396  0.7: 2243  0.8: 2191  0.9: 2163  0.95: 2184  0.99: 2246  1.01: 2466   (best of 3 smallest-posterior settings)
+  pivot depth  40 T=2.0  flag below 0.5: 2315  0.7: 2203  0.8: 2182  0.9: 2182  0.95: 2215  0.99: 2291  1.01: 2480   (best of 3 smallest-posterior settings)
+  pivot depth  40 T=3.0  flag below 0.5: 2259  0.7: 2180  0.8: 2190  0.9: 2224  0.95: 2259  0.99: 2371  1.01: 2485   (best of 3 smallest-posterior settings)
+  pivot depth all T=0.5  flag below 0.5: 2488  0.7: 2404  0.8: 2370  0.9: 2330  0.95: 2291  0.99: 2238  1.01: 2698   (best of 3 smallest-posterior settings)
+  pivot depth all T=1.0  flag below 0.5: 2456  0.7: 2327  0.8: 2274  0.9: 2220  0.95: 2205  0.99: 2201  1.01: 2701   (best of 3 smallest-posterior settings)
+  pivot depth all T=1.5  flag below 0.5: 2396  0.7: 2243  0.8: 2191  0.9: 2163  0.95: 2184  0.99: 2246  1.01: 2690   (best of 3 smallest-posterior settings)
+  pivot depth all T=2.0  flag below 0.5: 2315  0.7: 2203  0.8: 2182  0.9: 2182  0.95: 2215  0.99: 2292  1.01: 2705   (best of 3 smallest-posterior settings)
+  pivot depth all T=3.0  flag below 0.5: 2260  0.7: 2179  0.8: 2190  0.9: 2223  0.95: 2261  0.99: 2377  1.01: 2706   (best of 3 smallest-posterior settings)
+  rover depth  10 T=0.5  flag below 0.5: 2515  0.7: 2425  0.8: 2401  0.9: 2355  0.95: 2320  0.99: 2256  1.01: 2252   (best of 3 smallest-posterior settings)
+  rover depth  10 T=1.0  flag below 0.5: 2471  0.7: 2353  0.8: 2307  0.9: 2241  0.95: 2225  0.99: 2208  1.01: 2253   (best of 3 smallest-posterior settings)
+  rover depth  10 T=1.5  flag below 0.5: 2435  0.7: 2291  0.8: 2222  0.9: 2198  0.95: 2210  0.99: 2232  1.01: 2251   (best of 3 smallest-posterior settings)
+  rover depth  10 T=2.0  flag below 0.5: 2386  0.7: 2245  0.8: 2203  0.9: 2199  0.95: 2215  0.99: 2237  1.01: 2249   (best of 3 smallest-posterior settings)
+  rover depth  10 T=3.0  flag below 0.5: 2329  0.7: 2210  0.8: 2209  0.9: 2216  0.95: 2234  0.99: 2256  1.01: 2256   (best of 3 smallest-posterior settings)
+  rover depth  20 T=0.5  flag below 0.5: 2496  0.7: 2406  0.8: 2382  0.9: 2336  0.95: 2301  0.99: 2238  1.01: 2291   (best of 3 smallest-posterior settings)
+  rover depth  20 T=1.0  flag below 0.5: 2448  0.7: 2323  0.8: 2276  0.9: 2218  0.95: 2201  0.99: 2184  1.01: 2285   (best of 3 smallest-posterior settings)
+  rover depth  20 T=1.5  flag below 0.5: 2408  0.7: 2269  0.8: 2196  0.9: 2173  0.95: 2189  0.99: 2238  1.01: 2284   (best of 3 smallest-posterior settings)
+  rover depth  20 T=2.0  flag below 0.5: 2312  0.7: 2197  0.8: 2184  0.9: 2189  0.95: 2207  0.99: 2263  1.01: 2293   (best of 3 smallest-posterior settings)
+  rover depth  20 T=3.0  flag below 0.5: 2256  0.7: 2186  0.8: 2192  0.9: 2216  0.95: 2240  0.99: 2291  1.01: 2294   (best of 3 smallest-posterior settings)
+  rover depth  40 T=0.5  flag below 0.5: 2489  0.7: 2399  0.8: 2375  0.9: 2329  0.95: 2294  0.99: 2231  1.01: 2343   (best of 3 smallest-posterior settings)
+  rover depth  40 T=1.0  flag below 0.5: 2441  0.7: 2316  0.8: 2269  0.9: 2213  0.95: 2195  0.99: 2179  1.01: 2339   (best of 3 smallest-posterior settings)
+  rover depth  40 T=1.5  flag below 0.5: 2401  0.7: 2250  0.8: 2190  0.9: 2168  0.95: 2177  0.99: 2234  1.01: 2339   (best of 3 smallest-posterior settings)
+  rover depth  40 T=2.0  flag below 0.5: 2302  0.7: 2196  0.8: 2182  0.9: 2186  0.95: 2213  0.99: 2267  1.01: 2349   (best of 3 smallest-posterior settings)
+  rover depth  40 T=3.0  flag below 0.5: 2267  0.7: 2189  0.8: 2197  0.9: 2237  0.95: 2260  0.99: 2326  1.01: 2360   (best of 3 smallest-posterior settings)
+  rover depth all T=0.5  flag below 0.5: 2489  0.7: 2399  0.8: 2375  0.9: 2329  0.95: 2294  0.99: 2231  1.01: 2388   (best of 3 smallest-posterior settings)
+  rover depth all T=1.0  flag below 0.5: 2441  0.7: 2316  0.8: 2269  0.9: 2213  0.95: 2195  0.99: 2179  1.01: 2387   (best of 3 smallest-posterior settings)
+  rover depth all T=1.5  flag below 0.5: 2401  0.7: 2250  0.8: 2190  0.9: 2168  0.95: 2177  0.99: 2234  1.01: 2388   (best of 3 smallest-posterior settings)
+  rover depth all T=2.0  flag below 0.5: 2302  0.7: 2196  0.8: 2182  0.9: 2186  0.95: 2213  0.99: 2269  1.01: 2398   (best of 3 smallest-posterior settings)
+  rover depth all T=3.0  flag below 0.5: 2267  0.7: 2189  0.8: 2200  0.9: 2238  0.95: 2263  0.99: 2330  1.01: 2409   (best of 3 smallest-posterior settings)
+chosen on A: method=pivot, depth=40, T=1.5, flag below 0.9, offer words with posterior >= 0.0  (2163 keys)
+  (flag below 1.01 = every slot that has another word is flagged)
+
+-- 2. split B: 200 sentences, 1478 words, 7359 letters and spaces; first guess right in 102 sentences --
+flow                                                   keys      keys per correct word       word errors left %   keys per reference word against today complete (paired)
+do nothing                                                0    0.000 [0.000, 0.000]     22.12 [17.97, 26.57]   -2.052 [-2.466, -1.650]
+keyboard only (type the sentence)                      7359    4.979 [4.871, 5.094]      0.00 [0.00, 0.00]   +2.927 [+2.514, +3.334]
+today, complete: 1-3, else retype the sentence         3033    2.052 [1.650, 2.466]      0.00 [0.00, 0.00]   +0.000 [+0.000, +0.000]
+word edit, no network (control)                        2308    1.562 [1.280, 1.863]      0.00 [0.00, 0.00]   -0.491 [-0.752, -0.241]
+word slots, complete: Tab / x / type the word          1775    1.201 [0.951, 1.471]      0.00 [0.00, 0.00]   -0.851 [-1.137, -0.579]
+word slots + today's keys, complete                    1602    1.084 [0.847, 1.337]      0.00 [0.00, 0.00]   -0.968 [-1.243, -0.708]
+word edit, no network + today's keys (control)         1913    1.294 [1.032, 1.575]      0.00 [0.00, 0.00]   -0.758 [-0.989, -0.543]
+today, pick only: 1-3, never retype                      54    0.044 [0.034, 0.055]     17.25 [13.41, 21.43]   -2.016 [-2.428, -1.617]
+word slots, x only, never type (any slot)               431    0.334 [0.264, 0.415]     12.86 [9.76, 16.24]   -1.760 [-2.144, -1.391]
+word slots, tab-only: x in flagged slots, never type    345    0.272 [0.211, 0.341]     14.48 [11.07, 18.19]   -1.819 [-2.210, -1.439]
+word slots, tab-only: x or type in flagged slots       1244    0.893 [0.697, 1.111]      5.82 [3.78, 8.21]   -1.210 [-1.534, -0.905]
+word slots against the control (keys per reference word, paired): -0.361 [-0.442, -0.283]
+the same with today's keys in both: -0.210 [-0.281, -0.145]
+errors left, tab-only x-only against today pick only (points, paired): -2.77 [-3.89, -1.70]
+errors left, x-only in any slot against today pick only (points, paired): -4.40 [-5.74, -3.20]
+
+-- 3. where the keys of the complete word-slot flow go, split B --
+  moving 400 keys, fixing 1375 keys, 294 slots changed; 34.3% of shown slots flagged (2.70 per sentence)
+  today: 25 sentences fixed with one key, 73 retyped; word slots cheaper than today in 54 sentences, dearer in 41, of 98 with a wrong first guess
+  sentences made fully right with x alone: 36 of 98 (today's 1-3: 25)
+
+-- 4. sensitivity on B (not used for any choice): total keys of the complete word-slot flow --
+  flag below 0.5: 1924 keys
+  flag below 0.8: 1792 keys
+  flag below 0.9: 1775 keys
+  flag below 0.95: 1761 keys
+  flag below 1.01: 2004 keys
+  pivot, depth 10: 1788 keys
+  rover, depth 10: 1809 keys
+  pivot, depth 20: 1778 keys
+  rover, depth 20: 1790 keys
+
+################ time added per sentence by word slots (eval/wc_time.py; split B, one thread, no model) ################
+settings: method=pivot, depth=40, T=1.5, flag below 0.9
+network alone (wordnet.WordEdit):                 median 3.34 ms, 95th percentile 12.58 ms, max 29.80 ms
+words of 40 candidates as typed + network:       median 3.97 ms, 95th percentile 13.48 ms, max 31.10 ms
+texts of candidates 11-40 (tokens to text):       median 0.14 ms, 95th percentile 0.22 ms, max 0.29 ms
+slots shown per sentence 7.9, flagged 2.7
+
+################ real models, the app's own path (eval/wc_real.py; CREMA-D speaker 1005; not an accuracy test) ################
+crash: None | hung: False | camera script error: None | real ~/.hush touched: []
+said: "DON'T FORGET A JACKET"
+   first guess: "Don't forget to check."   slots built in 2.1 ms
+   in doubt: [('check', ['jack', 'jacket', 'jackie'])]
+   after Tab, x: "Don't forget to jack."
+said: "IT'S ELEVEN O'CLOCK"
+   first guess: "It's eleven o'clock."   slots built in 1.8 ms
+   in doubt: [("it's", ['', 'is', 'to']), ('eleven', ['11', 'seven', 'eleventh'])]
+   after Tab, x: "Eleven o'clock."
+said: "I'M ON MY WAY TO THE MEETING"
+   first guess: "I'm on my way to the meeting."   slots built in 2.5 ms
+   in doubt: [("I'm", ['am', 'I', '']), ('meeting', ['minute', 'media', 'mill'])]
+   after Tab, x: 'Am on my way to the meeting.'
+said: "I THINK I HAVE A DOCTOR'S APPOINTMENT"
+   first guess: "I think I have a doctor's appointment."   slots built in 2.5 ms
+   in doubt: []
+   after Tab, x: "I think I have a doctor's appointment."
+on screen at the end: "Don't forget to jack. Eleven o'clock. Am on my way to the meeting. I think I have a doctor's appointment. "
+recogniser calls (frames, texts asked for, seconds): [(51, 40, 2.29), (42, 40, 2.83), (52, 40, 2.64), (62, 40, 2.86)]
+training pairs saved from the fixes: ['Am on my way to the meeting', "Don't forget to jack", "Eleven o'clock"]

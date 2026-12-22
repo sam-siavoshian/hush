@@ -393,6 +393,10 @@ explanatory figure for the paper either way.
 
 ### H4. Correct words, not sentences, and measure throughput
 
+**Status.** The offline part and the simulated user are done, and the keys are in the preview window:
+`docs/research/word_correction.md`. Top-3 slot oracle 12.6% on the held-out split (target: under 12%, missed);
+simulated keys per corrected word 2.05 -> 1.08. The user study is open.
+
 **Idea.** Stop treating the first guess as the product. Merge the two models' n-best lists into a
 word-level confusion network: one slot per word, each with its top 3 candidates and a confidence.
 Low-confidence slots are underlined; one key cycles a slot. Then the right metric is corrected words
