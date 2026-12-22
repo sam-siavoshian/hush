@@ -147,6 +147,14 @@ class FocusAwareTypist(happ.Typist):
             self.last_len = 0
         super().replace_last(text)
 
+    def replace_tail(self, old, new):
+        """A word was fixed. Elsewhere, only the changed tail is retyped. From Hush's own window (where words are
+        fixed) no key can reach the app the sentence was typed in, and Hush cannot tell which app comes to the front
+        next: backspaces sent there later could delete text in the wrong place. So the fixed sentence is copied."""
+        if self._forced():
+            return self.replace_last(new)
+        super().replace_tail(old, new)
+
 
 class HushUI(happ.Hush):
     """The app, reporting to the window instead of drawing an OpenCV preview."""
@@ -313,6 +321,11 @@ class Hub:
         app = self.app
         with self.lock:
             hist = [dict(h, canTeach=h['id'] in self.results) for h in self.history[-60:]][::-1]
+            # the sentence whose words can be fixed one by one: the last one typed (hush/wordnet.py)
+            target = app._word_target() if app else None
+            for h in hist:
+                if target is not None and target.get('ui_id') == h['id']:
+                    h['words'] = app.word_view(target, emptied=True)
             words = sum(len(h['text'].split()) for h in self.history)
             today = time.strftime('%Y-%m-%d')
             words_today = sum(len(h['text'].split()) for h in self.history
@@ -376,11 +389,33 @@ class Hub:
             save_json(HISTORY_FILE, self.history)
             result = self.results.get(rid)
         if result is not None and self.app is not None:
-            result['text'] = text
+            result['text'] = text; result['words'] = None   # pasted over by you: Hush no longer knows what stands there
             if self.a.learn and result.get('crops') is not None:
-                happ.Hush._forget_auto(result)
-                happ.save_training_pair(result['crops'], text, 'fix')
+                self.app._save_correction(result, text)   # replaces an earlier fix of this clip: never two texts
                 self.app._learn_words(text)
+        return None
+
+    def fix_word(self, rid, slot, text):
+        """One word of the last sentence swapped for another guess or for typed text (hush.app.Hush.word_fix: the
+        same change, retyping and training pair as Tab / x / e in the preview window)."""
+        app = self.app
+        with self.lock:
+            result = self.results.get(rid)
+        if app is None or result is None or result is not app._word_target():
+            return 'Only the last sentence can be fixed word by word. Use Fix for this one.'
+        try:
+            slot = int(slot)
+        except (TypeError, ValueError):
+            return 'Couldn’t change that word. Pick it again.'
+        if not app.word_fix(result, slot, str(text)[:60]):
+            return 'Couldn’t change that word. Pick another guess or type it.'
+        with self.lock:
+            h = next((x for x in self.history if x['id'] == rid), None)
+            if h is not None:
+                h['text'] = result['text']; h['alts'] = result['alts'][:3]; h['fixed'] = True
+                save_json(HISTORY_FILE, self.history)
+        if app.typist.copied:
+            self.on_message('Copied. Paste it over the old sentence.')
         return None
 
     def remove_history(self, rid):
@@ -563,6 +598,8 @@ def make_handler(hub, port):
                     hub.toggle()
                 elif path == '/api/history/use':
                     err = hub.use_text(str(d.get('id')), d.get('text', ''))
+                elif path == '/api/history/word':
+                    err = hub.fix_word(str(d.get('id')), d.get('slot'), d.get('text', ''))
                 elif path == '/api/history/remove':
                     hub.remove_history(str(d.get('id')))
                 elif path == '/api/vocab/add':

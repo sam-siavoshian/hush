@@ -17,6 +17,8 @@ import math
 DEPTH = 40        # candidates used (the search ends with about 70; sentence alternatives still come from the first 6)
 TEMPERATURE = 1.5  # softmax temperature of the sentence scores
 FLAG = 0.9        # a slot whose first-guess word holds less than this is flagged
+#                   (with the sentence confidence added it finds wrong words better but saved no simulated keys on
+#                   261 fresh clips, eval/wc_flag.py, so the posterior alone stays)
 METHOD = 'pivot'
 MAX_ALTS = 3      # other words offered per slot
 MIN_ALT = 0.0     # an alternative must hold at least this much to be offered
@@ -205,10 +207,18 @@ class WordEdit:
             return False
         return self._put(self.slots[self.sel], ' '.join(text.split()))
 
+    def shown(self, emptied=False):
+        """Indices of the slots a front end shows: every slot that holds a word, an empty one while it is flagged or
+        selected, and (emptied=True, for a front end that selects by pointing) one whose word was taken out."""
+        return [i for i, s in enumerate(self.slots)
+                if s['cur'] or s['flag'] or i == self.sel or (emptied and s['top'])]
+
+    def others(self, i):
+        """What slot i can be swapped for, best first: its other guesses and, after a change, the first guess again
+        ('' = no word). Never what stands there now."""
+        s = self.slots[i]
+        return [w for w in dict.fromkeys([s['top']] + s['alts']) if w != s['cur']]
+
     def spans(self):
         """For drawing: [(text, flagged, selected)]; an empty slot is shown as '_' while flagged or selected."""
-        out = []
-        for i, s in enumerate(self.slots):
-            if s['cur'] or s['flag'] or i == self.sel:
-                out.append((s['cur'] or '_', s['flag'], i == self.sel))
-        return out
+        return [(self.slots[i]['cur'] or '_', self.slots[i]['flag'], i == self.sel) for i in self.shown()]

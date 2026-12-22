@@ -1,5 +1,5 @@
 // Home: the camera check and how to talk, then everything Hush typed, newest first, with one-press fixes.
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { CopyIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import {
   Badge,
@@ -16,15 +16,23 @@ import {
   EmptyState,
   Field,
   IconButton,
+  InlineButton,
   Input,
   ListRow,
   ListSection,
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+  MenuTrigger,
   StatTile,
   toastManager,
 } from "@sam/design-system";
 import { ScreenHeader, WorkspacePageContainer } from "@sam/design-system/patterns";
 
-import { act, copyText, type Sentence, type State } from "../api";
+import { act, copyText, type Sentence, type State, type Word } from "../api";
 import { Camera, FaceWord, StatusWord, talkLine } from "../parts";
 
 export function Home({ state }: { state: State }) {
@@ -72,7 +80,8 @@ function SentenceRow({ s, latest, onFix }: { s: Sentence; latest: boolean; onFix
   const showAlts = (latest || s.unsure) && s.alts.length > 0 && !s.fixed;
   return (
     <ListRow
-      title={s.text}
+      title={s.words ? <Words s={s} words={s.words} /> : s.text}
+      description={s.words ? wordsLine(s.words) : undefined}
       media={<span className="w-14 whitespace-nowrap text-xs tabular-nums text-faint">{timeOf(s.time)}</span>}
       status={
         s.unsure || s.copied || s.fixed ? (
@@ -108,6 +117,148 @@ function SentenceRow({ s, latest, onFix }: { s: Sentence; latest: boolean; onFix
         </div>
       ) : null}
     </ListRow>
+  );
+}
+
+function wordsLine(words: Word[]) {
+  return words.some(doubted)
+    ? "Hush isn’t sure about the underlined words. Press a word to change it."
+    : "Press a word to change it.";
+}
+
+/** The last sentence, word by word: press a word for Hush's other guesses, or type it. Tab goes to the next
+ *  word in doubt, the arrow keys to any word. Only the last sentence: it is the one Hush can still retype. */
+function Words({ s, words }: { s: Sentence; words: Word[] }) {
+  const [typing, setTyping] = useState<number | null>(null);
+  const typingNext = useRef<number | null>(null);
+  const row = useRef<HTMLSpanElement>(null);
+  const firstStop = (words.find(doubted) ?? words[0])?.slot;
+
+  const fix = async (slot: number, text: string) => {
+    try {
+      await act("history/word", { id: s.id, slot, text });
+    } catch (e) {
+      toastManager.add({ type: "error", title: (e as Error).message });
+    }
+  };
+  const focusWord = (slot: number) =>
+    requestAnimationFrame(() => row.current?.querySelector<HTMLElement>(`[data-word="${slot}"]`)?.focus());
+  const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
+    const at = (e.target as HTMLElement).dataset?.word;
+    if (at === undefined || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    const i = words.findIndex((w) => String(w.slot) === at) + (e.key === "ArrowRight" ? 1 : -1);
+    if (words[i]) {
+      e.preventDefault();
+      focusWord(words[i].slot);
+    }
+  };
+
+  return (
+    <span
+      ref={row}
+      role="group"
+      aria-label="The last sentence, word by word"
+      className="flex flex-wrap items-center gap-x-1 gap-y-1"
+      onKeyDown={onKeyDown}
+    >
+      {words.map((w) =>
+        typing === w.slot ? (
+          <TypeWord
+            key={w.slot}
+            word={w}
+            onDone={(text) => {
+              typingNext.current = null;
+              setTyping(null);
+              if (text !== null) void fix(w.slot, text);
+              focusWord(w.slot);
+            }}
+          />
+        ) : (
+          <Menu key={w.slot}>
+            <MenuTrigger
+              render={
+                <InlineButton
+                  tone="picker"
+                  data-word={w.slot}
+                  tabIndex={doubted(w) || w.slot === firstStop ? 0 : -1}
+                  aria-label={wordLabel(w)}
+                  className={doubted(w) ? "underline decoration-warning decoration-2" : undefined}
+                />
+              }
+            >
+              {w.text}
+            </MenuTrigger>
+            {/* the field takes the focus when a word is typed; else it goes back to the word */}
+            <MenuPopup align="start" finalFocus={() => typingNext.current === null}>
+              <MenuGroup>
+                <MenuGroupLabel>
+                  {w.alts.length ? (w.text === "_" ? "A word may be missing" : "Did you say") : "No other guess"}
+                </MenuGroupLabel>
+                {w.alts.map((alt) => (
+                  <MenuItem key={alt} onClick={() => void fix(w.slot, alt)}>
+                    {alt || (w.text === "_" ? "No word here" : "Remove this word")}
+                  </MenuItem>
+                ))}
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuItem
+                onClick={() => {
+                  typingNext.current = w.slot;
+                  setTyping(w.slot);
+                }}
+              >
+                <PencilIcon aria-hidden="true" />
+                Type the word
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
+        ),
+      )}
+    </span>
+  );
+}
+
+function wordLabel(w: Word) {
+  if (w.text === "_") return "A word may be missing here";
+  return doubted(w) ? `${w.text}, Hush isn’t sure` : undefined;
+}
+
+/** Underlined: Hush doubts its own guess here. A word you put there yourself is not in doubt. */
+function doubted(w: Word) {
+  return w.flag && !w.changed;
+}
+
+/** A word being typed in its place in the sentence: Enter keeps it, Esc or leaving the field doesn't. */
+function TypeWord({ word, onDone }: { word: Word; onDone: (text: string | null) => void }) {
+  const [text, setText] = useState(word.text === "_" ? "" : word.text.replace(/[.?!]$/, ""));
+  const done = useRef(false);
+  const finish = (value: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(value);
+  };
+  return (
+    <form
+      className="w-36"
+      onSubmit={(e) => {
+        e.preventDefault();
+        finish(text.trim());
+      }}
+    >
+      <Input
+        size="sm"
+        aria-label="Type the word"
+        value={text}
+        maxLength={60}
+        autoFocus
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => finish(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") finish(null);
+        }}
+      />
+    </form>
   );
 }
 

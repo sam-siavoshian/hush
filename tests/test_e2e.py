@@ -709,3 +709,85 @@ def test_key_events_racing_the_camera_keep_takes_consistent():
         assert takes and len({id(tk) for tk in takes}) == len(takes)          # no take queued twice
         for tk in takes:
             assert np.all(np.diff([f[0] for f in tk]) > 0)                     # each frame once, in order
+
+
+# ------------------------------------------------------------------------------------------------ the app window
+class WindowRun(H.Run):
+    """The same headless session with the app window's app (hush/ui/server.py HushUI) and its local server: what the
+    page asks for goes over HTTP, as the page sends it."""
+
+    def __enter__(self):
+        import hush.app as happ
+        from hush.ui import server
+        real = happ.Hush
+
+        def make(a):
+            self.hub = server.Hub(a)
+            self.hub.app = app = server.HushUI(a, self.hub); self.hub.phase = 'ready'
+            self.httpd, _ = server.serve(self.hub, 0)
+            self._undo.append(self.httpd.shutdown)
+            return app
+        happ.Hush = make
+        try:
+            return super().__enter__()
+        finally:
+            happ.Hush = real
+
+    def _listener(self):
+        return self.screen.listeners[0]   # the talk key; the window adds a second listener (Esc stops a take)
+
+    def post(self, path, **body):
+        import json, http.client
+        c = http.client.HTTPConnection('127.0.0.1', self.httpd.server_address[1], timeout=10)
+        c.request('POST', '/api/' + path, body=json.dumps(body), headers={'Content-Type': 'application/json'})
+        r = c.getresponse(); return r.status, json.loads(r.read())
+
+
+def window(home, stream, script, argv=(), recognizer=Words):
+    cam = H.ScriptedCamera(stream['path'])
+    r = WindowRun(list(argv), cam, home, recognizer=recognizer, timeout=180)
+    with r:
+        script(r, cam, stream['sentences'])
+        r.go()
+    assert not r.hung, 'the app hung'
+    assert r.crash is None, r.crash
+    assert cam.error is None, cam.error
+    return r
+
+
+def test_the_app_window_fixes_one_word_and_copies_the_sentence(home, streams, monkeypatch):
+    seen = {}; clips = []
+    monkeypatch.setitem(sys.modules, 'pyperclip', type('P', (), {'copy': staticmethod(clips.append)}))
+    def fix(r):
+        s = r.post('focus', focused=True)[1]['history'][0]          # you look at Hush's window
+        seen['words'] = [(w['text'], w['flag'], w['alts']) for w in s['words']]
+        slot = next(w['slot'] for w in s['words'] if w['text'] == 'changed')
+        seen['log'] = len(r.screen.log)
+        code, st = r.post('history/word', id=s['id'], slot=slot, text='change')
+        seen['fixed'] = (code, st['history'][0]['text'], st['message']['text'])
+        r.post('focus', focused=False)                              # and go back to the app you write in
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        cam.at(s[0]['off'] + 0.5, lambda: fix(r), wait=r.typed_count(1))
+    r = window(home, streams['three'], script)
+    assert ('changed', True, ['change']) in seen['words'] and ('We', False, []) in seen['words']
+    assert seen['fixed'] == (200, 'We change the economics for the bad guys.', 'Copied. Paste it over the old sentence.')
+    # no key reached the other app, in Hush's window or after it was left: the fixed sentence is on the clipboard
+    assert r.screen.text == 'We changed the economics for the bad guys. ' and len(r.screen.log) == seen['log']
+    assert clips == ['We change the economics for the bad guys. ']
+    assert [open(f).read() for f in files(home, 'calib')] == ['We change the economics for the bad guys']
+    assert files(home, 'auto') == []
+    assert r.app.history == ['We change the economics for the bad guys.']
+    assert r.hub.history[-1]['text'] == 'We change the economics for the bad guys.' and r.hub.history[-1]['fixed']
+
+
+def test_the_app_window_saves_no_word_fix_with_no_learn(home, streams):
+    def fix(r):
+        s = r.hub.state()['history'][0]
+        r.post('history/word', id=s['id'], slot=1, text='change')
+    def script(r, cam, s):
+        ptt(r, cam, s[:1])
+        cam.at(s[0]['off'] + 0.5, lambda: fix(r), wait=r.typed_count(1))
+    r = window(home, streams['three'], script, argv=['--no-learn'])
+    assert r.screen.text == 'We change the economics for the bad guys. '      # the window was not in front: typed at once
+    assert files(home, 'auto') == [] and files(home, 'calib') == []

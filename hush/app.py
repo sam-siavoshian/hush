@@ -488,6 +488,41 @@ class Hush:
             return self.say('Select a word first: Tab, or , and .', 3)
         self.typing = ''
 
+    def word_fix(self, target, slot, text):
+        """Put text in one slot of a result's words: for a front end where a word is picked by pointing at it (the
+        app window) instead of with Tab and x. One of the slot's guesses is a guess; anything else was typed, as
+        with e. Returns whether the sentence changed."""
+        if target is None or target is not self._word_target():
+            return False
+        we = target['words']
+        if not 0 <= slot < len(we.slots):
+            return False
+        text = ' '.join(str(text).split())
+        typed = text not in [we.slots[slot]['top']] + we.slots[slot]['alts']
+        we.sel = slot
+        changed = we.put(text)
+        we.sel = None
+        if changed:
+            self._apply_words(target, typed=typed)
+        return changed and target.get('words') is not None
+
+    def word_view(self, target, emptied=False):
+        """A result's words as a front end shows them, in reading order: [dict(slot, text, flag, changed, alts)].
+        text is the word as the sentence has it (capital letter on the first, the full stop on the last, '_' for an
+        empty slot), changed whether it is no longer the first guess, alts what it can be swapped for, best first
+        ('' = no word)."""
+        we = target['words']; idx = we.shown(emptied)
+        filled = [i for i in idx if we.slots[i]['cur']]
+        end = target['text'][-1:] if target['text'][-1:] in '.?!' else ''
+        out = []
+        for i in idx:
+            word = we.slots[i]['cur'] or '_'
+            if filled and i == filled[0]: word = word[:1].upper() + word[1:]
+            if filled and i == filled[-1]: word += end
+            s = we.slots[i]
+            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i)))
+        return out
+
     def _apply_words(self, target, typed=False):
         """The words of a result were changed: retype what differs, fix the context, keep the clip for training."""
         new = self._sentence(target['words'].words())
@@ -759,12 +794,8 @@ class Hush:
         x, y = 10, h - 40
         if shown is self.pending:
             cv2.putText(frame, 'Not sure:', (x, y), 0, 0.7, color, 2); x += cv2.getTextSize('Not sure: ', 0, 0.7, 2)[0][0]
-        spans = we.spans()
-        first = next((i for i, sp in enumerate(spans) if sp[0] != '_'), None)
-        last = max((i for i, sp in enumerate(spans) if sp[0] != '_'), default=None)
-        for i, (word, flag, sel) in enumerate(spans):
-            if i == first: word = word[:1].upper() + word[1:]
-            if i == last: word += shown['text'][-1:] if shown['text'][-1:] in '.?!' else ''
+        for v in self.word_view(shown):
+            word, flag, sel = v['text'], v['flag'], v['slot'] == we.sel
             tw = cv2.getTextSize(word, 0, 0.7, 2)[0][0]
             if x + tw > w - 10: break
             orange = (0, 140, 255)

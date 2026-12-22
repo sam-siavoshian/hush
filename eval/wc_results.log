@@ -235,3 +235,46 @@ said: "I THINK I HAVE A DOCTOR'S APPOINTMENT"
 on screen at the end: "Don't forget to jack. Eleven o'clock. Am on my way to the meeting. I think I have a doctor's appointment. "
 recogniser calls (frames, texts asked for, seconds): [(51, 40, 2.29), (42, 40, 2.83), (52, 40, 2.64), (62, 40, 2.86)]
 training pairs saved from the fixes: ['Am on my way to the meeting', "Don't forget to jack", "Eleven o'clock"]
+
+################ a better flag: slot posterior + sentence confidence (eval/wc_flag.py --freeze) ################
+fitted on A+B (400 sentences, 3051 words of the first guess, 582 wrong). Nothing of split C was read.
+  wrong-ness logit = +1.135 -5.355 * posterior -3.853 * confidence
+  AUC on A+B (fitted on the same words): slot posterior 0.794, confidence 0.853, both 0.909
+  slot flag (posterior < 0.9) underlines 27.4% of words; rate threshold of the combined score: 1.389
+  keys of the complete word-slot flow on A+B: slot flag 3938
+     combined, flags 15.0% of words (score < +0.276), gaps by posterior: 4036 keys
+     combined, flags 15.0% of words (score < +0.276), gaps by combined : 4345 keys
+     combined, flags 20.0% of words (score < +0.716), gaps by posterior: 4032 keys
+     combined, flags 20.0% of words (score < +0.716), gaps by combined : 4375 keys
+     combined, flags 25.0% of words (score < +1.181), gaps by posterior: 4012 keys
+     combined, flags 25.0% of words (score < +1.181), gaps by combined : 4365 keys
+     combined, flags 27.4% of words (score < +1.389), gaps by posterior: 3999 keys
+     combined, flags 27.4% of words (score < +1.389), gaps by combined : 4388 keys
+     combined, flags 30.0% of words (score < +1.580), gaps by posterior: 4002 keys
+     combined, flags 30.0% of words (score < +1.580), gaps by combined : 4415 keys
+     combined, flags 35.0% of words (score < +1.915), gaps by posterior: 3974 keys
+     combined, flags 35.0% of words (score < +1.915), gaps by combined : 4387 keys
+     combined, flags 40.0% of words (score < +2.197), gaps by posterior: 3980 keys
+     combined, flags 40.0% of words (score < +2.197), gaps by combined : 4400 keys
+     combined, flags 50.0% of words (score < +2.755), gaps by posterior: 3980 keys
+     combined, flags 50.0% of words (score < +2.755), gaps by combined : 4385 keys
+  frozen: keys threshold +1.915 (flags 35.0% of words on A+B), gaps by posterior: 3974 keys (+0.9%)
+  shipping rule (fixed now): on C, AUC higher with an interval excluding zero, precision and recall higher at the
+  rate threshold, and no more keys per word at the keys threshold.
+
+################ a better flag, split C (eval/wc_flag.py --test) ################
+split C = LRS3 test clips 200-299 and 500-660: 261 sentences, 1919 words; first guess right in 102 sentences. Frozen flag: {"w": [1.135213149074788, -5.3552088910595375, -3.8529955008823715], "thr_rate": 1.3894109200800449, "rate": 0.2743362831858407, "thr_keys": 1.9150010281684038, "rate_keys": 0.35, "gap": "posterior"}
+words of the first guess: 1854, wrong 386 (20.8%)
+AUC: slot posterior 0.813 [0.774, 0.850]   sentence confidence 0.825 [0.787, 0.856]   both 0.894 [0.869, 0.917]
+AUC, both minus slot posterior (paired): +0.081 [0.047, 0.115];  both minus confidence: +0.069 [0.049, 0.093]
+precision and recall (words of the first guess):
+  slot posterior < 0.9 (the app)               flags 29.2% [26.2, 32.6]  precision 49.1% [42.9, 55.2]  recall 68.9% [62.0, 75.9]
+  combined, rate threshold                     flags 28.2% [23.4, 33.2]  precision 55.7% [49.3, 62.2]  recall 75.4% [68.0, 82.2]
+  combined, keys threshold                     flags 35.7% [30.3, 41.3]  precision 50.8% [44.6, 56.9]  recall 87.0% [81.7, 91.6]
+  combined at the rate threshold minus slot flag (paired): precision +6.7 points [+2.0, +11.5], recall +6.5 points [-1.1, +14.0]
+  combined at the keys threshold minus slot flag (paired): precision +1.7 points [-2.8, +6.4], recall +18.1 points [+10.5, +25.7]
+simulated user (eval/wc_sim.py cost model):
+  slot flag (the app)              complete: 2708 keys, 1.411 per word [1.167, 1.669]   flagged slots only: 1814 keys, 1.017 per correct word [0.833, 1.221], errors left 7.0% [4.9, 9.3]
+  combined flag, keys threshold    complete: 2713 keys, 1.414 per word [1.172, 1.669]   flagged slots only: 2153 keys, 1.176 per correct word [0.958, 1.408], errors left 4.6% [3.2, 6.2]
+  complete flow, combined minus slot (keys per word, paired): +0.0026 [-0.0056, +0.0112]
+  flagged slots only, combined minus slot (paired): errors left -2.45 points [-4.23, -0.85], keys per reference word +0.1767 [+0.0716, +0.2913]

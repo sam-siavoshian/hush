@@ -198,6 +198,12 @@ mouth a sentence, let go. Hush types it at your cursor. Esc stops a sentence wit
   Hush copies the right sentence for you to paste over the old one, and learns from it (the clip is saved as
   training data, rare words go into your dictionary). Sentences Hush wasn't sure about are typed anyway and
   marked "Not sure", with its other guesses beside them.
+- **Fix one word.** The last sentence is shown word by word, with the words Hush doubts underlined. Press a
+  word to see its other guesses and pick one, or choose "Type the word". With the keyboard: `Tab` goes to the
+  next underlined word, the arrow keys to any word, `Enter` opens its guesses. Hush copies the fixed sentence for you to
+  paste over the old one, like Fix does: from its own window it cannot tell which app you go back to, and
+  backspaces sent to the wrong one would delete text there. The fix is saved as training data like any other,
+  unless learning is off. Same word guesses as `Tab` / `x` / `e` in the preview window (below).
 - **Dictionary.** Names, jargon and short forms you use (auth, prod, DB, Kubernetes): Hush favors them when
   your lips fit them. "Add from your writing" takes pasted emails or notes, adds the rare words you repeat
   and puts your sentences first in Training. Same file as before: `~/.hush/vocabulary.txt`.
@@ -449,9 +455,13 @@ Read these with care. No person has tried it yet: the simulated user knows the s
 at once and reads for free, so real effort is higher in every row. Most of the saving comes from being able to
 retype one word at all; the word guesses themselves add 0.21 key presses per word (0.15 to 0.28). About 11%
 of words stay wrong whichever guesses you pick, and must be typed. The underline finds 71% of the wrong words, and 44% of
-underlined words are wrong. Our own target for the middle row of the first table was under 12%; it was missed.
-Building the word list takes 2-4 ms per sentence. It works in the preview window (`python -m hush.app`), not
-yet in the app window, and not for long takes that were cut at pauses.
+underlined words are wrong (on 261 further sentences: 69% and 49%). Underlining by the word's own score and
+the sentence confidence together finds them better on those 261 sentences (at the same number of underlines, 56% of them are
+wrong words instead of 49%: +6.7 points, 95% interval +2.0 to +11.5), but the simulated
+user pressed as many keys either way (+0.003 per word, -0.006 to +0.011), so the app still underlines by the
+word's own score. Our own target for the middle row of the first table was under 12%; it was missed.
+Building the word list takes 2-4 ms per sentence. It works in the preview window (`python -m hush.app`) and in
+the app window (`python -m hush.ui`, the last sentence on Home), and not for long takes that were cut at pauses.
 
 ### A third model: it helps when it brings its own guesses, but the one that helps cannot ship
 

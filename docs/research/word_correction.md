@@ -1,7 +1,7 @@
 # Fixing one word instead of the whole sentence
 
 Plan item H4 (`docs/research/plan.md`). Scripts: `eval/wc_lib.py`, `eval/wc_eval.py`, `eval/wc_sim.py`,
-`eval/wc_time.py`. Full output: `eval/wc_results.log`. Code in the app: `hush/wordnet.py`, `hush/app.py`.
+`eval/wc_time.py`, and for the flag test on fresh clips `eval/wc_nbest_c.py`, `eval/wc_flag.py`. Full output: `eval/wc_results.log`. Code in the app: `hush/wordnet.py`, `hush/app.py`.
 
 ## Summary
 
@@ -15,10 +15,13 @@ Plan item H4 (`docs/research/plan.md`). Scripts: `eval/wc_lib.py`, `eval/wc_eval
 - In a simulated user, fixing a sentence completely costs 2.05 key presses per word today and 1.08 with word
   slots. Most of that gain comes from retyping one word instead of the sentence. The network's own share is
   0.21 keys per word (0.15 to 0.28).
-- A low slot posterior does pick out wrong words (AUC 0.80), but less well than the sentence confidence the
-  app already has (AUC 0.86). Both together reach 0.91. The app uses the slot posterior only, for now.
-- It is in the preview window: Tab, `,` `.`, `x`, `e`. The first guess is unchanged. Building the network
-  takes 2-4 ms.
+- A low slot posterior does pick out wrong words (AUC 0.80 on B, 0.81 on fresh clips). Together with the
+  sentence confidence it picks them out better: on 261 fresh sentences AUC 0.89 against 0.81 (+0.08, 0.05 to
+  0.12), and at the same number of underlines 56% of them are right instead of 49%. But the simulated user
+  presses as many keys either way (+0.003 per word, -0.006 to +0.011), which was the bar set before the test.
+  The app keeps the slot posterior alone.
+- It is in the preview window (Tab, `,` `.`, `x`, `e`) and in the app window (press a word). The first guess
+  is unchanged. Building the network takes 2-4 ms.
 - No person has used it yet. Every number below about effort is from a cost model.
 
 ## Data and protocol
@@ -124,8 +127,61 @@ Errors cluster: a badly read sentence is wrong in many places, and the n-best li
 agrees with itself on the wrong words. When the 35% least sure words of B are flagged, the slot posterior
 finds 76% of the wrong words at 39% precision, and both signals together find 90% at 46%.
 
-The app flags by slot posterior only. The combined flag was found after B had been looked at, so using it
-would need its threshold tuned on A and a fresh test set. It is the first thing to try next.
+The combined flag was found after B had been looked at, so the numbers above are a lead, not a result. The
+test follows.
+
+### The combined flag on fresh clips (split C)
+
+Split C is the rest of the LRS3 test file: clips 200-299 and 500-660, 261 sentences, 1,919 words, never used
+for any choice in this project's word work. `eval/wc_nbest_c.py` made its list the way `eval/mbr_nbest.py`
+made A and B (both models voting, beam 20, the app's weights and 8-bit decoders, every ended hypothesis
+kept). Only the fused search was run; the single-model lists and the rescoring of `mbr_nbest.py` are not in
+the file, because nothing here reads them.
+
+Frozen before C was decoded (`eval/wc_flag.py --freeze`, `eval/wc_flag_frozen.json`):
+
+- The weights: a logistic fit on the 3,051 first-guess words of A and B together.
+  Wrongness = 1.135 - 5.355 x slot posterior - 3.853 x sentence confidence.
+- A rate threshold: the combined flag underlines the same share of words on A+B as the slot flag (27.4%).
+- A keys threshold, the one that would ship: the fewest simulated keys on A+B over eight flag rates and two
+  rules for gaps. It came out at 35% of words flagged, gaps flagged by posterior as today. Already on A+B the
+  combined flag cost more keys at every setting tried than the slot flag (3,974 against 3,938 at best).
+- The rule: ship if, on C, the AUC is higher with an interval that excludes zero, precision and recall are
+  higher at the rate threshold, and the keys per word are not higher at the keys threshold.
+
+C, read once (`eval/wc_flag.py --test`). 1,854 words in the first guesses, 386 wrong (20.8%). The first guess
+is fully right in 102 of 261 sentences. 95% intervals, bootstrap over sentences, paired for differences.
+
+| On split C | Slot posterior (the app) | Both, frozen | Difference (paired) |
+|---|---|---|---|
+| AUC | 0.813 (0.774 to 0.850) | 0.894 (0.869 to 0.917) | +0.081 (+0.047 to +0.115) |
+| Words flagged, rate threshold | 29.2% | 28.2% | |
+| Precision, rate threshold | 49.1% (42.9 to 55.2) | 55.7% (49.3 to 62.2) | +6.7 points (+2.0 to +11.5) |
+| Recall, rate threshold | 68.9% (62.0 to 75.9) | 75.4% (68.0 to 82.2) | +6.5 points (-1.1 to +14.0) |
+| Words flagged, keys threshold | 29.2% | 35.7% | |
+| Precision, keys threshold | 49.1% | 50.8% (44.6 to 56.9) | +1.7 points (-2.8 to +6.4) |
+| Recall, keys threshold | 68.9% | 87.0% (81.7 to 91.6) | +18.1 points (+10.5 to +25.7) |
+| Simulated user, complete fix: keys per word | 1.411 (1.167 to 1.669) | 1.414 (1.172 to 1.669) | +0.003 (-0.006 to +0.011) |
+| Looks at flagged words only: errors left | 7.0% (4.9 to 9.3) | 4.6% (3.2 to 6.2) | -2.5 points (-4.2 to -0.9) |
+| Looks at flagged words only: keys per reference word | 0.945 | 1.122 | +0.177 (+0.072 to +0.291) |
+
+The sentence confidence alone has AUC 0.825 (0.787 to 0.856) on C. That is level with the slot posterior, not
+clearly above it as on A and B (0.85 and 0.86). The gain of the two together held: +0.081 on C, +0.11 on B.
+
+Decision: **not shipped.** By the rule fixed beforehand the flag had to cost no more keys, and it costs 5 more
+of 2,708 (the interval includes zero in both directions; it is flat). What the test shows:
+
+- The combined flag is the better detector. The AUC and the precision at equal underlines win with intervals
+  that exclude zero. The recall at equal underlines is 6.5 points higher, but its interval includes zero.
+- It does not make the modelled correction cheaper. The simulated user sees every wrong word without help, so
+  the flag only decides where Tab stops, and that is worth nothing here. The combined flag also puts its
+  underlines into the badly read sentences, where this user visits every word anyway.
+- For a user who looks only at underlined words, the frozen keys threshold leaves 2.5 points fewer errors and
+  costs 0.18 more keys per word. That is a trade, not a win: more is flagged (35.7% against 29.2%).
+
+So whether to ship it depends on how much real users lean on the underline to find errors, which the cost
+model does not say. The frozen weights and thresholds are in `eval/wc_flag_frozen.json` if a user study says
+they do. C is now used: a later variant of the flag needs other clips.
 
 ## Part 2: a simulated user
 
@@ -241,7 +297,38 @@ saved as one training pair. For "Don't forget a jacket", read as "Don't forget t
 offered "jack", "jacket" and "jackie". Three of the four first guesses were right, and two of those still had
 underlined words: on easy sentences the underline is often a false alarm.
 
-Tests: `tests/test_wordnet.py` (24 tests: network, edit state, typing, the simulator's counts) and five
+### The app window
+
+`python -m hush.ui` shows the last sentence on Home word by word (`ui/src/screens/Home.tsx`), with the words in
+doubt underlined. A press on a word opens its other guesses ("Remove this word" where a guess has no word
+there) and "Type the word", which puts a field in the word's place (Enter keeps it, Esc cancels). Keyboard: Tab
+goes to the next word in doubt, the arrow keys to any word, Enter opens the guesses. A word you changed is no
+longer underlined, and its menu offers the first guess again.
+
+The code is the preview window's: the page posts `history/word {id, slot, text}`, the server calls
+`Hush.word_fix` (`hush/app.py`), which puts the text in the slot (`WordEdit.put`) and goes on through
+`_apply_words`, as `x` and `e` do. So the retyping, the training pair (one per clip, replaced by a later fix),
+the vocabulary rule (only typed words) and `--no-learn` are the same. `Hush.word_view` gives both windows the
+words to show.
+
+One thing differs. A word is fixed in Hush's own window, so no key press can reach the app the sentence was
+typed in, and Hush cannot tell which app comes to the front next: backspaces sent then could delete text in
+the wrong app. So here the fixed sentence is copied ("Copied. Paste it over the old sentence."), as the
+sentence fixes on the same page do, and the training pair is saved at once. Only the changed tail is retyped
+when the fix does not come from Hush's focused window (the preview window; `FocusAwareTypist.replace_tail`
+falls through to `Typist.replace_tail`). Retyping the tail from the app window can come back if Hush can
+confirm the frontmost app, for example with `NSWorkspace` on macOS; that is future work. The sentence fixes
+(the other guesses, Fix) now replace an earlier word fix's training pair instead of adding a second one.
+
+Only the last sentence has word slots, as in the preview window: it is the only one the keyboard can still
+reach. The app window types unsure sentences too (marked "Not sure"), so there is no waiting sentence here.
+
+Tests: seven in `tests/test_ui.py` (the server with the app's correction code, no model) and two in
+`tests/test_e2e.py` that run the app window's app headless on real video and post what the page posts.
+
+### Tests of the preview window
+
+`tests/test_wordnet.py` (24 tests: network, edit state, typing, the simulator's counts) and five
 end-to-end tests in `tests/test_e2e.py` that drive the real app loop headless with a stand-in recogniser.
 
 ## What did not work, or less than hoped
@@ -252,8 +339,11 @@ end-to-end tests in `tests/test_e2e.py` that drive the real app loop headless wi
 - **ROVER-style alignment.** No better than aligning to the first guess: 13.7% against 13.4% at equal
   settings on B, and 1 to 2% more keys in the simulation. It is 2 to 5 times slower. It stays in
   `hush/wordnet.py` as an option and is not used.
-- **The slot posterior as a confidence.** It is weaker than the sentence confidence the app already had
-  (AUC 0.80 against 0.86). It still adds to it (0.91 together).
+- **The slot posterior as a confidence.** On A and B it is weaker than the sentence confidence the app
+  already had (AUC 0.80 against 0.86 on B); on C the two are level (0.81 and 0.83). Together they are better
+  on all three (0.89 on C).
+- **The combined flag as a saving.** Tested on 261 fresh sentences, it finds wrong words better and saves
+  the simulated user nothing: +0.003 keys per word (-0.006 to +0.011). Not shipped.
 - **Flagging more.** Flagging every slot that has another word costs 13% more keys than the tuned threshold
   on B (2,004 against 1,775): Tab stops too often.
 - **Missing words.** Only 15 of 67 left-out words are offered in a flagged gap. They have to be typed.
@@ -269,19 +359,20 @@ end-to-end tests in `tests/test_e2e.py` that drive the real app loop headless wi
 - **Re-mouthing is not modelled.** For a short sentence, mouthing it again may be faster than any fix.
 - **Editing in the target app is not modelled.** A user can also fix a word with the cursor in their own
   editor. The control flow is close to that in key count, but Hush learns nothing from such a fix.
-- **LRS3, voiced.** Two splits of 200 sentences of people speaking aloud. Silent speech has more errors and
+- **LRS3, voiced.** Two splits of 200 sentences (and 261 more for the flag test) of people speaking aloud. Silent speech has more errors and
   maybe other kinds. The intervals are wide (first guess 18 to 27%).
 - **Thresholds are for this recogniser's scores.** A personal adapter, `--context` re-ranking or a vocabulary
   changes the score scale a little; the temperature and the flag threshold were not re-tuned for those.
   With `--context` the posteriors use the lip-reading score, not the re-ranked one.
 - **Long takes.** A take cut into pieces at pauses gets no word slots (its alternatives are built another
   way). A text changed by `--ollama` or typed with `t` gets none either.
-- **Only the preview window.** The app window (`python -m hush.ui`) still shows sentence alternatives only.
+- **The app window copies.** A word fix made there is copied for you to paste, not retyped: Hush cannot check
+  which app is in front (see "The app window").
 - **Retyping from the changed word.** Fixing the first word of a long sentence still retypes all of it.
   Doing better needs cursor keys, which do not act the same in every app.
 
 ## Next
 
-1. Flag with slot posterior and sentence confidence together; tune on A, test on fresh clips.
-2. Word slots in the app window.
-3. Record a few people fixing real sentences, to replace the cost model with times.
+1. Record a few people fixing real sentences, to replace the cost model with times. Include the combined
+   flag as one arm: it finds wrong words better (split C), and only people can say whether that helps.
+2. Done: the combined flag on fresh clips (not shipped), word slots in the app window.

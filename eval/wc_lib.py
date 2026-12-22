@@ -30,7 +30,9 @@ class Clip:
 
 
 def load(split):
-    return [Clip(json.loads(l)) for l in open(f'{DATA}/nbest_{SPLITS[split]}_200.jsonl')]
+    """'A', 'B', or 'C': the fresh clips of eval/wc_nbest_c.py (200-299 and 500-660), read only by eval/wc_flag.py."""
+    path = f'{DATA}/nbest_C.jsonl' if split == 'C' else f'{DATA}/nbest_{SPLITS[split]}_200.jsonl'
+    return sorted((Clip(json.loads(l)) for l in open(path)), key=lambda c: c.i)
 
 
 def edits(hyp, ref):

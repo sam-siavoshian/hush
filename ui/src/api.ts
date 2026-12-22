@@ -13,6 +13,20 @@ export interface Live {
   message: { id: number; text: string; tone: "info" | "problem" } | null;
 }
 
+/** One word of the last sentence, as Hush lined its guesses up (hush/wordnet.py). */
+export interface Word {
+  /** Which word it is, for `history/word`. */
+  slot: number;
+  /** As the sentence has it; "_" where Hush thinks a word may be missing. */
+  text: string;
+  /** Hush doubts this word. */
+  flag: boolean;
+  /** You changed it: it is no longer Hush's first guess. */
+  changed: boolean;
+  /** What it can be swapped for, best first; "" takes the word out. */
+  alts: string[];
+}
+
 export interface Sentence {
   id: string;
   time: number;
@@ -22,6 +36,8 @@ export interface Sentence {
   copied: boolean;
   fixed?: boolean;
   canTeach: boolean;
+  /** Only on the last sentence typed: its words can be fixed one by one. */
+  words?: Word[];
 }
 
 export interface Training {

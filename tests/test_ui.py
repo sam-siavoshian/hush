@@ -1,6 +1,7 @@
 """The app window's server (hush/ui/server.py), without a camera or the models: what it answers, what it refuses,
 and the small pieces it adds around the app (messages, vocabulary edits, fixes, typing while its window is in front)."""
-import os, sys, json, http.client
+import os, sys, json, time, http.client
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 
@@ -10,6 +11,8 @@ from hush.ui import server
 
 @pytest.fixture
 def hub(tmp_path, monkeypatch):
+    from eval.e2e_harness import isolate_home
+    restore = isolate_home(str(tmp_path))   # nothing here opens the real ~/.hush (an audit hook checks)
     monkeypatch.setattr(server, 'SETTINGS_FILE', str(tmp_path / 'ui_settings.json'))
     monkeypatch.setattr(server, 'HISTORY_FILE', str(tmp_path / 'ui_history.json'))
     a = happ.parse_args(['--vocab', str(tmp_path / 'vocabulary.txt')])
@@ -18,6 +21,9 @@ def hub(tmp_path, monkeypatch):
     h.port = httpd.server_address[1]
     yield h
     httpd.shutdown()
+    restore()
+    from eval.e2e_harness import privacy_violations
+    assert privacy_violations() == [], 'the real ~/.hush was touched'
 
 
 def request(hub, method, path, body=None, headers=None):
@@ -111,3 +117,136 @@ def test_copies_instead_of_typing_into_its_own_window(hub, monkeypatch):
     assert typed == ['copied:Ship it. '] and t.copied and t.copy_only is False
     typed.clear(); t.replace_last('Fixed. ')
     assert typed == ['copied:Fixed. ']  # no backspaces into the window
+
+
+# ------------------------------------------------------------------------------------------------ word fixes
+WORDS = [('we changed the economics for the bad guys', -5.0), ('we change the economics for the bad guys', -6.0),
+         ('we changed the economics of the bad guys', -7.0), ('we changed the economics for the bad guy', -8.0)]
+
+
+class Keys:
+    """What reaches the app you are writing in."""
+    def __init__(self): self.text = ''; self.log = []
+    def type(self, text): self.text += text; self.log.append(text)
+    def press(self, k): self.text = self.text[:-1]; self.log.append('<')
+    def release(self, k): pass
+
+
+@pytest.fixture
+def typed(hub, tmp_path, monkeypatch):
+    """The hub with the app's correction code behind it (no camera, no model) and one typed sentence with word
+    slots. Everything the app would keep in ~/.hush goes to a temporary folder."""
+    import threading
+    clips = {}
+    monkeypatch.setitem(sys.modules, 'pyperclip', type('P', (), {'copy': staticmethod(lambda s: clips.update(text=s))}))
+    app = server.HushUI.__new__(server.HushUI)
+    app.hub, app.a = hub, hub.a
+    app.lock = threading.Lock(); app.pending = app.last = None; app.history = []; app.key_down = app.recording = False
+    app.jobs = type('J', (), dict(unfinished_tasks=0))(); app.plm = None
+    app.vocab_file = hub.a.vocab; app.vocab_dirty = False; app.warn = ''; app.warn_until = 0
+    app.rec = type('R', (), dict(adapter_loaded=False, voting=False))()
+    app.typist = server.FocusAwareTypist(False, hub)
+    app.typist.kb, app.typist.Key = Keys(), type('K', (), {'backspace': 'bs'})
+    hub.app, hub.phase = app, 'ready'
+    result = dict(text='We changed the economics for the bad guys.', alts=['We change the economics for the bad guys.'],
+                  conf=-0.2, crops=np.zeros((3, 4, 4), np.uint8), cands=[(t.split(), s) for t, s in WORDS])
+    result['words'] = app._word_edit(result, result['text'])
+    app._type_result(result)
+    hub.screen, hub.clips, hub.home = app.typist.kb, clips, os.path.join(str(tmp_path), '.hush')
+    yield hub
+
+
+def pairs(hub):
+    d = os.path.join(hub.home, 'calib')
+    return sorted(open(os.path.join(d, f)).read() for f in os.listdir(d) if f.endswith('.txt')) if os.path.isdir(d) else []
+
+
+def test_the_last_sentence_comes_word_by_word(typed):
+    code, st = request(typed, 'GET', '/api/state')
+    s = st['history'][0]
+    assert ''.join(w['text'] + ' ' for w in s['words']).strip() == s['text'] == 'We changed the economics for the bad guys.'
+    by = {w['text']: w for w in s['words']}
+    assert by['changed']['flag'] and by['changed']['alts'] == ['change']       # in doubt, with its other guess
+    assert by['for']['flag'] and by['guys.']['alts'] == ['guy']
+    assert not by['We']['flag'] and by['We']['alts'] == []
+    # an older sentence has no word slots: only the last one can still be retyped
+    typed.app._type_result(dict(text='Next one.', alts=[], conf=-0.2, crops=None, words=None))
+    code, st = request(typed, 'GET', '/api/state')
+    assert all('words' not in s for s in st['history'])
+
+
+def test_a_word_fix_retypes_from_that_word_and_saves_one_pair(typed):
+    sid = typed.history[-1]['id']; slot = {w['text']: w['slot'] for w in typed.state()['history'][0]['words']}
+    n = len(typed.screen.log)
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot['changed'], text='change'))
+    assert code == 200 and st['history'][0]['text'] == 'We change the economics for the bad guys.'
+    assert st['history'][0]['fixed']
+    assert typed.screen.text == 'We change the economics for the bad guys. '
+    log = typed.screen.log[n:]
+    assert log.count('<') == len('d the economics for the bad guys. ') and log[-1] == ' the economics for the bad guys. '
+    assert pairs(typed) == ['We change the economics for the bad guys']
+    assert json.load(open(server.HISTORY_FILE))[-1]['text'] == 'We change the economics for the bad guys.'
+    # a second fix, typed this time: still one pair for the clip, and the typed word is learned
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot['guys.'], text='Kubernetes'))
+    assert code == 200 and typed.screen.text == 'We change the economics for the bad Kubernetes. '
+    assert pairs(typed) == ['We change the economics for the bad Kubernetes']
+    assert 'kubernetes' in open(typed.a.vocab).read().lower()
+    words = {w['slot']: w for w in st['history'][0]['words']}
+    assert words[slot['changed']]['alts'] == ['changed']             # the first guess can be had back
+    assert words[slot['guys.']]['alts'] == ['guys', 'guy']
+
+
+def test_a_word_fix_from_hushs_own_window_is_copied_not_typed(typed):
+    """Hush cannot tell which app comes to the front next, so it never owes backspaces: it copies."""
+    sid = typed.history[-1]['id']; slot = {w['text']: w['slot'] for w in typed.state()['history'][0]['words']}
+    request(typed, 'POST', '/api/focus', dict(focused=True))
+    before, n = typed.screen.text, len(typed.screen.log)
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot['for'], text='of'))
+    assert typed.clips == {'text': 'We changed the economics of the bad guys. '}
+    assert typed.message['text'] == 'Copied. Paste it over the old sentence.'
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot['guys.'], text='guy'))
+    assert st['history'][0]['text'] == 'We changed the economics of the bad guy.' and 'retypes' not in st['history'][0]
+    assert typed.clips == {'text': 'We changed the economics of the bad guy. '}
+    assert pairs(typed) == ['We changed the economics of the bad guy']   # saved at once, one pair for the clip
+    request(typed, 'POST', '/api/focus', dict(focused=False))
+    time.sleep(0.5)
+    assert typed.screen.text == before and typed.screen.log[n:] == []    # no key, then or when the window is left
+
+
+def test_a_word_fix_of_a_copied_sentence_is_copied(typed):
+    typed.window_focused = True
+    typed.app._type_result(dict(text='We changed the economics for the bad guys.', alts=[], conf=-0.2, crops=None,
+                                cands=[(t.split(), s) for t, s in WORDS]))   # copied: Hush's window was in front
+    r = typed.app.last; r['words'] = typed.app._word_edit(r, r['text'])
+    n = len(typed.screen.log)
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=r['ui_id'], slot=1, text='change'))
+    assert code == 200 and typed.clips == {'text': 'We change the economics for the bad guys. '}
+    assert typed.screen.log[n:] == []
+    assert typed.message['text'] == 'Copied. Paste it over the old sentence.'
+
+
+def test_word_fixes_are_refused_cleanly(typed):
+    sid = typed.history[-1]['id']
+    assert request(typed, 'POST', '/api/history/word', dict(id='nope', slot=1, text='x'))[0] == 409
+    assert request(typed, 'POST', '/api/history/word', dict(id=sid, slot=99, text='x'))[0] == 409
+    assert request(typed, 'POST', '/api/history/word', dict(id=sid, slot='one', text='x'))[0] == 409
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=1, text='changed'))   # no change
+    assert code == 409 and 'Couldn’t change that word' in st['error']
+    assert typed.screen.text == 'We changed the economics for the bad guys. ' and pairs(typed) == []
+
+
+def test_no_learn_saves_no_word_fix(typed):
+    request(typed, 'POST', '/api/settings', {'learn': False})
+    sid = typed.history[-1]['id']
+    code, st = request(typed, 'POST', '/api/history/word', dict(id=sid, slot=1, text='Kubernetes'))
+    assert code == 200 and typed.screen.text == 'We Kubernetes the economics for the bad guys. '
+    assert pairs(typed) == [] and not os.path.exists(typed.a.vocab)
+
+
+def test_a_sentence_fix_after_a_word_fix_keeps_one_pair(typed):
+    sid = typed.history[-1]['id']
+    typed.window_focused = True
+    request(typed, 'POST', '/api/history/word', dict(id=sid, slot=1, text='change'))
+    assert typed.use_text(sid, 'We charge the economics for the bad guys') is None
+    assert pairs(typed) == ['We charge the economics for the bad guys']   # the word fix's pair was replaced
+    assert 'words' not in typed.state()['history'][0]
