@@ -10,6 +10,7 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 
 class Recognizer:
+    plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
                  beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
@@ -111,6 +112,14 @@ class Recognizer:
     def _quantize_lm(self):
         if self.quantize and 'lm' in self.beam_search.scorers:
             _quantize(self.beam_search.scorers['lm'])
+        if self.plm is not None:
+            self.set_personal_lm(self.plm)
+
+    def set_personal_lm(self, plm):
+        """Mix a hush.plm.PersonalLM into the beam search's language model (None: take it out). Opt-in."""
+        from hush.plm import attach
+        self.plm = plm
+        attach(self.beam_search, plm)
 
     def models(self):
         return [self.model] + ([self.model2] if self.model2 is not None else [])

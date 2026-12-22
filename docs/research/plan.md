@@ -358,6 +358,10 @@ voiced data and no latency limit. A personal language model plus live cursor con
 dictation in a 3-second CPU budget is new, and so is any report of LLM correction from lip-reading-only
 hypotheses.
 
+**Status (part 1).** Measured, not shipped (`docs/research/personal_lm.md`). In the beam, the rest of the
+talk's text gives -1.5 points on 461 test clips (significant), but an unrelated talk's text gives +0.9 (also
+significant), and 300 recent words alone are not significant. `--context` uses the same text better.
+
 ### H3. Normalise the rate and size of silent movements
 
 **Idea.** If silent speech is slower and its movements differ in size, part of the mode gap is a

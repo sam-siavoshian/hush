@@ -1,0 +1,61 @@
+# Personal language model in the beam search (docs/research/personal_lm.md). WER in %, change in points,
+# paired bootstrap 95% intervals. Runs: eval/plm_queue.sh; this file: eval/plm_report.py A | B | C | B+C | B base+ctx; eval/plm_speed.py
+
+== split A: 200 clips, 1621 words, 51 talks; 195 clips have text of their talk ==
+run                             WER  change    95% CI (sentences)    95% CI (talks)  better/worse  top-10 oracle  s/clip  rare words right
+base (app default)            23.94                                                                 16.35        2.94    69.2%
+rest_c1                       21.59   -2.34  [ -4.09,  -0.86]     [ -4.01,  -0.76]     25/8        14.56        2.44    74.6%
+rest_c1-rerank                23.01   -0.93  [ -1.86,  -0.06]     [ -1.92,  +0.00]     15/7        16.35        2.94    73.1%
+restx_c1                      23.50   -0.43  [ -1.65,  +0.74]     [ -1.51,  +0.81]     14/11       16.53        2.88    72.3%
+w300_c1                       22.76   -1.17  [ -2.49,  -0.06]     [ -2.32,  -0.13]     16/9        15.05        2.90    73.1%
+w300_c1-rerank                23.50   -0.43  [ -1.21,  +0.25]     [ -1.22,  +0.24]     10/7        16.35        2.94    71.5%
+
+== split B: 200 clips, 1478 words, 65 talks; 186 clips have text of their talk ==
+run                             WER  change    95% CI (sentences)    95% CI (talks)  better/worse  top-10 oracle  s/clip  rare words right
+base (app default)            22.12                                                                 14.82        2.36    69.3%
+base+ctx                      19.55   -2.57  [ -4.10,  -1.11]     [ -4.30,  -0.90]     39/13       14.82        3.60    74.5%
+restD_c1                      22.06   -0.07  [ -1.33,  +1.26]     [ -1.48,  +1.14]     13/9        15.09        2.91    68.6%
+rest_c1                       21.04   -1.08  [ -2.35,  +0.14]     [ -2.44,  +0.31]     16/6        14.01        2.24    71.5%
+rest_c1+ctx                   18.61   -3.52  [ -5.48,  -1.61]     [ -5.84,  -1.29]     44/14       14.01        3.36    76.6%
+rest_c1-rerank                21.72   -0.41  [ -0.99,  +0.19]     [ -1.06,  +0.25]      8/3        14.82        2.36    70.1%
+restx_c1                      23.07   +0.95  [ +0.00,  +2.07]     [ +0.00,  +1.86]      6/13       15.63        2.50    68.6%
+vocab-w300_c1                 22.87   +0.74  [ -0.33,  +1.99]     [ -0.30,  +1.78]      9/14       15.90        2.54    68.6%
+w300_c1                       21.45   -0.68  [ -1.95,  +0.59]     [ -1.62,  +0.27]     13/6        14.28        2.37    69.3%
+w300_c1+ctx                   19.15   -2.98  [ -4.98,  -1.05]     [ -5.20,  -0.84]     42/16       14.28        3.59    76.6%
+w300_c1-rerank                21.72   -0.41  [ -0.93,  +0.07]     [ -0.93,  +0.09]      6/2        14.82        2.36    67.9%
+w300n25_c1                    21.79   -0.34  [ -1.50,  +0.81]     [ -1.42,  +0.60]     10/7        14.48        2.26    69.3%
+w300x_c1                      22.73   +0.61  [ -0.18,  +1.57]     [ -0.24,  +1.58]      4/9        15.49        2.35    68.6%
+
+== split C: 261 clips, 1919 words, 92 talks; 242 clips have text of their talk ==
+run                             WER  change    95% CI (sentences)    95% CI (talks)  better/worse  top-10 oracle  s/clip  rare words right
+base (app default)            25.53                                                                 15.58        2.28    58.9%
+rest_c1                       23.76   -1.77  [ -3.11,  -0.47]     [ -3.04,  -0.48]     30/9        14.17        2.70    64.6%
+restx_c1                      26.37   +0.83  [ -0.27,  +2.12]     [ -0.15,  +1.93]     13/16       16.78        2.54    59.4%
+
+== split B+C: 461 clips, 3397 words, 155 talks; 428 clips have text of their talk ==
+run                             WER  change    95% CI (sentences)    95% CI (talks)  better/worse  top-10 oracle  s/clip  rare words right
+base (app default)            24.05                                                                 15.25        2.32    63.5%
+rest_c1                       22.58   -1.47  [ -2.43,  -0.56]     [ -2.40,  -0.51]     46/15       14.10        2.50    67.6%
+restx_c1                      24.93   +0.88  [ +0.11,  +1.74]     [ +0.19,  +1.62]     19/29       16.28        2.52    63.5%
+
+-- with --context re-ranking on top: changes against --context alone --
+run                             WER  change    95% CI (sentences)    95% CI (talks)  better/worse  top-10 oracle  s/clip  rare words right
+base+ctx (reference)          19.55                                                                 14.82        3.60    74.5%
+rest_c1+ctx                   18.61   -0.95  [ -2.61,  +0.64]     [ -2.92,  +1.17]     18/14       14.01        3.36    76.6%
+w300_c1+ctx                   19.15   -0.41  [ -1.78,  +0.92]     [ -1.57,  +0.90]     13/11       14.28        3.59    76.6%
+
+-- cost: mixing step alone (eval/plm_speed.py), then whole decodes (eval/plm_speed.py --decode 30 --reps 2) --
+{"words": 300, "pieces": 353, "histories": 857, "build_s": 0.03, "us_per_step_first": 240, "us_per_step_repeat": 201}
+{"words": 3000, "pieces": 3659, "histories": 7065, "build_s": 0.01, "us_per_step_first": 695, "us_per_step_repeat": 189}
+{"words": 50000, "pieces": 61257, "histories": 89046, "build_s": 0.25, "us_per_step_first": 773, "us_per_step_repeat": 242}
+{"words": 300000, "pieces": 367703, "histories": 398747, "build_s": 1.87, "us_per_step_first": 1462, "us_per_step_repeat": 312}
+{"clips": 30, "reps": 2, "threads": 2, "s_per_clip_without": 2.019, "s_per_clip_with": 2.092, "added_percent": 3.64, "ci95": [1.56, 5.7]}
+
+-- tuning on split A, n-best search (eval/plm_tune.py): the 5 best of 166 settings by mean of w100/w300/before/rest, and the setting used (C1) --
+baseline of these lists (beam 50, top 20): 23.13
+{"order": 4, "alpha1": 500.0, "alpha": 32.0, "cap1": 0.3, "cap": 0.3, "gain": 2.0, "boost_only": true, "w100": 22.023, "w300": 22.023, "before": 22.147, "rest": 22.517, "w300x": 23.381, "restx": 23.196}
+{"order": 3, "alpha1": 500.0, "alpha": 32.0, "cap1": 0.3, "cap": 0.3, "gain": 2.0, "boost_only": true, "w100": 22.023, "w300": 22.023, "before": 22.147, "rest": 22.64, "w300x": 23.381, "restx": 23.196}
+{"order": 2, "alpha1": 500.0, "alpha": 32.0, "cap1": 0.3, "cap": 0.6, "gain": 2.0, "boost_only": true, "w100": 22.023, "w300": 22.085, "before": 22.085, "rest": 22.702, "w300x": 23.381, "restx": 23.134}
+{"order": 4, "alpha1": 500.0, "alpha": 32.0, "cap1": 0.3, "cap": 0.6, "gain": 2.0, "boost_only": true, "w100": 22.023, "w300": 22.023, "before": 22.147, "rest": 22.764, "w300x": 23.381, "restx": 23.196}
+{"order": 4, "alpha1": 500.0, "alpha": 2.0, "cap1": 0.3, "cap": 0.3, "gain": 1.0, "boost_only": true, "w100": 22.579, "w300": 22.332, "before": 22.085, "rest": 21.962, "w300x": 23.134, "restx": 23.01}
+C1: {"order": 4, "alpha1": 500.0, "alpha": 2.0, "cap1": 0.3, "cap": 0.3, "gain": 1.0, "boost_only": true, "w100": 22.579, "w300": 22.332, "before": 22.085, "rest": 21.962, "w300x": 23.134, "restx": 23.01}

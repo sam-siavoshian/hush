@@ -360,6 +360,28 @@ on) did not help: 98% of the errors are whole-phrase rewrites, not single look-a
 `--ollama` is still available for a local chat model. Also note: Chaplin's correction call with the current `qwen3:4b` (a reasoning model) spent
 600+ hidden reasoning tokens per sentence in our test, about 65 s on a 4-core CPU, before typing anything.
 
+### A language model of your own text in the decoder: not shipped
+
+We tried the cheaper cousin of `--context`: counts of word sequences from your own text, mixed into the
+decoder's language model at every step, so that it changes which guesses are found at all
+(`hush/plm.py`, `docs/research/personal_lm.md`). Same LRS3 setup, two models voting, settings tuned on
+other clips:
+
+| Personal text (test clips 300-499) | Word error rate | Change (95% CI) |
+|---|---|---|
+| none | 22.1% | |
+| last 300 words of the talk | 21.5% | -0.7 (-2.0 to +0.6) |
+| the same with 25% of words wrong | 21.8% | -0.3 (-1.5 to +0.8) |
+| the whole rest of the talk (optimistic) | 21.0% | -1.1 (-2.4 to +0.1); on 461 test clips: **-1.5 (-2.4 to -0.6)** |
+| text of an unrelated talk | 23.1% | +1.0 (0.0 to +2.1); on 461 test clips: **+0.9 (+0.1 to +1.7)** |
+| rest of the talk inside 50,000 words of other talks | 22.1% | -0.1 (-1.3 to +1.3) |
+| `--context` alone, for comparison | 19.6% | -2.6 (-4.1 to -1.1) |
+
+Text on exactly the subject being dictated helps, and more inside the search than as re-ranking. But
+unrelated text makes Hush worse by almost as much, with fluent wrong phrases, and a big mixed folder does
+nothing. Recent text alone was not a reliable gain. So this is not an option in the app; `--context` uses the
+same text better. Scripts: `eval/plm_*.py`, numbers: `eval/plm_results.log`.
+
 ## Decoder settings
 
 Measured on 200 fresh hard LRS3 sentences (clips 300-499, `eval/decode_sweep2.py`), beam 20:
