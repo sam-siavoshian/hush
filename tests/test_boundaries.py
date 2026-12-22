@@ -127,3 +127,102 @@ def test_short_twitch_is_discarded():
         if ev:
             events.append(ev)
     assert events in (['start', 'discard'], [])
+
+
+# ------------------------------------------------------------------ training mode: a start that is refused
+class FakeTraining:
+    """Stands in for hush.trainer.TrainingSession: starts are allowed from camera frame `allow_from` on."""
+    def __init__(self, h, allow_from):
+        self.h, self.allow_from, self.stops, self.missed = h, allow_from, 0, 0
+
+    def can_start(self):
+        return self.h.lm.i >= self.allow_from
+
+    def on_stop(self):
+        self.stops += 1
+
+    def on_missed(self):
+        self.missed += 1
+
+
+def training_app(allow_from, moving=range(60, 150)):
+    h = make_app(handsfree=True, moving=moving)
+    h.act = MouthActivity(stop_after_s=1.3)
+    h.train = FakeTraining(h, allow_from)
+    return h
+
+
+def test_training_a_refused_start_is_retried_and_loses_no_video():
+    """The next sentence begins before training mode allows a take (within 0.8 s of the last stop). The segmenter
+    reports 'start' only once, so the sentence used to be lost without a word. Now the take starts as soon as it is
+    allowed, with the video from the refused start on."""
+    h = training_app(allow_from=0); feed(h, 0, 260)
+    whole = take(h)                                   # never refused: the reference
+    h = training_app(allow_from=85); feed(h, 0, 84)   # refused at frame ~62; allowed from frame 85
+    assert not h.recording and h.jobs.empty()
+    feed(h, 84, 260)
+    assert take(h) == whole                           # the same take, pre-roll included
+    assert h.train.stops == 1 and h.train.missed == 0 and h.held is None
+
+
+def test_training_a_sentence_that_was_never_allowed_is_reported_not_silently_lost():
+    h = training_app(allow_from=10 ** 9); feed(h, 0, 260)
+    assert h.jobs.empty() and not h.recording
+    assert h.train.missed == 1 and h.train.stops == 0
+    assert h.held is None                             # and no video is kept waiting
+
+
+def test_training_a_refused_twitch_is_not_reported():
+    h = training_app(allow_from=10 ** 9, moving=range(60, 68)); feed(h, 0, 200)   # too short to be a sentence
+    assert h.jobs.empty() and h.train.missed == 0 and h.held is None
+
+
+def test_training_holds_only_a_few_seconds_of_video_while_refused():
+    h = training_app(allow_from=10 ** 9, moving=range(60, 400)); feed(h, 0, 390)
+    assert h.held == []                               # gave up holding (paused, or training runs) ...
+    feed(h, 390, 500)
+    assert h.train.missed == 1                        # ... but it is still reported at its end
+
+
+# ------------------------------------------------------------------ hands-free: jitter on a small face
+def jittery_stream(scale=1.0, px=0.15, seed=0):
+    """1 s of rest, 2 s of talking, 3 s of rest at 30 fps; every landmark jitters by `px` pixels (std) whatever the
+    size of the face, as a landmark tracker's does. scale 1: a mouth 40 pixels wide."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(180):
+        lm = (talking(i) if 30 <= i < 90 else face()) * scale
+        out.append(lm + rng.normal(0, px, lm.shape))
+    return out
+
+
+def events(act, lms):
+    return [(i, ev) for i, lm in enumerate(lms) for ev in [act.update(lm, i / FPS)] if ev]
+
+
+def test_resting_jitter_on_a_small_face_does_not_keep_a_take_going():
+    """Jitter of a fraction of a pixel is a large share of a 40-pixel mouth: the take used to run on through the rest
+    (and into the next sentence). Movement under hush.segmenter.NOISE_PX pixels a frame no longer counts."""
+    lms = jittery_stream()
+    before = events(MouthActivity(noise_px=0.0, start_ratio=4.0), lms)
+    assert [ev for _, ev in before] == ['start']                  # never stopped in 3 s of rest
+    now = events(MouthActivity(), lms)
+    assert [ev for _, ev in now] == ['start', 'stop']
+    assert 0.8 < (now[1][0] - 90) / FPS < 1.2                     # the usual wait after the last movement
+
+
+def test_the_noise_rule_changes_nothing_on_a_large_face():
+    lms = jittery_stream(scale=3.0)                               # a mouth 120 pixels wide, the same jitter in pixels
+    a, b = MouthActivity(noise_px=0.0), MouthActivity()
+    assert events(a, lms) == events(b, lms) and [ev for _, ev in events(MouthActivity(), lms)] == ['start', 'stop']
+    assert a.t_last_active == b.t_last_active
+
+
+def test_a_sentence_after_a_jittery_rest_still_starts_a_take():
+    """Once takes end on a jittery face, the noise floor is learned from the rest. The start threshold is a multiple
+    of it (hush.segmenter.START_RATIO) and must stay below quiet speech."""
+    quiet = lambda i: face(mouth_open=2.0 * (i % 4 < 2))          # lips that open by 2 pixels: a quiet sentence
+    rng = np.random.default_rng(1)
+    lms = [(quiet(i) if 400 <= i < 460 else face()) + rng.normal(0, 0.15, (68, 2)) for i in range(520)]
+    assert [ev for _, ev in events(MouthActivity(), lms)] == ['start', 'stop']
+    assert events(MouthActivity(start_ratio=4.0), lms) == []     # with the old multiple it was never noticed

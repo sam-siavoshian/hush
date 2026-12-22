@@ -9,6 +9,7 @@ Keys in the preview window:
   1-3     replace the last sentence with that alternative (also teaches Hush: saved as training data)
   t       teach: type the right sentence in the terminal; it replaces the last one and is saved for training
   Enter   type a sentence Hush was unsure about (shown as "Not sure")      Esc  drop it
+          (it waits until you do one of these, also while later sentences are typed)
   Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
 Training mode (python -m hush.train): r = redo the last sentence, s = skip it, t = train now, space = pause.
 """
@@ -35,6 +36,7 @@ PRE_ROLL = 9        # push-to-talk: camera frames kept from before the key press
 PRE_ROLL_HF = 18    # hands-free: frames kept from before the first lip movement that was noticed
 POST_ROLL_S = 0.23  # push-to-talk: seconds recorded after the key is let go (people let go on the last syllable)
 TAIL_S = 0.3        # hands-free: seconds kept after the last lip movement; the rest of the wait is not read
+HELD_S = 2.5        # training mode: how much video of a sentence whose start was refused is held for a later start
 
 
 class Take(list):
@@ -122,6 +124,7 @@ class Typist:
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     take = None      # the current take's TakeStream
+    held = None      # training mode: the frames since a start that was refused (see step); [] once given up on
 
     def __init__(self, a):
         self.a = a
@@ -313,10 +316,12 @@ class Hush:
         return crops, lms  # measured: re-normalizing dim clips did not help (eval/edge_cases.py)
 
     def _recognize(self, crops, lms, stream=None):
-        """Decode; long recordings are cut at pauses into pieces the model handles well. stream: the take's
+        """Decode; long recordings are cut at pauses into pieces the model handles well, each read on its own (only
+        pieces that were read and gave text count for the take's text and confidence). stream: the take's
         TakeStream, whose front-end rows the encoders reuse."""
-        cuts = quality.split_points(lms)
-        bounds = list(zip([0] + list(cuts), list(cuts) + [len(crops)]))
+        # A pause's still video is not read: it used to come out as invented words, and the least confident piece
+        # sets the take's confidence, so one such piece held the whole take back as "Not sure" (quality.read_spans)
+        bounds = quality.read_spans(lms)
         def read(s, e):
             f = stream.features(s, e) if stream is not None else None
             return self.rec(crops[s:e], nbest=10, tta=self.a.tta, **({'features': f} if f is not None else {}))
@@ -368,7 +373,9 @@ class Hush:
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
             with self.lock:
-                self.pending = result
+                old, self.pending = self.pending, result
+            if old is not None:  # only one unsure sentence can wait: say which one went, never drop it silently
+                self.say(f'Dropped the earlier unsure sentence: {old["text"]}', 6)
             self.status = f'not sure ({took:.1f}s)'
             print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
             return
@@ -393,7 +400,13 @@ class Hush:
         with self.lock:
             self.typist.type(result['text'] + ' ')
             self.history = (self.history + [result['text']])[-50:]
-            self.last = result; self.pending = None
+            self.last = result
+            if self.pending is result: self.pending = None
+            waiting = self.pending
+        if waiting is not None:
+            # A newer sentence used to wipe an unsure one without a word. It stays on screen instead, in orange, until
+            # Enter / 1-3 / Esc; typed then, it lands after the newer sentence, which the message says.
+            self.say('The unsure sentence before this one still waits: Enter types it here, Esc drops it', 6)
         print(f'> {result["text"]}    [{result.get("timing", "")}]  alts: ' + ' | '.join(result['alts'][:3]), flush=True)
         self._log(result)
 
@@ -403,6 +416,7 @@ class Hush:
             if not target or i >= len(target['alts']): return
             alt = target['alts'][i]
             was_pending = target is self.pending
+            if was_pending: self.pending = None
         if was_pending:
             typed = dict(target, text=alt, alts=[target['text']] + [x for x in target['alts'] if x != alt])
             self._type_result(typed); target = typed  # what a later correction of this sentence replaces
@@ -502,10 +516,27 @@ class Hush:
             self.start()  # video file without --handsfree: the whole file is one take
         if self.act:
             ev = self.act.update(lm, t)
-            if ev == 'start' and not self.recording and (self.train is None or self.train.can_start()): self.start()
+            train = self.train   # (the app window swaps training mode in and out from another thread)
+            if self.held is not None and (train is None or self.recording):
+                self.held = None
+            if ev == 'start' and not self.recording:
+                if train is None or train.can_start(): self.start()
+                # Training mode refuses a start within 0.8 s of the last stop (and while paused or training). The
+                # segmenter says 'start' once per sentence, so that sentence used to be lost without a word. Its
+                # frames are held instead, and the take starts, with all of them, as soon as it is allowed.
+                else: self.held = list(self.preroll[-PRE_ROLL_HF:])
             elif ev in ('stop', 'discard') and self.recording:
                 self.stop(discard=(ev == 'discard'), keep_until=self.act.t_last_active + TAIL_S)
-                if self.train is not None: self.train.on_stop()
+                if train is not None: train.on_stop()
+            elif ev in ('stop', 'discard') and self.held is not None:  # it never became allowed: say so
+                self.held = None
+                if ev == 'stop': train.on_missed()
+            if self.held:
+                if self.held[-1] is not item: self.held.append(item)
+                if train.can_start():
+                    self.start(self.held); self.held = None
+                elif t - self.held[0][0] > HELD_S:  # paused, or training runs: hold no more video, report it at its end
+                    self.held = []
         if self.recording:
             if not self.buf or self.buf[-1] is not item:  # a take started on this frame already holds it
                 self.buf.append(item)

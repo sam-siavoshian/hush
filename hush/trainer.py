@@ -92,6 +92,14 @@ class TrainingSession:
     def on_stop(self):
         self.last_stop = time.time()
 
+    def on_missed(self):
+        """A sentence was mouthed from start to end while can_start() said no (the app retries a refused start for a
+        moment, see Hush.step): it was not recorded, and the user is told rather than left to wonder."""
+        if self.paused or self.prompt is None:
+            return
+        self.app.say('Training is running - recording starts again when it is done' if self.proc is not None
+                     else 'That one was not recorded - mouth the sentence again', 5)
+
     def on_clip(self, crops):
         """Worker thread: a recording of the current prompt is ready."""
         from hush.app import save_training_pair

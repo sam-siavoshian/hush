@@ -66,22 +66,29 @@ def lip_motion(landmarks):
     return np.array(out)
 
 
-def split_points(landmarks, fps=25.0, split_s=6.0, max_s=9.0, min_s=1.5, pause_s=0.32):
-    """Indices where a long recording should be cut. The model was trained on single sentences of a few
-    seconds and garbles long multi-sentence takes, so a take longer than split_s is cut in the middle of every
-    clear pause (lips still for pause_s or more), keeping pieces at least min_s long. A piece still longer
-    than max_s is then cut at its stillest moment."""
-    n = len(landmarks)
-    if n <= split_s * fps:
-        return []
+def _still_runs(landmarks, fps, pause_s):
+    """Smoothed lip movement, and the runs [a, b) of at least pause_s where the lips are still."""
     motion = np.convolve(lip_motion(landmarks), np.ones(7) / 7, mode='same')
     thr = 0.3 * np.percentile(motion, 75)
     still = np.r_[False, motion < thr, False]
     edges = np.flatnonzero(np.diff(still.astype(np.int8)))
+    return motion, thr, [(int(a), int(b)) for a, b in zip(edges[::2], edges[1::2]) if b - a >= pause_s * fps]
+
+
+def split_points(landmarks, fps=25.0, split_s=6.0, max_s=9.0, min_s=1.5, pause_s=0.32):
+    """Indices where a long recording should be cut. The model was trained on single sentences of a few
+    seconds and garbles long multi-sentence takes, so a take longer than split_s is cut in the middle of every
+    clear pause (lips still for pause_s or more), keeping pieces at least min_s long. A piece still longer
+    than max_s is then cut at its stillest moment.
+    The app reads read_spans() instead, which makes the same cuts but leaves the still video of a pause out."""
+    n = len(landmarks)
+    if n <= split_s * fps:
+        return []
+    motion, _, runs = _still_runs(landmarks, fps, pause_s)
     cuts = []
-    for a, b in zip(edges[::2], edges[1::2]):  # runs of still frames [a, b)
+    for a, b in runs:
         c = (a + b) // 2
-        if b - a >= pause_s * fps and c - (cuts[-1] if cuts else 0) >= min_s * fps and n - c >= min_s * fps:
+        if c - (cuts[-1] if cuts else 0) >= min_s * fps and n - c >= min_s * fps:
             cuts.append(int(c))
     out, bounds = [], [0] + cuts + [n]
     for s, e in zip(bounds[:-1], bounds[1:]):
@@ -90,3 +97,40 @@ def split_points(landmarks, fps=25.0, split_s=6.0, max_s=9.0, min_s=1.5, pause_s
             s = lo + int(np.argmin(motion[lo:hi])); out.append(s)
         if e < n: out.append(e)
     return out
+
+
+def read_spans(landmarks, fps=25.0, split_s=6.0, max_s=9.0, min_s=1.5, pause_s=0.32, margin_s=0.32, min_moving_s=0.4):
+    """[(start, end)] frame spans of a recording to read, each on its own. A take up to split_s is one span, whole.
+    A longer one is cut at its pauses like split_points(), with three differences (eval/seg_pause.py):
+      * still stretches with less than min_moving_s of movement between them (a swallow, a twitch) are one pause.
+        A pause of about 3 s used to get two cuts, one on each side of such a blip, and the still piece between
+        them was read as invented words ("What's going on."), which also made the whole take "Not sure".
+      * of a pause, only margin_s is kept on each side. The lips need about 0.3 s around the sound and more still
+        video does not help (docs/research/boundaries.md); it only costs reading time.
+      * a span in which the lips move for less than min_moving_s is not read at all (a long rest at either end)."""
+    n = len(landmarks)
+    if n <= split_s * fps:
+        return [(0, n)]
+    motion, thr, runs = _still_runs(landmarks, fps, pause_s)
+    pauses = []
+    for a, b in runs:
+        if pauses and (motion[pauses[-1][1]:a] >= thr).sum() < min_moving_s * fps:
+            pauses[-1] = (pauses[-1][0], b)
+        else:
+            pauses.append((a, b))
+    m = int(round(margin_s * fps))
+    spans, s = [], 0
+    for a, b in pauses:
+        c = (a + b) // 2
+        if c - s >= min_s * fps and n - c >= min_s * fps:   # the same rule as split_points: no piece under min_s
+            spans.append((s, min(c, a + m))); s = max(c, b - m)   # (a pause under two margins is cut in its middle)
+    spans.append((s, n))
+    out = []
+    for s, e in spans:
+        if (motion[s:e] >= thr).sum() < min_moving_s * fps:
+            continue
+        while e - s > max_s * fps:   # no pause for a long time: cut at the stillest moment
+            lo, hi = s + int(min_s * fps), s + int(max_s * fps)
+            c = lo + int(np.argmin(motion[lo:hi])); out.append((s, c)); s = c
+        out.append((s, e))
+    return out or [(0, n)]

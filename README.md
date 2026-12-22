@@ -52,7 +52,12 @@ Same model, same weights. The bugs that were fixed:
   sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
   `--single-model` for speed).
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
-  when your lips move, with an adaptive noise floor.
+  when your lips move, with an adaptive noise floor. On a small or distant face, landmark jitter could keep a take
+  going into the next sentence; movement under 0.4 pixels a frame no longer counts. On 480x360 video with a 1.6 s
+  rest between sentences, 128 -> 142 of 180 sentences got a take of their own (+7.8 points, 95% interval +3.9 to
+  +11.7; held-out speakers 51 -> 59 of 84), with 5.7% -> 5.1% of words wrong (-1.7 to +0.3). Some speakers still
+  run sentences together. Where the mouth is wider than 80 pixels (a face at a desk, 720p) the stop rule is the
+  same as before; hands-free has not been measured on a webcam (`docs/research/boundaries.md`).
 - **It doesn't clip your last word.** Lips start a sentence about 0.3 s before the first sound and finish about
   0.3 s after the last, and a clip cut right at the sound misreads 2-4 times as many words. Push-to-talk now keeps
   recording 0.23 s after you let go (`--post-roll`): with simulated key timing on held-out CREMA-D speakers,
@@ -65,7 +70,8 @@ Same model, same weights. The bugs that were fixed:
   sentence for an alternative.
 - **"Not sure" instead of wrong text.** Each result gets a confidence score (the model's average
   log-probability per word piece). When it is low, Hush shows the guess in orange instead of typing it:
-  Enter types it, 1-3 picks an alternative, Esc drops it. On hard LRS3 sentences, the 10% of results this
+  Enter types it, 1-3 picks an alternative, Esc drops it. It waits for you: if you mouth the next sentence first,
+  that one is typed and the unsure one stays on screen (a message says so) instead of vanishing. On hard LRS3 sentences, the 10% of results this
   holds back had 70% of their words wrong; the rest had 23% (with two models voting, 11% held back: 79% vs 17%). `--min-confidence -99` turns it off.
 - **It learns from your corrections.** When you pick an alternative, or press `t` and type what you
   actually said, Hush saves that clip with the right text. The next training run uses it
@@ -76,8 +82,14 @@ Same model, same weights. The bugs that were fixed:
   sentences, listing the rare words lifted how many came out right from 69% to 78%, and a list of words that
   were never said did no harm (details below).
 - **Long takes are split at pauses.** The model was trained on single sentences and garbles long,
-  multi-sentence takes. A take over 6 seconds is cut in the middle of each pause, and every piece is read on
+  multi-sentence takes. A take over 6 seconds is cut at each pause, and every piece is read on
   its own. On 13-second takes of four sentences: 7.5% of words wrong read whole, 5.6% split.
+- **A pause is not read as words.** The still video of a pause used to be given to the model too, and a rest of a
+  few seconds inside a take could come out as an invented sentence ("What's going on."), which also turned the whole
+  take into a "Not sure". Now only 0.32 s on each side of a pause is read. On takes of two sentences with 5 s of
+  rest between them: 11.5% -> 6.5% of words wrong (95% interval of the change -9.0 to -1.9), 16 -> 5 of 90 takes
+  held back as "Not sure", and 28% less reading time; with 3 s of rest 6.4% -> 5.3% (-2.8 to +0.2) and 9 -> 4.
+  Takes of 6 s or less are read exactly as before. Details: `docs/research/boundaries.md`.
 - **Checks that tell you what went wrong** instead of typing garbage: face lost during the take, head turned
   away, face too dark, too far from the camera, take too short. Typing waits until you let go of the
   talk key, so Alt is never held while text is typed.
@@ -224,7 +236,8 @@ python -m hush.train --hold               # hold the talk key for each sentence 
 How a session goes:
 1. A sentence appears at the bottom of the window. Mouth it at a natural pace. Recording starts when your
    lips move and stops when you pause; the clip is saved and the next sentence appears. You can pause at
-   commas: it waits 1.3 seconds before deciding you are done.
+   commas: it waits 1.3 seconds before deciding you are done. If you start the next sentence within 0.8 s of
+   that, it is still recorded from its first movement (it used to be skipped without a word).
 2. After each clip you see how the *current* model read it. The ones it gets wrong teach it the most.
    Clips that are far too short or too long for the sentence are rejected with a hint. `r` redoes the last
    one, `s` skips a sentence for good, `space` pauses.
@@ -272,7 +285,7 @@ echo "Kubernetes" >> ~/.hush/vocabulary.txt   # names / jargon you use (also lea
 ```
 
 Keys in the preview window: `1`-`3` swap in an alternative, `Enter` / `Esc` accept or drop a "Not sure"
-result, `t` teach (type the right sentence in the terminal), `space` start/stop without the hotkey,
+result (it stays until you do; typed after a newer sentence, it lands after that sentence), `t` teach (type the right sentence in the terminal), `space` start/stop without the hotkey,
 `c` toggle copy-only mode, `q` quit.
 
 Tips that matter a lot for accuracy:
@@ -561,6 +574,8 @@ both pipelines; `bench.py`, `cache_nbest.py` and `rescore_eval.py` cover the LRS
 long takes; `decode_sweep2.py`, `tta_sweep.py`, `rescore2.py`, `vocab_bias.py` and `ensemble_eval.py` cover the
 hard-sentence experiments; `adapt_ensemble.py` checks personalization with two models; `speed_eval.py` the speed
 options; `selftrain.py` learning from the model's own guesses; `mbr_nbest.py` and `mbr_eval.py` consensus picking and
-list combination (results in `eval/mbr_results.log`).
+list combination (results in `eval/mbr_results.log`); `e2e_harness.py` and `e2e_run.py` drive the whole app headless
+on continuous video; `seg_pause.py` and `seg_hf.py` measure pauses inside a take and hands-free take boundaries
+(results in `eval/seg_results.log`).
 Unit tests for the edge-case logic: `python -m pytest tests`.
 Results are appended to `eval/results.jsonl`.

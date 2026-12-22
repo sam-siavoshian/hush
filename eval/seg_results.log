@@ -1,0 +1,186 @@
+Segmentation experiments, 2026-12-22 (docs/research/boundaries.md, last three sections).
+  eval/seg_pause.py report; eval/seg_hf.py grid; eval/seg_hf.py starts; eval/seg_hf.py bounds; eval/seg_hf.py report
+  'before' = hush/segmenter.py and the cuts of long takes as they were (stop threshold 0.5 x start, start 4 x floor,
+  quality.split_points); 'after' / 'new' = NOISE_PX 0.4, START_RATIO 2, quality.read_spans. Two models, beam 20, 8-bit,
+  3 threads on the 4-core test machine (reading times are not the Mac's).
+
+== two sentences in one take, rest 3, tune half: 48 takes, mean 6.8 s, 43 over 6 s
+   old:   6.9% of words wrong; takes held back as "Not sure" 5; pieces read that lie wholly in the rest 3; 8198 frames read in 315 s (6.56 s a take)
+   new:   4.7% of words wrong; takes held back as "Not sure" 1; pieces read that lie wholly in the rest 0; 6186 frames read in 260 s (5.41 s a take)
+   new against old:   4.7%   -2.2 [ -5.3,  +0.2]  better/worse 5/1
+
+== two sentences in one take, rest 3, test half: 42 takes, mean 6.9 s, 39 over 6 s
+   old:   5.8% of words wrong; takes held back as "Not sure" 4; pieces read that lie wholly in the rest 0; 7279 frames read in 264 s (6.28 s a take)
+   new:   6.0% of words wrong; takes held back as "Not sure" 3; pieces read that lie wholly in the rest 0; 5887 frames read in 229 s (5.46 s a take)
+   new against old:   6.0%   +0.2 [ +0.0,  +0.7]  better/worse 0/1
+
+== two sentences in one take, rest 3, all 15 speakers: 90 takes, mean 6.9 s, 82 over 6 s
+   old:   6.4% of words wrong; takes held back as "Not sure" 9; pieces read that lie wholly in the rest 3; 15477 frames read in 579 s (6.43 s a take)
+   new:   5.3% of words wrong; takes held back as "Not sure" 4; pieces read that lie wholly in the rest 0; 12073 frames read in 489 s (5.43 s a take)
+   new against old:   5.3%   -1.1 [ -2.8,  +0.2]  better/worse 5/2
+
+== two sentences in one take, rest 5, tune half: 48 takes, mean 8.8 s, 48 over 6 s
+   old:  12.9% of words wrong; takes held back as "Not sure" 8; pieces read that lie wholly in the rest 7; 10598 frames read in 434 s (9.04 s a take)
+   new:   5.4% of words wrong; takes held back as "Not sure" 2; pieces read that lie wholly in the rest 0; 6305 frames read in 304 s (6.34 s a take)
+   new against old:   5.4%   -7.5 [-13.7,  -2.3]  better/worse 10/1
+
+== two sentences in one take, rest 5, test half: 42 takes, mean 8.9 s, 42 over 6 s
+   old:  10.0% of words wrong; takes held back as "Not sure" 8; pieces read that lie wholly in the rest 1; 9374 frames read in 364 s (8.66 s a take)
+   new:   7.7% of words wrong; takes held back as "Not sure" 3; pieces read that lie wholly in the rest 0; 6229 frames read in 273 s (6.50 s a take)
+   new against old:   7.7%   -2.3 [ -6.2,  +0.7]  better/worse 3/2
+
+== two sentences in one take, rest 5, all 15 speakers: 90 takes, mean 8.9 s, 90 over 6 s
+   old:  11.5% of words wrong; takes held back as "Not sure" 16; pieces read that lie wholly in the rest 8; 19972 frames read in 797 s (8.86 s a take)
+   new:   6.5% of words wrong; takes held back as "Not sure" 5; pieces read that lie wholly in the rest 0; 12534 frames read in 577 s (6.41 s a take)
+   new against old:   6.5%   -5.1 [ -9.0,  -1.9]  better/worse 13/3
+
+== hands-free stop rules, tune half (8 speakers, 96 sentences): sentences with a take of their own on the paused / still / natural streams; early ends and late starts (paused); MEAD takes ended in mid-sentence (of 150 tune, 150 test)
+   before                                               77 / 75 /  3   early 0 late 0 missed 0   wait 1.16 s   MEAD [1, 0]
+   stop threshold 0.7 x start                           81 / 81 /  5   early 0 late 0 missed 0   wait 1.14 s   MEAD [3, 2]
+   stop threshold 1.0 x start                           83 / 83 /  9   early 0 late 0 missed 0   wait 1.12 s   MEAD [10, 6]
+   smoothed over 2 frames, stop 0.5 x start             83 / 81 /  3   early 0 late 0 missed 0   wait 1.16 s   MEAD [2, 1]
+   smoothed over 2 frames, stop 1.0 x start             83 / 83 / 10   early 0 late 0 missed 0   wait 1.12 s   MEAD [12, 7]
+   smoothed over 3 frames, stop 0.5 x start             83 / 83 /  4   early 0 late 0 missed 0   wait 1.18 s   MEAD [4, 1]
+   smoothed over 3 frames, stop 1.0 x start             89 / 89 / 12   early 1 late 0 missed 0   wait 1.13 s   MEAD [13, 9]
+   movement mean over 9 frames, stop 0.5 x start        79 / 77 /  2   early 0 late 0 missed 0   wait 1.27 s   MEAD [0, 0]
+   movement mean over 9 frames, stop 1.0 x start        85 / 85 /  6   early 1 late 0 missed 0   wait 1.21 s   MEAD [6, 3]
+   movement mean over 15 frames, stop 0.5 x start       75 / 75 /  0   early 0 late 0 missed 0   wait 1.46 s   MEAD [0, 0]
+   movement mean over 15 frames, stop 1.0 x start       80 / 81 /  3   early 2 late 1 missed 3   wait 1.30 s   MEAD [6, 2]
+   percentile 50 of the last 0.4 s, stop 0.5 x start    79 / 77 /  3   early 0 late 0 missed 0   wait 1.36 s   MEAD [0, 0]
+   percentile 50 of the last 0.4 s, stop 1.0 x start    85 / 85 / 16   early 1 late 0 missed 0   wait 1.27 s   MEAD [9, 7]
+   percentile 70 of the last 0.8 s, stop 0.5 x start    73 / 69 /  0   early 0 late 0 missed 0   wait 1.67 s   MEAD [0, 0]
+   percentile 70 of the last 0.8 s, stop 1.0 x start    83 / 83 /  2   early 0 late 0 missed 0   wait 1.61 s   MEAD [6, 3]
+   percentile 30 of the last 0.8 s, stop 0.5 x start    79 / 77 / 30   early 0 late 0 missed 0   wait 1.39 s   MEAD [8, 4]
+   percentile 30 of the last 0.8 s, stop 1.0 x start    82 / 82 / 53   early 6 late 1 missed 3   wait 1.30 s   MEAD [44, 40]
+   noise floor learned during takes x 1.3               79 / 75 /  5   early 0 late 0 missed 0   wait 1.14 s   MEAD [4, 2]
+   noise floor learned during takes x 2.0               81 / 75 /  5   early 0 late 0 missed 0   wait 1.15 s   MEAD [9, 5]
+   under 0.2 pixels is not movement                     77 / 75 /  4   early 0 late 0 missed 0   wait 1.16 s   MEAD [1, 0]
+   under 0.3 pixels is not movement                     81 / 81 /  6   early 0 late 0 missed 0   wait 1.14 s   MEAD [1, 0]
+   under 0.4 pixels is not movement                     83 / 83 /  7   early 0 late 0 missed 0   wait 1.12 s   MEAD [1, 0]
+   under 0.5 pixels is not movement                     83 / 83 /  9   early 0 late 0 missed 0   wait 1.12 s   MEAD [1, 0]
+   under 0.8 pixels is not movement                     83 / 83 /  9   early 0 late 0 missed 0   wait 1.12 s   MEAD [4, 3]
+   under 0.4 pixels, smoothed over 3 frames             87 / 87 / 10   early 0 late 0 missed 0   wait 1.15 s   MEAD [4, 1]
+   under 0.4 pixels, wait 0.6 s                         83 / 83 / 21   early 0 late 0 missed 0   wait 0.92 s   MEAD [1, 0]
+
+== start threshold = max(0.010, k x resting movement), with the new stop rule, all 15 speakers (180 sentences): paused / still / natural streams
+   k = 4.0: own take 142 / 150 / 9   never started 0 / 3 / 0   takes with no sentence 0 / 0 / 0   late starts 1 / 1 / 0   MEAD mid-sentence [1, 0]
+   k = 3.0: own take 142 / 152 / 9   never started 0 / 1 / 0   takes with no sentence 0 / 0 / 0   late starts 1 / 1 / 0   MEAD mid-sentence [1, 0]
+   k = 2.5: own take 142 / 153 / 9   never started 0 / 0 / 0   takes with no sentence 0 / 0 / 0   late starts 1 / 2 / 0   MEAD mid-sentence [1, 0]
+   k = 2.0: own take 142 / 153 / 9   never started 0 / 0 / 0   takes with no sentence 0 / 0 / 0   late starts 1 / 1 / 0   MEAD mid-sentence [1, 0]
+   k = 1.5: own take 142 / 153 / 9   never started 0 / 0 / 0   takes with no sentence 0 / 0 / 0   late starts 1 / 1 / 0   MEAD mid-sentence [1, 0]
+
+== hands-free takes on the paused streams, tune half
+   before: own take  77/96 (80.2%)  takes  86  holding 2+  9  missed 0  no sentence 0  late start 0  early end 0  wait 1.16 s  longest 10.1 s
+   after:  own take  83/96 (86.5%)  takes  89  holding 2+  6  missed 0  no sentence 0  late start 0  early end 0  wait 1.12 s  longest 10.1 s
+   sentences with a take of their own, after against before:  +6.2 points [ +2.1, +11.5]
+
+== hands-free takes on the paused streams, test half
+   before: own take  51/84 (60.7%)  takes  64  holding 2+ 13  missed 0  no sentence 0  late start 1  early end 0  wait 1.23 s  longest 16.8 s
+   after:  own take  59/84 (70.2%)  takes  70  holding 2+ 11  missed 0  no sentence 0  late start 1  early end 0  wait 1.22 s  longest 10.9 s
+   sentences with a take of their own, after against before:  +9.5 points [ +3.6, +16.7]
+
+== hands-free takes on the paused streams, all 15 speakers
+   before: own take 128/180 (71.1%)  takes 150  holding 2+ 22  missed 0  no sentence 0  late start 1  early end 0  wait 1.17 s  longest 16.8 s
+   after:  own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   sentences with a take of their own, after against before:  +7.8 points [ +3.9, +11.7]
+   1001: own take 12 -> 12 of 12; takes 12 -> 12; longest  2.8 ->  2.8 s
+   1005: own take  1 ->  2 of 12; takes  4 ->  6; longest 16.8 -> 10.9 s
+   1011: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.0 ->  6.0 s
+   1015: own take  7 ->  9 of 12; takes  9 -> 10; longest  8.9 ->  8.9 s
+   1020: own take 10 -> 12 of 12; takes 11 -> 12; longest  6.4 ->  3.5 s
+   1026: own take  5 ->  6 of 12; takes  8 ->  9; longest 11.2 ->  7.5 s
+   1033: own take 10 -> 12 of 12; takes 11 -> 12; longest  5.6 ->  2.9 s
+   1040: own take 12 -> 12 of 12; takes 12 -> 12; longest  3.2 ->  3.2 s
+   1048: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.9 ->  6.9 s
+   1055: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.3 ->  5.6 s
+   1062: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.6 ->  6.6 s
+   1070: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.3 ->  6.3 s
+   1078: own take  5 ->  7 of 12; takes  8 ->  9; longest 10.1 -> 10.1 s
+   1085: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.1 ->  6.1 s
+   1091: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.2 ->  6.0 s
+
+== hands-free takes on the still streams, tune half
+   before: own take  75/96 (78.1%)  takes  85  holding 2+ 10  missed 0  no sentence 0  late start 0  early end 0  wait 1.14 s  longest 10.1 s
+   after:  own take  83/96 (86.5%)  takes  89  holding 2+  6  missed 0  no sentence 0  late start 0  early end 0  wait 1.12 s  longest 10.1 s
+   sentences with a take of their own, after against before:  +8.3 points [ +3.1, +14.6]
+
+== hands-free takes on the still streams, test half
+   before: own take  52/84 (61.9%)  takes  67  holding 2+ 15  missed 0  no sentence 0  late start 1  early end 0  wait 1.24 s  longest 11.2 s
+   after:  own take  70/84 (83.3%)  takes  77  holding 2+  7  missed 0  no sentence 0  late start 1  early end 0  wait 1.21 s  longest  7.5 s
+   sentences with a take of their own, after against before: +21.4 points [+13.1, +31.0]
+
+== hands-free takes on the still streams, all 15 speakers
+   before: own take 127/180 (70.6%)  takes 152  holding 2+ 25  missed 0  no sentence 0  late start 1  early end 0  wait 1.18 s  longest 11.2 s
+   after:  own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 1  early end 0  wait 1.14 s  longest 10.1 s
+   sentences with a take of their own, after against before: +14.4 points [ +9.4, +19.4]
+   1001: own take 12 -> 12 of 12; takes 12 -> 12; longest  2.8 ->  2.8 s
+   1005: own take  3 -> 10 of 12; takes  7 -> 11; longest 11.2 ->  7.4 s
+   1011: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.6 ->  6.0 s
+   1015: own take  5 -> 10 of 12; takes  8 -> 11; longest  9.0 ->  5.4 s
+   1020: own take 12 -> 12 of 12; takes 12 -> 12; longest  3.6 ->  3.5 s
+   1026: own take  6 ->  8 of 12; takes  9 -> 10; longest  7.5 ->  7.5 s
+   1033: own take 10 -> 12 of 12; takes 11 -> 12; longest  5.6 ->  2.9 s
+   1040: own take 12 -> 12 of 12; takes 12 -> 12; longest  3.2 ->  3.2 s
+   1048: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.9 ->  6.9 s
+   1055: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.3 ->  5.7 s
+   1062: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.6 ->  6.6 s
+   1070: own take 10 -> 10 of 12; takes 11 -> 11; longest  6.4 ->  6.4 s
+   1078: own take  5 ->  7 of 12; takes  8 ->  9; longest 10.1 -> 10.1 s
+   1085: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.2 ->  6.2 s
+   1091: own take  8 -> 10 of 12; takes 10 -> 11; longest  6.3 ->  6.1 s
+
+== hands-free takes on the natural streams, tune half
+   before: own take   3/96 ( 3.1%)  takes  19  holding 2+ 16  missed 0  no sentence 0  late start 0  early end 0  wait 0.95 s  longest 29.3 s
+   after:  own take   7/96 ( 7.3%)  takes  23  holding 2+ 16  missed 0  no sentence 0  late start 0  early end 0  wait 0.95 s  longest 29.3 s
+   sentences with a take of their own, after against before:  +4.2 points [ +1.0,  +8.3]
+
+== hands-free takes on the natural streams, test half
+   before: own take   1/84 ( 1.2%)  takes  12  holding 2+ 11  missed 0  no sentence 0  late start 0  early end 0  wait 1.06 s  longest 35.8 s
+   after:  own take   2/84 ( 2.4%)  takes  14  holding 2+ 12  missed 0  no sentence 0  late start 0  early end 0  wait 1.08 s  longest 29.9 s
+   sentences with a take of their own, after against before:  +1.2 points [ +0.0,  +3.6]
+
+== hands-free takes on the natural streams, all 15 speakers
+   before: own take   4/180 ( 2.2%)  takes  31  holding 2+ 27  missed 0  no sentence 0  late start 0  early end 0  wait 0.99 s  longest 35.8 s
+   after:  own take   9/180 ( 5.0%)  takes  37  holding 2+ 28  missed 0  no sentence 0  late start 0  early end 0  wait 1.02 s  longest 29.9 s
+   sentences with a take of their own, after against before:  +2.8 points [ +0.6,  +5.6]
+   1001: own take  3 ->  4 of 12; takes  6 ->  7; longest 11.8 ->  9.1 s
+   1005: own take  0 ->  0 of 12; takes  1 ->  2; longest 35.8 -> 29.9 s
+   1011: own take  0 ->  0 of 12; takes  3 ->  3; longest 14.1 -> 14.0 s
+   1015: own take  0 ->  1 of 12; takes  1 ->  2; longest 26.7 -> 24.2 s
+   1020: own take  0 ->  0 of 12; takes  1 ->  1; longest 29.3 -> 29.3 s
+   1026: own take  0 ->  0 of 12; takes  1 ->  1; longest 29.9 -> 29.9 s
+   1033: own take  0 ->  2 of 12; takes  4 ->  6; longest 10.6 ->  8.2 s
+   1040: own take  0 ->  0 of 12; takes  4 ->  4; longest 10.1 -> 10.1 s
+   1048: own take  0 ->  0 of 12; takes  1 ->  1; longest 29.2 -> 29.2 s
+   1055: own take  0 ->  0 of 12; takes  2 ->  2; longest 24.9 -> 24.9 s
+   1062: own take  0 ->  0 of 12; takes  1 ->  1; longest 27.5 -> 27.5 s
+   1070: own take  1 ->  1 of 12; takes  2 ->  2; longest 28.1 -> 28.1 s
+   1078: own take  0 ->  0 of 12; takes  1 ->  1; longest 29.1 -> 29.1 s
+   1085: own take  0 ->  0 of 12; takes  1 ->  1; longest 25.7 -> 25.7 s
+   1091: own take  0 ->  1 of 12; takes  2 ->  3; longest 16.6 -> 16.6 s
+
+   MEAD takes ended in mid-sentence (of 150 tune, 150 test): before [1, 0], after [1, 0]
+
+== hands-free on the paused CREMA-D streams, read with the two models, tune half: 96 sentences
+   stop rule and cuts as before           4.1% of words wrong; 86 takes, 2 "Not sure", 8 over 6 s, longest 10.1 s; 6661 frames read in 293 s; reading a take: median 3.10 s, longest 9.8 s
+   stop rule as before, pauses not read   4.1% of words wrong; 86 takes, 2 "Not sure", 8 over 6 s, longest 10.1 s; 6644 frames read in 292 s; reading a take: median 3.10 s, longest 8.6 s
+   new stop rule, pauses not read         3.9% of words wrong; 89 takes, 2 "Not sure", 6 over 6 s, longest 10.1 s; 6554 frames read in 299 s; reading a take: median 3.12 s, longest 9.6 s
+   pauses not read against before:              4.1%   +0.0 [ +0.0,  +0.0]  better/worse 0/0
+   new stop rule against old (pauses not read):   3.9%   -0.2 [ -0.9,  +0.4]  better/worse 2/1
+   both against before:                          3.9%   -0.2 [ -0.9,  +0.4]  better/worse 2/1
+
+== hands-free on the paused CREMA-D streams, read with the two models, test half: 84 sentences
+   stop rule and cuts as before           7.5% of words wrong; 64 takes, 2 "Not sure", 11 over 6 s, longest 16.8 s; 6129 frames read in 264 s; reading a take: median 3.25 s, longest 17.7 s
+   stop rule as before, pauses not read   7.5% of words wrong; 64 takes, 2 "Not sure", 11 over 6 s, longest 16.8 s; 6100 frames read in 257 s; reading a take: median 3.25 s, longest 15.7 s
+   new stop rule, pauses not read         6.4% of words wrong; 70 takes, 1 "Not sure", 8 over 6 s, longest 11.0 s; 6008 frames read in 265 s; reading a take: median 3.13 s, longest 11.5 s
+   pauses not read against before:              7.5%   +0.0 [ +0.0,  +0.0]  better/worse 0/0
+   new stop rule against old (pauses not read):   6.4%   -1.1 [ -3.3,  +0.6]  better/worse 3/2
+   both against before:                          6.4%   -1.1 [ -3.3,  +0.6]  better/worse 3/2
+
+== hands-free on the paused CREMA-D streams, read with the two models, all 15 speakers: 180 sentences
+   stop rule and cuts as before           5.7% of words wrong; 150 takes, 4 "Not sure", 19 over 6 s, longest 16.8 s; 12790 frames read in 557 s; reading a take: median 3.15 s, longest 17.7 s
+   stop rule as before, pauses not read   5.7% of words wrong; 150 takes, 4 "Not sure", 19 over 6 s, longest 16.8 s; 12744 frames read in 549 s; reading a take: median 3.15 s, longest 15.7 s
+   new stop rule, pauses not read         5.1% of words wrong; 159 takes, 3 "Not sure", 14 over 6 s, longest 11.0 s; 12562 frames read in 564 s; reading a take: median 3.12 s, longest 11.5 s
+   pauses not read against before:              5.7%   +0.0 [ +0.0,  +0.0]  better/worse 0/0
+   new stop rule against old (pauses not read):   5.1%   -0.6 [ -1.7,  +0.3]  better/worse 5/3
+   both against before:                          5.1%   -0.6 [ -1.7,  +0.3]  better/worse 5/3

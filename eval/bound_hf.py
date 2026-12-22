@@ -36,7 +36,8 @@ def parse(name):
 def segments(stream, name):
     from hush.segmenter import MouthActivity
     c = parse(name)
-    act = MouthActivity(start_min=c['start_min'], start_ratio=c['start_ratio'], stop_after_s=c['stop_after_s'])
+    act = MouthActivity(start_min=c['start_min'], start_ratio=c['start_ratio'], stop_after_s=c['stop_after_s'],
+                        noise_px=0.0)   # the stop rule these experiments were run with (see eval/seg_hf.py for today's)
     return L.handsfree_segments(stream, act, preroll=c['preroll'], tail_s=c['tail_s'])
 
 

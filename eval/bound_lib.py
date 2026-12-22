@@ -344,7 +344,7 @@ def _seg(stream, i0, i1, t_start, t_stop, t_active, discard, min_take_s, tail_s)
 
 def read_take(rec, stream, idx):
     """hush/app.py _crops() + _recognize() for the camera frames idx: face-coverage check, resampling, cropping,
-    long takes cut at pauses. -> dict(hyp, T, sec, conf, pieces)"""
+    long takes cut at pauses. -> dict(hyp, T, sec, conf, pieces, read: frames given to the model)"""
     from hush import quality
     from hush.roi import mouth_crops, resample_to_25fps
     sel = resample_to_25fps(stream.ts[idx])
@@ -354,13 +354,12 @@ def read_take(rec, stream, idx):
     crops = mouth_crops([stream.frames[idx[i]] for i in sel], lms)
     if crops is None:
         return dict(hyp='', T=len(sel), sec=0.0, conf=-9.0, pieces=0)
-    cuts = quality.split_points(lms)
-    pieces = np.split(crops, cuts) if cuts else [crops]
+    pieces = [crops[a:b] for a, b in quality.read_spans(lms)]   # (until the pause fix: np.split at quality.split_points)
     t = time.time()
     nbs = [rec(p, nbest=1) for p in pieces if len(p) >= 10]
     sec = time.time() - t
     nbs = [nb for nb in nbs if nb and nb[0]['text']]
-    return dict(hyp=' '.join(nb[0]['text'] for nb in nbs), T=len(crops), sec=round(sec, 3),
+    return dict(hyp=' '.join(nb[0]['text'] for nb in nbs), T=len(crops), sec=round(sec, 3), read=sum(len(p) for p in pieces),
                 conf=round(min([quality.confidence(nb[0]) for nb in nbs], default=-9.0), 4), pieces=len(pieces))
 
 

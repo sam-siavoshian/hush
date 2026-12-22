@@ -335,6 +335,47 @@ def test_an_unsure_result_can_be_dropped_or_replaced(home, streams):
     assert len(files(home, 'calib')) == 1
 
 
+class FirstUnsure(Rec):
+    """Unsure about the first sentence only."""
+    def __call__(self, crops, nbest=10, tta=False, **kw):
+        first = self.warm.is_set() and not getattr(self, 'had_first', False)
+        if self.warm.is_set(): self.had_first = True
+        self.conf = -2.0 if first else -0.2
+        return super().__call__(crops, nbest, tta, **kw)
+
+
+def test_an_unsure_result_is_not_wiped_by_the_next_sentence(home, streams):
+    """Mouthing on without answering a "Not sure": the next sentence is typed, and the unsure one used to vanish
+    without a word. It stays selectable, the user is told, and Enter still types it."""
+    def script(r, cam, s):
+        ptt(r, cam, s[:2])
+        cam.key_at(s[2]['on'], 13, wait=r.typed_count(1))      # Enter, after the second sentence was typed
+    r = run(home, streams['three'], script=script, recognizer=FirstUnsure)
+    first, second = [frames_in(f'Take of {n} frames')[0] for n in r.app.rec.calls[1:3]]
+    assert [s for _, s, _ in r.screen.typed()] == [f'Take of {second} frames. ', f'Take of {first} frames. ']
+    assert any('still waits' in m for _, m in r.messages)
+    assert r.app.pending is None
+    assert r.app.history == [f'Take of {second} frames.', f'Take of {first} frames.']
+
+
+def test_an_unsure_result_survives_the_next_sentence_until_esc(home, streams):
+    seen = {}
+    def script(r, cam, s):
+        ptt(r, cam, s[:2])
+        cam.at(s[2]['on'], lambda: seen.update(pending=r.app.pending), wait=r.typed_count(1))
+        cam.key_at(s[2]['on'] + 0.1, 27, wait=r.typed_count(1))
+    r = run(home, streams['three'], script=script, recognizer=FirstUnsure)
+    assert seen['pending'] is not None and seen['pending']['text'].startswith('Take of')
+    assert r.app.pending is None and len(frames_in(r.screen.text)) == 1
+
+
+def test_a_second_unsure_result_says_which_one_it_replaced(home, streams):
+    r = run(home, streams['three'], script=lambda r, cam, s: ptt(r, cam, s[:2]), recognizer=Unsure)
+    first = r.app.rec.calls[1]
+    assert any(m == f'Dropped the earlier unsure sentence: Take of {first} frames.' for _, m in r.messages)
+    assert r.app.pending is not None and r.screen.text == ''
+
+
 # ------------------------------------------------------------------------------------------------ context
 class StubRescorer:
     """Records what the app gives the context re-ranker and prefers the last guess (to see the order is used)."""
@@ -382,12 +423,12 @@ def test_joined_pieces_keep_comparable_scores(home):
     h.rec = R()
     crops = np.zeros((300, 96, 96), np.uint8); crops[150:] = 1
     lms = [None] * 300
-    orig = app.quality.split_points
-    app.quality.split_points = lambda lm: [150]
+    orig = app.quality.read_spans
+    app.quality.read_spans = lambda lm: [(0, 150), (150, 300)]
     try:
         nb = h._recognize(crops, lms)
     finally:
-        app.quality.split_points = orig
+        app.quality.read_spans = orig
     assert nb[0]['text'] == 'P0 H0. P1 H0'
     # every alternative differs from the best in one piece: its score is the best's minus that piece's loss
     for alt in nb[1:]:
@@ -397,13 +438,12 @@ def test_joined_pieces_keep_comparable_scores(home):
 
 
 @pytest.mark.skipif(not os.path.exists(f'{H.TAKES}/1001_ITS_NEU_XX.npz'), reason='needs the cached CREMA-D landmarks')
-@pytest.mark.xfail(strict=True, reason='known, not fixed (it would change how long takes are read): a pause of ~3 s '
-                   'inside one take can get two cuts, and the still piece between them is read as words')
 def test_a_long_pause_inside_a_take_is_not_read_as_a_piece_of_its_own():
     """Holding the key across two sentences with 2.5 s of rest between them (real landmarks of CREMA-D 1001 ITS +
-    IWL, the rest as in eval/bound_lib.cremad_stream). In the app with the real models this take came out as
+    IWL, the rest as in eval/bound_lib.cremad_stream). In the app with the real models this take used to come out as
     "I think I've seen this before. What's going on. I would like a new alarm clock." and, the invented middle
-    piece being the least confident, the whole take was held back as "not sure"."""
+    piece being the least confident, the whole take was held back as "not sure". quality.read_spans leaves the
+    still video of a pause out (eval/seg_pause.py); the old cuts (quality.split_points) still show the problem."""
     import json
     from hush import quality
     from hush.roi import resample_to_25fps
@@ -423,10 +463,42 @@ def test_a_long_pause_inside_a_take_is_not_read_as_a_piece_of_its_own():
     t0, t1 = al[ka]['on'] - 0.6, t_b + al[kb]['off'] + 0.28          # pressed 0.3 s early, the 9-frame pre-roll
     idx = [i for i in range(len(ts)) if t0 <= ts[i] <= t1]
     take = [lms[idx[j]] for j in resample_to_25fps(ts[idx])]
-    cuts = quality.split_points(take)
     end_a, start_b = (off_a - t0) * 25, (t_b + al[kb]['on'] - t0) * 25
-    pieces = list(zip([0] + cuts, cuts + [len(take)]))
-    assert not [p for p in pieces if p[0] >= end_a and p[1] <= start_b], (cuts, end_a, start_b)
+    in_rest = lambda pieces: [p for p in pieces if p[0] >= end_a and p[1] <= start_b]
+    cuts = quality.split_points(take)
+    assert in_rest(zip([0] + cuts, cuts + [len(take)]))        # the old cuts: a piece of nothing but rest
+    spans = quality.read_spans(take)
+    assert not in_rest(spans), (spans, end_a, start_b)
+    assert len(spans) == 2                                      # one piece per sentence ...
+    assert spans[0][0] == 0 and spans[1][1] == len(take)        # ... the take's own start and end untouched
+    assert spans[0][1] >= end_a + 0.2 * 25 and spans[1][0] <= start_b - 0.2 * 25   # with room around each sentence
+    assert spans[1][0] - spans[0][1] > 25                       # and over a second of rest not read at all
+
+
+def test_a_still_piece_does_not_set_the_take_confidence(home):
+    """A take of two sentences with a long rest between them: the rest is not given to the model, so it cannot be the
+    least confident piece that holds the whole take back as "Not sure"."""
+    import argparse
+    from hush import app, quality
+    from tests.test_boundaries import face, talking
+    h = app.Hush.__new__(app.Hush)
+    h.a = argparse.Namespace(tta=False)
+    seen = []
+
+    class R:
+        def __call__(self, crops, nbest=10, tta=False, **kw):
+            still = int(crops[0, 0, 0]) == 9          # the rest is marked in the pixels
+            seen.append((len(crops), still))
+            conf = -3.0 if still else -0.2
+            return [dict(text='INVENTED' if still else 'A SENTENCE', score=-5.0, scores=dict(decoder=conf * 6), ntok=5)]
+    h.rec = R()
+    lms = [talking(i) for i in range(70)] + [face()] * 30 + [talking(i) for i in range(4)] + [face()] * 45 \
+        + [talking(i) for i in range(70)]             # 2.8 s, 1.2 s rest, a blip, 1.8 s rest, 2.8 s
+    crops = np.zeros((len(lms), 96, 96), np.uint8); crops[85:135] = 9
+    nb = h._recognize(crops, lms)
+    assert nb[0]['text'] == 'A SENTENCE. A SENTENCE'
+    assert not any(still for _, still in seen)
+    assert quality.confidence(nb[0]) > quality.LOW_CONF
 
 
 # ------------------------------------------------------------------------------------------------ video file mode
@@ -451,6 +523,22 @@ def test_training_mode_with_your_own_sentences_redo_and_train_keys(home, streams
     assert all(open(f).read() in mine for f in saved)
     assert any('Record at least 10 clips' in m for _, m in r.messages)
     assert r.app.train.proc is None and r.screen.text == ''
+
+
+def test_training_mode_records_a_sentence_that_starts_right_after_the_last_stop(home, tmp_path):
+    """Training mode ends a take 1.3 s after the lips went still and refuses a new one for 0.8 s. With about 2.2 s
+    of rest the next sentence starts inside that gap: its start used to be refused and never asked for again, so
+    the sentence was lost without a word. The refused start is now retried (Hush.step)."""
+    st = H.build_stream(str(tmp_path / 'quick.avi'), H.cremad_keys('1001')[6:9], rest_s=2.2)
+    os.makedirs(os.path.join(home, '.hush'))
+    with open(os.path.join(home, '.hush', 'my_sentences.txt'), 'w') as f:
+        f.write('\n'.join(t.capitalize() + '.' for t in H.SENT.values()) + '\n')
+    r = run(home, st, argv=['--train'], realtime=True)
+    assert len(r.takes) == 3, r.takes
+    for take, s in zip(r.takes, st['sentences']):
+        assert take['t0'] < s['on'] - 0.1 and take['t1'] > s['off']      # each whole, with its lead-in
+    assert len(files(home, 'calib')) == 3
+    assert not any('not recorded' in m for _, m in r.messages)
 
 
 def test_space_starts_and_stops_a_take_and_q_quits(home, streams):
