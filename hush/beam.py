@@ -37,6 +37,17 @@ import torch.nn.functional as F
 IMPOSSIBLE = -1e10     # espnet's log(0): finite, so differences of two of them are numbers
 
 
+def loop_ends(ids, repeats=3, longest=8, single=5):
+    """The pieces that would make the sentence end in the same 2 to `longest` pieces `repeats` times in a row, or in one
+    piece `single` times: "ET CETERA ET CETERA ET CETERA", a decoder that is stuck."""
+    out = set()
+    for n, r in ((1, single), *((n, repeats) for n in range(2, longest + 1))):
+        tail = ids[len(ids) - n * r + 1:] if len(ids) >= n * r - 1 else []
+        if len(tail) and all(tail[j] == tail[j + n] for j in range(len(tail) - n)):
+            out.add(int(tail[n - 1] if n > 1 else tail[0]))
+    return out
+
+
 class Result:
     """A finished hypothesis, with the attributes of espnet's Hypothesis that Recognizer.decode uses."""
     __slots__ = ('yseq', 'score', 'scores', 'context')
@@ -362,8 +373,8 @@ class FastBeamSearch:
     margin = math.inf   # drop hypotheses this much worse than the best one still running (inf: never, as espnet)
     depth = math.inf    # the list need only be right down to this far below the best sentence (inf: all of it)
 
-    def __init__(self, bs, token_list=None):
-        self.bs, self.token_list = bs, token_list
+    def __init__(self, bs, token_list=None, no_loops=False):
+        self.bs, self.token_list, self.no_loops = bs, token_list, no_loops
         self.parts = self._parts(bs)
         self.stats = {}
         self.threads, self.pace = None, Pace()
@@ -439,6 +450,9 @@ class FastBeamSearch:
                 part[k] = np.concatenate(c.score(rows, ids), 1)
             total = score[:, None] + sum(w[k] * part[k] for k in names)
             total[:, :-1][ids == eos] = -np.inf
+            if self.no_loops:
+                for h in rows:
+                    for t in loop_ends(ys[h, 1:]): total[h, :-1][ids[h] == t] = -np.inf
             for k in rules: total[part[k] <= IMPOSSIBLE / 2] = -np.inf     # a broken rule: not even a finished sentence
             flat = total.reshape(-1); size = beam if fusion is None else max(beam, fusion.K)
             top = np.argpartition(-flat, size - 1)[:size] if len(flat) > size else np.arange(len(flat))

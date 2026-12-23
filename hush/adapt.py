@@ -17,7 +17,7 @@ import torch.nn.functional as F
 import sentencepiece as spm
 from espnet.nets.pytorch_backend.transformer.add_sos_eos import add_sos_eos
 from espnet.nets.pytorch_backend.transformer.mask import target_mask
-from hush.recognizer import Recognizer, ROOT
+from hush.recognizer import LET_FLARE_LEARN, ROOT, Recognizer, _swap_in
 
 SPM = os.path.join(ROOT, 'models', 'spm', 'unigram5000.model')
 MIN_FRAMES = 10
@@ -270,18 +270,26 @@ def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong
     return {n: p.detach().clone() for n, p in model.named_parameters() if n in set(names)}
 
 
-def adapt_models(rec, pairs, device='cpu', first=None, **fit):
+class FlareUntrained(Exception):
+    """FLARE could not be trained on this person. Then it must not vote beside the trained Hush models either."""
+
+
+def adapt_models(rec, pairs, device='cpu', first=None, have=None, **fit):
     """Train the first model and, if loaded, the second one on the same clips (both vote in the app; training only
     the first made the pair worse, see Recognizer.load_adapter). Leaves the trained weights in place and returns
     the adapter to save: {'main': ..., 'second': ...}. rec.unload_adapter() still restores the originals.
     first: clips kept from normal use (labelled with what Hush read), trained on before the recorded `pairs`, which
     then get a run of their own. On 6 MEAD speakers (20 recorded + 130 use clips, both models, the app's decoding)
     this beat one run on both mixed: 40.6% vs 42.8% of words wrong (-2.2, 95% interval -4.1 to -0.5; 5 speakers
-    better, none worse; docs/research/label_free_personalization.md)."""
+    better, none worse; docs/research/label_free_personalization.md).
+    have: parts trained before on the same clips ({'main': ...}); they are loaded, not trained again."""
     rec.unload_adapter()
     out, main = {}, rec.model
     for i, (key, model, orig) in enumerate([('main', rec.model, rec._orig), ('second', rec.model2, rec._orig2)]):
         if model is None:
+            continue
+        if have and key in have:
+            _swap_in(model, have[key], orig); rec.adapter_loaded = True; out[key] = have[key]
             continue
         if rec.model2 is not None:
             print(f'model {i + 1} of 2', flush=True)
@@ -297,9 +305,62 @@ def adapt_models(rec, pairs, device='cpu', first=None, **fit):
         finally:
             rec.model = main; model.to('cpu')
         out[key] = {k: v.detach().cpu() for k, v in sd.items()}
+    if getattr(rec, 'flare', None) is not None:
+        print('FLARE', flush=True)
+        try:
+            out['flare'] = rec.flare.learn(pairs, first, fit.get('seed', 0))
+        except Exception as e:       # run() starts again without it
+            raise FlareUntrained(str(e) or type(e).__name__) from None
     rec._set_voting(rec.model2 is not None)
     rec._weights_changed()      # hush/beam.py keeps copies of decoder weights, which mode='all' trains
     return out
+
+
+def training_recognizer(a):
+    """The models the app will use, untrained: both Hush models, one (--single-model), or the main one and FLARE (--flare)."""
+    from hush.ensemble import SECOND_MODEL
+    voter = None
+    if getattr(a, 'flare', ''):
+        from hush.flare_vote import open_voter
+        voter = open_voter(a.flare)
+    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model or voter is not None else SECOND_MODEL, flare=voter)
+    rec.flare, rec.flare_path = voter, getattr(a, 'flare', '')
+    if voter is not None:
+        try: voter.check_room()      # now, not after Hush's training
+        except MemoryError as e: raise FlareUntrained(str(e)) from None
+    return rec
+
+
+def train_models(a, rec, pairs, first, fit, have=None):
+    """adapt_models on a.device, or on the CPU if that fails."""
+    try:
+        return adapt_models(rec, pairs=pairs, device=a.device, first=first, have=have, **fit)
+    except RuntimeError as e:
+        if a.device == 'cpu':
+            raise
+        print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
+        rec.unload_adapter()
+        return adapt_models(rec, pairs=pairs, device='cpu', first=first, have=have, **fit)
+
+
+def without_flare(a, sd, held, pairs, first, fit):
+    """(share of words wrong on held, adapter) of the personal model this person would get without --flare: both Hush models trained
+    and voting (one with --single-model). The main model is taken from sd: it is the same."""
+    print('For the comparison: Hush without FLARE, both of its models trained', flush=True)
+    b = argparse.Namespace(**dict(vars(a), flare='')); rec = training_recognizer(b)
+    parts = train_models(b, rec, pairs, first, fit, have={'main': sd['main']})
+    return word_error(rec, held), parts
+
+
+def leave_flare_out(a, why, report_path, **more):
+    """Train (or, with have, only check and install) the personal model without FLARE, and write down why and what would change it."""
+    print(f'FLARE stays out of your personal model, and Hush uses its own trained models: {why}', flush=True)
+    _run(argparse.Namespace(**dict(vars(a), flare='', **more)))
+    try:
+        r = dict(json.load(open(report_path)), flare_out=why); tmp = report_path + '.tmp'
+        json.dump(r, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
+    except Exception as e:
+        print('(could not note why FLARE stays out:', e, ')')
 
 
 def default_device():
@@ -316,7 +377,6 @@ def fit_from_use(a, named, auto_named, report_path):
     the app; docs/research/label_free_personalization.md): 48.1% -> 45.8% of words wrong on sentences never trained
     on (-2.3, 95% interval -4.3 to -0.5; no speaker worse). 20 recorded sentences gave 42.3% in a tenth of the time.
     There is no true text to check the result on, so it is only checked for a collapse (use_check_ok)."""
-    from hush.ensemble import SECOND_MODEL
     held_names = {n for n, _, _ in auto_named if is_heldout(n)}
     if len(held_names) < 6:  # the collapse check needs a few unseen clips: always keep at least 6 back
         rest = sorted(n for n, _, _ in auto_named if n not in held_names)
@@ -327,9 +387,9 @@ def fit_from_use(a, named, auto_named, report_path):
     train_pairs = recorded + use
     print(f'Fewer than 10 recorded clips: learning from {len(train_pairs)} sentences of normal use, labelled with what Hush '
           f'read. (Recording 20 sentences helps more, and the result is checked: python -m hush.train)', flush=True)
-    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
+    rec = training_recognizer(a)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs), heldout=0,
-                  heldout_rule=HELDOUT_RULE, models=len(rec.models()), from_use=len(auto_named), mode='from_use')
+                  heldout_rule=HELDOUT_RULE, models=len(rec.models()) + (rec.flare is not None), from_use=len(auto_named), mode='from_use')
     before = use_check(rec, held) if len(held) >= 4 else None
     t0 = time.time()
     fit = dict(epochs=a.epochs or 5, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
@@ -378,7 +438,19 @@ def main():
     ap.add_argument('--device', default=default_device())
     ap.add_argument('--force', action='store_true', help='install the new model even if the check says it is not better')
     ap.add_argument('--single-model', action='store_true', help='train only the first model (the app then uses it alone)')
-    a = ap.parse_args()
+    ap.add_argument('--flare', nargs='?', const='auto', default='', metavar='FILE', help='experimental: train the main model and FLARE (see python -m hush.app --help)')
+    run(ap.parse_args())
+
+
+def run(a):
+    try:
+        return _run(a)
+    except FlareUntrained as e:
+        why = f'{e}. {LET_FLARE_LEARN}'
+    leave_flare_out(a, why, os.path.join(os.path.dirname(a.out), 'training_report.json'))
+
+
+def _run(a):
     report_path = os.path.join(os.path.dirname(a.out), 'training_report.json')
     named = load_pairs(a.data, with_names=True)
     print(f'{len(named)} usable clips in {a.data}', flush=True)
@@ -413,17 +485,24 @@ def main():
         print(f'+ {len(voice_named)} voice clips (text heard by the speech recognizer), trained on first', flush=True)
         auto = [(c, t) for _, c, t in voice_named] + auto
     from hush.ensemble import SECOND_MODEL
-    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
+    rec = training_recognizer(a)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs) + len(auto),
-                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()),
+                  heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()) + (rec.flare is not None),
                   from_use=len(auto) - len(voice_named), from_voice=len(voice_named))
     cur_wer, unseen = None, unseen_by_model(old)
     if measure:
         print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)
         report['original_wer'] = word_error(rec, held)
         try:
-            if os.path.exists(a.out) and unseen != [] and all(is_heldout(n) or n in (unseen or ()) for n in names):
-                if rec.load_adapter(a.out):  # measured the way the app would use it
+            if getattr(a, 'cur_wer', None) is not None:      # measured a moment ago, as the app reads today
+                cur_wer = report['current_wer'] = a.cur_wer
+            elif os.path.exists(a.out) and unseen != [] and all(is_heldout(n) or n in (unseen or ()) for n in names):
+                from hush.app import knows_flare
+                if rec.flare is not None and not knows_flare(a.out):  # today's model has no part for FLARE: the app reads without it
+                    now = Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL)
+                    if now.load_adapter(a.out): cur_wer = report['current_wer'] = word_error(now, held)
+                    del now
+                elif rec.load_adapter(a.out):  # measured the way the app would use it
                     cur_wer = report['current_wer'] = word_error(rec, held)
                 rec.unload_adapter()
         except Exception as e:
@@ -433,18 +512,18 @@ def main():
     print(f'training on {len(train_pairs)} clips' + (f' (after {len(auto)} voice and normal-use clips)' if auto else '') + f', {a.device}', flush=True)
     t0 = time.time()
     fit = dict(epochs=a.epochs or None, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
-    try:
-        sd = adapt_models(rec, train_pairs, a.device, first=auto, **fit)
-    except RuntimeError as e:
-        if a.device == 'cpu':
-            raise
-        print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
-        rec.unload_adapter()
-        sd = adapt_models(rec, train_pairs, 'cpu', first=auto, **fit)
+    sd = train_models(a, rec, train_pairs, auto, fit, have=getattr(a, 'have', None))
     report['minutes'] = round((time.time() - t0) / 60, 1)
     install = True
     if measure:
         report['new_wer'] = word_error(rec, held)
+        if rec.flare is not None:  # does the vote help this person? An untypical mouth may be beyond FLARE even after training
+            rec = None      # its memory is needed for the other one
+            alone, parts = without_flare(a, sd, held, train_pairs, auto, fit); report['new_wer_without_flare'] = alone
+            print(f'  with FLARE {report["new_wer"]:.1%} of words wrong, without it {alone:.1%} (both Hush models trained)', flush=True)
+            if report['new_wer'] > alone:
+                why = f'on your set-aside clips Hush without it reads you better ({alone:.1%} of words wrong against {report["new_wer"]:.1%}). Training again with more clips may change that'
+                return leave_flare_out(a, why, report_path, have=parts, cur_wer=cur_wer)
         best_before = min(report['original_wer'], cur_wer if cur_wer is not None else 1e9)
         install = a.force or report['new_wer'] <= best_before + 0.005
         print(f'  new model: {report["new_wer"]:.1%} of words wrong (original {report["original_wer"]:.1%})', flush=True)
@@ -465,6 +544,7 @@ def main():
     if measure:
         print('(The check covers only the days and the light you recorded in. Clips from other days make it stronger.)', flush=True)
     else:
+        if rec.flare is not None: print('FLARE votes, and nobody has checked whether that helps or hurts with your face.', flush=True)
         print(f'NOT CHECKED: nobody knows yet whether this model reads you better or worse. The check needs '
               f'{MIN_HELD} clips set aside (about 1 in 10, so 60-80 recorded clips); you have {len(named)}.', flush=True)
     tmp = report_path + '.tmp'

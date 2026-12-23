@@ -58,6 +58,9 @@ Same model, same weights. The bugs that were fixed:
   each candidate word together with the first, so a word wins only if both find it likely. On 400 TED-talk
   sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
   `--single-model` for speed).
+- **An optional third lip reader, FLARE** (`--flare`, off by default, experimental). In two one-time tests on people it had
+  never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
+  Mac. See "FLARE" below, also for its licence.
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
   when your lips move, with an adaptive noise floor. On a small or distant face, landmark jitter could keep a take
   going into the next sentence; movement under 0.4 pixels a frame no longer counts. On 480x360 video with a 1.6 s
@@ -370,6 +373,7 @@ python -m hush.app --single-model   # one model instead of two: faster, slightly
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
 python -m hush.app --context-search # the same, but they steer the reading itself: fewer errors after the first few sentences, 1 to 3 s slower where the first reading is unsure
 python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
+python -m hush.app --flare          # experimental: a third lip reader votes along; downloads 1.7 GB the first time (see "FLARE" below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
 python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
@@ -409,6 +413,24 @@ Tips that matter a lot for accuracy:
   are close to unreadable for any lip-reader.
 - One sentence per key press. Very short clips (one or two words) are the hardest. Full sentences
   give the model context.
+
+### FLARE, the optional third lip reader
+
+`python -m hush.app --flare` (or `python -m hush.ui --flare`) adds a third lip reader. It is experimental and off by default. FLARE (Zhang et al., 2026) was trained separately from Hush's models. With this
+option it reads the same mouth crops beside Hush's main model, in place of the second model: each side proposes 10 sentences, and the one both find most likely is
+typed. In two tests that were opened only once, words wrong fell from 40.6% to 35.7% (41 people of the open benchmark; 95% interval of the change -8.6 to -1.7) and from
+51.9% to 46.5% (26 people at webcams of other conferences; -10.0 to -0.9). Not everybody gains: 18 of these 67 people were read worse. All of them spoke
+aloud; **silent mouthing has not been tested.** On our 4-core test machine the text came 0.2 to 0.3 s later. Not tried on a Mac.
+
+*The first start* downloads 1.7 GB from the authors' page and keeps 0.8 GB. Nothing you record leaves your computer, and Hush keeps no new kind of recording.
+
+*If you train Hush on your lips*, FLARE must learn them too (`python -m hush.train --fit --flare`). Beside a trained Hush, an untrained FLARE made four webcam
+speakers worse, so then it stays out, and Hush says so. Its training needs 6 GB of free memory; the whole training process used 11 GB at its peak. By these
+numbers a Mac with 8 GB cannot do that; with 16 GB, close other programs first.
+
+*The licence is not clear-cut.* The authors publish the weights under the MIT licence, which allows any use. But part of the video they trained on was given out for
+non-commercial research only, and nobody has settled what that means for the weights. They are not part of Hush: your computer
+fetches them only if you use the option. We cannot tell you whether your use is allowed; before you build a product on it, get legal advice. Details: `docs/research/r6_flare.md`.
 
 ## Honest limits
 

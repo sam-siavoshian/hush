@@ -161,6 +161,8 @@ class TrainingSession:
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
         if self.app.rec.model2 is None:  # the app runs one model: train just that one
             cmd.append('--single-model')
+        if getattr(self.a, 'flare', ''):
+            cmd += ['--flare', self.a.flare]
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))

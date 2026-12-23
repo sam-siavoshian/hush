@@ -281,6 +281,8 @@ class VoiceSession(TrainingSession):
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
         if self.app.rec.model2 is None:
             cmd.append('--single-model')
+        if getattr(self.a, 'flare', ''):
+            cmd += ['--flare', self.a.flare]
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))
@@ -411,8 +413,6 @@ def fit_with_voice(a, named, voice_named, report_path):
     mouthing; record 60+ silent sentences and the usual check on those takes over."""
     import json, torch
     from hush import adapt as A
-    from hush.recognizer import Recognizer
-    from hush.ensemble import SECOND_MODEL
     held_names = {n for n, _, _ in voice_named if A.is_heldout(n)}
     if len(held_names) < 6:
         rest = sorted(n for n, _, _ in voice_named if n not in held_names)
@@ -422,24 +422,24 @@ def fit_with_voice(a, named, voice_named, report_path):
     recorded = [(c, t) for _, c, t in named]
     print(f'{len(voiced)} voice clips (text heard by the speech recognizer), trained on first'
           + (f'; then your {len(recorded)} recorded clips alone' if recorded else '') + f'; {a.device}', flush=True)
-    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
+    rec = A.training_recognizer(a)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(recorded) + len(voiced), heldout=0,
-                  heldout_rule=A.HELDOUT_RULE, models=len(rec.models()), from_voice=len(voice_named), mode='voice')
+                  heldout_rule=A.HELDOUT_RULE, models=len(rec.models()) + (rec.flare is not None), from_voice=len(voice_named), mode='voice')
     print(f'checking on {len(held)} voice clips that are not trained on ...', flush=True)
     before = A.word_error(rec, held)
     t0 = time.time()
     fit = dict(lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     stages = dict(pairs=recorded, first=voiced, epochs=a.epochs or None) if recorded else dict(pairs=voiced, epochs=a.epochs or 5)
-    try:
-        sd = A.adapt_models(rec, device=a.device, **stages, **fit)
-    except RuntimeError as e:
-        if a.device == 'cpu':
-            raise
-        print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
-        rec.unload_adapter()
-        sd = A.adapt_models(rec, device='cpu', **stages, **fit)
+    pairs, first, fit = stages['pairs'], stages.get('first'), dict(fit, epochs=stages['epochs'])
+    sd = A.train_models(a, rec, pairs, first, fit, have=getattr(a, 'have', None))
     report['minutes'] = round((time.time() - t0) / 60, 1)
     after = A.word_error(rec, held)
+    if rec.flare is not None:      # FLARE votes only if it beats both trained Hush models, as in hush.adapt
+        rec = None
+        alone, parts = A.without_flare(a, sd, held, pairs, first, fit); report['without_flare'] = round(alone, 4)
+        if after > alone:
+            why = f'on your set-aside voice clips Hush without it reads you better ({alone:.1%} of words wrong against {after:.1%}). Training again with more clips may change that'
+            return A.leave_flare_out(a, why, report_path, have=parts)
     report['voice_check'] = dict(clips=len(held), before=round(before, 4), after=round(after, 4))
     install = report['installed'] = bool(a.force or after <= before + 0.005)
     print(f'  on {len(held)} unseen voice clips: {before:.1%} -> {after:.1%} of words wrong (said aloud; silent '

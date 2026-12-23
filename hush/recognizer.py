@@ -9,10 +9,16 @@ from pipelines.model import get_beam_search_decoder
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
+LET_FLARE_LEARN = 'To change that: close other programs (6 GB of free memory) and train again with python -m hush.train --fit --flare'
+
 
 class Recognizer:
     timing = {}  # seconds per stage of the last sentence
     fast_search = True  # hush/beam.py; False: espnet's beam search
+    no_loops = False    # drop sentences that go round in circles (hush/beam.py loop_ends; fast search only)
+    flare = None        # optional voter with word pieces of its own (hush/flare_vote.py)
+    flare_path = ''     # where to load it from when a personal model brings a part for it
+    second_path = ''    # the second model, if FLARE took its place: loaded when a personal model has a part for it and none for FLARE
     depth = None  # candidates need only be right down to so many points below the best (hush/beam.py); None: all
     small_conformers = False  # with 8-bit decoders: the conformer layers of the encoders in 8 bits too
     encoders_together = True  # both encoders at once, on half of the cores each
@@ -24,7 +30,7 @@ class Recognizer:
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
                  beam=40, ctc_weight=0.1, lm_weight=None, penalty=0.0, device='cpu', adapter_path=None,
-                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False):
+                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False, flare=None):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         self.accel = None  # optional faster encoder engines (hush/accel.py); see enable_accel
@@ -57,6 +63,7 @@ class Recognizer:
             m.to(self.device).eval()
             if device == 'mps':
                 m.encoder.to('mps')
+        if flare is not None: self.flare = flare      # a voter beside the beam search (hush/flare_vote.py)
         self.auto_lm = lm_weight is None   # then set_vocabulary chooses it
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
         self.quantize = quantize and self.device == 'cpu'
@@ -96,8 +103,9 @@ class Recognizer:
         c = self.cfg
         if self.auto_lm:
             # How much the search's language model counts. Where the lips are hard to see, a strong one writes fluent words that
-            # were not said (docs/research/r6_lm_weight.md). 0.15 was tested with two models; one alone did worse with it.
-            c['lm_weight'] = 0.15 if self.voting else 0.3
+            # were not said (docs/research/r6_lm_weight.md). 0.15 was tested with two voters (two models, or one and FLARE);
+            # one alone did worse with it.
+            c['lm_weight'] = self._auto_lm()
         self._words, self._weight = words, weight
         if self.voting:
             from hush.ensemble import build_beam_search
@@ -147,8 +155,9 @@ class Recognizer:
         an untrained second one was worse (15.1% of words wrong) than the personal model alone (14.3%)."""
         try:
             sd = torch.load(path, map_location='cpu')
-            main, second = (sd['main'], sd.get('second')) if isinstance(sd.get('main'), dict) else (sd, None)
+            main, second, flare = (sd['main'], sd.get('second'), sd.get('flare')) if isinstance(sd.get('main'), dict) else (sd, None, None)
             _check(self.model, main)
+            if second is not None and not flare: self._bring_second()
             if second is not None and self.model2 is not None:
                 _check(self.model2, second)
         except Exception as e:
@@ -158,12 +167,39 @@ class Recognizer:
         if self.model2 is not None:
             _swap_in(self.model2, second or {}, self._orig2)
             self._set_voting(second is not None)
-            if second is None:
+            if second is None and not flare:
                 print('Your personal model was trained for one model, so Hush uses that one alone. '
                       'Train again (python -m hush.train --fit) to use both.')
+        self._personal_flare(flare)
         self._weights_changed()
         self.adapter_loaded = True
         return True
+
+    def _personal_flare(self, learned):
+        """FLARE's part of a personal model. Without one (or with an empty one: it was not trained) FLARE does not vote. Beside trained
+        Hush models an untrained FLARE did no harm to four people at good cameras, but it did to four at home webcams
+        (37.3% of words wrong against 34.7% without it; docs/research/r6_flare.md)."""
+        if learned and self.flare is None and self.flare_path:  # trained while the app ran without FLARE
+            from hush.flare_vote import open_voter
+            self.flare = open_voter(self.flare_path, self.quantize)
+        if self.flare is None:
+            return self.let_flare_vote(False)
+        try:
+            self.flare.personal(learned or {}); self.let_flare_vote(bool(learned))
+            if not learned: print('FLARE does not vote: it was not trained on you, and beside a trained Hush it can do harm. ' + LET_FLARE_LEARN)
+        except Exception as e:
+            print(f'FLARE does not vote ({e})'); self.let_flare_vote(False)
+
+    def _bring_second(self):
+        """Load the second model after all (second_path), as __init__ does."""
+        if self.model2 is not None or not self.second_path: return
+        from hush.ensemble import load_second_model
+        from hush.fast import speed_up
+        m = load_second_model(self.second_path, len(self.token_list), self.train_args).to(self.device).eval()
+        speed_up(m)
+        if self.quantize: _quantize(m.decoder)
+        if self.enc_device == 'mps': m.encoder.to('mps')
+        self.model2 = m
 
     def unload_adapter(self):
         """Back to the original weights (and two-model voting, if a second model is loaded)."""
@@ -171,8 +207,21 @@ class Recognizer:
         if self.model2 is not None:
             _swap_in(self.model2, {}, self._orig2)
             self._set_voting(True)
+        if self.flare is not None:
+            self.flare.personal({}); self.let_flare_vote(True)
         self._weights_changed()
         self.adapter_loaded = False
+
+    def _auto_lm(self):
+        return 0.15 if self.voting or (self.flare is not None and self.flare.active) else 0.3
+
+    def let_flare_vote(self, on):
+        """FLARE joins or leaves the vote (False also when it is gone). The search is built again if its language model now
+        counts differently."""
+        if self.flare is not None:
+            self.flare.active = on
+        if self.auto_lm and self.beam_search is not None and self.cfg['lm_weight'] != self._auto_lm():
+            self.set_vocabulary(self._words, self._weight)
 
     def _set_voting(self, on):
         if on != self.voting:
@@ -274,8 +323,8 @@ class Recognizer:
         if not (self.fast_search and self.device == 'cpu'):
             return None
         from hush.beam import FastBeamSearch
-        if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
-            self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
+        if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, self.no_loops, *bs.scorers.values()]:
+            self._fast = (bs, [self.weights_version, self.no_loops, *bs.scorers.values()], FastBeamSearch(bs, self.token_list, self.no_loops) if FastBeamSearch.supports(bs) else None)
         return self._fast[2]
 
     def _search(self, enc, nbest, fusion=None):
@@ -283,7 +332,8 @@ class Recognizer:
         fast = self.fast_engine()
         if fast is None:
             return self.beam_search(enc)
-        if self.depth is not None: fast.depth = self.depth
+        both = self.flare is not None and self.flare.active      # FLARE may prefer a sentence far down Hush's list: keep it whole
+        fast.depth = float('inf') if self.depth is None or both else self.depth
         return fast(enc, nbest, fusion=fusion)
 
     @torch.no_grad()
@@ -341,8 +391,22 @@ class Recognizer:
         return ', '.join(out + [f'{torch.get_num_threads()} threads, {8 if self.quantize else 32}-bit'])
 
     def __call__(self, crops, nbest=10, tta=False, features=None):
-        self.last_enc = self.encode(crops, tta, features)   # kept so the rest can be read again after a word fix (hush/refix.py)
-        return self.decode(self.last_enc, nbest)
+        def read(n=nbest):
+            self.last_enc = self.encode(crops, tta, features)   # kept so the rest can be read again after a word fix (hush/refix.py)
+            return self.decode(self.last_enc, n)
+        if self.flare is None or not self.flare.active:
+            return read()
+        self.last_enc, own = None, []
+        try:
+            heard, _ = self.flare.beside(crops, features, lambda: own.extend(read(max(nbest, self.flare.keep))))
+            return self.flare(self, self.last_enc, own, heard, nbest)
+        except Exception as e:  # never lose a sentence over the extra voter
+            print(f'FLARE stops voting ({type(e).__name__}: {e})'); self.flare = None
+            try:
+                self.let_flare_vote(False)
+            except Exception as e:
+                print(f'The search stays as it is ({e})')
+            return own[:nbest] or read()
 
     @torch.no_grad()
     def read_on(self, enc, words, rest=(), nbest=40):

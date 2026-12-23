@@ -109,6 +109,8 @@ def stream_encoders(rec):
             if getattr(rec, 'accel', None) is not None and rec.accel.chosen.get(id(e)) is not None:
                 continue
             out.append(e)
+        if getattr(rec, 'flare', None) is not None and rec.flare.active:
+            out.append(rec.flare.stream)
     except Exception:  # not a Recognizer as we know it: crops only
         return []
     return out

@@ -418,6 +418,7 @@ class FakeRecognizer:
     """Stands in for hush.recognizer.Recognizer: an n-best list that says how many frames it was given, so tests can
     see exactly which video reached the model. conf: average log-prob per token (quality.confidence)."""
     fake = True
+    flare = None      # as Recognizer: FLARE is off
     conf = -0.2
     ntok = 5
 

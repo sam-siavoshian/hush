@@ -24,7 +24,7 @@ import torch
 from hush.capture import Camera, VideoFileCamera
 from hush.landmarks import FaceLandmarks68
 from hush.roi import capture_fps, mouth_crops, resample_to_25fps, steady_fps
-from hush.recognizer import Recognizer
+from hush.recognizer import LET_FLARE_LEARN, Recognizer
 from hush.segmenter import MouthActivity
 from hush.llm import to_sentence_case
 from hush import quality, wordnet
@@ -192,8 +192,21 @@ class Hush:
         second = SECOND_MODEL if a.ensemble else None
         if a.ensemble and not os.path.exists(SECOND_MODEL):
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
-        self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
-                              second_model=second, quantize=self._fast_settings(dev))
+        q8 = self._fast_settings(dev)
+        # FLARE takes the second model's place, unless there is a personal model that was trained without it
+        voter = None
+        if a.flare and knows_flare(adapter):
+            from hush.flare_vote import open_voter
+            voter = open_voter(a.flare, q8)
+        elif a.flare:
+            print(f'--flare waits, and Hush reads with its own trained models: {why_no_flare(adapter)}')
+        if voter is not None:
+            second = None
+        self.rec = Recognizer(device=dev, beam=a.beam, vocabulary=words, vocab_weight=a.vocab_weight, second_model=second, quantize=q8, flare=voter)
+        self.rec.flare_path = a.flare
+        if voter is not None and a.ensemble and os.path.exists(SECOND_MODEL): self.rec.second_path = SECOND_MODEL
+        if os.path.exists(adapter):
+            self.rec.load_adapter(adapter)
         # For speed, both checked in docs/research/r6_speed.md: sentences more than 8 points below the best one are not
         # followed to their end (the best one, and the words marked as doubtful, stay the same), and where 8-bit decoders are the
         # faster ones here, the conformer layers get 8-bit weights too (no more words wrong on 146 unseen clips).
@@ -201,6 +214,8 @@ class Hush:
         if not getattr(a, 'no_accel', False):
             # run the video encoders with the engine hush.accel_bench found fastest here, if it ran (hush/accel.py)
             self.rec.enable_accel(verbose=True, explore=False)
+        if self.rec.flare is not None and self.rec.flare.active:
+            print('FLARE votes along (experimental), in place of the second model')
         if self.rec.voting:
             print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
@@ -218,6 +233,7 @@ class Hush:
                 print('Context re-ranking off:', e, '(it needs: pip install transformers)')
         self.reader = None   # the same language model inside the beam search (hush/fusion.py)
         if self.rescorer and getattr(a, 'context_search', False):
+            if self.rec.flare is not None: print('While FLARE votes, --context-search only picks between the finished guesses, as --context does')
             try:
                 from hush.fusion import ContextReader
                 self.reader = ContextReader(self.rescorer.lm, self.rescorer.tok, self.rec)
@@ -489,6 +505,8 @@ class Hush:
         """Give the beam search the context for this take (hush/fusion.py). False: it could not, or there is none."""
         reader = getattr(self, 'reader', None)
         if reader is None:
+            return False
+        if self.rec.flare is not None and self.rec.flare.active:     # the context would lift Hush's own sentences only, not FLARE's: re-rank instead
             return False
         try:
             self.rec.fusion = reader.fusion(context)
@@ -1016,6 +1034,26 @@ class Hush:
             cv2.putText(frame, tip[:110], (10, h - 68), 0, 0.5, (0, 255, 0), 1)
 
 
+def knows_flare(adapter):
+    """May FLARE vote: no personal model, or one for which FLARE was trained on the same person too (an empty part: it was not)."""
+    if not os.path.exists(adapter):
+        return True
+    try:
+        import torch
+        return bool(torch.load(adapter, map_location='cpu', weights_only=True, mmap=True).get('flare'))
+    except Exception:
+        return False
+
+
+def why_no_flare(adapter):
+    """Why the personal model has no part for FLARE and what would change that, as the last training wrote it down."""
+    try:
+        with open(os.path.join(os.path.dirname(adapter), 'training_report.json')) as f: why = json.load(f).get('flare_out')
+    except Exception:
+        why = None
+    return why or f'your personal model was trained without FLARE. {LET_FLARE_LEARN}'
+
+
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description='Type by silently mouthing words.')
     ap.add_argument('--camera', type=int, default=0)
@@ -1031,6 +1069,9 @@ def parse_args(argv=None):
     ap.add_argument('--packs', default='', help='training mode: only these prompt packs, e.g. complex,questions')
     ap.add_argument('--beam', type=int, default=20)
     ap.add_argument('--single-model', dest='ensemble', action='store_false', help='use one lip-reading model instead of two (about 1.5x faster)')
+    ap.add_argument('--flare', nargs='?', const='auto', default='', metavar='FILE',
+                    help="experimental: the FLARE lip reader votes along, in place of the second model. The first time it fetches 1.7 GB from its "
+                         "authors' page (0.8 GB kept). Read docs/research/r6_flare.md on its licence first")
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')

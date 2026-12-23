@@ -72,6 +72,18 @@ def test_ctc_matches_espnet():
                  torch.stack([psi[a, t].expand(V) for a, t in zip(r, tok)]), f0, f1)
 
 
+def test_loop_ends():
+    """The pieces it names are exactly those after which hush/flare.py's test for a loop is true."""
+    import random
+    from hush.beam import loop_ends
+    from hush.flare import loops
+    rng = random.Random(0)
+    for _ in range(3000):
+        ids = [rng.randrange(3) for _ in range(rng.randrange(0, 14))]
+        if rng.random() < .5: ids = ids[:4] * 3
+        assert loop_ends(np.array(ids, dtype=np.int64)) == {t for t in range(3) if loops(ids + [t])}
+
+
 def test_pace_finds_the_faster_way_and_notices_a_change():
     p = Pace(); picked = []
     for i in range(140):
