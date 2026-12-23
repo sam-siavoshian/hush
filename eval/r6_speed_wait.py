@@ -2,6 +2,7 @@
 
     python eval/r6_speed_wait.py VIDEO.mp4 ...             # one sentence each; both ways take turns on every clip
     python eval/r6_speed_wait.py --threads VIDEO.mp4 ...   # new search only: which use of the cores while the camera runs?
+    ... --now: today's way only;  --load=2: beside two busy programs
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -14,9 +15,14 @@ if __name__ == '__main__':
     happ.VideoFileCamera = lambda path, realtime=False: None
     app = TimedHush(happ.parse_args(['--video', 'none', '--no-preview', '--no-learn', '--no-accel', '--min-confidence', '-99', '--vocab', vocab]))
     app.times = dict(crops=0.0, encode=0.0, decode=0.0); app.timed(); app.a.video = ''; streamer = app.streamer
-    videos = [v for v in sys.argv[1:] if v != '--threads']
+    load = int(next((v[7:] for v in sys.argv if v.startswith('--load=')), 0))     # so many busy programs beside the app
+    from eval.r6_speed_load import busy
+    import multiprocessing as mp
+    P = [mp.get_context('spawn').Process(target=busy, daemon=True) for _ in range(load)]; [q.start() for q in P]
+    videos = [v for v in sys.argv[1:] if not v.startswith('--')]
     ways = [('before', False, False, False), ('now', True, None, True)]
     if '--threads' in sys.argv: ways = [('all cores per product', True, False, False), ('search side by side', True, True, False), ('both side by side', True, True, True), ('search measured as it goes, encoders side by side', True, None, True)]
+    if '--now' in sys.argv: ways = ways[-1:]
     plain = app.rec._search; rows = []
 
     def search(enc, nbest):
@@ -35,3 +41,4 @@ if __name__ == '__main__':
         print(f'{name}: {len(q)} clips of {q[:, 0].mean():.1f} s, same text {q[:, -1].sum():.0f}')
         for k, w in enumerate(ways):
             a = q[:, 1 + 3 * k:4 + 3 * k]; print(f'   {w[0]:49s} wait {a[:, 0].mean():.2f} s (slowest {a[:, 0].max():.2f}), encoders {a[:, 1].mean():.2f}, search {a[:, 2].mean():.2f}')
+    [q.terminate() for q in P]

@@ -164,6 +164,32 @@ front-end below them changes at every step, and roughly 90 billion multiply-adds
 Bucketing by length does not apply: the recipe takes one clip per step. What gets faster is the before/after check around the training, which is mostly search. Real savings must come from
 fewer steps, which is the recipe's side, or a GPU.
 
+## When other programs hold the cores
+
+Seconds on 4 cores beside 0, 2 or 4 busy programs (`eval/r6_speed_load.py`, 32-bit, median):
+
+| Stage | Threads | Idle | 2 busy | 4 busy |
+|---|---|---|---|---|
+| Training step, spinning threads (before) | 4 | 1.12 | **20.4** | **21.5** |
+| Training step, spinning threads | 2 | 1.79 | 1.77 | 4.27 |
+| Training step, sleeping threads (**now**) | 4 | 1.33 | 2.09 | 4.15 |
+| Both conformers side by side (3 s of video) | 2 each | 0.32 | 0.63 | 1.00 |
+| Both conformers side by side | 1 each | 0.44 | 0.50 | 0.79 |
+| Front end during the take, 12 frames | 4 | 0.04 | 0.08 | 0.17 |
+| Front end during the take, 12 frames | 2 | 0.07 | 0.06 | 0.23 |
+
+(The training rows with 4 threads and spinning, loaded, are single steps: each took longer than the time limit.) The cause: an OpenMP thread that is done spins while
+it waits for the others, and so keeps the thread it waits for off the core. Work made of many small pieces collapses (search, training); the encoders and the front end only slow down.
+
+- `hush/__init__.py` sets `OMP_WAIT_POLICY=PASSIVE` before PyTorch loads: waiting threads sleep. In the app no difference (6 clips: 2.37 against 2.38 s alone, 3.66 against 3.52 s beside
+  two busy programs, same text). It costs a training step 19% on an idle machine.
+- It only works if `hush` is imported before `torch`; `python -m hush.app` and training do that. Scripts that import torch first keep the old behaviour. The Mac's OpenMP library should obey the same
+  variable; not tested.
+- The streaming worker now uses as many threads as each encoder gets after the take.
+- One thread for the whole search (merged by the coordinator) costs nothing on an idle machine: 0.757 against 0.758 s in 8-bit, 1.28 against 1.34 s in 32-bit (6 clips).
+- `Recognizer.warm_up()`, called by the app at start, finds the fast way before the first sentence. With 6 busy programs, 32-bit: first sentence 4.9 s, later ones 4.4 to 4.8 s.
+- A reading over 3 s prints one line without any text of the user: queue, vocabulary rebuild, crops, front ends, encoders, search, steps, engine, threads, cores used, load, memory.
+
 ## Limits
 
 - One machine type, 4 shared cloud cores. No Mac, no GPU. The "before" waits in the app are inflated by the core contention described above; an M4 with more cores will gain less.

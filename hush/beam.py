@@ -302,13 +302,18 @@ class Pace:
 
     def side_by_side(self):
         a, b = self.cost[True], self.cost[False]
-        if min(self.count.values()) < 4 and not (self.count[False] and self.count[True] > 1 and b > self.HOPELESS * a):
+        if not self.decided():
             return self.count[True] <= self.count[False] + 1
         best = a < b; self.since += 1
         if self.since < self.TRY * max(a, b) / max(min(a, b), 1e-12):
             return best
         self.since = 0
         return not best
+
+    def decided(self):
+        """Has each way had its first tries (or been given up on)?"""
+        a, b = self.cost[True], self.cost[False]
+        return min(self.count.values()) >= 4 or bool(self.count[False] and self.count[True] > 1 and b > self.HOPELESS * a)
 
     def note(self, side, seconds, size):
         """A step of this size (its time is proportional to it) took so long."""
@@ -361,7 +366,7 @@ class FastBeamSearch:
     @torch.no_grad()
     def __call__(self, x, nbest=None, prune=True, parallel=None):
         """The finished hypotheses for encoder output x, best first."""
-        before = torch.get_num_threads()
+        before = torch.get_num_threads(); self.split, self.longest = 0, 0.0
         nets = sum(v[0] == 'net' and self.bs.weights[k] != 0 for k, v in self.parts.items())
         parallel = PARALLEL if parallel is None else parallel
         if nets < 2 or before < 2:
@@ -378,7 +383,9 @@ class FastBeamSearch:
                 if parallel is not False: torch.set_num_threads(before)
                 out = [f() for f in jobs]
                 if parallel is not False: torch.set_num_threads(self.threads.threads)
-            self.pace.note(side, time.perf_counter() - t, 10 + n)   # a step costs about 10 hypotheses more than it scores
+            t = time.perf_counter() - t
+            self.split += not side; self.longest = max(self.longest, t)
+            self.pace.note(side, t, 10 + n)   # a step costs about 10 hypotheses more than it scores
             return out
         if parallel is False: return self._search(x, nbest, prune, run)
         torch.set_num_threads(self.threads.threads)       # also between the networks: small products, not worth sharing
@@ -457,7 +464,7 @@ class FastBeamSearch:
             for k in states: states[k] = [states[k][a] for a in parents]
         for net in nets.values():
             net.stop()
-        self.stats = dict(steps=i + 1, evaluated=evaluated, side_by_side=self.pace.cost[True] < self.pace.cost[False])
+        self.stats = dict(steps=i + 1, evaluated=evaluated, split=self.split, longest=self.longest)
         return sorted(ended, key=lambda h: -h.score)
 
     def text(self, ys):

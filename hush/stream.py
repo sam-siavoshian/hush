@@ -305,7 +305,9 @@ class Streamer:
     def _loop(self):
         try:
             from hush import tune
-            tune.apply_threads()  # the decoding thread's count: front-end rows then round the same way
+            tune.apply_threads()
+            # as many as each encoder gets after the take (Recognizer.encode): front-end rows then round the same way
+            if self.rec.voting and self.rec.encoders_together: torch.set_num_threads(max(1, torch.get_num_threads() // 2))
         except Exception:
             pass
         while True:

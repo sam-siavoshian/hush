@@ -1,5 +1,5 @@
 """Auto-AVSR VSR model wrapper that returns an n-best list with per-scorer scores."""
-import os, json, argparse
+import os, json, argparse, time
 from functools import partial
 import numpy as np
 import torch
@@ -11,6 +11,7 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 
 class Recognizer:
+    timing = {}  # seconds per stage of the last sentence
     fast_search = True  # hush/beam.py; False: espnet's beam search
     encoders_together = True  # both encoders at once, on half of the cores each
     _fast = _enc_threads = None
@@ -192,6 +193,7 @@ class Recognizer:
         if tta:  # test-time augmentation: average encoder features of the clip and its mirror image
             a, b = self.encode(crops, features=features), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
             return tuple(0.5 * (x + y) for x, y in zip(a, b)) if isinstance(a, tuple) else 0.5 * (a + b)
+        self.timing = {}
         x = self.normalize(crops)
         if not self.voting:
             return self._run_encoder(self.model, x, features)
@@ -214,12 +216,21 @@ class Recognizer:
             torch.set_num_threads(cores)
 
     def _run_encoder(self, model, x, features=None):
+        t = time.perf_counter()
+        try:
+            return self._encoder(model, x, features)
+        finally:
+            self.timing['encoder 1' if model is self.model else 'encoder 2'] = time.perf_counter() - t
+
+    def _encoder(self, model, x, features=None):
         if self.accel is not None:
             out = self.accel.run(model.encoder, x[0])
             if out is not None:
                 return out.to(self.device)
         dev = next(model.encoder.parameters()).device  # the chosen engine may keep an encoder on the Mac GPU
+        t = time.perf_counter()
         f = features(model.encoder) if features is not None and dev.type == 'cpu' else None
+        self.timing['front end ' + ('1' if model is self.model else '2')] = time.perf_counter() - t
         if f is not None:
             from hush.stream import encoder_tail
             return encoder_tail(model.encoder, f.unsqueeze(0)).squeeze(0).to(self.device)
@@ -252,15 +263,40 @@ class Recognizer:
             if self.voting:
                 self._set_second(enc[1])
             enc = enc[0]
+        t = time.perf_counter()
         hyps = self._search(enc, nbest)
+        self.timing['search'] = time.perf_counter() - t
         seen, out = set(), []
         for h in hyps:
             text = self.tokens_to_text(h.yseq.tolist())
             if text in seen: continue
             seen.add(text)
-            out.append(dict(text=text, score=float(h.score), scores={k: float(v) for k, v in h.scores.items()}, ntok=len(h.yseq) - 2))
+            out.append(dict(text=text, score=float(h.score), scores={k: float(v) for k, v in h.scores.items()}, ntok=len(h.yseq) - 2,
+                            toks=[int(i) for i in h.yseq[1:] if int(i) != len(self.token_list) - 1]))
             if len(out) >= nbest: break
         return out
+
+    def warm_up(self):
+        """Pay the one-time costs before the first sentence: threads, caches, and finding out which way of using the
+        cores is fast with what this computer is doing now (hush/beam.py: Pace), which can take seconds on a busy one."""
+        for _ in range(4):
+            self(np.zeros((40, 96, 96), np.uint8), nbest=1)
+            pace = getattr(self._fast[2] if self._fast else None, 'pace', None)
+            if pace is None or pace.decided():
+                break
+
+    def describe(self):
+        """The last reading in one line, for a report of a slow one: seconds per stage and how the work was done."""
+        out = [f'{k} {v:.1f}s' for k, v in self.timing.items()]
+        fast = self._fast[2] if self.fast_search and self._fast else None
+        if fast is not None:
+            s = fast.stats
+            out.append(f'{s["steps"]} steps, {s["split"]} of them split over the cores (longest step {s["longest"]:.2f}s)')
+        else:
+            out.append('old search')
+        engines = {getattr(self.accel.chosen.get(id(m.encoder)), 'name', None) if self.accel is not None else None for m in self.models()}
+        out.append('encoders ' + '/'.join(sorted(e or 'PyTorch' for e in engines)) + f' on {next(self.model.encoder.parameters()).device.type}')
+        return ', '.join(out + [f'{torch.get_num_threads()} threads, {8 if self.quantize else 32}-bit'])
 
     def __call__(self, crops, nbest=10, tta=False, features=None):
         return self.decode(self.encode(crops, tta, features), nbest)
