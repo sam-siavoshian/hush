@@ -2,15 +2,12 @@
 lip opening and movement are matched with loudness over the whole stretch that holds a recording's clips (lag() and lip_speed() are from
 r6/activity, eval/r6_activity_labels.py at e498264).
 
-One rule for all parts, blind to WER and part. "Clear" = the best match stands 5 standard deviations
-above the other shifts (r6/activity's value). Shifts up to 3 s are tried.
-  clear, within 0.2 s          keep
-  clear, further away          the pictures are taken from that much earlier or later (same text)
-  not clear                    keep: nothing shows that anything is wrong
-CHANGED after the first 65 stretches, still without WER: the rule first said "not clear, further away: out". That would have thrown out 14 of
-65, and in at least 12 of them the text fits the lips well at the original time (lip model's margin of 6 to 22), so the picture was in
-step and only the loudness signal too weak. A clip is now shifted or dropped only when something shows that it is wrong.
-And: a clip is out if the mouth never moves (standard deviation of the lip opening under 0.01 of the mouth's width).
+OUTCOME: nothing was changed. The rule was meant to be: a match that stands 5 standard deviations above the other shifts (r6/activity's
+value) and lies more than 0.2 s from zero moves the pictures; a weak match away from zero takes the clip out. After 65 of 196 stretches the
+second half went: it would have removed 14 stretches, at least 12 of them plainly in step (the text fits the lips at the original time). At the end
+7 stretches of 196 were left with a "clear" shift, at 5.0 to 6.3 deviations: -0.32 to +0.40 s, one +2.44 s. The lip model's score of the text over
+shifted pictures did not improve for any of the four that were checked, and fell for the 2.44 s (8.1 -> 5.3). So the seven are most likely
+chance peaks among 196 x 151 shifts. Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks (its alignment method, calibrated on NASA).
 
   python eval/r6_openbench_lag.py run [jobs]     # -> build/lag.json, one entry per stretch
   python eval/r6_openbench_lag.py show

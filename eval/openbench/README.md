@@ -3,9 +3,9 @@
 Links, times and text only; `python eval/openbench.py fetch --split dev` cuts the clips from the makers' servers. How it was built, its
 limits and the results: `docs/research/r6_openbench.md`.
 
-- `dev.jsonl` (277 clips, 59 speakers): tune here. Settings chosen on the first 130 clips (`dev_first130.txt`) can be checked once
+- `dev.jsonl` (273 clips, 59 speakers): tune here. Settings chosen on the first 130 clips (`dev_first130.txt`) can be checked once
   on the speakers added later: `score RUN --part new`.
-- `report.jsonl` (192 clips, 42 speakers): **spent per method.** Fix everything first, look once, and add a line to `report_log.md`
+- `report.jsonl` (189 clips, 42 speakers): **spent per method.** Fix everything first, look once, and add a line to `report_log.md`
   whatever comes out. A second look at the same method with other settings is tuning, and must be called that.
 - `sealed.sha256` (222 clips, 43 speakers): only the hash is public. One agent scores finished methods on it, once.
 - `reserved.txt`: recordings and speakers nobody may train on (`from eval.openbench import is_reserved`).
