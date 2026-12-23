@@ -1,0 +1,5 @@
+# Round 6, silent speech. Every number quoted in docs/research/r6_silent.md. SSR7000 = Kimura et al., LREC 2022.
+ORDER clip timit-N is TIMIT sentence number N: 73 of 73 sentences tested (25 sx, 48 si) fit best at exactly their own number among 8 neighbours (chance 1/8); the 2 "sa" sentences do not follow the rule and are not used
+SSR report (103 clips, 885 words) two models, beam 20, as in the app, true speed (60 fps frames), untrained: WER 111.4% [104.4, 119.0], best of 10 105.1%, exact 0, 1.47 words/s incl. idle ends
+SSR dev (25 clips) greedy CTC WER by playing speed 1.5/2.0/2.5/3.0/3.5: 97/97/99/97/98; loss per word piece 3.19/2.88/2.71/2.69/2.77 (2.0 = true speed)
+SSR dev mouth size 0.25/0.31/0.36/0.42 at 2.5: loss 2.77/2.71/2.71/2.86; contrast normalised 2.72; black border 2.66; idle ends trimmed 2.73
