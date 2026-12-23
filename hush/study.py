@@ -3,6 +3,8 @@ are never offered as training prompts, so the numbers stay honest (docs/research
 
   python -m hush.train --study causes       # 16 sentences, each four ways: aloud, silently, silently at talking pace,
                                             # silently with big movements (64 short recordings, about 9 min)
+  python -m hush.train --study coach        # only if "causes" left it open: 50 sentences silently and silently with big
+                                            # clear lips (about 14 min); finds a difference of about 8 points
   python -m hush.train --study diagnostic   # 30 sentences, each said ALOUD once and MOUTHED SILENTLY once (~10 min)
   python -m hush.train --study test         # 60 sentences mouthed silently: a fixed test set for later (~12 min)
   python -m hush.study                      # decode them all and print the results
@@ -27,7 +29,7 @@ from hush.trainer import TrainingSession, wrap, ascii_only, word_errors
 
 STUDY_DIR = os.path.join(HOME, 'study')
 PLANS = {'diagnostic': (30, ('aloud', 'silent')), 'test': (60, ('silent',)),
-         'causes': (16, ('aloud', 'silent', 'pace', 'big'))}
+         'causes': (16, ('aloud', 'silent', 'pace', 'big')), 'coach': (50, ('silent', 'big'))}
 BLOCK = 4            # "causes": sentences per block; the way of saying them changes only between blocks
 PACE = 3.0           # words per second of the moving marker in 'pace' (the model's training speech: 3.3)
 HOW = {'aloud': 'SAY IT OUT LOUD, normally:', 'silent': 'MOUTH IT SILENTLY, no sound at all:',
@@ -57,6 +59,11 @@ def make_plan(name, seed=7):
         for b in range(0, len(pool), BLOCK):
             for m in square[(b // BLOCK) % 4]:
                 steps += [dict(i=b + j, text=s, mode=modes[m]) for j, s in enumerate(pool[b:b + BLOCK])]
+        return steps
+    if name == 'coach':  # blocks of 5 sentences, both ways one after the other, the first way swapped every block
+        for b in range(0, n, 5):
+            for m in (modes if b % 10 == 0 else modes[::-1]):
+                steps += [dict(i=b + j, text=s, mode=m) for j, s in enumerate(pool[b:min(b + 5, n)])]
         return steps
     for i, s in enumerate(pool[:n]):
         order = modes if i % 2 == 0 else modes[::-1]  # alternate which comes first: practice effects cancel out
@@ -278,7 +285,7 @@ def verdict(stats):
     return out
 
 
-def causes_report(rec, label, clips, results):
+def causes_report(rec, label, clips, results, session='causes'):
     """The "causes" session: each sentence aloud, silent, silent at talking pace, silent with big movements."""
     from hush import silent as S
     by = {m: {c['i']: c for c in clips if c['mode'] == m} for m in PLANS['causes'][1]}
@@ -292,7 +299,7 @@ def causes_report(rec, label, clips, results):
               words_per_s={m: sum(words[m].values()) / sum(dur[m].values()) for m in by if dur[m]})
     ratio = lambda q, a, b: float(np.median([q[b][i] / max(q[a][i], 1e-6) for i in set(q[a]) & set(q[b])])) if set(q[a]) & set(q[b]) else None
     for way, (ref, _) in WAYS.items():
-        conf = 0.95 if way == 'silent' else 0.975     # one main question, two smaller ones
+        conf = 0.95 if way == 'silent' or session == 'coach' else 0.975     # one main question, two smaller ones
         st['loss'][way] = paired_change(loss[ref], loss[way], conf); st['werc'][way] = paired_change(err[ref], err[way], conf)
     st['dose'] = dict(pace=ratio(dur, 'silent', 'pace'), big=ratio(amp, 'silent', 'big'), silent_time=ratio(dur, 'aloud', 'silent'), silent_size=ratio(amp, 'aloud', 'silent'))
     print(f'  What costs how much ({label}):', flush=True)
@@ -309,7 +316,7 @@ def causes_report(rec, label, clips, results):
     st['verdict'] = verdict(st)
     for v in st['verdict']:
         print('  ->', v)
-    results['causes/' + label] = st
+    results[f'{session}/{label}'] = st
 
 
 def silent_gap(rec, label, pairs, results, folds=5):
@@ -364,7 +371,7 @@ def main():
     for label, path in models:
         rec = build(path)
         for name in sessions:
-            if name == 'causes':
+            if name in ('causes', 'coach'):
                 continue  # has its own report below
             clips = load_session(name)
             for mode in sorted({c['mode'] for c in clips}):
@@ -382,11 +389,12 @@ def main():
                 results['rate_sweep/' + label] = sweep
                 print(f'  speaking-rate check on silent clips ({label}): '
                       + '  '.join(f'x{f}: {v:.1%}' for f, v in sweep.items()), flush=True)
-        if 'causes' in sessions:
-            try:
-                causes_report(rec, label, load_session('causes'), results)
-            except Exception as e:
-                print(f'  (causes report skipped: {e})')
+        for name in ('causes', 'coach'):
+            if name in sessions:
+                try:
+                    causes_report(rec, label, load_session(name), results, name)
+                except Exception as e:
+                    print(f'  ({name} report skipped: {e})')
     diag = load_session('diagnostic') if 'diagnostic' in sessions else []
     if not diag and 'causes' in sessions:   # the aloud and silent takes of "causes" are pairs too
         diag = [c for c in load_session('causes') if c['mode'] in ('aloud', 'silent')]

@@ -111,3 +111,10 @@ def test_causes_report(tmp_path, monkeypatch, capsys):
     r = json.load(open(tmp_path / 'study' / 'results.json'))['causes/original model']
     assert r['wer']['aloud'] == 0 and r['wer']['silent'] == 0.5 and r['loss']['silent']['lo'] > 0 > r['loss']['pace']['hi']
     assert 'SILENCE: silent mouthing is read worse' in capsys.readouterr().out
+
+
+def test_coach_plan_swaps_the_first_way(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    steps = study.load_plan('coach')
+    assert len(steps) == 100 and len({(s['i'], s['mode']) for s in steps}) == 100
+    assert [steps[k]['mode'] for k in range(0, 20, 5)] == ['silent', 'big', 'big', 'silent']
