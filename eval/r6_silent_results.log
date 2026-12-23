@@ -7,3 +7,41 @@ SSR retrieval: each of 128 silent clips against 128 known texts, one model, untr
 SSR personal training, 2 folds, 128 clips, 1058 words, one model, beam 10: 0 clips 113.0 [107.4, 119.0]; 20 clips 102.4, change -10.7 [-15.9, -5.6]; 64 clips 91.4, change -21.6 [-28.1, -15.6]; words right 12.7/21.1/27.5%
 SSR untrained output: 0/103 empty, 8/103 with loops, 1031 words written for 885 said
 CREMA-D repeats (1066 takes, 16 people): see eval/r6_silent_power.py; loss vs WER across people r=0.93; 16 sentences: 80% power at 12-19 points by loss, 17-26 by WER
+WHISPER DB (Zenodo 17424107), 10 speakers, 203 items both ways: movement whispered/voiced, speakers' geometric mean and bootstrap interval over speakers
+phrases   syl_s        whispered/voiced x1.07 [0.99, 1.15]  up in 6/10 speakers  each: 1.25 0.98 1.01 0.88 0.94 1.14 1.25 1.27 0.97 1.07
+phrases   open_mean    whispered/voiced x1.08 [0.99, 1.17]  up in 7/10 speakers  each: 1.08 1.29 1.27 0.98 0.80 1.14 1.06 1.18 1.11 0.96
+phrases   open_peak    whispered/voiced x1.05 [0.97, 1.14]  up in 6/10 speakers  each: 1.05 1.09 1.26 0.97 0.86 1.16 0.94 1.29 1.05 0.90
+phrases   open_range   whispered/voiced x1.01 [0.93, 1.11]  up in 6/10 speakers  each: 1.04 1.02 1.23 0.94 0.86 1.15 0.88 1.28 1.01 0.81
+phrases   width_range  whispered/voiced x1.06 [0.94, 1.21]  up in 4/10 speakers  each: 0.95 0.93 1.55 0.85 0.81 1.17 0.92 1.42 0.98 1.23
+phrases   width_min    whispered/voiced x0.97 [0.94, 1.00]  up in 2/10 speakers  each: 1.02 0.97 0.92 1.04 0.98 0.99 0.98 0.89 0.99 0.95
+phrases   jaw_range    whispered/voiced x1.05 [0.95, 1.16]  up in 7/10 speakers  each: 1.08 1.01 1.26 0.81 0.88 1.34 0.91 1.09 1.03 1.22
+phrases   lip_speed    whispered/voiced x1.01 [0.94, 1.10]  up in 5/10 speakers  each: 0.93 1.03 1.26 1.00 0.93 1.14 0.82 1.19 1.01 0.89
+phrases   lip_amp      whispered/voiced x1.02 [0.94, 1.12]  up in 4/10 speakers  each: 1.00 0.96 1.29 0.93 0.87 1.16 0.89 1.31 0.99 0.93
+phrases   flow_amp     whispered/voiced x1.06 [0.96, 1.20]  up in 4/10 speakers  each: 0.97 1.00 1.28 0.94 0.89 1.27 0.90 1.56 0.98 1.02
+phrases   flow_speed   whispered/voiced x1.05 [0.94, 1.18]  up in 6/10 speakers  each: 0.91 1.04 1.32 1.03 0.90 1.25 0.80 1.47 0.97 1.00
+phrases   closure_ms   whispered/voiced x0.89 [0.82, 0.95]  up in 2/10 speakers  each: 1.05 0.87 0.82 0.94 0.92 0.90 0.72 1.08 0.84 0.78
+syllables syl_s        whispered/voiced x0.99 [0.89, 1.09]  up in 5/10 speakers  each: 1.02 0.73 0.89 0.98 1.03 1.06 0.86 1.19 0.91 1.33
+syllables open_mean    whispered/voiced x1.24 [1.11, 1.39]  up in 9/10 speakers  each: 1.26 1.16 1.23 1.38 0.89 1.79 1.08 1.24 1.50 1.10
+syllables open_peak    whispered/voiced x1.13 [1.04, 1.24]  up in 8/10 speakers  each: 1.13 1.06 1.34 1.17 0.93 1.43 1.01 1.25 1.20 0.93
+syllables open_range   whispered/voiced x1.07 [0.95, 1.21]  up in 8/10 speakers  each: 1.13 1.04 1.50 1.06 0.92 1.19 1.03 1.32 1.05 0.69
+syllables width_range  whispered/voiced x0.98 [0.87, 1.14]  up in 2/10 speakers  each: 0.94 0.80 1.68 0.90 0.81 0.95 0.88 1.30 0.97 0.83
+syllables width_min    whispered/voiced x0.98 [0.96, 1.00]  up in 3/10 speakers  each: 1.01 0.99 0.95 1.03 0.97 0.97 0.96 0.93 1.01 0.97
+syllables jaw_range    whispered/voiced x1.08 [0.97, 1.22]  up in 7/10 speakers  each: 1.10 0.88 1.55 1.01 1.02 1.06 1.03 1.53 0.94 0.87
+syllables lip_speed    whispered/voiced x1.03 [0.93, 1.13]  up in 7/10 speakers  each: 0.94 1.09 1.38 1.10 0.90 1.02 1.07 1.15 1.02 0.73
+syllables lip_amp      whispered/voiced x1.05 [0.94, 1.18]  up in 5/10 speakers  each: 1.02 0.97 1.54 0.98 0.93 1.15 1.05 1.30 0.96 0.78
+syllables flow_amp     whispered/voiced x1.08 [0.95, 1.22]  up in 5/10 speakers  each: 0.99 0.95 1.60 0.92 0.91 1.32 1.02 1.38 0.82 1.09
+syllables flow_speed   whispered/voiced x1.05 [0.93, 1.20]  up in 6/10 speakers  each: 0.93 1.03 1.55 1.13 0.88 1.17 0.96 1.35 1.00 0.74
+syllables closure_ms   whispered/voiced x0.75 [0.54, 0.99]  up in 3/10 speakers  each: 0.91 0.90 0.52 0.50 1.21 0.22 0.95 0.86 1.15 1.06
+SSR guided decoding dev (25 clips, one model, beam 10), 11 settings (g, ctc, lm):
+dev guide 0.0 ctc 0.1 lm 0.3: WER 114.5%  vs first +0.0 [+0.0, +0.0]  best of 10 111.0%  words written/said 201/173
+dev guide 0.5 ctc 0.1 lm 0.3: WER 111.0%  vs first -3.5 [-12.3, +4.4]  best of 10 98.3%  words written/said 190/173
+dev guide 1.0 ctc 0.1 lm 0.3: WER 105.2%  vs first -9.2 [-20.8, +1.2]  best of 10 100.6%  words written/said 173/173
+dev guide 0.5 ctc 0.1 lm 0.0: WER 103.5%  vs first -11.0 [-21.3, -1.7]  best of 10 98.8%  words written/said 176/173
+dev guide 0.0 ctc 0.1 lm 0.0: WER 115.6%  vs first +1.2 [-7.8, +10.4]  best of 10 105.2%  words written/said 203/173
+dev guide 0.5 ctc 0.3 lm 0.3: WER 112.7%  vs first -1.7 [-8.2, +4.7]  best of 10 108.7%  words written/said 197/173
+dev guide 0.0 ctc 0.1 lm 0.3: WER 114.5%  vs first +0.0 [+0.0, +0.0]  best of 10 111.0%  words written/said 201/173
+dev guide 1.0 ctc 0.1 lm 0.0: WER 101.2%  vs first -13.3 [-22.8, -5.5]  best of 10 96.0%  words written/said 162/173
+dev guide 2.0 ctc 0.1 lm 0.0: WER 100.0%  vs first -14.5 [-25.1, -5.6]  best of 10 94.8%  words written/said 162/173
+dev guide 1.0 ctc 0.1 lm 0.15: WER 106.4%  vs first -8.1 [-18.7, +2.2]  best of 10 98.3%  words written/said 180/173
+dev guide 2.0 ctc 0.1 lm 0.3: WER 104.6%  vs first -9.8 [-21.3, +0.6]  best of 10 97.1%  words written/said 170/173
+dev guide 1.0 ctc 0.3 lm 0.0: WER 103.5%  vs first -11.0 [-20.0, -3.4]  best of 10 97.7%  words written/said 176/173
