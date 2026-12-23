@@ -1,9 +1,15 @@
 """Research sessions: measure, don't train. Clips recorded here are never used for training, and their sentences
 are never offered as training prompts, so the numbers stay honest (docs/research/plan.md).
 
+  python -m hush.train --study causes       # 16 sentences, each four ways: aloud, silently, silently at talking pace,
+                                            # silently with big movements (64 short recordings, about 9 min)
   python -m hush.train --study diagnostic   # 30 sentences, each said ALOUD once and MOUTHED SILENTLY once (~10 min)
   python -m hush.train --study test         # 60 sentences mouthed silently: a fixed test set for later (~12 min)
   python -m hush.study                      # decode them all and print the results
+
+"causes" is the one to start with: one short session that says how much is lost to this face and camera, to silence, to
+pace and to the size of the movements, and what to do about each (docs/research/r6_silent.md has the power numbers).
+It can be stopped at any time: every 16 recordings are a complete small version of the whole.
 
 The diagnostic separates two causes of errors: this camera and face (aloud is also bad) versus silent mouthing
 itself (aloud is fine, silent is not). That decides which research direction is worth it. With the diagnostic's
@@ -11,6 +17,7 @@ sentence pairs the report also measures how your silent mouthing moves compared 
 the difference helps (hush/silent.py, docs/research/silent_gap.md).
 """
 import os, sys, json, glob, random, time
+from statistics import NormalDist
 
 import numpy as np
 import cv2
@@ -19,7 +26,13 @@ from hush.prompts import PromptBank, key, HOME
 from hush.trainer import TrainingSession, wrap, ascii_only, word_errors
 
 STUDY_DIR = os.path.join(HOME, 'study')
-PLANS = {'diagnostic': (30, ('aloud', 'silent')), 'test': (60, ('silent',))}
+PLANS = {'diagnostic': (30, ('aloud', 'silent')), 'test': (60, ('silent',)),
+         'causes': (16, ('aloud', 'silent', 'pace', 'big'))}
+BLOCK = 4            # "causes": sentences per block; the way of saying them changes only between blocks
+PACE = 3.0           # words per second of the moving marker in 'pace' (the model's training speech: 3.3)
+HOW = {'aloud': 'SAY IT OUT LOUD, normally:', 'silent': 'MOUTH IT SILENTLY, no sound at all:',
+       'pace': 'SILENTLY, KEEP UP WITH THE BAR:', 'big': 'SILENTLY, BIG CLEAR LIPS (as if through a window):'}
+COLOR = {'aloud': (80, 220, 80), 'silent': (0, 165, 255), 'pace': (255, 200, 0), 'big': (255, 120, 255)}
 SCALES = (0.7, 0.8, 0.9, 1.0, 1.15)  # duration factors for the speaking-rate check
 
 
@@ -35,6 +48,16 @@ def make_plan(name, seed=7):
     pool = [s for s, _ in bank.remaining() if 5 <= len(key(s).split()) <= 14]
     rng.shuffle(pool)
     steps = []
+    if name == 'causes':
+        # Blocks of 4 sentences. Every block is done all four ways before the next begins, starting with a different
+        # way each time and with each way following each other way once (a Williams square): practice and tiredness
+        # fall on all ways alike, and stopping after any whole block leaves a balanced, usable session.
+        square = ((0, 1, 3, 2), (1, 2, 0, 3), (2, 3, 1, 0), (3, 0, 2, 1))
+        pool = [s for s in pool if 6 <= len(key(s).split()) <= 11][:n]
+        for b in range(0, len(pool), BLOCK):
+            for m in square[(b // BLOCK) % 4]:
+                steps += [dict(i=b + j, text=s, mode=modes[m]) for j, s in enumerate(pool[b:b + BLOCK])]
+        return steps
     for i, s in enumerate(pool[:n]):
         order = modes if i % 2 == 0 else modes[::-1]  # alternate which comes first: practice effects cancel out
         steps += [dict(i=i, text=s, mode=m) for m in order]
@@ -123,15 +146,24 @@ class StudySession(TrainingSession):
         if self.cur is None:
             cv2.putText(frame, 'All done! Quit (q) and run: python -m hush.study', (12, y), 0, 0.7, (80, 220, 80), 2)
             return
-        aloud = self.cur['mode'] == 'aloud'
-        label = 'SAY IT OUT LOUD, normally:' if aloud else 'MOUTH IT SILENTLY, no sound at all:'
-        cv2.putText(frame, label, (12, y), 0, 0.7, (80, 220, 80) if aloud else (0, 165, 255), 2)
+        mode = self.cur['mode']
+        cv2.putText(frame, HOW[mode], (12, y), 0, 0.7, COLOR[mode], 2)
         for line in wrap(ascii_only(self.cur['text']), w - 24, 0.85, 2)[:3]:
             y += 32; cv2.putText(frame, line, (12, y), 0, 0.85, (255, 255, 255), 2)
+        if mode == 'pace':  # runs from the moment the mouth starts moving: finish the sentence as the bar fills
+            buf = self.app.buf if getattr(self.app, 'recording', False) else []
+            f = pace_fraction(self.cur['text'], buf[-1][0] - buf[0][0] if len(buf) > 1 else 0.0)
+            cv2.rectangle(frame, (12, y + 12), (w - 12, y + 20), (90, 90, 90), -1)
+            cv2.rectangle(frame, (12, y + 12), (12 + int((w - 24) * f), y + 20), COLOR[mode], -1)
         done = sum(os.path.exists(step_file(self.name, s) + '.npy') for s in self.steps)
         cv2.putText(frame, f'{done} of {len(self.steps)} recordings', (12, h - 40), 0, 0.5, (255, 255, 255), 1)
         keys = 'r redo   s skip   q quit' + ('   space pause' if self.app.act is not None else '')
         cv2.putText(frame, keys, (12, h - 12), 0, 0.5, (180, 220, 255), 1)
+
+
+def pace_fraction(text, seconds):
+    """How far along the bar is, `seconds` after recording began (0.6 s of video from before the first movement included)."""
+    return float(np.clip((seconds - 0.6) * PACE / max(1, len(key(text).split())), 0, 1))
 
 
 # ---------------------------------------------------------------- report
@@ -178,6 +210,108 @@ def paired_clips(clips):
     return [(p['aloud'], p['silent']) for _, p in sorted(by.items()) if 'aloud' in p and 'silent' in p]
 
 
+def text_loss(rec, crops, text):
+    """How badly the model predicts the sentence that was really said: loss per word piece, averaged over the models in
+    use. Smooth where counting wrong words is coarse: on 1,066 repeated takes of 16 people it follows the word error rate
+    (r = 0.93 between people) and finds the same change with about half the sentences (eval/r6_silent_power.py)."""
+    import torch
+    from hush.adapt import Tokenizer, loss_fn, to_input
+    ys = Tokenizer(rec.token_list)(text)
+    if not 0 < len(ys) < len(crops):
+        return float('nan')
+    with torch.no_grad():
+        return float(np.mean([float(loss_fn(m, to_input(crops), ys)) for m in rec.models()])) / len(ys)
+
+
+def paired_change(a, b, conf=0.95, n=4000):
+    """Mean of b - a over the sentences done both ways, and its bootstrap interval. a, b: {sentence: value}."""
+    d = np.array([b[i] - a[i] for i in sorted(set(a) & set(b)) if np.isfinite(a[i]) and np.isfinite(b[i])])
+    if len(d) < 4:
+        return None
+    m = d[np.random.default_rng(0).integers(0, len(d), (n, len(d)))].mean(1)
+    # the plain percentile interval is too narrow with few sentences: widen it by the t quantile over the normal one
+    q = 1 - (1 - conf) / 2; z = NormalDist().inv_cdf(q); v = len(d) - 1
+    t = z + (z ** 3 + z) / (4 * v) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * v * v)   # Student's t (Cornish-Fisher)
+    w = t / z * (len(d) / v) ** 0.5
+    lo, hi = np.quantile(m, [1 - q, q]); c = float(d.mean())
+    return dict(change=c, lo=float(c + (lo - c) * w), hi=float(c + (hi - c) * w), n=len(d))
+
+
+WAYS = {'silent': ('aloud', 'silence'), 'pace': ('silent', 'keeping talking pace'), 'big': ('silent', 'big movements')}
+
+
+def verdict(stats):
+    """What the numbers mean and what to do: one line per cause. stats: see causes_report."""
+    out = []
+    up = lambda c: c is not None and c['lo'] > 0      # the loss surely went up: harder to read
+    down = lambda c: c is not None and c['hi'] < 0
+    al = stats['wer'].get('aloud')
+    if al is not None:
+        if al <= 0.40:
+            out.append('FACE AND CAMERA: fine. Aloud you are read about as well as other people the model has never seen.')
+        elif al < 0.60:
+            out.append('FACE AND CAMERA: part of the problem. Do: python -m hush.train --voice (10 minutes of talking), then train on silent clips.')
+        else:
+            out.append('FACE AND CAMERA: a large part of the problem: even aloud most words are wrong. First check light, distance and '
+                       'frame rate; then python -m hush.train --voice. Silent training comes after that.')
+    c = stats['loss'].get('silent')
+    if up(c):
+        out.append('SILENCE: silent mouthing is read worse than your own speech. Do: record silent training sentences (python -m hush.train); '
+                   'voice clips alone will not close this gap.')
+    elif c is not None:
+        out.append('SILENCE: ' + ('silent mouthing is read better than your speech' if down(c) else 'no clear loss from silence itself')
+                   + '. Voice clips, which are nearly free, should carry over: python -m hush.train --voice.')
+    for way, did, enough, good in (('pace', stats['dose'].get('pace'), lambda x: x < 0.92, 'Mouth at your normal talking speed, in training and in use.'),
+                                   ('big', stats['dose'].get('big'), lambda x: x > 1.08, 'Mouth with larger, clearer lip movements, in training and in use.')):
+        c = stats['loss'].get(way); name = 'PACE' if way == 'pace' else 'SIZE OF MOVEMENT'
+        if c is None:
+            continue
+        what = f"{'took' if way == 'pace' else 'moved'} x{did:.2f}" if did else 'not measured'
+        if did and not enough(did):
+            out.append(f'{name}: not tested, you hardly changed it ({what}).')
+        elif down(c):
+            out.append(f'{name}: it helps ({what}). {good}')
+        elif up(c):
+            out.append(f"{name}: it hurts ({what}). Do not {'hurry' if way == 'pace' else 'exaggerate'}; mouth the way that feels natural.")
+        else:
+            out.append(f'{name}: no clear effect ({what}). Mouth the way that feels natural; train on that.')
+    return out
+
+
+def causes_report(rec, label, clips, results):
+    """The "causes" session: each sentence aloud, silent, silent at talking pace, silent with big movements."""
+    from hush import silent as S
+    by = {m: {c['i']: c for c in clips if c['mode'] == m} for m in PLANS['causes'][1]}
+    err, loss, dur, amp, words = ({m: {} for m in by} for _ in range(5))
+    for m, cs in by.items():
+        for i, c in cs.items():
+            r = key(c['text']); words[m][i] = len(r.split()); err[m][i] = word_errors(r, key(read(rec, c['crops']))) / max(1, words[m][i])
+            loss[m][i] = text_loss(rec, c['crops'], c['text']); dur[m][i] = len(c['crops']) / 25.0
+            amp[m][i] = S.motion_stats(c['crops'])['amp']
+    st = dict(wer={m: sum(err[m][i] * words[m][i] for i in err[m]) / sum(words[m].values()) for m in by if err[m]}, loss={}, werc={}, dose={},
+              words_per_s={m: sum(words[m].values()) / sum(dur[m].values()) for m in by if dur[m]})
+    ratio = lambda q, a, b: float(np.median([q[b][i] / max(q[a][i], 1e-6) for i in set(q[a]) & set(q[b])])) if set(q[a]) & set(q[b]) else None
+    for way, (ref, _) in WAYS.items():
+        conf = 0.95 if way == 'silent' else 0.975     # one main question, two smaller ones
+        st['loss'][way] = paired_change(loss[ref], loss[way], conf); st['werc'][way] = paired_change(err[ref], err[way], conf)
+    st['dose'] = dict(pace=ratio(dur, 'silent', 'pace'), big=ratio(amp, 'silent', 'big'), silent_time=ratio(dur, 'aloud', 'silent'), silent_size=ratio(amp, 'aloud', 'silent'))
+    print(f'  What costs how much ({label}):', flush=True)
+    for m in by:
+        if m in st['wer']:
+            print(f"    {m:<7} {st['wer'][m]:6.1%} of words wrong   {st['words_per_s'][m]:.1f} words/s   ({len(err[m])} sentences)")
+    if st['dose']['silent_time']:
+        print(f"    silent against aloud: x{st['dose']['silent_time']:.2f} as long, x{st['dose']['silent_size']:.2f} as large movements")
+    for way, (ref, name) in WAYS.items():
+        c, w = st['loss'][way], st['werc'][way]
+        if c:
+            print(f"    {name:<22} words wrong {100 * w['change']:+5.0f} points [{100 * w['lo']:+.0f}, {100 * w['hi']:+.0f}]   "
+                  f"loss {c['change']:+.2f} [{c['lo']:+.2f}, {c['hi']:+.2f}]  ({c['n']} sentences; below 0 = easier to read)")
+    st['verdict'] = verdict(st)
+    for v in st['verdict']:
+        print('  ->', v)
+    results['causes/' + label] = st
+
+
 def silent_gap(rec, label, pairs, results, folds=5):
     """How does this person's silent mouthing differ from their speech, and does undoing the difference help?
     (hush/silent.py, docs/research/silent_gap.md.) Uses the sentence pairs of the diagnostic; no training."""
@@ -222,7 +356,7 @@ def silent_gap(rec, label, pairs, results, folds=5):
 def main():
     sessions = [n for n in PLANS if glob.glob(os.path.join(STUDY_DIR, n, '*.npy'))]
     if not sessions:
-        raise SystemExit('No study recordings yet. Start with: python -m hush.train --study diagnostic')
+        raise SystemExit('No study recordings yet. Start with: python -m hush.train --study causes')
     adapter = os.path.join(HOME, 'adapter.pt')
     models = [('original model', None)] + ([('your trained model', adapter)] if os.path.exists(adapter) else [])
     results = {}
@@ -230,6 +364,8 @@ def main():
     for label, path in models:
         rec = build(path)
         for name in sessions:
+            if name == 'causes':
+                continue  # has its own report below
             clips = load_session(name)
             for mode in sorted({c['mode'] for c in clips}):
                 cs = [c for c in clips if c['mode'] == mode]
@@ -246,7 +382,14 @@ def main():
                 results['rate_sweep/' + label] = sweep
                 print(f'  speaking-rate check on silent clips ({label}): '
                       + '  '.join(f'x{f}: {v:.1%}' for f, v in sweep.items()), flush=True)
+        if 'causes' in sessions:
+            try:
+                causes_report(rec, label, load_session('causes'), results)
+            except Exception as e:
+                print(f'  (causes report skipped: {e})')
     diag = load_session('diagnostic') if 'diagnostic' in sessions else []
+    if not diag and 'causes' in sessions:   # the aloud and silent takes of "causes" are pairs too
+        diag = [c for c in load_session('causes') if c['mode'] in ('aloud', 'silent')]
     if len(paired_clips(diag)) >= 5:
         try:
             silent_gap(rec, label, paired_clips(diag), results)

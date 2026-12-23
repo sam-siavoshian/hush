@@ -62,3 +62,52 @@ def test_report(tmp_path, monkeypatch, capsys):
     assert r['silent_over_aloud_duration'] == 1.5
     assert set(r['rate_sweep/original model']) == {str(f) for f in study.SCALES}
     assert 'Paste the lines above' in capsys.readouterr().out
+
+
+def test_causes_plan_is_balanced_and_usable_in_parts(tmp_path, monkeypatch):
+    _isolate(tmp_path, monkeypatch)
+    steps = study.load_plan('causes'); ways = study.PLANS['causes'][1]
+    assert len(steps) == 64 and {(s['i'], s['mode']) for s in steps} == {(i, m) for i in range(16) for m in ways}
+    blocks = [steps[k]['mode'] for k in range(0, 64, 4)]
+    for b in range(4):  # after every 16 recordings all four ways are complete for the same sentences
+        part = steps[16 * b:16 * b + 16]
+        assert {(s['i'], s['mode']) for s in part} == {(i, m) for i in range(4 * b, 4 * b + 4) for m in ways}
+    assert all(sorted(blocks[k::4]) == sorted(ways) for k in range(4))  # each way is first, second, third, last once
+    follow = [(blocks[4 * b + k], blocks[4 * b + k + 1]) for b in range(4) for k in range(3)]
+    assert len(set(follow)) == 12                                       # and follows each other way once
+
+
+def test_pace_bar():
+    assert study.pace_fraction('one two three', 0.0) == 0 and study.pace_fraction('one two three', 0.6 + 3 / study.PACE) == 1
+
+
+def test_paired_change_interval():
+    a = {i: 1.0 for i in range(16)}; rng = np.random.default_rng(1)
+    c = study.paired_change(a, {i: 1.5 + 0.2 * rng.standard_normal() for i in range(16)})
+    assert c['n'] == 16 and 0.3 < c['lo'] < c['change'] < c['hi'] < 0.7
+    assert study.paired_change(a, {0: 1.0}) is None
+
+
+def test_verdict_names_a_cause_and_an_action():
+    up, down, flat = dict(lo=.2, hi=.8), dict(lo=-.8, hi=-.2), dict(lo=-.2, hi=.3)
+    v = study.verdict(dict(wer=dict(aloud=.3), loss=dict(silent=up, pace=down, big=flat), dose=dict(pace=.8, big=1.3)))
+    assert v[0].startswith('FACE AND CAMERA: fine') and 'record silent' in v[1] and 'normal talking speed' in v[2] and 'no clear effect' in v[3]
+    v = study.verdict(dict(wer=dict(aloud=.8), loss=dict(silent=flat, pace=up, big=down), dose=dict(pace=.99, big=1.3)))
+    assert 'light, distance' in v[0] and 'no clear loss' in v[1] and 'not tested' in v[2] and 'it helps' in v[3]
+
+
+def test_causes_report(tmp_path, monkeypatch, capsys):
+    _isolate(tmp_path, monkeypatch)
+    monkeypatch.setattr(study, 'HOME', str(tmp_path)); monkeypatch.setattr(study, 'build', lambda adapter: object())
+    monkeypatch.setattr(study, 'read', lambda rec, crops: 'one two three four' if len(crops) == 30 else 'one two')
+    monkeypatch.setattr(study, 'text_loss', lambda rec, crops, text: len(crops) / 30 + 0.01 * crops[0, 0, 0])
+    d = tmp_path / 'study' / 'causes'; d.mkdir(parents=True); rng = np.random.default_rng(0)
+    for i in range(8):
+        for mode, frames in (('aloud', 30), ('silent', 45), ('pace', 33), ('big', 45)):
+            c = rng.integers(0, 9, (frames, 96, 96), np.uint8); np.save(d / f'{i:03d}_{mode}.npy', c)
+            (d / f'{i:03d}_{mode}.txt').write_text('one two three four')
+    study.main()
+    import json
+    r = json.load(open(tmp_path / 'study' / 'results.json'))['causes/original model']
+    assert r['wer']['aloud'] == 0 and r['wer']['silent'] == 0.5 and r['loss']['silent']['lo'] > 0 > r['loss']['pace']['hi']
+    assert 'SILENCE: silent mouthing is read worse' in capsys.readouterr().out
