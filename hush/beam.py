@@ -356,6 +356,7 @@ class FastBeamSearch:
         return out
 
     margin = math.inf   # drop hypotheses this much worse than the best one still running (inf: never, as espnet)
+    depth = math.inf    # the list need only be right down to this far below the best sentence (inf: all of it)
 
     def __init__(self, bs, token_list=None):
         self.bs, self.token_list = bs, token_list
@@ -451,6 +452,7 @@ class FastBeamSearch:
                     t = self.text(ys[j])
                     texts[t] = max(texts.get(t, -math.inf), score[j])
                     if len(texts) >= nbest: floor = sorted(texts.values())[-nbest]
+                    floor = max(floor, best - self.depth)
             # espnet's end_detect: the best sentences of three lengths in a row are 10 worse than the best one
             if all(best_len.get(i - m, math.inf) - best < -10 for m in range(3)):
                 break

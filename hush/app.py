@@ -187,6 +187,10 @@ class Hush:
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
         self.rec = Recognizer(device=dev, beam=a.beam, adapter_path=adapter, vocabulary=words, vocab_weight=a.vocab_weight,
                               second_model=second, quantize=self._fast_settings(dev))
+        # For speed, both checked in docs/research/r6_speed.md: sentences more than 8 points below the best one are not
+        # followed to their end (the best one, and the words marked as doubtful, stay the same), and where 8-bit decoders are the
+        # faster ones here, the conformer layers get 8-bit weights too (no more words wrong on 146 unseen clips).
+        self.rec.depth, self.rec.small_conformers = 8.0, True
         if not getattr(a, 'no_accel', False):
             # run the video encoders with the engine hush.accel_bench found fastest here, if it ran (hush/accel.py)
             self.rec.enable_accel(verbose=True, explore=False)

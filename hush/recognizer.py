@@ -13,6 +13,8 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 class Recognizer:
     timing = {}  # seconds per stage of the last sentence
     fast_search = True  # hush/beam.py; False: espnet's beam search
+    depth = None  # candidates need only be right down to so many points below the best (hush/beam.py); None: all
+    small_conformers = False  # with 8-bit decoders: the conformer layers of the encoders in 8 bits too
     encoders_together = True  # both encoders at once, on half of the cores each
     _fast = _enc_threads = None
     weights_version = 0
@@ -41,7 +43,7 @@ class Recognizer:
                 self.model2 = None
         self.voting = self.model2 is not None  # off while a personal model trained for the first model only is loaded
         # original weights of every parameter an adapter replaced, to swap adapters cleanly
-        self._orig, self._orig2 = {}, {}
+        self._orig, self._orig2, self._small = {}, {}, {}
         self.adapter_loaded = False
         self.beam_search = None
         if adapter_path and os.path.exists(adapter_path):
@@ -222,6 +224,19 @@ class Recognizer:
         finally:
             self.timing['encoder 1' if model is self.model else 'encoder 2'] = time.perf_counter() - t
 
+    def _conformer(self, model):
+        """model.encoder, or with small_conformers a copy whose conformer layers have 8-bit weights. The original stays as
+        it is (training, personal models and hush/accel.py use it); the copy is made again when weights change."""
+        if not (self.small_conformers and self.quantize):
+            return model.encoder
+        made = self._small.get(id(model))
+        if made is None or made[0] != self.weights_version:
+            import copy
+            e = copy.copy(model.encoder); e._modules = dict(model.encoder._modules)
+            e.encoders = copy.deepcopy(model.encoder.encoders); _quantize(e.encoders, per_channel=True)
+            made = self._small[id(model)] = (self.weights_version, e)
+        return made[1]
+
     def _encoder(self, model, x, features=None):
         if self.accel is not None:
             out = self.accel.run(model.encoder, x[0])
@@ -233,9 +248,9 @@ class Recognizer:
         self.timing['front end ' + ('1' if model is self.model else '2')] = time.perf_counter() - t
         if f is not None:
             from hush.stream import encoder_tail
-            return encoder_tail(model.encoder, f.unsqueeze(0)).squeeze(0).to(self.device)
+            return encoder_tail(self._conformer(model), f.unsqueeze(0)).squeeze(0).to(self.device)
         try:
-            enc, _ = model.encoder(x.to(dev).unsqueeze(0), None)
+            enc, _ = (self._conformer(model) if dev.type == 'cpu' else model.encoder)(x.to(dev).unsqueeze(0), None)
         except Exception as e:  # e.g. an op missing on MPS: fall back to CPU for good
             if dev.type == 'cpu':
                 raise
@@ -254,6 +269,7 @@ class Recognizer:
             if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
                 self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
             if self._fast[2] is not None:
+                if self.depth is not None: self._fast[2].depth = self.depth
                 return self._fast[2](enc, nbest)
         return bs(enc)
 
@@ -343,11 +359,12 @@ def _q8_works():
     return _Q8_OK
 
 
-def _quantize(module):
+def _quantize(module, per_channel=False):
     """8-bit weights for the linear layers of a module (CPU). Measured on 200 hard sentences with two models:
     0.94 s instead of 1.6 s per sentence, 22.1% vs 22.3% of words wrong (eval/speed_eval.py)."""
     if _q8_works():
         import warnings
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            torch.ao.quantization.quantize_dynamic(module, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+            q = torch.ao.quantization
+            q.quantize_dynamic(module, {torch.nn.Linear: q.per_channel_dynamic_qconfig} if per_channel else {torch.nn.Linear}, dtype=torch.qint8, inplace=True)

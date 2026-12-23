@@ -118,3 +118,12 @@ def test_slow_report_names_the_stages():
     from hush.app import slow_report
     s = slow_report(3.2, 0.4, 0.0, 0.1, 8.8, 1.3, ['encoder 1 2.0s, search 6.1s'])
     assert 'queued 0.4s' in s and 'search 6.1s' in s and 'app used 1.3 cores' in s
+
+
+@torch.no_grad()
+def test_depth_keeps_everything_near_the_best():
+    for seed in range(6):
+        bs, x = setup(seed); fast = FastBeamSearch(bs); full = {tuple(h.yseq.tolist()): h.score for h in fast(x, nbest=30)}
+        fast.depth = 4.0; near = {tuple(h.yseq.tolist()): h.score for h in fast(x, nbest=30)}; best = max(full.values())
+        want = {k for k, v in full.items() if v > best - 3.99}
+        assert want and want <= near.keys() and all(abs(near[k] - full[k]) < 1e-3 for k in want)
