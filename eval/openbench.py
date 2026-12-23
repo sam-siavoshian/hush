@@ -9,6 +9,7 @@
 From your own script:
   from eval.openbench import load, wer_table, normalize
   for c in load('dev'): c['id'], c['crops'], c['text'], c['context'], c['speaker'], c['video']
+8-bit runs change a little with the number of threads: keep OPENBENCH_THREADS equal on both sides of a comparison, or use 32-bit.
 A run is a JSON-lines file, one clip per line: {"id": ..., "nbest": [{"text": ..., "score": ...}, ...]}; only id and
 nbest[0].text are needed for scoring. Tune on dev. Use report once per finished method. sealed is not published.
 Not real-life accuracy: a sentence is in only if speech recognizers agree on it, which leaves out rare words (40% of the left-out

@@ -230,3 +230,15 @@ later speakers only: 143 clips, 36 speakers   lm030 39.1  lm030_context 37.6  lm
 
 === Picture lag in FOSDEM clips: eval/r6_openbench_offset.py, 2026-12-23 13:22 UTC, weight 0.3 ===
 187 webcam clips: as published 53.2, pictures 0.12 s later 53.8, change +0.6 (-1.4 to +3.0)
+
+=== Same clip, same text? eval/r6_openbench_repeat.py, 2026-12-23 13:37 UTC ===
+ 8-bit 2 threads        WER 50.1
+ 8-bit 4 threads        WER 50.4
+ 8-bit 4 threads again  WER 50.4
+32-bit 2 threads        WER 50.7
+32-bit 4 threads        WER 50.7
+32-bit 4 threads again  WER 50.7
+8-bit: 2 against 4 threads: 8 of 60 texts differ; 4 threads twice: 0 of 60 texts differ
+32-bit: 2 against 4 threads: 0 of 60 texts differ; 4 threads twice: 0 of 60 texts differ
+8-bit against 32-bit, 4 threads: 14 of 60 texts differ
+

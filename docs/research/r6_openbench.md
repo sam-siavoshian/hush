@@ -87,6 +87,14 @@ reading the differences:
 So real errors inside the references are around 0.3% of words, and with edges and fillers about 2%: small against a WER of 40% on webcams, but worth remembering where WER is 9%.
 Nobody listened to the clips; this is machine against machine, read by the author.
 
+### Does the same clip give the same text twice? In 32-bit yes, in 8-bit only with the same number of threads
+
+60 dev webcam clips, both models. 32-bit: identical texts with 2 and 4 threads and on repetition. 8-bit (the app's mode on a CPU): identical on repetition, but 8 of 60 texts
+change between 2 and 4 threads, and 14 of 60 between 8-bit and 32-bit. The average hardly moves (50.1, 50.4 and 50.7%), but two 8-bit runs of
+identical crops were 0.4 points apart on 187 clips. So: compare methods in 32-bit, or in 8-bit with the same `OPENBENCH_THREADS` on both sides, and
+do not read a change of under half a point between 8-bit runs as an effect. The comparisons in this document keep both sides alike (the baselines and the crop test: 8-bit, 2 threads;
+the weight and context tests: 32-bit). For a user it does not matter: neither answer is better.
+
 ### Corrections and errors made on the way
 
 - Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the
