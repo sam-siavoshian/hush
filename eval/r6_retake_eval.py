@@ -12,6 +12,7 @@ Arms (t0, t1, t2: the takes in the group's fixed random order; "first" is t0):
   union     the best of both n-best lists by the joint score        -> union   (Liberman et al., ICASSP 2013: mean score)
   align     t1's encoder output warped onto t0's (DTW), averaged    -> align
   single    model 1 alone: t0; t0 + t1 (as much computing as the two-model vote on t0) -> m1_one0 m1_joint
+Data set lombardg: Lombard Grid with its six-word pattern in place of the language model (no 'union').
   same      control: t0 + t0 moved by 3 pixels and mirrored         -> same      (loads the encoders: more memory)
 """
 import time, argparse, subprocess
@@ -72,7 +73,7 @@ def run(rec, dataset, g, arm, cache, full=None):
         finally:
             rec.voting = True
     elif arm == 'same':
-        c = np.load(f"{OUT}/{dataset}/{g['takes'][0]}.npy")
+        c = np.load(f"{OUT}/{folder(dataset)}/{g['takes'][0]}.npy")
         c = np.roll(c, (3, -3), (1, 2))[:, :, ::-1].copy()
         e = tuple(x.clone() for x in full.encode(c))
         go('same', lambda: retake.decode(rec, [E[0], e], nbest=10))
@@ -98,6 +99,7 @@ def main():
     if a.half: G = [g for g in G if half(g['person']) == a.half]
     if a.limit: G = G[:a.limit]
     rec, _ = load_decoders(20)
+    if a.dataset == 'lombardg': use_grammar(rec)
     full = None
     with open(f'{OUT}/dec/{a.dataset}.{a.part}.jsonl', 'a') as f, torch.no_grad():
         for g in G[a.part::a.procs]:

@@ -22,8 +22,43 @@ def grid_text(code):
     return ' '.join(c.upper() if g is None else g[c] for g, c in zip(GRID, code))
 
 
+def folder(dataset):
+    return 'lombard' if dataset == 'lombardg' else dataset
+
+
+def use_grammar(rec):
+    """Lombard Grid's six-word pattern in place of the language model: 4 x 4 x 4 x 25 x 10 x 4 sentences, all equally
+    likely. What is left is what the lips say (the app's language model has no use for BIN WHITE WITH V SIX SOON)."""
+    from espnet.nets.scorer_interface import BatchScorerInterface
+    slots = [list(g.values()) if g else [c for c in 'ABCDEFGHIJKLMNOPQRSTUVXYZ'] for g in GRID]
+    paths = [[tuple(tokens(rec, w)) for w in g] for g in slots]
+    for g in paths: assert not any(a != b and b[:len(a)] == a for a in g for b in g), 'a word is the start of another'
+    n, eos, memo = len(rec.token_list), len(rec.token_list) - 1, {}
+
+    def allowed(prefix):
+        if prefix not in memo:
+            k, i, ok = 0, 0, True
+            while ok and k < len(paths):
+                w = next((w for w in paths[k] if prefix[i:i + len(w)] == w), None)
+                if w is None: break
+                i += len(w); k += 1
+            rest = prefix[i:]; v = torch.full((n,), -1e6)
+            nxt = [eos] if k == len(paths) else [w[len(rest)] for w in paths[k] if w[:len(rest)] == rest]
+            v[nxt] = 0.0; memo[prefix] = v
+        return memo[prefix]
+
+    class Grammar(BatchScorerInterface):
+        def init_state(self, x): return None
+        def batch_init_state(self, x): return None
+        def select_state(self, state, i, new_id=None): return None
+        def batch_score(self, ys, states, xs): return torch.stack([allowed(tuple(y[1:].tolist())) for y in ys]), [None] * len(ys)
+    b = rec.beam_search
+    b.scorers['lm'] = b.full_scorers['lm'] = Grammar(); b.weights['lm'] = 1.0
+
+
 def groups(dataset):
     """Groups with at least two takes ready, in a fixed random order (so any finished part is a fair sample)."""
+    dataset = folder(dataset)
     if os.path.exists(f'{OUT}/{dataset}/manifest.json'):   # written by the data set's own script (MEAD, open video)
         g = json.load(open(f'{OUT}/{dataset}/manifest.json'))
     else:
@@ -46,7 +81,7 @@ def half(person):
 
 
 def enc(dataset, clip):
-    d = torch.load(f'{OUT}/{dataset}/{clip}.pt')
+    d = torch.load(f'{OUT}/{folder(dataset)}/{clip}.pt')
     return d['e1'].float().clone(), d['e2'].float().clone()
 
 
