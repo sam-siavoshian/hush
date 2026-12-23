@@ -127,3 +127,22 @@ fifth 4 by shake            55 clips  app  40.0%   mean13 +4.9 (+0.3 to +9.9)   
 fifth 5 by shake (shakiest)  54 clips  app  67.7%   mean13 +0.0 (-5.8 to +5.0)   steady -2.0 (-7.3 to +1.2)   mean5 +2.7 (-2.1 to +6.1)
 mostly head motion         177 clips  app  36.0%   mean13 +2.3 (+0.7 to +4.0)   steady +0.4 (-1.2 to +2.2)   mean5 +2.0 (+0.6 to +3.6)
 mostly tracker jitter       96 clips  app  48.2%   mean13 +1.1 (-2.5 to +5.1)   steady -0.5 (-3.7 to +2.4)   mean5 +1.8 (-1.0 to +5.0)
+
+=== Language-model weight 0.15 against 0.3 on report, both models, 32-bit; pooled test. 2026-12-23 11:34 UTC ===
+MEAD       6 speakers  2280 words  -1.50 (-3.00 to -0.33)
+speed38    8 speakers   389 words  -2.83 (-5.52 to -0.25)
+report    42 speakers  2419 words  -2.19 (-3.63 to -0.77)
+pooled   mean of the three  -2.17 (-3.27 to -1.09)
+rule: report down: True; pooled interval below zero: True -> change the default: True
+group                                speakers  clips  words     WER  95% interval      change  95% interval
+all                                        42    189   2419   40.4%  28.4 to 53.6       -2.2  -3.6 to -0.8
+kind: studio or field                      16     62    875    9.7%   5.8 to 14.3       +0.0  -0.8 to +0.7
+kind: webcam                               26    127   1544   57.8%  44.5 to 73.0       -3.4  -5.2 to -1.4
+voice: higher pitch                        15     46    587   22.7%   8.2 to 41.7       -0.3  -2.5 to +2.6
+voice: lower pitch                         27    143   1832   46.1%  32.8 to 62.2       -2.8  -4.6 to -1.2
+with a rare word                           20     37    527   48.6%  32.9 to 72.1       +2.1  -1.2 to +6.5
+without a rare word                        41    152   1892   38.1%  26.4 to 51.0       -3.4  -5.1 to -1.7
+text settled by a third recognizer         19     20    293   45.4%  26.9 to 69.0       -0.3  -3.3 to +1.9
+per speaker: words, errors 0.3 -> 0.15
+spk018 studio 131 11->9; spk019 studio 9 0->0; spk020 studio 20 3->2; spk021 webcam 80 23->21; spk023 webcam 98 28->23; spk024 webcam 15 2->2; spk031 studio 103 7->7; spk034 webcam 85 56->50; spk036 studio 44 3->3; spk039 webcam 88 66->58; spk042 webcam 89 71->70; spk043 webcam 15 3->2; spk044 webcam 8 1->0; spk050 webcam 71 9->9; spk052 studio 74 1->2; spk053 studio 64 7->7; spk054 studio 55 6->6; spk055 webcam 151 71->64; spk060 webcam 50 10->10; spk067 studio 162 34->35; spk071 webcam 6 0->5; spk073 webcam 14 18->17; spk079 webcam 123 152->154; spk083 webcam 116 95->83; spk085 studio 6 1->0; spk086 webcam 94 37->34; spk089 webcam 8 2->2; spk090 webcam 31 15->14; spk091 webcam 18 12->10; spk097 webcam 79 71->65; spk098 webcam 72 60->57; spk109 studio 49 2->2; spk110 studio 17 4->4; spk114 studio 14 0->1; spk116 studio 28 1->2; spk117 webcam 46 28->29; spk118 webcam 13 10->10; spk125 webcam 54 35->36; spk126 webcam 56 34->35; spk127 studio 83 2->2; spk128 studio 16 3->3; spk139 webcam 64 36->32
+clips better 43 worse 21 speakers better 19 worse 9

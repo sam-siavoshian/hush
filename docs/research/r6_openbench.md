@@ -30,6 +30,22 @@ pictures per second 0.70 (0.44 to 1.00), shaking crop 1.39 (1.08 to 2.05), rare 
 speech and accent remain and cannot be separated with this data. On webcams alone WER falls from 71% in the blurriest quarter to 37% in the sharpest. Clips like
 a desk set-up (face 200 pixels or wider, at least 20 new pictures a second), webcams only: 55% (44 to 68).
 
+### Language-model weight 0.15 instead of 0.3: fewer errors on webcams, none lost on clear video
+
+Value fixed by r6/speed, pooling and rule fixed in `r6_openbench_pool_plan.md` before the result existed. Both models, 32-bit, beam 20.
+
+| Set | Speakers | Change (95% over speakers) |
+|---|---|---|
+| report | 42 | **-2.2 (-3.6 to -0.8)**: 42.6 to 40.4 |
+| report, webcams / studio | 26 / 16 | -3.4 (-5.2 to -1.4) / 0.0 (-0.8 to +0.7) |
+| MEAD (coordinator) | 6 | -1.5 (-3.0 to -0.3) |
+| r6/speed's 38 dev clips, without speakers it tuned on | 8 | -2.8 (-5.5 to -0.3) |
+| **mean of the three sets** | | **-2.17 (-3.27 to -1.09)** |
+
+Both conditions for changing the app's default are met. Sentences with a rare word do not gain (+2.1, -1.2 to +6.5), those without do (-3.4, -5.1 to -1.7). Caveats: r6/corrector had looked at weight 0 on
+report before this (-3.64), so this is a second look at the question; MEAD enters with changes rounded to whole points per speaker; 8 speakers of
+`speed38` are dev speakers; everybody speaks aloud. Whether 0 is better than 0.15 must not be decided on report.
+
 ### Does a crop that follows the tracker frame by frame cost words? No (dev, 273 clips, both models)
 
 Plan fixed before decoding (79ab476): app against `mean13` and against `steady`; `mean5` and `poly13` secondary. All arms were cut again from the saved
