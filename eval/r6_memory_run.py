@@ -12,10 +12,11 @@ from hush.memory import Ridge, output_residual, encoder_gradient
 
 
 class Lab:
-    def __init__(self, kind, bg, beam=20):
+    def __init__(self, kind, bg, beam=20, lm=None):
         from hush.recognizer import _quantize
         self.kind, self.bg, self.w, self.spk = kind, bg, {}, None
         self.rec = recognizer(quantize=False, beam=beam); self.full = []
+        if lm is not None: self.rec.cfg['lm_weight'] = lm   # used when set_vocabulary below builds the beam search
         for m in self.rec.models():
             m.encoder = torch.nn.Identity(); gc.collect()
             self.full.append(types.SimpleNamespace(decoder=copy.deepcopy(m.decoder), ctc=copy.deepcopy(m.ctc), sos=m.sos, eos=m.eos))
@@ -92,13 +93,15 @@ def out_dim(lin): return lin.weight.shape[0]
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('spk'); ap.add_argument('configs'); ap.add_argument('--bg', required=True, help='background speakers for the whitening; the speaker being tested is always left out')
     ap.add_argument('--n', default='50'); ap.add_argument('--out', required=True); ap.add_argument('--shard', default='0/1'); ap.add_argument('--tests', type=int, default=999)
+    ap.add_argument('--lm', type=float, help='language-model weight instead of the app\'s; only "base" is run, under the name lm<weight>')
     a = ap.parse_args(); torch.set_num_threads(1)
     C = json.load(open(a.configs)); spk = a.spk.split(','); i, n = map(int, a.shard.split('/'))
     done = {(r['spk'], r['config'], r['n'], r['clip']) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
-    lab = Lab(a.kind, a.bg.split(','))
+    lab = Lab(a.kind, a.bg.split(','), lm=a.lm)
     for s in spk[i::n]:
         lab.spk = s; d = load(a.kind, s); pool, test = split(d); test = test[:a.tests]
         jobs = [('base', 0, {})] + [(name, int(m), c) for name, c in C.items() for m in a.n.split(',')]
+        if a.lm is not None: jobs = [(f'lm{a.lm:g}', 0, {})]
         for name, m, c in jobs:
             todo = [k for k in test if (s, name, m, k) not in done]
             if not todo: continue
