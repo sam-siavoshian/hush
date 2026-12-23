@@ -82,6 +82,14 @@ def degrade(frames, fps, cond, seed, face):
     return x, kbit
 
 
+def flicker(x):
+    """How much the picture changes between neighbours in its finest detail, over how much detail there is: compression that is
+    redone from picture to picture shows here and not in the sharpness."""
+    import cv2
+    x = x[:, 16:80, 16:80].astype(np.float32); h = np.stack([f - cv2.GaussianBlur(f, (0, 0), 1.5) for f in x])
+    return float(np.abs(np.diff(h, axis=0)).mean() / (np.abs(h).mean() + 1e-6))
+
+
 def folder(c): return f'{D}/{c.replace(":", "").replace("+", "_").replace("@", "x")}'
 
 
@@ -146,4 +154,5 @@ if __name__ == '__main__':
             R = [dict(r, base=base[r['id']]) for r in rows(k)]; f = lambda x: N.wer(x) - N.wer(x, 'base'); lo, hi = N.boot(R, f); w = N.boot(R, N.wer)
             I = [json.loads(l) for l in open(f'{folder(k)}/info.jsonl')]; kb = [np.mean([x['kbit'][j] for x in I]) for j in range(len(I[0]['kbit']))]
             s = np.percentile([sharp(np.load(f'{folder(k)}/{c["id"]}.npy')) for c in C], [25, 50, 75])
-            print(f'{k:52s} WER {N.wer(R):5.1f} ({w[0]:.0f} to {w[1]:.0f})  change {f(R):+5.1f} ({lo:+.1f} to {hi:+.1f})  sharpness {s[1]:.1f} ({s[0]:.1f}, {s[2]:.1f})  kbit/s {[round(x) for x in kb]}  no face {sum(x["lost"] for x in I)}')
+            fl = np.median([flicker(np.load(f'{folder(k)}/{c["id"]}.npy')) for c in C])
+            print(f'{k:52s} WER {N.wer(R):5.1f} ({w[0]:.0f} to {w[1]:.0f})  change {f(R):+5.1f} ({lo:+.1f} to {hi:+.1f})  sharpness {s[1]:.1f} ({s[0]:.1f}, {s[2]:.1f})  flicker {fl:.2f}  kbit/s {[round(x) for x in kb]}  no face {sum(x["lost"] for x in I)}')

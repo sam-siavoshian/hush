@@ -8,6 +8,7 @@ word pieces per word, words per second, how much the mouth picture changes from 
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, torch
+import hush.recognizer   # before openbench.py, which puts its own checkout first on the path
 D = '/home/user/data/openbench'; OB = os.environ.get('OPENBENCH_REPO', '/home/user/ob')
 
 
