@@ -1,6 +1,17 @@
 # Does training for what is measured get more out of 20 clips?
 
-(Round 6, branch `r6/objective`. The webcam part is still running. Its rule, below, was written and pushed before any of its results were read: 92f908e.)
+(Round 6, branch `r6/objective`.)
+
+## In short
+
+- **Today's recipe stays.** Nothing tried beat it. On four webcam speakers whom the models read badly, 20 clips of it take word errors from
+  50.3% to 34.4% (all words pooled), or from 56.9% to 39.4% (mean of the four people): -15.8 [-26.8, -4.6] pooled.
+- The one alternative that looked better on easy speakers, going only halfway to the trained weights, **lost by a rule fixed in advance**:
+  +3.4 points [+0.4, +6.6].
+- How much personal training gives depends on the person: 0.7 points on people read with 13.5% errors, 26 points on two people at 58% and 86%.
+- Contrastive training gave nothing on real speech (one seed). Word-error (MWER) training and training the two models as a team were only
+  tried on Lombard Grid, without gain; on real speech they are untested.
+- All of this is 20 *spoken* clips. Hush is used silently, with 40 to 160.
 
 ## Rule for the webcam speakers, fixed 2026-12-23 before any of their results were read
 
@@ -18,6 +29,32 @@
   position, so it will look better here than on another day. A win of full over halfway is therefore weaker evidence than a win of
   halfway over full.
 - No default of the app is changed on the strength of this alone: these are 20 spoken clips, the app is used silently with 40 to 160.
+
+## Result on the webcam speakers
+
+Three machines, one seed each; both others repeated 6 of our runs and gave the same error count on every clip (0 of 227 differ). 167 test clips.
+
+| Words wrong, 3 seeds | Untrained | Today's recipe (full) | Halfway | Full -> halfway |
+|---|---|---|---|---|
+| W01 | 57.5% | **31.9%** | 37.7% | +5.8 [+2.6, +9.3] |
+| W02 | 71.6% | **54.1%** | 58.5% | +4.4 [+0.5, +8.4] |
+| W03 | 85.6% | **59.7%** | 65.1% | +5.4 [+1.0, +9.9] |
+| W04 | 13.0% | 12.1% | **11.5%** | -0.6 [-1.6, +0.3] |
+| **All words pooled** | 50.3% | **34.4%** | 37.8% | **+3.4 [+0.4, +6.6]** |
+| Mean of the four people | 56.9% | **39.4%** | 43.2% | +3.8 [+0.8, +6.7] |
+| Pooled, sure texts only (132 clips) | 48.3% | **31.8%** | 35.1% | +3.3 [+0.0, +6.9] |
+| Test loss, attention / CTC | 1.413 / 2.930 | **1.096 / 2.318** | 1.144 / 2.411 | |
+
+- **By the rule: full is better on these people.** The interval lies wholly above zero. On the sure texts alone its lower end is at zero.
+- The interval for one person covers clips only. The rows "mean of the four people" were added afterwards; they were not part of the rule.
+- Spread between seeds: 1.6 points per person (full).
+- **The known tilt applies:** training and test clips share one recording. That flatters training as a whole and full over halfway, so this is
+  the weaker of the two possible outcomes, as written in the rule. It is reason enough not to change the recipe, not proof that full is always best.
+- **Pattern, seen afterwards:** halfway is a little better for people whom training hardly helps (W04; S02 and S04) and clearly worse where it
+  helps much. The README's earlier test fits that too.
+- **A 6-clip check** (as below, 6 test clips choose, the others judge, mean of people): always full 39.4%, choosing between untrained and full 39.6%,
+  choosing between all three 40.2%. So today's held-out check costs almost nothing where training helps, and a choice with halfway in it is not
+  worth having.
 
 ## Question
 
@@ -62,6 +99,9 @@ Three of S03's 20 clips showed a background object instead of the mouth for part
 repaired by r6/cohort); three of S02's and two of S03's come from recordings whose sound and picture may be apart. Today's recipe, 3 seeds, S02 and S03:
 all 20 clips 15.3%; suspect ones removed 14.9%; as many ordinary ones removed 15.7%. Ordinary -> suspect removed: -0.8 [-2.3, +0.4], test loss the
 same. Not decided, and it does not explain S02's rising loss.
+
+S03 again with r6/cohort's repaired crops (list 098fac2bd890), today's recipe, seeds 0/1/2: 11.5 / 12.0 / 11.3%, against 11.6 / 11.5 / 11.6% with the
+faulty ones. Three faulty clips of 20 made no visible difference, so the results above stand.
 
 ### Can a few held-back clips choose?
 
