@@ -225,7 +225,7 @@ class Hush:
         self.streamer = self.take = None
         if not getattr(a, 'no_stream', False) and self.train is None:
             from hush.stream import Streamer
-            self.streamer = Streamer(self.rec, steady=self.a.steady_crop)
+            self.streamer = Streamer(self.rec, steady=getattr(self.a, 'steady_crop', False))
         threading.Thread(target=self._worker, daemon=True).start()
         if not a.video:
             self._setup_hotkey()
@@ -338,7 +338,7 @@ class Hush:
             self.say(f'Only {fps:.0f} frames per second from the camera (25 needed) - add light on your face', 6)
         stream = getattr(frames, 'stream', None)  # the same crops, mostly made during the take (hush/stream.py)
         gray = [frames[i][1] for i in sel]
-        crops = stream.mouth_crops(gray, lms) if stream is not None else mouth_crops(gray, lms, steady=self.a.steady_crop)
+        crops = stream.mouth_crops(gray, lms) if stream is not None else mouth_crops(gray, lms, steady=getattr(self.a, 'steady_crop', False))
         if crops is None:
             self.say('No face found'); return None, None
         return crops, lms  # measured: re-normalizing dim clips did not help (eval/edge_cases.py)
