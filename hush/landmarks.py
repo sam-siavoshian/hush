@@ -19,6 +19,19 @@ MP_TO_68 = np.array([
 DEFAULT_MODEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models', 'face_landmarker.task')
 
 
+def pick(faces, last=None):
+    """Which of the faces in view to use, and the face to look for in the next frame. last None: the closest (largest) one, which is
+    the user at the keyboard. Otherwise the one that is still where the last face was (mouth within one eye distance). If none is,
+    the largest, but the place is remembered: a user hidden for a moment is found again although somebody else is in view."""
+    eye = lambda f: np.linalg.norm(f[36:42].mean(0) - f[42:48].mean(0))
+    if last is not None:
+        d = [np.linalg.norm(f[48:68].mean(0) - last[48:68].mean(0)) for f in faces]
+        k = int(np.argmin(d))
+        if d[k] < eye(last): return k, faces[k]
+    k = int(np.argmax([eye(f) for f in faces]))
+    return k, faces[k] if last is None else last
+
+
 class FaceLandmarks68:
     """Per-frame landmark tracker. Use .track(rgb, t_ms) for live/video streams."""
 
@@ -32,6 +45,10 @@ class FaceLandmarks68:
         self.lm = vision.FaceLandmarker.create_from_options(opts)
         self.video_mode = video_mode
         self._last_t = -1
+        # True: stay with the face of the last frame while it is in view. The app sets it during a take: the tracker sometimes sees a
+        # face in a round, shiny object, and if that is the larger one the crops showed the object (docs/research/r6_face_jump.md).
+        self.stay = False
+        self._last = None
 
     def track(self, rgb, t_ms=None):
         """Returns (68x2 float array in pixels or None, blendshapes dict or None)."""
@@ -46,10 +63,8 @@ class FaceLandmarks68:
             res = self.lm.detect(img)
         if not res.face_landmarks:
             return None, None
-        # several people in view: follow the closest (largest) face, which is the user at the keyboard
         faces = [np.array([[p[i].x * w, p[i].y * h] for i in MP_TO_68], dtype=np.float64) for p in res.face_landmarks]
-        sizes = [np.linalg.norm(f[36:42].mean(0) - f[42:48].mean(0)) for f in faces]
-        k = int(np.argmax(sizes)); xy = faces[k]
+        k, self._last = pick(faces, self._last if self.stay else None); xy = faces[k]
         bs = {c.category_name: c.score for c in res.face_blendshapes[k]} if res.face_blendshapes else None
         return xy, bs
 

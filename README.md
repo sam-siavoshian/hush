@@ -100,6 +100,10 @@ Same model, same weights. The bugs that were fixed:
 - **Checks that tell you what went wrong** instead of typing garbage: face lost during the take, head turned
   away, face too dark, too far from the camera, take too short. Typing waits until you let go of the
   talk key, so Alt is never held while text is typed.
+- **Stays with your face during a sentence.** A round, shiny object or a poster can look like a larger face to the tracker, and
+  Hush used to switch to it. If it still loses your mouth for a moment, training asks for the sentence again, and dictation types
+  the text with a warning but never trains on that take. It cannot notice an object that it follows from the first moment
+  to the last. Details: `docs/research/r6_face_jump.md`.
 - **Training on your lips** (`python -m hush.train`). The model learned from people speaking out loud on
   TED, and your silent mouthing, lips and accent look different. Training mode shows a sentence, you mouth
   it, and it moves on by itself. Press `t` and Hush trains in the background, checks the result, and switches
@@ -111,6 +115,13 @@ Same model, same weights. The bugs that were fixed:
   gain was 0.7 points and not certain (-2.2 to +0.8). It does nothing on
   your first sentence, and the gain mostly goes away if earlier mistakes stay uncorrected, so fix them
   (keys 1-3). See "Does an LLM fix-up step help?" below.
+- **Your earlier text steers the reading itself** (`--context-search`, optional, new). The same small language model scores words
+  while the sentence is being read, so a word that fits can survive although the lips alone ranked it low. If your earlier text does
+  not fit the new sentence, it is left out. On 461 TED clips that had no part in building it, words wrong fell from 24.1% to 21.0% with the true
+  earlier text and to 22.2% with Hush's own (simulated); picking among 10 guesses gave 21.4% and 23.2%, and that difference is not certain for a
+  single sentence. Text from another talk did no harm (24.2%). Sentences it helps took about 2 s longer on our test
+  machine; it has not been timed on a Mac or tried on webcams or silent mouthing. Measured with language-model weight 0.3; the default
+  is 0.15 now. Details: `docs/research/r6_fusion.md`.
 
 ### Personalization works
 
@@ -351,6 +362,7 @@ python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, r
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
+python -m hush.app --context-search # the same, but they steer the reading itself: more accurate, about 2 s slower where they help
 python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
@@ -382,6 +394,8 @@ Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
   when you are too far. Dim light costs accuracy (darkened test clips: 6.1% → 8.5% of words wrong),
   and brightening the image in software did not win it back, so add light rather than rely on Hush.
+  In a second test with imitated camera noise, the same 24 speakers went from 14% in studio light to 19% in a lit office, 22% in an
+  evening room, 26% in a dim room and 32% with only the screen for light (the light levels are estimates; `docs/research/r6_webcam.md`).
 - 30 frames a second is enough; 60 brings nothing (+0.4 points of words wrong, -0.2 to +1.0, 59 speakers). What hurts is a picture
   that freezes (0.2 s once a second: +8.8 points) or a slow camera (15 frames a second: +3.0, 10: +15.5). Hush warns you then: add
   light, and close other programs that use the camera or the processor. Details: `docs/research/r6_frames.md`.

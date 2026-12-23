@@ -28,6 +28,15 @@ def test_public_lists_do_not_share_speakers_or_recordings():
         for c in v: assert c['licence'] and c['credit'] and 1.3 <= c['end'] - c['start'] <= 11 and c['mouth_px'] >= 25
 
 
+def test_what_was_said_before_a_clip_is_not_published(tmp_path, monkeypatch):
+    import pytest
+    for s in ('dev', 'report'): assert not any('context' in json.loads(l) for l in open(f'{ob.LISTS}/{s}.jsonl'))
+    monkeypatch.setattr(ob, 'DATA', str(tmp_path)); i = ob.meta('dev')[0]['id']; run = tmp_path / 'run.jsonl'
+    run.write_text(json.dumps(dict(id=i, nbest=[])) + '\n')
+    with pytest.raises(SystemExit): ob.rerank(str(run), str(tmp_path / 'out'), ob.meta('dev'))
+    (tmp_path / 'context_dev.json').write_text(json.dumps({i: 'before'})); assert ob.meta('dev')[0]['context'] == 'before'
+
+
 def test_reserved_list_and_no_names_in_addresses(tmp_path, monkeypatch):
     k = 'GSFC_x Jane Doe'; (tmp_path / 'reserved.txt').write_text('# c\nnasa:%s\nfosdem21:zig_android\nperson:%s\n' % (ob.code(k), ob.code('jane doe')))
     monkeypatch.setattr(ob, 'LISTS', str(tmp_path))

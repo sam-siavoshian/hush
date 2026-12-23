@@ -3,7 +3,7 @@
 Links, times and text only; `python eval/openbench.py fetch --split dev` cuts the clips from the makers' servers. How it was built, its
 limits and the results: `docs/research/r6_openbench.md`.
 
-- `dev.jsonl` (265 clips, 58 speakers): tune here. Settings chosen on the first clips (`dev_first130.txt`) can be checked once
+- `dev.jsonl` (258 clips, 55 speakers): tune here. Settings chosen on the first clips (`dev_first130.txt`) can be checked once
   on the speakers added later: `score RUN --part new`.
 - `report.jsonl` (185 clips, 41 speakers): **spent per method.** Fix everything first, look once, and add a line to `report_log.md`
   whatever comes out. A second look at the same method with other settings is tuning, and must be called that.

@@ -58,6 +58,17 @@ On top of fine-tuning (against fine-tuning alone): closed form +0.0 (-0.5 to +0.
 The loss per token does fall, by 0.020 after 20 sentences and 0.041 after 96 (from 0.405), but another person's sentences give 0.011 and 0.032 of that, and it does not reach the words. The same correction trained by gradient descent instead is no better (-0.012 and -0.033).
 The memory was judged on natural speech by loss only: -0.004 and -0.008, another person's -0.003 and -0.006, and slightly worse on pieces it does not hold. It was not taken to beam search.
 
+**Without S03.** 3 of S03's 20 recorded clips and 9 of the 76 other training clips show a background object instead of the mouth for part of the sentence (found by r6/objective, listed by r6/subspace, 74952e4); the test clips are clean. S03's learned rows above used them and were not run again. Pooled over S02 S04 S06 only (150 sentences):
+
+| Change in WER | All four | Without S03 (untrained 13.2%) | Sentences | Speakers |
+|---|---|---|---|---|
+| Closed form, 20 / 96 own | -0.1 / 0.0 | +0.4 / +0.1 | -0.4 to +1.2 / -1.0 to +1.2 | +0.3 to +0.6 / -0.7 to +0.6 |
+| Closed form, 20 / 96 of another person | +0.2 / -0.3 | +0.4 / +0.2 | -0.5 to +1.3 / -0.8 to +1.3 | +0.3 to +0.5 / -0.7 to +0.9 |
+| Fine-tuning, 20 | -1.5 | -1.3 | -2.5 to -0.2 | -2.1 to -0.2 |
+| Closed form on top of fine-tuning, 20 / 96 own | 0.0 / +0.1 | +0.4 / +0.5 | -0.3 to +1.1 / -0.4 to +1.3 | -0.2 to +1.1 / 0.0 to +0.8 |
+
+The conclusion is the same: no gain. In the loss table, S02's "another person" was S03, so that number also used some of the faulty clips.
+
 Texts read by eye: 20 sentences change 44 of 200 texts, 19 better and 19 worse. Mostly swaps of small words; fluent, so the bad ones are hard to notice.
 
 ### Cost
@@ -89,6 +100,8 @@ Asked by the coordinator because r6/openbench wants to change the default from 0
 | Fine-tuned | 16.9 → 16.7 | 11.1 → 9.3 | 8.0 → 8.1 | 9.9 → 10.1 |
 
 No clear harm. With a trained model S04 and S06 are one word worse each (of 654 and 563). The gain from training is about half a point smaller for all four people, because the untrained model improves more; for S04 training is now three words worse than not training (53 against 50). The best row is still trained at 0.15.
+
+**Without S03** (see above; its untrained rows are not affected, its fine-tuned ones are): untrained 13.2 → 12.7 (-0.5, sentences -1.4 to +0.5, speakers -0.6 to -0.4), fine-tuned 11.9 → 11.9 (0.0, sentences -1.0 to +1.0, speakers -0.3 to +0.2). So the trained models' half point came from S03 alone. Gain from training: -1.3 at 0.3, -0.9 at 0.15. Still no clear harm, and with trained models no sign of a gain.
 
 ## Limits
 

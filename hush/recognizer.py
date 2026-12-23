@@ -17,6 +17,7 @@ class Recognizer:
     small_conformers = False  # with 8-bit decoders: the conformer layers of the encoders in 8 bits too
     encoders_together = True  # both encoders at once, on half of the cores each
     _fast = _enc_threads = None
+    fusion = None  # a hush.fusion.Fusion: a second search with the text before the cursor (hush/beam.py only)
     weights_version = 0
     auto_lm = False
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
@@ -277,13 +278,13 @@ class Recognizer:
             self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
         return self._fast[2]
 
-    def _search(self, enc, nbest):
+    def _search(self, enc, nbest, fusion=None):
         """Beam search with hush/beam.py (same answer, less work) where it knows every scorer, else espnet's."""
         fast = self.fast_engine()
         if fast is None:
             return self.beam_search(enc)
         if self.depth is not None: fast.depth = self.depth
-        return fast(enc, nbest)
+        return fast(enc, nbest, fusion=fusion)
 
     @torch.no_grad()
     def decode(self, enc, nbest=10):
@@ -294,6 +295,13 @@ class Recognizer:
         t = time.perf_counter()
         hyps = self._search(enc, nbest)
         self.timing['search'] = time.perf_counter() - t
+        if self.fusion is not None:         # a second look with the text before the cursor, if that text helps
+            try:
+                if self.fusion.fits(self.tokens_to_text(hyps[0].yseq.tolist()) if hyps else ''):
+                    hyps = self._search(enc, nbest, self.fusion) or hyps
+            except Exception as e:
+                print('Search with context failed, keeping the search without it:', e)
+            self.timing['context'] = time.perf_counter() - t - self.timing['search']
         seen, out = set(), []
         for h in hyps:
             text = self.tokens_to_text(h.yseq.tolist())
