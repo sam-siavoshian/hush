@@ -10,7 +10,7 @@ def test_cached_source_attention_matches():
     torch.manual_seed(0)
     att = MultiHeadedAttention(4, 32, 0.0).eval()
     ref = MultiHeadedAttention(4, 32, 0.0).eval(); ref.load_state_dict(att.state_dict())
-    att._plain_forward = att.forward; att._mem = att._k = att._v = att._mem_shape = None
+    att._plain_forward = att.forward; att._mem = {}
     att.forward = types.MethodType(_cached_src_attention, att)
     mem = torch.randn(9, 32)
     with torch.no_grad():
