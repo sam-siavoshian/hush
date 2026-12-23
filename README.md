@@ -115,6 +115,13 @@ Same model, same weights. The bugs that were fixed:
   gain was 0.7 points and not certain (-2.2 to +0.8). It does nothing on
   your first sentence, and the gain mostly goes away if earlier mistakes stay uncorrected, so fix them
   (keys 1-3). See "Does an LLM fix-up step help?" below.
+- **Your earlier text steers the reading itself** (`--context-search`, optional, new). The same small language model scores words
+  while the sentence is being read, so a word that fits can survive although the lips alone ranked it low. If your earlier text does
+  not fit the new sentence, it is left out. On 461 TED clips that had no part in building it, words wrong fell from 24.1% to 21.0% with the true
+  earlier text and to 22.2% with Hush's own (simulated); picking among 10 guesses gave 21.4% and 23.2%, and that difference is not certain for a
+  single sentence. Text from another talk did no harm (24.2%). Sentences it helps took about 2 s longer on our test
+  machine; it has not been timed on a Mac or tried on webcams or silent mouthing. Measured with language-model weight 0.3; the default
+  is 0.15 now. Details: `docs/research/r6_fusion.md`.
 
 ### Personalization works
 
@@ -355,6 +362,7 @@ python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, r
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
+python -m hush.app --context-search # the same, but they steer the reading itself: more accurate, about 2 s slower where they help
 python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)

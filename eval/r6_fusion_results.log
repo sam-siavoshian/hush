@@ -1,0 +1,862 @@
+# Round 6, language model inside the search. Every command and its output. Explained in docs/research/r6_fusion.md
+
+=== Clips 0-199: everything was chosen here ===
+
+$ python eval/r6_fusion_rep.py tune A
+200 clips; plain 23.94 oracle 10/50 [np.float64(16.04), np.float64(15.79)]
+e 10 app weights [21.47 22.58 25.6 ] | best b [((1.0, -1, 0, 0.5), [21.1, 23.57, 26.59]), ((0.7, -0.7, 0, 0.5), [21.28, 23.38, 25.23]), ((0.7, -0.7, 1, 0), [21.28, 23.01, 25.54]), ((0.7, -0.7, 1, 0.5), [21.34, 23.13, 25.35])] | best b+c0 [((0.7, -0.4, 1, 0.5), [21.47, 22.58, 25.97]), ((0.7, -0.5, 1, 0), [21.47, 22.58, 25.6]), ((0.7, -0.5, 0, 0.5), [21.47, 22.83, 25.11])]
+e 50 app weights [21.47 22.58 25.66] | best b [((0.7, -0.7, 0, 0.5), [21.34, 23.38, 25.6]), ((0.7, -0.7, 1, 0), [21.34, 23.01, 25.85]), ((0.7, -0.7, 1, 0.5), [21.41, 23.13, 25.72]), ((0.7, -0.5, 0, 0.5), [21.47, 22.83, 25.17])] | best b+c0 [((0.7, -0.5, 1, 0), [21.47, 22.58, 25.66]), ((0.7, -0.4, 1, 0.5), [21.53, 22.58, 26.22]), ((0.7, -0.5, 0, 0.5), [21.47, 22.83, 25.17])]
+  evidence e b [ 2.   4.   6.2  9.9 15.3 19.9] per word [0.31 0.45 0.93 1.36 2.13 3.23]
+  evidence e c0 [ 2.7  4.   5.7  8.4 12.7 16.8] per word [0.33 0.45 0.82 1.32 1.86 2.53]
+  evidence e x [-4.7 -3.1  0.2  3.2  5.2  7. ] per word [-0.58 -0.3   0.03  0.47  0.86  1.25]
+n 10 app weights [21.22 22.58 25.17] | best b [((0.7, -0.5, 0, 0), [21.16, 22.33, 24.98]), ((0.7, -0.5, 1, 0), [21.22, 22.58, 25.17]), ((0.7, -0.5, 0, 0.5), [21.34, 22.15, 25.05]), ((0.7, -0.5, 1, 0.5), [21.34, 22.46, 25.29])] | best b+c0 [((0.7, -0.5, 0, 0), [21.16, 22.33, 24.98]), ((0.7, -0.5, 0, 0.5), [21.34, 22.15, 25.05]), ((0.7, -0.4, 0, 0.5), [21.71, 21.96, 25.35])]
+n 50 app weights [21.41 22.64 25.35] | best b [((0.7, -0.5, 0, 0), [21.34, 22.33, 25.11]), ((0.7, -0.5, 1, 0), [21.41, 22.64, 25.35]), ((0.7, -0.5, 0, 0.5), [21.47, 22.27, 25.23]), ((0.7, -0.5, 1, 0.5), [21.47, 22.58, 25.48])] | best b+c0 [((0.7, -0.5, 0, 0), [21.34, 22.33, 25.11]), ((0.7, -0.5, 0, 0.5), [21.47, 22.27, 25.23]), ((0.5, -0.3, 0, 0.5), [21.65, 22.15, 24.68])]
+  evidence n b [-1.7 -0.4  3.3  7.8 13.4 18.5] per word [-0.23 -0.05  0.45  1.18  1.83  2.83]
+  evidence n c0 [-0.5  0.7  3.6  6.4 11.  15.5] per word [-0.06  0.13  0.47  1.02  1.59  2.15]
+  evidence n x [-6.4 -4.9 -2.   0.1  2.5  5.1] per word [-0.91 -0.63 -0.33  0.03  0.39  0.78]
+gate (0, 0.5) [np.float64(21.1), np.float64(22.33), np.float64(24.43)]
+gate (0, 1) [np.float64(21.1), np.float64(22.33), np.float64(24.43)]
+gate (0, 2) [np.float64(21.1), np.float64(22.52), np.float64(24.49)]
+gate (1, 0.5) [np.float64(21.04), np.float64(22.27), np.float64(24.31)]
+gate (1, 1) [np.float64(20.97), np.float64(22.33), np.float64(24.61)]
+gate (1, 2) [np.float64(20.97), np.float64(22.46), np.float64(24.61)]
+gate (2, 0.5) [np.float64(21.04), np.float64(22.46), np.float64(24.24)]
+gate (2, 1) [np.float64(21.04), np.float64(22.39), np.float64(24.49)]
+gate (2, 2) [np.float64(21.04), np.float64(22.58), np.float64(24.49)]
+gate (3, 0.5) [np.float64(21.1), np.float64(22.15), np.float64(24.37)]
+gate (3, 1) [np.float64(21.1), np.float64(22.64), np.float64(24.31)]
+gate (3, 2) [np.float64(21.1), np.float64(22.64), np.float64(24.37)]
+gate (4, 0.5) [np.float64(21.22), np.float64(22.27), np.float64(24.31)]
+gate (4, 1) [np.float64(21.22), np.float64(22.46), np.float64(24.31)]
+gate (4, 2) [np.float64(21.1), np.float64(22.52), np.float64(24.49)]
+
+$ python eval/r6_fusion_rep.py runs A b
+31 clips 288 words; plain 21.53 oracle10 14.24
+rerank 10 (app) b                                           19.44  -2.08 [-5.73, +0.71] 4/2
+rerank 50 (app weights) b                                   19.44  -2.08 [-5.73, +0.71] 4/2
+rerank 10 (app) c0                                          19.10  -2.43 [-6.06, +0.00] 4/1
+rerank 50 (app weights) c0                                  19.10  -2.43 [-6.06, +0.00] 4/1
+rerank 10 (app) x                                           22.92  +1.39 [-0.67, +3.76] 2/5
+rerank 50 (app weights) x                                   22.92  +1.39 [-0.67, +3.76] 2/5
+b_40lm1                                                     20.14  -1.39 [-5.09, +1.97] 6/4 oracle10 15.62  LLM 4.30 s 145 tokens
+b_43                                                        19.10  -2.43 [-6.06, +0.38] 5/2 oracle10 14.58  LLM 3.95 s 135 tokens
+b_75                                                        21.88  +0.35 [-4.18, +4.68] 5/6 oracle10 16.67  LLM 5.67 s 440 tokens
+b_75lm2                                                     18.75  -2.78 [-6.41, +0.00] 6/2 oracle10 12.50  LLM 2.96 s 67 tokens
+b_75lm2_                                                    18.75  -2.78 [-6.41, +0.00] 6/2 oracle10 182.99  LLM 13.41 s 384 tokens
+b_855lm0_                                                   18.06  -3.47 [-7.28, -0.35] 7/2 oracle10 181.25  LLM 10.04 s 124 tokens
+b_b10_                                                      18.06  -3.47 [-7.12, -0.41] 8/2 oracle10 182.99  LLM 2.76 s 96 tokens
+b_lm0K20_                                                   18.06  -3.47 [-7.82, +0.70] 7/3 oracle10 181.60  LLM 7.24 s 264 tokens
+b_lm0m6_                                                    17.71  -3.82 [-7.62, -0.87] 7/1 oracle10 182.99  LLM 2.37 s 42 tokens
+c0_75                                                       20.14  -1.39 [-4.80, +1.75] 6/4 oracle10 15.97  LLM 5.63 s 273 tokens
+c0_75lm2_                                                   21.53  +0.00 [-3.78, +3.68] 5/5 oracle10 184.03  LLM 12.73 s 288 tokens
+c0_855lm0                                                   20.14  -1.39 [-5.13, +2.21] 6/4 oracle10 13.89  LLM 4.44 s 407 tokens
+c0_855lm0_                                                  20.49  -1.04 [-4.76, +2.50] 5/4 oracle10 183.33  LLM 7.36 s 405 tokens
+c0_855lm0g                                                  20.14  -1.39 [-5.13, +2.21] 6/4 oracle10 13.89  LLM 1.20 s 35 tokens
+c0_b10_                                                     19.79  -1.74 [-5.60, +2.01] 6/4 oracle10 184.38  LLM 2.92 s 85 tokens
+n_3lm0                                                      21.88  +0.35 [-2.80, +3.70] 2/3 oracle10 15.28  LLM 3.58 s 251 tokens
+n_855lm0                                                    21.53  +0.00 [+0.00, +0.00] 0/0 oracle10 15.62  LLM 0.02 s 0 tokens
+p_lm0                                                       22.92  +1.39 [-2.61, +5.73] 3/6 oracle10 14.93  LLM 1.01 s 0 tokens
+p_lm2                                                       21.88  +0.35 [-2.69, +3.08] 2/4 oracle10 14.24  LLM 2.83 s 0 tokens
+x_75                                                        24.65  +3.12 [-1.64, +8.48] 4/9 oracle10 19.10  LLM 5.87 s 305 tokens
+x_75lm2_                                                    25.00  +3.47 [-1.12, +8.71] 4/9 oracle10 187.50  LLM 13.90 s 309 tokens
+x_855lm0_                                                   23.61  +2.08 [-2.36, +7.04] 4/7 oracle10 186.81  LLM 7.30 s 336 tokens
+
+$ python eval/r6_fusion_gate.py A b_75lm2_ c0_75lm2_ x_75lm2_
+195 clips 1576 words; plain 23.86 fallback 23.86 fused {'b': np.float64(17.2), 'c0': np.float64(21.07), 'x': np.float64(25.13)}
+first guess:
+   >    0 b  19.73 used  83%  c0  21.95 used  86%  x  24.49 used  43%   x: better/worse than fallback 6/12
+   >    1 b  19.80 used  78%  c0  22.53 used  81%  x  24.43 used  34%   x: better/worse than fallback 1/8
+   >    2 b  20.11 used  75%  c0  22.65 used  75%  x  24.11 used  24%   x: better/worse than fallback 1/5
+   >    3 b  20.81 used  70%  c0  22.97 used  69%  x  24.05 used  18%   x: better/worse than fallback 0/3
+   >    4 b  20.75 used  67%  c0  22.59 used  62%  x  24.05 used  13%   x: better/worse than fallback 0/3
+   >    5 b  21.19 used  61%  c0  22.53 used  53%  x  23.92 used   7%   x: better/worse than fallback 0/1
+   >    6 b  21.57 used  53%  c0  22.53 used  46%  x  23.86 used   4%   x: better/worse than fallback 0/0
+   >    8 b  22.08 used  43%  c0  22.97 used  34%  x  23.86 used   2%   x: better/worse than fallback 0/0
+   >   10 b  22.40 used  36%  c0  23.10 used  26%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.72 used  29%  c0  23.41 used  17%  x  23.86 used   1%   x: better/worse than fallback 0/0
+first guess per word:
+   >  0.0 b  19.73 used  83%  c0  21.95 used  86%  x  24.49 used  43%   x: better/worse than fallback 6/12
+   >  0.2 b  20.05 used  76%  c0  22.08 used  77%  x  24.43 used  30%   x: better/worse than fallback 0/7
+   >  0.4 b  20.05 used  71%  c0  21.95 used  71%  x  24.05 used  17%   x: better/worse than fallback 0/3
+   >  0.6 b  21.19 used  63%  c0  22.27 used  59%  x  23.86 used  11%   x: better/worse than fallback 0/0
+   >  0.8 b  21.83 used  57%  c0  22.97 used  49%  x  23.86 used   7%   x: better/worse than fallback 0/0
+   >  1.0 b  22.14 used  49%  c0  23.10 used  43%  x  23.86 used   5%   x: better/worse than fallback 0/0
+   >  1.3 b  23.16 used  38%  c0  23.22 used  26%  x  23.86 used   3%   x: better/worse than fallback 0/0
+   >  1.6 b  23.35 used  25%  c0  23.41 used  18%  x  23.86 used   2%   x: better/worse than fallback 0/0
+average of 10 first guesses:
+   >    0 b  18.72 used  89%  c0  21.57 used  92%  x  24.75 used  53%   x: better/worse than fallback 9/20
+   >    1 b  19.10 used  85%  c0  21.83 used  89%  x  24.11 used  41%   x: better/worse than fallback 8/10
+   >    2 b  19.42 used  81%  c0  21.89 used  84%  x  24.49 used  30%   x: better/worse than fallback 3/9
+   >    3 b  19.73 used  78%  c0  22.14 used  78%  x  24.11 used  23%   x: better/worse than fallback 3/6
+   >    4 b  19.86 used  74%  c0  21.64 used  71%  x  24.24 used  16%   x: better/worse than fallback 1/5
+   >    5 b  20.24 used  66%  c0  22.08 used  59%  x  24.24 used  11%   x: better/worse than fallback 1/5
+   >    6 b  20.43 used  58%  c0  22.46 used  51%  x  24.24 used   7%   x: better/worse than fallback 1/5
+   >    8 b  21.13 used  48%  c0  22.59 used  39%  x  24.05 used   3%   x: better/worse than fallback 0/1
+   >   10 b  21.76 used  39%  c0  22.40 used  29%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.14 used  32%  c0  22.72 used  21%  x  23.86 used   1%   x: better/worse than fallback 0/0
+best of 10 first guesses:
+   >    0 b  17.96 used  95%  c0  20.88 used  98%  x  24.49 used  77%   x: better/worse than fallback 25/27
+   >    1 b  18.27 used  94%  c0  20.88 used  96%  x  24.56 used  67%   x: better/worse than fallback 20/23
+   >    2 b  18.65 used  90%  c0  21.07 used  95%  x  24.94 used  57%   x: better/worse than fallback 13/20
+   >    3 b  19.10 used  86%  c0  21.13 used  91%  x  24.94 used  45%   x: better/worse than fallback 8/16
+   >    4 b  19.35 used  81%  c0  22.02 used  86%  x  24.18 used  35%   x: better/worse than fallback 6/8
+   >    5 b  19.42 used  77%  c0  22.21 used  82%  x  24.05 used  24%   x: better/worse than fallback 4/6
+   >    6 b  19.67 used  70%  c0  22.14 used  72%  x  24.30 used  18%   x: better/worse than fallback 1/6
+   >    8 b  20.18 used  56%  c0  22.02 used  54%  x  24.18 used   8%   x: better/worse than fallback 1/4
+   >   10 b  20.56 used  49%  c0  22.27 used  41%  x  24.05 used   3%   x: better/worse than fallback 1/2
+   >   12 b  21.57 used  40%  c0  22.46 used  32%  x  23.86 used   1%   x: better/worse than fallback 0/0
+fused sentence:
+   >    0 b  17.13 used  97%  c0  21.07 used  96%  x  25.32 used  67%   x: better/worse than fallback 22/31
+   >    1 b  17.20 used  94%  c0  21.00 used  94%  x  25.38 used  57%   x: better/worse than fallback 18/28
+   >    2 b  17.20 used  93%  c0  20.88 used  90%  x  25.70 used  46%   x: better/worse than fallback 13/25
+   >    3 b  17.13 used  91%  c0  21.07 used  88%  x  25.95 used  39%   x: better/worse than fallback 9/24
+   >    4 b  17.32 used  87%  c0  21.13 used  84%  x  25.25 used  30%   x: better/worse than fallback 7/18
+   >    5 b  17.45 used  82%  c0  21.07 used  74%  x  25.13 used  22%   x: better/worse than fallback 6/15
+   >    6 b  17.77 used  75%  c0  21.32 used  64%  x  25.06 used  16%   x: better/worse than fallback 2/13
+   >    8 b  18.21 used  63%  c0  21.45 used  51%  x  24.75 used  10%   x: better/worse than fallback 2/9
+   >   10 b  18.59 used  53%  c0  21.95 used  39%  x  24.43 used   5%   x: better/worse than fallback 1/5
+   >   12 b  20.24 used  40%  c0  21.89 used  29%  x  24.05 used   2%   x: better/worse than fallback 0/3
+fused sentence per word:
+   >  0.0 b  17.13 used  97%  c0  21.07 used  96%  x  25.32 used  67%   x: better/worse than fallback 22/31
+   >  0.2 b  17.13 used  95%  c0  20.81 used  94%  x  25.89 used  53%   x: better/worse than fallback 13/28
+   >  0.4 b  17.13 used  90%  c0  20.88 used  88%  x  25.32 used  41%   x: better/worse than fallback 11/23
+   >  0.6 b  17.58 used  86%  c0  21.00 used  78%  x  24.87 used  27%   x: better/worse than fallback 6/13
+   >  0.8 b  17.77 used  80%  c0  20.75 used  71%  x  24.43 used  20%   x: better/worse than fallback 6/11
+   >  1.0 b  18.15 used  71%  c0  20.81 used  62%  x  24.05 used  13%   x: better/worse than fallback 4/5
+   >  1.3 b  19.29 used  58%  c0  21.76 used  41%  x  24.11 used   6%   x: better/worse than fallback 1/3
+   >  1.6 b  20.30 used  43%  c0  22.14 used  32%  x  24.18 used   4%   x: better/worse than fallback 0/3
+smaller of first and fused:
+   >    0 b  19.73 used  83%  c0  21.95 used  86%  x  24.49 used  43%   x: better/worse than fallback 6/12
+   >    1 b  19.80 used  78%  c0  22.53 used  81%  x  24.37 used  33%   x: better/worse than fallback 1/7
+   >    2 b  20.11 used  75%  c0  22.65 used  74%  x  24.11 used  23%   x: better/worse than fallback 1/5
+   >    3 b  20.81 used  70%  c0  22.97 used  69%  x  24.05 used  18%   x: better/worse than fallback 0/3
+   >    4 b  20.75 used  66%  c0  22.59 used  62%  x  24.05 used  13%   x: better/worse than fallback 0/3
+   >    5 b  21.19 used  60%  c0  22.53 used  52%  x  23.92 used   7%   x: better/worse than fallback 0/1
+   >    6 b  21.57 used  52%  c0  22.53 used  46%  x  23.86 used   4%   x: better/worse than fallback 0/0
+   >    8 b  22.08 used  43%  c0  22.97 used  34%  x  23.86 used   2%   x: better/worse than fallback 0/0
+   >   10 b  22.40 used  36%  c0  23.10 used  26%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.72 used  29%  c0  23.41 used  17%  x  23.86 used   1%   x: better/worse than fallback 0/0
+first guess per word, pooled with the gains of m earlier sentences of the same kind (other clips drawn at random, 200 draws): simulated
+   m 0 > 0.2 b  20.05 used  76%  c0  22.08 used  77%  x  24.43 used  30%
+   m 0 > 0.3 b  20.11 used  74%  c0  22.08 used  75%  x  24.11 used  25%
+   m 0 > 0.4 b  20.05 used  71%  c0  21.95 used  71%  x  24.05 used  17%
+   m 0 > 0.6 b  21.19 used  63%  c0  22.27 used  59%  x  23.86 used  11%
+   m 0 > 0.8 b  21.83 used  57%  c0  22.97 used  49%  x  23.86 used   7%
+   m 1 > 0.2 b  18.72 used  87%  c0  21.47 used  88%  x  24.08 used  22%
+   m 1 > 0.3 b  19.03 used  84%  c0  21.53 used  83%  x  24.01 used  16%
+   m 1 > 0.4 b  19.41 used  79%  c0  21.59 used  77%  x  23.96 used  11%
+   m 1 > 0.6 b  20.14 used  69%  c0  21.99 used  64%  x  23.89 used   5%
+   m 1 > 0.8 b  21.00 used  58%  c0  22.42 used  50%  x  23.88 used   2%
+   m 2 > 0.2 b  18.09 used  92%  c0  21.26 used  93%  x  24.04 used  18%
+   m 2 > 0.3 b  18.35 used  89%  c0  21.35 used  88%  x  23.94 used  10%
+   m 2 > 0.4 b  18.81 used  85%  c0  21.53 used  82%  x  23.90 used   6%
+   m 2 > 0.6 b  19.67 used  74%  c0  21.85 used  67%  x  23.87 used   2%
+   m 2 > 0.8 b  20.75 used  60%  c0  22.35 used  50%  x  23.86 used   1%
+   m 4 > 0.2 b  17.53 used  97%  c0  21.10 used  97%  x  23.94 used  11%
+   m 4 > 0.3 b  17.76 used  95%  c0  21.20 used  94%  x  23.91 used   5%
+   m 4 > 0.4 b  18.05 used  91%  c0  21.35 used  89%  x  23.88 used   2%
+   m 4 > 0.6 b  18.97 used  80%  c0  21.76 used  71%  x  23.87 used   0%
+   m 4 > 0.8 b  20.26 used  64%  c0  22.41 used  49%  x  23.86 used   0%
+
+$ python eval/r6_fusion_gate.py A b_855lm0_ c0_855lm0_ x_855lm0_
+195 clips 1576 words; plain 23.86 fallback 23.86 fused {'b': np.float64(15.1), 'c0': np.float64(20.24), 'x': np.float64(25.06)}
+first guess:
+   >    0 b  18.59 used  83%  c0  21.19 used  86%  x  24.43 used  43%   x: better/worse than fallback 10/13
+   >    1 b  18.85 used  78%  c0  21.70 used  81%  x  24.05 used  34%   x: better/worse than fallback 6/7
+   >    2 b  19.42 used  75%  c0  21.95 used  75%  x  24.11 used  24%   x: better/worse than fallback 2/5
+   >    3 b  20.43 used  70%  c0  22.40 used  69%  x  23.92 used  18%   x: better/worse than fallback 1/2
+   >    4 b  20.56 used  67%  c0  22.21 used  62%  x  23.92 used  13%   x: better/worse than fallback 1/2
+   >    5 b  21.13 used  61%  c0  22.27 used  53%  x  23.92 used   7%   x: better/worse than fallback 0/1
+   >    6 b  21.64 used  53%  c0  22.27 used  46%  x  23.86 used   4%   x: better/worse than fallback 0/0
+   >    8 b  22.02 used  43%  c0  22.91 used  34%  x  23.86 used   2%   x: better/worse than fallback 0/0
+   >   10 b  22.46 used  36%  c0  23.03 used  26%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.65 used  29%  c0  23.41 used  17%  x  23.86 used   1%   x: better/worse than fallback 0/0
+first guess per word:
+   >  0.0 b  18.59 used  83%  c0  21.19 used  86%  x  24.43 used  43%   x: better/worse than fallback 10/13
+   >  0.2 b  19.10 used  76%  c0  21.57 used  77%  x  24.24 used  30%   x: better/worse than fallback 3/6
+   >  0.4 b  19.92 used  71%  c0  21.64 used  71%  x  24.18 used  17%   x: better/worse than fallback 1/4
+   >  0.6 b  21.07 used  63%  c0  21.83 used  59%  x  23.79 used  11%   x: better/worse than fallback 1/0
+   >  0.8 b  21.83 used  57%  c0  22.59 used  49%  x  23.86 used   7%   x: better/worse than fallback 0/0
+   >  1.0 b  22.14 used  49%  c0  22.72 used  43%  x  23.86 used   5%   x: better/worse than fallback 0/0
+   >  1.3 b  23.03 used  38%  c0  23.22 used  26%  x  23.86 used   3%   x: better/worse than fallback 0/0
+   >  1.6 b  23.10 used  25%  c0  23.35 used  18%  x  23.86 used   2%   x: better/worse than fallback 0/0
+average of 10 first guesses:
+   >    0 b  17.32 used  89%  c0  20.81 used  92%  x  24.87 used  53%   x: better/worse than fallback 13/22
+   >    1 b  17.83 used  85%  c0  21.00 used  89%  x  24.24 used  41%   x: better/worse than fallback 11/13
+   >    2 b  18.53 used  81%  c0  20.56 used  84%  x  24.30 used  30%   x: better/worse than fallback 6/9
+   >    3 b  18.85 used  78%  c0  21.07 used  78%  x  23.92 used  23%   x: better/worse than fallback 5/6
+   >    4 b  19.04 used  74%  c0  21.38 used  71%  x  24.05 used  16%   x: better/worse than fallback 3/4
+   >    5 b  19.73 used  66%  c0  21.95 used  59%  x  24.11 used  11%   x: better/worse than fallback 2/4
+   >    6 b  19.92 used  58%  c0  22.27 used  51%  x  24.18 used   7%   x: better/worse than fallback 1/4
+   >    8 b  20.88 used  48%  c0  22.40 used  39%  x  24.05 used   3%   x: better/worse than fallback 0/1
+   >   10 b  21.83 used  39%  c0  22.34 used  29%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.02 used  32%  c0  22.72 used  21%  x  23.86 used   1%   x: better/worse than fallback 0/0
+best of 10 first guesses:
+   >    0 b  15.93 used  95%  c0  20.05 used  98%  x  24.62 used  77%   x: better/worse than fallback 28/29
+   >    1 b  16.24 used  94%  c0  20.18 used  96%  x  24.68 used  67%   x: better/worse than fallback 23/25
+   >    2 b  16.75 used  90%  c0  20.30 used  95%  x  25.06 used  57%   x: better/worse than fallback 16/24
+   >    3 b  17.83 used  86%  c0  20.30 used  91%  x  24.94 used  45%   x: better/worse than fallback 11/19
+   >    4 b  18.34 used  81%  c0  21.00 used  86%  x  24.49 used  35%   x: better/worse than fallback 7/11
+   >    5 b  18.40 used  77%  c0  21.00 used  82%  x  23.86 used  24%   x: better/worse than fallback 6/6
+   >    6 b  18.97 used  70%  c0  21.19 used  72%  x  24.18 used  18%   x: better/worse than fallback 3/6
+   >    8 b  19.54 used  56%  c0  21.70 used  54%  x  24.24 used   8%   x: better/worse than fallback 1/5
+   >   10 b  20.43 used  49%  c0  22.02 used  41%  x  24.05 used   3%   x: better/worse than fallback 1/2
+   >   12 b  21.45 used  40%  c0  22.40 used  32%  x  23.86 used   1%   x: better/worse than fallback 0/0
+fused sentence:
+   >    0 b  15.42 used  96%  c0  20.24 used  97%  x  25.82 used  69%   x: better/worse than fallback 25/36
+   >    1 b  15.48 used  94%  c0  20.30 used  95%  x  25.89 used  62%   x: better/worse than fallback 21/33
+   >    2 b  15.48 used  94%  c0  20.30 used  94%  x  26.14 used  53%   x: better/worse than fallback 17/32
+   >    3 b  15.55 used  93%  c0  20.30 used  92%  x  26.14 used  43%   x: better/worse than fallback 12/27
+   >    4 b  15.55 used  90%  c0  20.49 used  87%  x  26.02 used  34%   x: better/worse than fallback 8/22
+   >    5 b  15.99 used  84%  c0  20.43 used  79%  x  25.70 used  25%   x: better/worse than fallback 6/17
+   >    6 b  16.24 used  77%  c0  20.62 used  71%  x  25.89 used  18%   x: better/worse than fallback 3/17
+   >    8 b  16.75 used  65%  c0  20.56 used  60%  x  25.57 used  12%   x: better/worse than fallback 3/13
+   >   10 b  17.64 used  54%  c0  20.88 used  45%  x  24.43 used   6%   x: better/worse than fallback 2/6
+   >   12 b  19.29 used  43%  c0  21.51 used  33%  x  23.86 used   3%   x: better/worse than fallback 1/3
+fused sentence per word:
+   >  0.0 b  15.42 used  96%  c0  20.24 used  97%  x  25.82 used  69%   x: better/worse than fallback 25/36
+   >  0.2 b  15.42 used  95%  c0  20.30 used  95%  x  26.21 used  59%   x: better/worse than fallback 17/33
+   >  0.4 b  15.48 used  92%  c0  20.43 used  91%  x  25.63 used  44%   x: better/worse than fallback 13/25
+   >  0.6 b  16.24 used  87%  c0  20.43 used  86%  x  25.70 used  30%   x: better/worse than fallback 7/17
+   >  0.8 b  16.43 used  82%  c0  20.56 used  77%  x  24.75 used  20%   x: better/worse than fallback 6/11
+   >  1.0 b  16.69 used  73%  c0  20.43 used  70%  x  24.56 used  14%   x: better/worse than fallback 5/7
+   >  1.3 b  18.59 used  60%  c0  21.19 used  49%  x  24.37 used   7%   x: better/worse than fallback 1/5
+   >  1.6 b  19.54 used  44%  c0  22.02 used  37%  x  24.43 used   5%   x: better/worse than fallback 0/5
+smaller of first and fused:
+   >    0 b  18.91 used  83%  c0  21.19 used  86%  x  24.43 used  43%   x: better/worse than fallback 10/13
+   >    1 b  19.16 used  78%  c0  21.70 used  81%  x  24.05 used  34%   x: better/worse than fallback 6/7
+   >    2 b  19.42 used  75%  c0  21.95 used  75%  x  24.11 used  24%   x: better/worse than fallback 2/5
+   >    3 b  20.43 used  70%  c0  22.40 used  69%  x  23.92 used  18%   x: better/worse than fallback 1/2
+   >    4 b  20.56 used  66%  c0  22.21 used  62%  x  23.92 used  13%   x: better/worse than fallback 1/2
+   >    5 b  21.13 used  60%  c0  22.27 used  52%  x  23.92 used   7%   x: better/worse than fallback 0/1
+   >    6 b  21.64 used  52%  c0  22.27 used  46%  x  23.86 used   4%   x: better/worse than fallback 0/0
+   >    8 b  22.02 used  43%  c0  22.91 used  34%  x  23.86 used   2%   x: better/worse than fallback 0/0
+   >   10 b  22.46 used  36%  c0  23.03 used  25%  x  23.86 used   1%   x: better/worse than fallback 0/0
+   >   12 b  22.65 used  29%  c0  23.41 used  17%  x  23.86 used   1%   x: better/worse than fallback 0/0
+first guess per word, pooled with the gains of m earlier sentences of the same kind (other clips drawn at random, 200 draws): simulated
+   m 0 > 0.2 b  19.10 used  76%  c0  21.57 used  77%  x  24.24 used  30%
+   m 0 > 0.3 b  19.42 used  74%  c0  21.64 used  75%  x  24.05 used  25%
+   m 0 > 0.4 b  19.92 used  71%  c0  21.64 used  71%  x  24.18 used  17%
+   m 0 > 0.6 b  21.07 used  63%  c0  21.83 used  59%  x  23.79 used  11%
+   m 0 > 0.8 b  21.83 used  57%  c0  22.59 used  49%  x  23.86 used   7%
+   m 1 > 0.2 b  17.27 used  87%  c0  20.79 used  88%  x  24.04 used  22%
+   m 1 > 0.3 b  17.73 used  84%  c0  20.96 used  83%  x  23.97 used  16%
+   m 1 > 0.4 b  18.20 used  79%  c0  21.12 used  77%  x  23.94 used  11%
+   m 1 > 0.6 b  19.27 used  69%  c0  21.66 used  64%  x  23.90 used   5%
+   m 1 > 0.8 b  20.35 used  58%  c0  22.12 used  50%  x  23.88 used   2%
+   m 2 > 0.2 b  16.34 used  92%  c0  20.49 used  93%  x  24.04 used  18%
+   m 2 > 0.3 b  16.73 used  89%  c0  20.67 used  88%  x  23.94 used  10%
+   m 2 > 0.4 b  17.34 used  85%  c0  20.94 used  82%  x  23.89 used   6%
+   m 2 > 0.6 b  18.57 used  74%  c0  21.48 used  67%  x  23.87 used   2%
+   m 2 > 0.8 b  19.92 used  60%  c0  22.13 used  50%  x  23.86 used   1%
+   m 4 > 0.2 b  15.57 used  97%  c0  20.33 used  97%  x  23.91 used  11%
+   m 4 > 0.3 b  15.91 used  95%  c0  20.45 used  94%  x  23.91 used   5%
+   m 4 > 0.4 b  16.29 used  91%  c0  20.68 used  89%  x  23.88 used   2%
+   m 4 > 0.6 b  17.55 used  80%  c0  21.29 used  71%  x  23.86 used   0%
+   m 4 > 0.8 b  19.25 used  64%  c0  22.13 used  49%  x  23.86 used   0%
+
+$ python eval/r6_fusion_final.py A _75lm2_ 0.6 0.4
+split A: 200 clips (195 with text before them, the others keep the plain sentence), 1621 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              23.94  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            23.26  -0.68 [-1.64, +0.26] 16/10 | exact +7 -2
+control: no language model at all                           22.89  -1.05 [-2.53, +0.37] 27/22 | exact +8 -4
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                21.47  -2.47 [-3.89, -1.13] 35/14 | exact +22 -3
+re-ranking 50, same weights                                 21.47  -2.47 [-3.89, -1.13] 35/14 | exact +22 -3
+re-ranking 10, neutral reading, gated                       22.15  -1.79 [-2.77, -0.92] 21/3 | exact +14 -1
+LLM in the search, always                                   17.46  -6.48 [-8.65, -4.50] 62/11 | exact +32 -2 | vs re-ranking -4.01 [-6.23, -1.99] | vs control -5.80 [-8.07, -3.76]
+LLM in the search, gated                                    21.34  -2.59 [-3.82, -1.45] 27/4 | exact +19 -2 | vs re-ranking -0.12 [-1.54, +1.26] | vs control -1.91 [-3.33, -0.56]
+  gate with 4 earlier sentences (simulated), used 89%       18.31  -5.62 [-7.40, -3.94] 62/11  | vs re-ranking -3.15 [-5.00, -1.41]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       21.65  -2.28 [-3.57, -1.05] 27/7 | exact +18 -5
+   best of its 10: 14.99  plain best of 10: 16.04
+-- Hush's own text: context used on 58% of the clips
+re-ranking 10, as in the app                                22.58  -1.36 [-2.41, -0.37] 22/8 | exact +12 -3
+re-ranking 50, same weights                                 22.58  -1.36 [-2.41, -0.37] 22/8 | exact +12 -3
+re-ranking 10, neutral reading, gated                       23.07  -0.86 [-1.72, -0.06] 14/6 | exact +8 -5
+LLM in the search, always                                   21.22  -2.71 [-4.79, -0.74] 43/21 | exact +21 -7 | vs re-ranking -1.36 [-3.34, +0.57] | vs control -2.04 [-4.08, -0.12]
+LLM in the search, gated                                    22.39  -1.54 [-2.69, -0.45] 22/8 | exact +14 -5 | vs re-ranking -0.19 [-1.26, +0.87] | vs control -0.86 [-2.11, +0.32]
+  gate with 4 earlier sentences (simulated), used 86%       21.50  -2.43 [-4.15, -0.82] 43/21  | vs re-ranking -1.08 [-2.71, +0.52]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.39  -1.54 [-2.72, -0.43] 23/8 | exact +15 -5
+   best of its 10: 15.61  plain best of 10: 16.04
+-- another talk: context used on 11% of the clips
+re-ranking 10, as in the app                                25.60  +1.67 [+0.38, +2.90] 14/32 | exact +9 -13
+re-ranking 50, same weights                                 25.66  +1.73 [+0.45, +2.96] 13/32 | exact +9 -13
+re-ranking 10, neutral reading, gated                       24.06  +0.12 [+0.00, +0.31] 0/2 | exact +0 -2
+LLM in the search, always                                   25.17  +1.23 [-0.78, +3.19] 30/39 | exact +12 -12 | vs re-ranking -0.43 [-2.42, +1.48] | vs control +1.91 [-0.19, +3.90]
+LLM in the search, gated                                    23.94  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0 | vs re-ranking -1.67 [-2.90, -0.38] | vs control +0.68 [-0.26, +1.64]
+  gate with 4 earlier sentences (simulated), used 2%        23.97  +0.03 [+0.00, +0.07] 19/24  | vs re-ranking -1.63 [-2.85, -0.36]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       23.94  +0.00 [-0.19, +0.18] 1/1 | exact +0 -1
+   best of its 10: 16.16  plain best of 10: 16.04
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 27 of 200, errors in the rest 17.63
+   true text before, gated: held back 29 of 200, errors in the rest 14.88
+   Hush's own text, gated: held back 30 of 200, errors in the rest 16.07
+   another talk, gated: held back 28 of 200, errors in the rest 17.46
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (195): plain 23.86, -2.66 [-3.95, -1.48]
+   earlier text, next token right: lowest  90% of clips (175): plain 24.49, -2.32 [-3.66, -1.14]
+   earlier text, next token right: lowest  75% of clips (147): plain 24.91, -2.15 [-3.66, -0.86]
+   earlier text, next token right: lowest  50% of clips (98): plain 24.81, -1.75 [-3.60, -0.12]
+   the clip itself, log P per token: lowest 100% of clips (195): plain 23.86, -2.66 [-3.95, -1.48]
+   the clip itself, log P per token: lowest  90% of clips (175): plain 24.55, -2.13 [-3.37, -1.03]
+   the clip itself, log P per token: lowest  75% of clips (146): plain 26.22, -1.71 [-3.01, -0.55]
+   the clip itself, log P per token: lowest  50% of clips (98): plain 27.49, -0.64 [-1.74, +0.40]
+
+$ python eval/r6_fusion_final.py A _855lm0_ 0.6 0.4
+split A: 200 clips (195 with text before them, the others keep the plain sentence), 1621 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              23.94  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            23.26  -0.68 [-1.64, +0.26] 16/10 | exact +7 -2
+control: no language model at all                           22.89  -1.05 [-2.53, +0.37] 27/22 | exact +8 -4
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                21.47  -2.47 [-3.89, -1.13] 35/14 | exact +22 -3
+re-ranking 50, same weights                                 21.47  -2.47 [-3.89, -1.13] 35/14 | exact +22 -3
+re-ranking 10, neutral reading, gated                       22.15  -1.79 [-2.77, -0.92] 21/3 | exact +14 -1
+LLM in the search, always                                   15.42  -8.51 [-10.93, -6.27] 71/10 | exact +42 -5 | vs re-ranking -6.05 [-8.45, -3.90] | vs control -7.83 [-10.25, -5.60]
+LLM in the search, gated                                    21.22  -2.71 [-4.10, -1.42] 29/6 | exact +23 -5 | vs re-ranking -0.25 [-1.78, +1.26] | vs control -2.04 [-3.60, -0.57]
+  gate with 4 earlier sentences (simulated), used 89%       16.62  -7.32 [-9.37, -5.40] 71/10  | vs re-ranking -4.85 [-6.89, -3.00]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       21.53  -2.41 [-3.86, -1.06] 29/11 | exact +22 -9
+   best of its 10: 14.74  plain best of 10: 16.04
+-- Hush's own text: context used on 58% of the clips
+re-ranking 10, as in the app                                22.58  -1.36 [-2.41, -0.37] 22/8 | exact +12 -3
+re-ranking 50, same weights                                 22.58  -1.36 [-2.41, -0.37] 22/8 | exact +12 -3
+re-ranking 10, neutral reading, gated                       23.07  -0.86 [-1.72, -0.06] 14/6 | exact +8 -5
+LLM in the search, always                                   20.42  -3.52 [-5.68, -1.52] 49/25 | exact +26 -10 | vs re-ranking -2.16 [-4.29, -0.18] | vs control -2.84 [-4.99, -0.90]
+LLM in the search, gated                                    21.96  -1.97 [-3.28, -0.78] 25/9 | exact +17 -6 | vs re-ranking -0.62 [-1.89, +0.56] | vs control -1.30 [-2.65, +0.00]
+  gate with 4 earlier sentences (simulated), used 86%       20.85  -3.08 [-4.88, -1.40] 49/25  | vs re-ranking -1.72 [-3.53, -0.03]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.15  -1.79 [-3.18, -0.50] 26/13 | exact +16 -8
+   best of its 10: 15.42  plain best of 10: 16.04
+-- another talk: context used on 11% of the clips
+re-ranking 10, as in the app                                25.60  +1.67 [+0.38, +2.90] 14/32 | exact +9 -13
+re-ranking 50, same weights                                 25.66  +1.73 [+0.45, +2.96] 13/32 | exact +9 -13
+re-ranking 10, neutral reading, gated                       24.06  +0.12 [+0.00, +0.31] 0/2 | exact +0 -2
+LLM in the search, always                                   25.11  +1.17 [-1.09, +3.41] 34/41 | exact +15 -14 | vs re-ranking -0.49 [-2.68, +1.70] | vs control +1.85 [-0.26, +3.86]
+LLM in the search, gated                                    23.87  -0.06 [-0.20, +0.00] 1/0 | exact +0 -0 | vs re-ranking -1.73 [-2.96, -0.44] | vs control +0.62 [-0.32, +1.59]
+  gate with 4 earlier sentences (simulated), used 2%        23.96  +0.03 [-0.01, +0.07] 24/27  | vs re-ranking -1.64 [-2.86, -0.37]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       23.87  -0.06 [-0.20, +0.00] 1/0 | exact +0 -0
+   best of its 10: 16.1  plain best of 10: 16.04
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 27 of 200, errors in the rest 17.63
+   true text before, gated: held back 30 of 200, errors in the rest 14.92
+   Hush's own text, gated: held back 31 of 200, errors in the rest 15.39
+   another talk, gated: held back 27 of 200, errors in the rest 17.56
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (195): plain 23.86, -2.79 [-4.27, -1.46]
+   earlier text, next token right: lowest  90% of clips (175): plain 24.49, -2.39 [-3.88, -1.02]
+   earlier text, next token right: lowest  75% of clips (147): plain 24.91, -2.06 [-3.67, -0.65]
+   earlier text, next token right: lowest  50% of clips (98): plain 24.81, -2.01 [-3.82, -0.38]
+   the clip itself, log P per token: lowest 100% of clips (195): plain 23.86, -2.79 [-4.27, -1.46]
+   the clip itself, log P per token: lowest  90% of clips (175): plain 24.55, -2.27 [-3.71, -0.98]
+   the clip itself, log P per token: lowest  75% of clips (146): plain 26.22, -1.54 [-2.95, -0.18]
+   the clip itself, log P per token: lowest  50% of clips (98): plain 27.49, -0.13 [-1.43, +1.21]
+
+=== Clips 300-499: the report: first look (no margin), then the shipped setting (margin 6) ===
+
+$ python eval/r6_fusion_final.py B _855lm0_ 0.6 0.4
+split B: 200 clips (186 with text before them, the others keep the plain sentence), 1478 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              22.40  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            22.46  +0.07 [-0.57, +0.78] 6/5 | exact +1 -3
+control: no language model at all                           22.73  +0.34 [-1.15, +1.86] 19/21 | exact +4 -8
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                19.35  -3.04 [-4.59, -1.60] 42/11 | exact +20 -5
+re-ranking 50, same weights                                 18.94  -3.45 [-5.03, -1.92] 43/10 | exact +22 -5
+re-ranking 10, neutral reading, gated                       20.70  -1.69 [-2.60, -0.83] 22/4 | exact +11 -2
+LLM in the search, always                                   16.31  -6.09 [-8.51, -3.83] 50/13 | exact +31 -6 | vs re-ranking -3.04 [-5.34, -0.92] | vs control -6.16 [-8.52, -3.97]
+LLM in the search, gated                                    19.01  -3.38 [-5.05, -1.87] 28/7 | exact +19 -3 | vs re-ranking -0.34 [-2.12, +1.45] | vs control -3.45 [-5.17, -1.86]
+  gate with 4 earlier sentences (simulated), used 88%       16.71  -5.69 [-7.90, -3.61] 50/13  | vs re-ranking -2.64 [-4.75, -0.66]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       19.35  -3.04 [-4.84, -1.38] 29/10 | exact +20 -6
+   best of its 10: 12.31  plain best of 10: 14.75
+-- Hush's own text: context used on 57% of the clips
+re-ranking 10, as in the app                                20.97  -1.42 [-2.70, -0.28] 25/11 | exact +12 -8
+re-ranking 50, same weights                                 20.91  -1.49 [-2.78, -0.34] 25/11 | exact +13 -8
+re-ranking 10, neutral reading, gated                       21.04  -1.35 [-2.42, -0.46] 16/4 | exact +7 -1
+LLM in the search, always                                   19.15  -3.25 [-5.35, -1.24] 42/19 | exact +17 -9 | vs re-ranking -1.83 [-3.67, -0.07] | vs control -3.32 [-5.35, -1.39]
+LLM in the search, gated                                    19.82  -2.57 [-4.15, -1.16] 25/9 | exact +11 -4 | vs re-ranking -1.15 [-2.63, +0.27] | vs control -2.64 [-4.30, -1.10]
+  gate with 4 earlier sentences (simulated), used 86%       19.32  -3.07 [-4.99, -1.23] 42/19  | vs re-ranking -1.65 [-3.35, -0.02]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       20.16  -2.23 [-3.89, -0.71] 25/13 | exact +11 -7
+   best of its 10: 12.38  plain best of 10: 14.75
+-- another talk: context used on 16% of the clips
+re-ranking 10, as in the app                                23.95  +1.56 [+0.07, +3.21] 19/27 | exact +7 -15
+re-ranking 50, same weights                                 23.95  +1.56 [+0.07, +3.21] 19/27 | exact +7 -15
+re-ranking 10, neutral reading, gated                       22.46  +0.07 [-0.34, +0.48] 1/2 | exact +0 -1
+LLM in the search, always                                   24.76  +2.37 [+0.55, +4.18] 20/42 | exact +10 -21 | vs re-ranking +0.81 [-1.00, +2.58] | vs control +2.30 [+0.49, +4.11]
+LLM in the search, gated                                    22.53  +0.14 [-0.13, +0.42] 1/3 | exact +0 -1 | vs re-ranking -1.42 [-3.08, +0.13] | vs control +0.07 [-0.67, +0.76]
+  gate with 4 earlier sentences (simulated), used 6%        22.49  +0.09 [-0.01, +0.19] 17/39  | vs re-ranking -1.47 [-3.09, +0.03]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.53  +0.14 [-0.13, +0.42] 1/3 | exact +0 -1
+   best of its 10: 15.16  plain best of 10: 14.75
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 23 of 200, errors in the rest 17.07
+   true text before, gated: held back 30 of 200, errors in the rest 13.13
+   Hush's own text, gated: held back 32 of 200, errors in the rest 14.09
+   another talk, gated: held back 24 of 200, errors in the rest 16.90
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (186): plain 22.21, -3.51 [-5.21, -1.95]
+   earlier text, next token right: lowest  90% of clips (167): plain 23.38, -3.32 [-5.10, -1.69]
+   earlier text, next token right: lowest  75% of clips (139): plain 23.97, -3.75 [-5.96, -1.88]
+   earlier text, next token right: lowest  50% of clips (94): plain 27.58, -2.80 [-5.15, -0.88]
+   the clip itself, log P per token: lowest 100% of clips (186): plain 22.21, -3.51 [-5.21, -1.95]
+   the clip itself, log P per token: lowest  90% of clips (167): plain 21.48, -2.93 [-4.58, -1.47]
+   the clip itself, log P per token: lowest  75% of clips (139): plain 23.05, -2.54 [-4.15, -1.15]
+   the clip itself, log P per token: lowest  50% of clips (93): plain 26.64, -3.65 [-6.09, -1.63]
+
+$ python eval/r6_fusion_final.py B _m6_ 0.6 0.4
+split B: 200 clips (186 with text before them, the others keep the plain sentence), 1478 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              22.40  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            22.46  +0.07 [-0.57, +0.78] 6/5 | exact +1 -3
+control: no language model at all                           22.73  +0.34 [-1.15, +1.86] 19/21 | exact +4 -8
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                19.35  -3.04 [-4.59, -1.60] 42/11 | exact +20 -5
+re-ranking 50, same weights                                 18.94  -3.45 [-5.03, -1.92] 43/10 | exact +22 -5
+re-ranking 10, neutral reading, gated                       20.70  -1.69 [-2.60, -0.83] 22/4 | exact +11 -2
+LLM in the search, always                                   16.04  -6.36 [-8.74, -4.12] 50/12 | exact +31 -5 | vs re-ranking -3.32 [-5.59, -1.18] | vs control -6.43 [-8.76, -4.24]
+LLM in the search, gated                                    19.15  -3.25 [-4.82, -1.83] 27/5 | exact +18 -1 | vs re-ranking -0.20 [-1.86, +1.52] | vs control -3.32 [-4.92, -1.83]
+  gate with 4 earlier sentences (simulated), used 88%       16.48  -5.91 [-8.11, -3.85] 50/12  | vs re-ranking -2.87 [-4.96, -0.87]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       19.62  -2.77 [-4.49, -1.18] 28/10 | exact +19 -6
+   best of its 10: 12.38  plain best of 10: 14.75
+-- Hush's own text: context used on 57% of the clips
+re-ranking 10, as in the app                                20.97  -1.42 [-2.70, -0.28] 25/11 | exact +12 -8
+re-ranking 50, same weights                                 20.91  -1.49 [-2.78, -0.34] 25/11 | exact +13 -8
+re-ranking 10, neutral reading, gated                       21.04  -1.35 [-2.42, -0.46] 16/4 | exact +7 -1
+LLM in the search, always                                   18.61  -3.79 [-6.07, -1.67] 44/19 | exact +19 -10 | vs re-ranking -2.37 [-4.38, -0.41] | vs control -3.86 [-6.00, -1.85]
+LLM in the search, gated                                    19.42  -2.98 [-4.71, -1.42] 27/9 | exact +13 -5 | vs re-ranking -1.56 [-3.18, +0.00] | vs control -3.04 [-4.75, -1.45]
+  gate with 4 earlier sentences (simulated), used 86%       18.81  -3.59 [-5.69, -1.63] 44/19  | vs re-ranking -2.17 [-4.02, -0.37]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       19.76  -2.64 [-4.40, -1.01] 27/11 | exact +13 -6
+   best of its 10: 12.58  plain best of 10: 14.75
+-- another talk: context used on 16% of the clips
+re-ranking 10, as in the app                                23.95  +1.56 [+0.07, +3.21] 19/27 | exact +7 -15
+re-ranking 50, same weights                                 23.95  +1.56 [+0.07, +3.21] 19/27 | exact +7 -15
+re-ranking 10, neutral reading, gated                       22.46  +0.07 [-0.34, +0.48] 1/2 | exact +0 -1
+LLM in the search, always                                   24.22  +1.83 [-0.07, +3.73] 22/43 | exact +10 -21 | vs re-ranking +0.27 [-1.72, +2.15] | vs control +1.76 [-0.15, +3.69]
+LLM in the search, gated                                    22.53  +0.14 [-0.13, +0.42] 1/3 | exact +0 -1 | vs re-ranking -1.42 [-3.08, +0.13] | vs control +0.07 [-0.67, +0.76]
+  gate with 4 earlier sentences (simulated), used 6%        22.46  +0.07 [-0.04, +0.17] 20/39  | vs re-ranking -1.49 [-3.12, +0.01]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.53  +0.14 [-0.13, +0.42] 1/3 | exact +0 -1
+   best of its 10: 15.02  plain best of 10: 14.75
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 23 of 200, errors in the rest 17.07
+   true text before, gated: held back 30 of 200, errors in the rest 12.99
+   Hush's own text, gated: held back 31 of 200, errors in the rest 13.78
+   another talk, gated: held back 24 of 200, errors in the rest 16.90
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (186): plain 22.21, -3.37 [-4.99, -1.91]
+   earlier text, next token right: lowest  90% of clips (167): plain 23.38, -3.16 [-4.78, -1.68]
+   earlier text, next token right: lowest  75% of clips (139): plain 23.97, -3.56 [-5.62, -1.84]
+   earlier text, next token right: lowest  50% of clips (94): plain 27.58, -2.21 [-4.22, -0.59]
+   the clip itself, log P per token: lowest 100% of clips (186): plain 22.21, -3.37 [-4.99, -1.91]
+   the clip itself, log P per token: lowest  90% of clips (167): plain 21.48, -2.77 [-4.27, -1.44]
+   the clip itself, log P per token: lowest  75% of clips (139): plain 23.05, -2.27 [-3.66, -1.03]
+   the clip itself, log P per token: lowest  50% of clips (93): plain 26.64, -3.20 [-5.21, -1.51]
+
+=== Clips 200-299 and 500-660: second check, same setting ===
+
+$ python eval/r6_fusion_final.py C _855lm0_ 0.6 0.4
+split C: 261 clips (242 with text before them, the others keep the plain sentence), 1919 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              25.48  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            25.01  -0.47 [-1.67, +0.74] 20/15 | exact +5 -1
+control: no language model at all                           24.91  -0.57 [-2.38, +1.23] 33/29 | exact +12 -6
+-- true text before: context used on 64% of the clips
+re-ranking 10, as in the app                                23.03  -2.45 [-3.82, -1.16] 48/18 | exact +27 -6
+re-ranking 10, neutral reading, gated                       23.97  -1.51 [-2.44, -0.65] 25/7 | exact +16 -2
+LLM in the search, always                                   19.28  -6.20 [-8.33, -4.24] 77/22 | exact +44 -9 | vs re-ranking -3.75 [-5.81, -1.83] | vs control -5.73 [-7.98, -3.64]
+LLM in the search, gated                                    22.51  -2.97 [-4.48, -1.62] 40/12 | exact +28 -7 | vs re-ranking -0.52 [-2.31, +1.21] | vs control -2.50 [-4.39, -0.83]
+  gate with 4 earlier sentences (simulated), used 87%       19.79  -5.69 [-7.64, -3.88] 77/22  | vs re-ranking -3.24 [-5.17, -1.43]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.62  -2.87 [-4.35, -1.50] 42/14 | exact +28 -9
+   best of its 10: 13.5  plain best of 10: 15.58
+-- Hush's own text: context used on 62% of the clips
+re-ranking 10, as in the app                                24.91  -0.57 [-1.86, +0.62] 32/27 | exact +17 -11
+re-ranking 10, neutral reading, gated                       24.86  -0.63 [-1.37, +0.10] 19/10 | exact +9 -3
+LLM in the search, always                                   23.61  -1.88 [-3.51, -0.30] 52/35 | exact +20 -14 | vs re-ranking -1.30 [-2.74, +0.05] | vs control -1.41 [-3.09, +0.22]
+LLM in the search, gated                                    24.54  -0.94 [-2.06, +0.20] 31/18 | exact +12 -7 | vs re-ranking -0.36 [-1.70, +1.03] | vs control -0.47 [-2.04, +1.07]
+  gate with 4 earlier sentences (simulated), used 89%       23.73  -1.75 [-3.28, -0.26] 52/35  | vs re-ranking -1.18 [-2.54, +0.15]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       24.65  -0.83 [-2.05, +0.40] 32/23 | exact +14 -9
+   best of its 10: 15.11  plain best of 10: 15.58
+-- another talk: context used on 11% of the clips
+re-ranking 10, as in the app                                27.36  +1.88 [+0.39, +3.45] 22/37 | exact +12 -13
+re-ranking 10, neutral reading, gated                       25.22  -0.26 [-0.76, +0.16] 5/2 | exact +3 -1
+LLM in the search, always                                   28.82  +3.34 [+1.31, +5.45] 35/62 | exact +12 -20 | vs re-ranking +1.46 [-0.36, +3.26] | vs control +3.80 [+1.76, +5.94]
+LLM in the search, gated                                    25.43  -0.05 [-0.68, +0.51] 5/6 | exact +2 -2 | vs re-ranking -1.93 [-3.48, -0.47] | vs control +0.42 [-0.97, +1.76]
+  gate with 4 earlier sentences (simulated), used 2%        25.50  +0.01 [-0.02, +0.05] 26/40  | vs re-ranking -1.86 [-3.42, -0.38]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       25.53  +0.05 [-0.57, +0.62] 4/7 | exact +2 -2
+   best of its 10: 16.0  plain best of 10: 15.58
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 41 of 261, errors in the rest 17.90
+   true text before, gated: held back 47 of 261, errors in the rest 14.57
+   Hush's own text, gated: held back 43 of 261, errors in the rest 16.80
+   another talk, gated: held back 45 of 261, errors in the rest 17.17
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (242): plain 24.45, -3.08 [-4.60, -1.69]
+   earlier text, next token right: lowest  90% of clips (217): plain 24.08, -3.25 [-4.96, -1.76]
+   earlier text, next token right: lowest  75% of clips (181): plain 23.76, -3.42 [-5.27, -1.74]
+   earlier text, next token right: lowest  50% of clips (121): plain 24.92, -3.94 [-6.57, -1.67]
+   the clip itself, log P per token: lowest 100% of clips (242): plain 24.45, -3.08 [-4.60, -1.69]
+   the clip itself, log P per token: lowest  90% of clips (217): plain 25.42, -2.93 [-4.62, -1.44]
+   the clip itself, log P per token: lowest  75% of clips (181): plain 25.98, -3.05 [-4.93, -1.41]
+   the clip itself, log P per token: lowest  50% of clips (121): plain 29.66, -2.07 [-4.03, -0.33]
+
+$ python eval/r6_fusion_final.py C _m6_ 0.6 0.4
+split C: 261 clips (242 with text before them, the others keep the plain sentence), 1919 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              25.48  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            25.01  -0.47 [-1.67, +0.74] 20/15 | exact +5 -1
+control: no language model at all                           24.91  -0.57 [-2.38, +1.23] 33/29 | exact +12 -6
+-- true text before: context used on 64% of the clips
+re-ranking 10, as in the app                                23.03  -2.45 [-3.82, -1.16] 48/18 | exact +27 -6
+re-ranking 10, neutral reading, gated                       23.97  -1.51 [-2.44, -0.65] 25/7 | exact +16 -2
+LLM in the search, always                                   19.12  -6.36 [-8.49, -4.36] 78/21 | exact +45 -9 | vs re-ranking -3.91 [-5.94, -1.99] | vs control -5.89 [-8.17, -3.80]
+LLM in the search, gated                                    22.36  -3.13 [-4.66, -1.77] 41/11 | exact +29 -7 | vs re-ranking -0.68 [-2.45, +1.03] | vs control -2.66 [-4.54, -0.98]
+  gate with 4 earlier sentences (simulated), used 87%       19.63  -5.85 [-7.83, -4.03] 78/21  | vs re-ranking -3.40 [-5.32, -1.62]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.51  -2.97 [-4.42, -1.64] 41/14 | exact +28 -8
+   best of its 10: 13.97  plain best of 10: 15.58
+-- Hush's own text: context used on 62% of the clips
+re-ranking 10, as in the app                                24.91  -0.57 [-1.86, +0.62] 32/27 | exact +17 -11
+re-ranking 10, neutral reading, gated                       24.86  -0.63 [-1.37, +0.10] 19/10 | exact +9 -3
+LLM in the search, always                                   23.03  -2.45 [-4.13, -0.82] 55/32 | exact +21 -13 | vs re-ranking -1.88 [-3.37, -0.41] | vs control -1.98 [-3.67, -0.30]
+LLM in the search, gated                                    24.39  -1.09 [-2.26, +0.10] 32/18 | exact +13 -7 | vs re-ranking -0.52 [-1.92, +0.92] | vs control -0.63 [-2.18, +0.92]
+  gate with 4 earlier sentences (simulated), used 89%       23.21  -2.27 [-3.85, -0.73] 55/32  | vs re-ranking -1.70 [-3.10, -0.31]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       24.49  -0.99 [-2.23, +0.26] 34/23 | exact +15 -9
+   best of its 10: 15.32  plain best of 10: 15.58
+-- another talk: context used on 11% of the clips
+re-ranking 10, as in the app                                27.36  +1.88 [+0.39, +3.45] 22/37 | exact +12 -13
+re-ranking 10, neutral reading, gated                       25.22  -0.26 [-0.76, +0.16] 5/2 | exact +3 -1
+LLM in the search, always                                   27.51  +2.03 [+0.15, +4.01] 38/55 | exact +14 -22 | vs re-ranking +0.16 [-1.59, +1.87] | vs control +2.50 [+0.62, +4.49]
+LLM in the search, gated                                    25.43  -0.05 [-0.68, +0.51] 5/6 | exact +2 -2 | vs re-ranking -1.93 [-3.48, -0.47] | vs control +0.42 [-0.97, +1.76]
+  gate with 4 earlier sentences (simulated), used 2%        25.49  +0.01 [-0.03, +0.05] 28/35  | vs re-ranking -1.87 [-3.43, -0.39]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       25.53  +0.05 [-0.57, +0.62] 4/7 | exact +2 -2
+   best of its 10: 16.05  plain best of 10: 15.58
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 41 of 261, errors in the rest 17.90
+   true text before, gated: held back 46 of 261, errors in the rest 14.53
+   Hush's own text, gated: held back 43 of 261, errors in the rest 16.50
+   another talk, gated: held back 45 of 261, errors in the rest 17.17
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (242): plain 24.45, -3.24 [-4.79, -1.86]
+   earlier text, next token right: lowest  90% of clips (217): plain 24.08, -3.43 [-5.17, -1.92]
+   earlier text, next token right: lowest  75% of clips (181): plain 23.76, -3.63 [-5.50, -1.94]
+   earlier text, next token right: lowest  50% of clips (121): plain 24.92, -4.26 [-6.92, -2.00]
+   the clip itself, log P per token: lowest 100% of clips (242): plain 24.45, -3.24 [-4.79, -1.86]
+   the clip itself, log P per token: lowest  90% of clips (217): plain 25.42, -3.11 [-4.81, -1.62]
+   the clip itself, log P per token: lowest  75% of clips (181): plain 25.98, -3.26 [-5.16, -1.62]
+   the clip itself, log P per token: lowest  50% of clips (121): plain 29.66, -2.41 [-4.43, -0.65]
+
+=== Clips 200-661 without the tuning clips, both sets together ===
+
+$ python eval/r6_fusion_final.py BC _m6_ 0.6 0.4
+split BC: 461 clips (428 with text before them, the others keep the plain sentence), 3397 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.3)                              24.14  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            23.90  -0.24 [-0.97, +0.51] 26/20 | exact +6 -4
+-- true text before: context used on 63% of the clips
+re-ranking 10, as in the app                                21.43  -2.71 [-3.72, -1.74] 90/29 | exact +47 -11
+re-ranking 10, neutral reading, gated                       22.55  -1.59 [-2.25, -0.98] 47/11 | exact +27 -4
+LLM in the search, always                                   17.78  -6.36 [-7.95, -4.86] 128/33 | exact +76 -14 | vs re-ranking -3.65 [-5.16, -2.23] | vs control -6.12 [-7.75, -4.60]
+LLM in the search, gated                                    20.96  -3.18 [-4.27, -2.19] 68/16 | exact +47 -8 | vs re-ranking -0.47 [-1.71, +0.75] | vs control -2.94 [-4.21, -1.79]
+  gate with 4 earlier sentences (simulated), used 88%       18.27  -5.87 [-7.32, -4.50] 128/33  | vs re-ranking -3.16 [-4.57, -1.85]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       21.25  -2.88 [-3.98, -1.86] 69/24 | exact +47 -14
+   best of its 10: 13.28  plain best of 10: 15.22
+-- Hush's own text: context used on 60% of the clips
+re-ranking 10, as in the app                                23.20  -0.94 [-1.85, -0.09] 57/38 | exact +29 -19
+re-ranking 10, neutral reading, gated                       23.20  -0.94 [-1.57, -0.38] 35/14 | exact +16 -4
+LLM in the search, always                                   21.11  -3.03 [-4.46, -1.71] 99/51 | exact +40 -23 | vs re-ranking -2.09 [-3.32, -0.89] | vs control -2.80 [-4.13, -1.52]
+LLM in the search, gated                                    22.23  -1.91 [-2.90, -0.96] 59/27 | exact +26 -12 | vs re-ranking -0.97 [-2.03, +0.09] | vs control -1.68 [-2.79, -0.59]
+  gate with 4 earlier sentences (simulated), used 88%       21.27  -2.87 [-4.19, -1.63] 99/51  | vs re-ranking -1.93 [-3.10, -0.80]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.43  -1.71 [-2.74, -0.73] 61/34 | exact +28 -15
+   best of its 10: 14.13  plain best of 10: 15.22
+-- another talk: context used on 13% of the clips
+re-ranking 10, as in the app                                25.88  +1.74 [+0.67, +2.84] 41/64 | exact +19 -28
+re-ranking 10, neutral reading, gated                       24.02  -0.12 [-0.44, +0.18] 6/4 | exact +3 -2
+LLM in the search, always                                   26.08  +1.94 [+0.57, +3.30] 60/98 | exact +24 -43 | vs re-ranking +0.21 [-1.09, +1.48] | vs control +2.18 [+0.83, +3.52]
+LLM in the search, gated                                    24.17  +0.03 [-0.33, +0.36] 6/9 | exact +2 -3 | vs re-ranking -1.71 [-2.81, -0.65] | vs control +0.26 [-0.57, +1.07]
+  gate with 4 earlier sentences (simulated), used 3%        24.16  +0.02 [-0.03, +0.06] 49/79  | vs re-ranking -1.72 [-2.81, -0.66]
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       24.23  +0.09 [-0.27, +0.42] 5/10 | exact +2 -3
+   best of its 10: 15.6  plain best of 10: 15.22
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 64 of 461, errors in the rest 17.53
+   true text before, gated: held back 76 of 461, errors in the rest 13.85
+   Hush's own text, gated: held back 74 of 461, errors in the rest 15.30
+   another talk, gated: held back 69 of 461, errors in the rest 17.05
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (428): plain 23.47, -3.30 [-4.40, -2.26]
+   earlier text, next token right: lowest  90% of clips (385): plain 24.20, -3.33 [-4.54, -2.24]
+   earlier text, next token right: lowest  75% of clips (321): plain 24.20, -3.71 [-5.12, -2.44]
+   earlier text, next token right: lowest  50% of clips (214): plain 26.06, -3.23 [-4.95, -1.72]
+   the clip itself, log P per token: lowest 100% of clips (428): plain 23.47, -3.30 [-4.40, -2.26]
+   the clip itself, log P per token: lowest  90% of clips (385): plain 23.81, -2.98 [-4.11, -1.94]
+   the clip itself, log P per token: lowest  75% of clips (321): plain 24.57, -2.81 [-3.99, -1.73]
+   the clip itself, log P per token: lowest  50% of clips (214): plain 28.21, -2.76 [-4.17, -1.47]
+
+$ python eval/r6_fusion_doubt.py B _m6_
+plain search  words underlined 26.9%, of them wrong 46%, wrong words that are underlined 68%, errors among the rest 8.1%
+b             words underlined 20.5%, of them wrong 52%, wrong words that are underlined 68%, errors among the rest 6.4%
+c0            words underlined 23.6%, of them wrong 45%, wrong words that are underlined 66%, errors among the rest 7.1%
+x             words underlined 25.3%, of them wrong 48%, wrong words that are underlined 66%, errors among the rest 8.5%
+
+=== Speed of the LLM calls (eval/r6_fusion_bench.py, 1 thread of a busy machine) ===
+bf16 1 thread(s); context 0.34 s; new words -> s {1: 0.106, 5: 0.189, 10: 0.209, 20: 0.245, 40: 0.317} score change: mean 0.0 sd 0.0 memory 1.50 GB, load 7.0
+int8 1 thread(s); context 0.43 s; new words -> s {1: 0.116, 5: 0.205, 10: 0.334, 20: 0.302, 40: 0.439} score change: mean 0.882 sd 1.964 memory 3.05 GB, load 6.9
+int8+bf16head 1 thread(s); context 0.34 s; new words -> s {1: 0.072, 5: 0.121, 10: 0.141, 20: 0.18, 40: 0.248} score change: mean 0.882 sd 1.962 memory 2.85 GB, load 6.7
+
+=== The app's own classes: same sentences? seconds, memory (eval/r6_fusion_app.py) ===
+-- app
+GB after lip decoders, + LLM, + reader: [1.64, 4.06, 4.08] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.62, 'rerank': 0.98, 'read': 0.43, 'context': 9.01, 'context, used': 9.01} used same
+306 {'plain': 0.33, 'rerank': 0.67, 'read': 0.36, 'context': 3.79, 'context, used': 3.79} used same
+313 {'plain': 0.35, 'rerank': 0.7, 'read': 0.26, 'context': 4.56, 'context, used': 4.56} used same
+319 {'plain': 0.45, 'rerank': 0.88, 'read': 0.3, 'context': 0.64, 'context, used': 4.56, 'context, not used': 0.64}  same
+326 {'plain': 0.56, 'rerank': 0.89, 'read': 0.33, 'context': 6.58, 'context, used': 6.58, 'context, not used': 0.64} used same
+332 {'plain': 0.87, 'rerank': 0.9, 'read': 0.33, 'context': 0.96, 'context, used': 6.58, 'context, not used': 0.96}  same
+339 {'plain': 0.36, 'rerank': 0.72, 'read': 0.36, 'context': 0.55, 'context, used': 6.58, 'context, not used': 0.55}  same
+345 {'plain': 0.4, 'rerank': 0.7, 'read': 0.27, 'context': 4.9, 'context, used': 4.9, 'context, not used': 0.55} used same
+351 {'plain': 0.42, 'rerank': 0.77, 'read': 0.35, 'context': 5.32, 'context, used': 5.32, 'context, not used': 0.55} used same
+357 {'plain': 0.45, 'rerank': 0.78, 'read': 0.33, 'context': 6.1, 'context, used': 6.1, 'context, not used': 0.55} used same
+363 {'plain': 0.36, 'rerank': 0.66, 'read': 0.32, 'context': 0.56, 'context, used': 6.1, 'context, not used': 0.56}  same
+369 {'plain': 0.37, 'rerank': 0.7, 'read': 0.3, 'context': 4.28, 'context, used': 4.28, 'context, not used': 0.56} used same
+375 {'plain': 0.56, 'rerank': 0.86, 'read': 0.28, 'context': 7.79, 'context, used': 7.79, 'context, not used': 0.56} used same
+382 {'plain': 0.9, 'rerank': 1.11, 'read': 0.39, 'context': 1.22, 'context, used': 7.79, 'context, not used': 1.22}  same
+389 {'plain': 1.5, 'rerank': 1.48, 'read': 0.3, 'context': 15.29, 'context, used': 15.29, 'context, not used': 1.22} used same
+395 {'plain': 0.47, 'rerank': 0.88, 'read': 0.35, 'context': 5.95, 'context, used': 5.95, 'context, not used': 1.22} used same
+405 {'plain': 0.43, 'rerank': 0.74, 'read': 0.36, 'context': 0.62, 'context, used': 5.95, 'context, not used': 0.62}  same
+411 {'plain': 1.15, 'rerank': 1.2, 'read': 0.34, 'context': 12.3, 'context, used': 12.3, 'context, not used': 0.62} used same
+417 {'plain': 0.61, 'rerank': 1.05, 'read': 0.34, 'context': 1.84, 'context, used': 12.3, 'context, not used': 1.84}  same
+423 {'plain': 0.41, 'rerank': 0.82, 'read': 0.34, 'context': 0.65, 'context, used': 12.3, 'context, not used': 0.65}  same
+431 {'plain': 0.73, 'rerank': 0.98, 'read': 0.33, 'context': 6.22, 'context, used': 6.22, 'context, not used': 0.65} used same
+437 {'plain': 0.29, 'rerank': 0.72, 'read': 0.29, 'context': 3.69, 'context, used': 3.69, 'context, not used': 0.65} used same
+443 {'plain': 0.82, 'rerank': 1.07, 'read': 0.31, 'context': 1.1, 'context, used': 3.69, 'context, not used': 1.1}  same
+449 {'plain': 0.41, 'rerank': 0.71, 'read': 0.37, 'context': 4.87, 'context, used': 4.87, 'context, not used': 1.1} used same
+455 {'plain': 0.53, 'rerank': 0.92, 'read': 0.2, 'context': 0.73, 'context, used': 4.87, 'context, not used': 0.73}  same
+461 {'plain': 0.39, 'rerank': 0.84, 'read': 0.3, 'context': 0.59, 'context, used': 4.87, 'context, not used': 0.59}  same
+467 {'plain': 0.3, 'rerank': 0.74, 'read': 0.31, 'context': 0.49, 'context, used': 4.87, 'context, not used': 0.49}  same
+474 {'plain': 0.47, 'rerank': 0.98, 'read': 0.37, 'context': 0.75, 'context, used': 4.87, 'context, not used': 0.75}  same
+480 {'plain': 0.37, 'rerank': 0.83, 'read': 0.37, 'context': 5.17, 'context, used': 5.17, 'context, not used': 0.75} used same
+486 {'plain': 0.51, 'rerank': 1.02, 'read': 0.39, 'context': 5.67, 'context, used': 5.67, 'context, not used': 0.75} used same
+LLM calls per sentence, where used: 20.2 ; settings ['{}']
+mean s: {'plain': 0.55, 'rerank': 0.88, 'read': 0.32, 'context': 3.91, 'context, used': 6.58, 'context, not used': 0.83} median {'plain': 0.45, 'rerank': 0.85, 'read': 0.33, 'context': 3.99, 'context, used': 5.67, 'context, not used': 0.65} context used 17; same sentence as the experiment 30/30; peak RSS 5.24 GB load 3.70849609375
+GB after lip decoders, + LLM, + reader: [1.64, 3.85, 3.88] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.72, 'rerank': 1.11, 'read': 0.43, 'context': 8.19, 'context, used': 8.19} used same
+306 {'plain': 0.38, 'rerank': 0.83, 'read': 0.48, 'context': 4.71, 'context, used': 4.71} used same
+313 {'plain': 0.32, 'rerank': 0.72, 'read': 0.36, 'context': 4.94, 'context, used': 4.94} used same
+319 {'plain': 0.48, 'rerank': 0.93, 'read': 0.32, 'context': 0.74, 'context, used': 4.94, 'context, not used': 0.74}  same
+326 {'plain': 0.62, 'rerank': 0.88, 'read': 0.35, 'context': 6.49, 'context, used': 6.49, 'context, not used': 0.74} used same
+332 {'plain': 0.88, 'rerank': 1.15, 'read': 0.34, 'context': 1.13, 'context, used': 6.49, 'context, not used': 1.13}  same
+339 {'plain': 0.36, 'rerank': 0.75, 'read': 0.38, 'context': 0.61, 'context, used': 6.49, 'context, not used': 0.61}  same
+345 {'plain': 0.4, 'rerank': 0.78, 'read': 0.39, 'context': 4.91, 'context, used': 4.91, 'context, not used': 0.61} used same
+351 {'plain': 0.52, 'rerank': 0.91, 'read': 0.38, 'context': 5.29, 'context, used': 5.29, 'context, not used': 0.61} used same
+357 {'plain': 0.52, 'rerank': 1.25, 'read': 0.39, 'context': 6.5, 'context, used': 6.5, 'context, not used': 0.61} used same
+363 {'plain': 0.54, 'rerank': 1.11, 'read': 0.4, 'context': 0.74, 'context, used': 6.5, 'context, not used': 0.74}  same
+369 {'plain': 0.58, 'rerank': 0.9, 'read': 0.48, 'context': 5.05, 'context, used': 5.05, 'context, not used': 0.74} used same
+375 {'plain': 0.83, 'rerank': 1.17, 'read': 0.33, 'context': 7.64, 'context, used': 7.64, 'context, not used': 0.74} used same
+382 {'plain': 1.21, 'rerank': 1.25, 'read': 0.32, 'context': 1.37, 'context, used': 7.64, 'context, not used': 1.37}  same
+389 {'plain': 2.24, 'rerank': 2.41, 'read': 0.33, 'context': 17.59, 'context, used': 17.59, 'context, not used': 1.37} used same
+395 {'plain': 0.61, 'rerank': 1.47, 'read': 0.41, 'context': 7.18, 'context, used': 7.18, 'context, not used': 1.37} used same
+405 {'plain': 0.57, 'rerank': 1.23, 'read': 0.53, 'context': 0.86, 'context, used': 7.18, 'context, not used': 0.86}  same
+411 {'plain': 1.49, 'rerank': 1.51, 'read': 0.37, 'context': 14.14, 'context, used': 14.14, 'context, not used': 0.86} used same
+417 {'plain': 0.88, 'rerank': 1.24, 'read': 0.39, 'context': 2.35, 'context, used': 14.14, 'context, not used': 2.35}  same
+423 {'plain': 0.59, 'rerank': 1.1, 'read': 0.39, 'context': 0.78, 'context, used': 14.14, 'context, not used': 0.78}  same
+431 {'plain': 0.9, 'rerank': 1.14, 'read': 0.41, 'context': 7.73, 'context, used': 7.73, 'context, not used': 0.78} used same
+437 {'plain': 0.38, 'rerank': 1.06, 'read': 0.37, 'context': 3.47, 'context, used': 3.47, 'context, not used': 0.78} used same
+443 {'plain': 1.03, 'rerank': 1.35, 'read': 0.52, 'context': 1.36, 'context, used': 3.47, 'context, not used': 1.36}  same
+449 {'plain': 0.53, 'rerank': 1.13, 'read': 0.51, 'context': 5.23, 'context, used': 5.23, 'context, not used': 1.36} used same
+455 {'plain': 0.72, 'rerank': 0.95, 'read': 0.27, 'context': 1.0, 'context, used': 5.23, 'context, not used': 1.0}  same
+461 {'plain': 0.47, 'rerank': 0.98, 'read': 0.38, 'context': 0.78, 'context, used': 5.23, 'context, not used': 0.78}  same
+467 {'plain': 0.31, 'rerank': 0.86, 'read': 0.31, 'context': 0.6, 'context, used': 5.23, 'context, not used': 0.6}  same
+474 {'plain': 0.53, 'rerank': 1.08, 'read': 0.36, 'context': 0.86, 'context, used': 5.23, 'context, not used': 0.86}  same
+480 {'plain': 0.41, 'rerank': 1.06, 'read': 0.33, 'context': 4.23, 'context, used': 4.23, 'context, not used': 0.86} used same
+486 {'plain': 0.58, 'rerank': 1.1, 'read': 0.41, 'context': 4.97, 'context, used': 4.97, 'context, not used': 0.86} used same
+LLM calls per sentence, where used: 19.2 ; settings ['{"ahead": false}']
+mean s: {'plain': 0.7, 'rerank': 1.12, 'read': 0.38, 'context': 4.23, 'context, used': 7.02, 'context, not used': 1.03} median {'plain': 0.57, 'rerank': 1.1, 'read': 0.38, 'context': 3.85, 'context, used': 5.29, 'context, not used': 0.86} context used 17; same sentence as the experiment 30/30; peak RSS 5.03 GB load 5.0078125
+GB after lip decoders, + LLM, + reader: [1.37, 3.97, 4.0] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.79, 'rerank': 1.16, 'read': 0.38, 'context': 6.24, 'context, used': 6.24} used same
+306 {'plain': 0.29, 'rerank': 0.73, 'read': 0.34, 'context': 1.05, 'context, used': 1.05} used same
+313 {'plain': 0.33, 'rerank': 0.73, 'read': 0.33, 'context': 4.02, 'context, used': 4.02} used same
+319 {'plain': 0.43, 'rerank': 0.86, 'read': 0.26, 'context': 0.6, 'context, used': 4.02, 'context, not used': 0.6}  same
+326 {'plain': 0.57, 'rerank': 0.89, 'read': 0.41, 'context': 3.9, 'context, used': 3.9, 'context, not used': 0.6} used same
+332 {'plain': 0.86, 'rerank': 1.0, 'read': 0.37, 'context': 1.14, 'context, used': 3.9, 'context, not used': 1.14}  same
+339 {'plain': 0.37, 'rerank': 0.7, 'read': 0.3, 'context': 0.53, 'context, used': 3.9, 'context, not used': 0.53}  same
+345 {'plain': 0.39, 'rerank': 0.72, 'read': 0.3, 'context': 1.95, 'context, used': 1.95, 'context, not used': 0.53} used same
+351 {'plain': 0.5, 'rerank': 0.88, 'read': 0.39, 'context': 3.3, 'context, used': 3.3, 'context, not used': 0.53} used same
+357 {'plain': 0.44, 'rerank': 0.89, 'read': 0.25, 'context': 5.67, 'context, used': 5.67, 'context, not used': 0.53} used same
+363 {'plain': 0.37, 'rerank': 0.8, 'read': 0.33, 'context': 0.65, 'context, used': 5.67, 'context, not used': 0.65}  same
+369 {'plain': 0.39, 'rerank': 0.9, 'read': 0.34, 'context': 1.69, 'context, used': 1.69, 'context, not used': 0.65} used same
+375 {'plain': 0.59, 'rerank': 0.88, 'read': 0.27, 'context': 4.66, 'context, used': 4.66, 'context, not used': 0.65} used 
+382 {'plain': 0.86, 'rerank': 1.02, 'read': 0.32, 'context': 1.18, 'context, used': 4.66, 'context, not used': 1.18}  same
+389 {'plain': 1.58, 'rerank': 1.44, 'read': 0.25, 'context': 8.39, 'context, used': 8.39, 'context, not used': 1.18} used same
+395 {'plain': 0.52, 'rerank': 0.85, 'read': 0.37, 'context': 2.53, 'context, used': 2.53, 'context, not used': 1.18} used same
+405 {'plain': 0.46, 'rerank': 0.81, 'read': 0.34, 'context': 0.64, 'context, used': 2.53, 'context, not used': 0.64}  same
+411 {'plain': 1.1, 'rerank': 1.04, 'read': 0.35, 'context': 6.75, 'context, used': 6.75, 'context, not used': 0.64} used same
+417 {'plain': 0.6, 'rerank': 1.03, 'read': 0.3, 'context': 1.68, 'context, used': 6.75, 'context, not used': 1.68}  same
+423 {'plain': 0.37, 'rerank': 0.77, 'read': 0.29, 'context': 0.53, 'context, used': 6.75, 'context, not used': 0.53}  same
+431 {'plain': 0.7, 'rerank': 0.88, 'read': 0.24, 'context': 1.72, 'context, used': 1.72, 'context, not used': 0.53} used same
+437 {'plain': 0.27, 'rerank': 0.62, 'read': 0.24, 'context': 2.39, 'context, used': 2.39, 'context, not used': 0.53} used same
+443 {'plain': 0.76, 'rerank': 0.91, 'read': 0.24, 'context': 0.96, 'context, used': 2.39, 'context, not used': 0.96}  same
+449 {'plain': 0.35, 'rerank': 0.77, 'read': 0.27, 'context': 1.73, 'context, used': 1.73, 'context, not used': 0.96} used same
+455 {'plain': 0.47, 'rerank': 0.73, 'read': 0.18, 'context': 0.74, 'context, used': 1.73, 'context, not used': 0.74}  same
+461 {'plain': 0.36, 'rerank': 0.69, 'read': 0.26, 'context': 0.64, 'context, used': 1.73, 'context, not used': 0.64}  same
+467 {'plain': 0.3, 'rerank': 0.71, 'read': 0.33, 'context': 0.42, 'context, used': 1.73, 'context, not used': 0.42}  same
+474 {'plain': 0.45, 'rerank': 0.84, 'read': 0.31, 'context': 0.61, 'context, used': 1.73, 'context, not used': 0.61}  same
+480 {'plain': 0.33, 'rerank': 0.7, 'read': 0.26, 'context': 1.75, 'context, used': 1.75, 'context, not used': 0.61} used same
+486 {'plain': 0.4, 'rerank': 0.75, 'read': 0.24, 'context': 1.08, 'context, used': 1.08, 'context, not used': 0.61} used same
+LLM calls per sentence, where used: 11.5 ; settings ['{"margin": 6}']
+mean s: {'plain': 0.54, 'rerank': 0.85, 'read': 0.3, 'context': 2.21, 'context, used': 3.43, 'context, not used': 0.78} median {'plain': 0.44, 'rerank': 0.84, 'read': 0.3, 'context': 1.68, 'context, used': 2.53, 'context, not used': 0.64} context used 17; same sentence as the experiment 29/30; peak RSS 5.43 GB load 3.82958984375
+GB after lip decoders, + LLM, + reader: [1.37, 3.87, 3.89] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.57, 'rerank': 0.92, 'read': 0.29, 'context': 6.52, 'context, used': 6.52} used same
+306 {'plain': 0.3, 'rerank': 0.82, 'read': 0.33, 'context': 3.44, 'context, used': 3.44} used same
+313 {'plain': 0.3, 'rerank': 0.68, 'read': 0.34, 'context': 4.67, 'context, used': 4.67} used same
+319 {'plain': 0.44, 'rerank': 0.84, 'read': 0.32, 'context': 0.67, 'context, used': 4.67, 'context, not used': 0.67}  same
+326 {'plain': 0.62, 'rerank': 0.8, 'read': 0.36, 'context': 6.03, 'context, used': 6.03, 'context, not used': 0.67} used same
+332 {'plain': 0.81, 'rerank': 1.02, 'read': 0.35, 'context': 1.07, 'context, used': 6.03, 'context, not used': 1.07}  same
+339 {'plain': 0.35, 'rerank': 0.64, 'read': 0.36, 'context': 0.53, 'context, used': 6.03, 'context, not used': 0.53}  same
+345 {'plain': 0.38, 'rerank': 0.75, 'read': 0.32, 'context': 4.42, 'context, used': 4.42, 'context, not used': 0.53} used same
+351 {'plain': 0.49, 'rerank': 0.83, 'read': 0.42, 'context': 4.69, 'context, used': 4.69, 'context, not used': 0.53} used same
+357 {'plain': 0.47, 'rerank': 0.83, 'read': 0.28, 'context': 5.47, 'context, used': 5.47, 'context, not used': 0.53} used 
+363 {'plain': 0.35, 'rerank': 0.68, 'read': 0.3, 'context': 0.62, 'context, used': 5.47, 'context, not used': 0.62}  same
+369 {'plain': 0.37, 'rerank': 0.83, 'read': 0.29, 'context': 3.88, 'context, used': 3.88, 'context, not used': 0.62} used same
+375 {'plain': 0.52, 'rerank': 0.82, 'read': 0.31, 'context': 6.05, 'context, used': 6.05, 'context, not used': 0.62} used same
+382 {'plain': 0.76, 'rerank': 1.05, 'read': 0.27, 'context': 1.03, 'context, used': 6.05, 'context, not used': 1.03}  same
+389 {'plain': 1.26, 'rerank': 1.13, 'read': 0.31, 'context': 14.0, 'context, used': 14.0, 'context, not used': 1.03} used same
+395 {'plain': 0.45, 'rerank': 0.71, 'read': 0.29, 'context': 4.95, 'context, used': 4.95, 'context, not used': 1.03} used same
+405 {'plain': 0.35, 'rerank': 0.6, 'read': 0.21, 'context': 0.44, 'context, used': 4.95, 'context, not used': 0.44}  same
+411 {'plain': 0.94, 'rerank': 0.76, 'read': 0.3, 'context': 10.49, 'context, used': 10.49, 'context, not used': 0.44} used same
+417 {'plain': 0.51, 'rerank': 0.77, 'read': 0.26, 'context': 1.25, 'context, used': 10.49, 'context, not used': 1.25}  same
+423 {'plain': 0.36, 'rerank': 0.67, 'read': 0.26, 'context': 0.51, 'context, used': 10.49, 'context, not used': 0.51}  same
+431 {'plain': 0.74, 'rerank': 1.13, 'read': 0.26, 'context': 5.31, 'context, used': 5.31, 'context, not used': 0.51} used same
+437 {'plain': 0.31, 'rerank': 0.79, 'read': 0.37, 'context': 3.99, 'context, used': 3.99, 'context, not used': 0.51} used same
+443 {'plain': 0.9, 'rerank': 1.19, 'read': 0.35, 'context': 1.21, 'context, used': 3.99, 'context, not used': 1.21}  same
+449 {'plain': 0.41, 'rerank': 0.92, 'read': 0.43, 'context': 4.13, 'context, used': 4.13, 'context, not used': 1.21} used same
+455 {'plain': 0.56, 'rerank': 1.05, 'read': 0.22, 'context': 0.82, 'context, used': 4.13, 'context, not used': 0.82}  same
+461 {'plain': 0.41, 'rerank': 0.98, 'read': 0.39, 'context': 0.67, 'context, used': 4.13, 'context, not used': 0.67}  same
+467 {'plain': 0.31, 'rerank': 0.78, 'read': 0.47, 'context': 0.54, 'context, used': 4.13, 'context, not used': 0.54}  same
+474 {'plain': 0.49, 'rerank': 0.9, 'read': 0.36, 'context': 0.76, 'context, used': 4.13, 'context, not used': 0.76}  same
+480 {'plain': 0.39, 'rerank': 0.88, 'read': 0.35, 'context': 4.35, 'context, used': 4.35, 'context, not used': 0.76} used same
+486 {'plain': 0.54, 'rerank': 0.96, 'read': 0.36, 'context': 4.6, 'context, used': 4.6, 'context, not used': 0.76} used same
+LLM calls per sentence, where used: 19.7 ; settings ['{"K": 20}']
+mean s: {'plain': 0.53, 'rerank': 0.86, 'read': 0.32, 'context': 3.47, 'context, used': 5.8, 'context, not used': 0.76} median {'plain': 0.46, 'rerank': 0.83, 'read': 0.32, 'context': 3.94, 'context, used': 4.69, 'context, not used': 0.67} context used 17; same sentence as the experiment 29/30; peak RSS 5.32 GB load 3.47021484375
+-- app2
+GB after lip decoders, + LLM, + reader: [1.38, 3.78, 3.8] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.53, 'rerank': 0.73, 'read': 0.32, 'context': 5.36, 'context, used': 5.36} used same
+306 {'plain': 0.27, 'rerank': 0.63, 'read': 0.31, 'context': 0.95, 'context, used': 0.95} used same
+313 {'plain': 0.27, 'rerank': 0.57, 'read': 0.31, 'context': 3.55, 'context, used': 3.55} used same
+319 {'plain': 0.42, 'rerank': 0.76, 'read': 0.3, 'context': 0.69, 'context, used': 3.55, 'context, not used': 0.69}  same
+326 {'plain': 0.49, 'rerank': 0.83, 'read': 0.31, 'context': 3.77, 'context, used': 3.77, 'context, not used': 0.69} used same
+332 {'plain': 0.77, 'rerank': 0.91, 'read': 0.33, 'context': 0.93, 'context, used': 3.77, 'context, not used': 0.93}  same
+339 {'plain': 0.33, 'rerank': 0.62, 'read': 0.33, 'context': 0.56, 'context, used': 3.77, 'context, not used': 0.56}  same
+345 {'plain': 0.37, 'rerank': 0.61, 'read': 0.29, 'context': 1.82, 'context, used': 1.82, 'context, not used': 0.56} used same
+351 {'plain': 0.39, 'rerank': 0.74, 'read': 0.33, 'context': 3.21, 'context, used': 3.21, 'context, not used': 0.56} used same
+357 {'plain': 0.41, 'rerank': 0.65, 'read': 0.26, 'context': 6.13, 'context, used': 6.13, 'context, not used': 0.56} used same
+363 {'plain': 0.41, 'rerank': 0.61, 'read': 0.25, 'context': 0.46, 'context, used': 6.13, 'context, not used': 0.46}  same
+369 {'plain': 0.42, 'rerank': 0.63, 'read': 0.3, 'context': 1.38, 'context, used': 1.38, 'context, not used': 0.46} used same
+375 {'plain': 0.48, 'rerank': 0.72, 'read': 0.24, 'context': 3.82, 'context, used': 3.82, 'context, not used': 0.46} used 
+382 {'plain': 0.71, 'rerank': 0.89, 'read': 0.23, 'context': 0.91, 'context, used': 3.82, 'context, not used': 0.91}  same
+389 {'plain': 1.32, 'rerank': 1.15, 'read': 0.23, 'context': 7.64, 'context, used': 7.64, 'context, not used': 0.91} used same
+395 {'plain': 0.39, 'rerank': 0.79, 'read': 0.25, 'context': 2.1, 'context, used': 2.1, 'context, not used': 0.91} used same
+405 {'plain': 0.39, 'rerank': 0.67, 'read': 0.27, 'context': 0.59, 'context, used': 2.1, 'context, not used': 0.59}  same
+411 {'plain': 1.1, 'rerank': 0.83, 'read': 0.28, 'context': 6.21, 'context, used': 6.21, 'context, not used': 0.59} used same
+417 {'plain': 0.54, 'rerank': 0.8, 'read': 0.23, 'context': 1.3, 'context, used': 6.21, 'context, not used': 1.3}  same
+423 {'plain': 0.32, 'rerank': 0.56, 'read': 0.18, 'context': 0.48, 'context, used': 6.21, 'context, not used': 0.48}  same
+431 {'plain': 0.59, 'rerank': 0.74, 'read': 0.23, 'context': 1.47, 'context, used': 1.47, 'context, not used': 0.48} used same
+437 {'plain': 0.28, 'rerank': 0.61, 'read': 0.25, 'context': 2.66, 'context, used': 2.66, 'context, not used': 0.48} used same
+443 {'plain': 0.65, 'rerank': 0.72, 'read': 0.26, 'context': 0.85, 'context, used': 2.66, 'context, not used': 0.85}  same
+449 {'plain': 0.31, 'rerank': 0.67, 'read': 0.26, 'context': 1.49, 'context, used': 1.49, 'context, not used': 0.85} used same
+455 {'plain': 0.42, 'rerank': 0.69, 'read': 0.14, 'context': 0.6, 'context, used': 1.49, 'context, not used': 0.6}  same
+461 {'plain': 0.3, 'rerank': 0.59, 'read': 0.2, 'context': 0.43, 'context, used': 1.49, 'context, not used': 0.43}  same
+467 {'plain': 0.21, 'rerank': 0.53, 'read': 0.31, 'context': 0.38, 'context, used': 1.49, 'context, not used': 0.38}  same
+474 {'plain': 0.35, 'rerank': 0.65, 'read': 0.24, 'context': 0.56, 'context, used': 1.49, 'context, not used': 0.56}  same
+480 {'plain': 0.27, 'rerank': 0.53, 'read': 0.27, 'context': 1.46, 'context, used': 1.46, 'context, not used': 0.56} used same
+486 {'plain': 0.36, 'rerank': 0.51, 'read': 0.18, 'context': 0.9, 'context, used': 0.9, 'context, not used': 0.56} used same
+LLM calls per sentence, where used: 11.5 ; settings ['{"margin": 6}']
+mean s: {'plain': 0.47, 'rerank': 0.7, 'read': 0.26, 'context': 2.01, 'context, used': 3.17, 'context, not used': 0.65} median {'plain': 0.4, 'rerank': 0.67, 'read': 0.26, 'context': 1.34, 'context, used': 2.66, 'context, not used': 0.56} context used 17; same sentence as the experiment 29/30; peak RSS 5.23 GB load 2.6884765625
+GB after lip decoders, + LLM, + reader: [1.38, 3.77, 3.79] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.45, 'rerank': 0.64, 'read': 0.29, 'context': 4.79, 'context, used': 4.79} used same
+306 {'plain': 0.26, 'rerank': 0.57, 'read': 0.28, 'context': 1.47, 'context, used': 1.47} used same
+313 {'plain': 0.27, 'rerank': 0.56, 'read': 0.3, 'context': 3.65, 'context, used': 3.65} used same
+319 {'plain': 0.44, 'rerank': 0.75, 'read': 0.29, 'context': 0.63, 'context, used': 3.65, 'context, not used': 0.63}  same
+326 {'plain': 0.5, 'rerank': 0.67, 'read': 0.31, 'context': 4.26, 'context, used': 4.26, 'context, not used': 0.63} used same
+332 {'plain': 0.74, 'rerank': 0.83, 'read': 0.3, 'context': 0.95, 'context, used': 4.26, 'context, not used': 0.95}  same
+339 {'plain': 0.32, 'rerank': 0.55, 'read': 0.3, 'context': 0.47, 'context, used': 4.26, 'context, not used': 0.47}  same
+345 {'plain': 0.34, 'rerank': 0.61, 'read': 0.32, 'context': 2.05, 'context, used': 2.05, 'context, not used': 0.47} used same
+351 {'plain': 0.39, 'rerank': 0.75, 'read': 0.31, 'context': 2.63, 'context, used': 2.63, 'context, not used': 0.47} used same
+357 {'plain': 0.41, 'rerank': 0.56, 'read': 0.25, 'context': 5.31, 'context, used': 5.31, 'context, not used': 0.47} used same
+363 {'plain': 0.32, 'rerank': 0.55, 'read': 0.2, 'context': 0.44, 'context, used': 5.31, 'context, not used': 0.44}  same
+369 {'plain': 0.42, 'rerank': 0.61, 'read': 0.2, 'context': 1.59, 'context, used': 1.59, 'context, not used': 0.44} used same
+375 {'plain': 0.76, 'rerank': 0.75, 'read': 0.21, 'context': 3.7, 'context, used': 3.7, 'context, not used': 0.44} used 
+382 {'plain': 0.78, 'rerank': 0.81, 'read': 0.22, 'context': 0.93, 'context, used': 3.7, 'context, not used': 0.93}  same
+389 {'plain': 1.29, 'rerank': 1.21, 'read': 0.2, 'context': 6.58, 'context, used': 6.58, 'context, not used': 0.93} used same
+395 {'plain': 0.39, 'rerank': 0.69, 'read': 0.25, 'context': 2.14, 'context, used': 2.14, 'context, not used': 0.93} used same
+405 {'plain': 0.41, 'rerank': 0.65, 'read': 0.27, 'context': 0.53, 'context, used': 2.14, 'context, not used': 0.53}  same
+411 {'plain': 0.85, 'rerank': 1.11, 'read': 0.21, 'context': 5.37, 'context, used': 5.37, 'context, not used': 0.53} used same
+417 {'plain': 0.64, 'rerank': 1.22, 'read': 0.3, 'context': 1.75, 'context, used': 5.37, 'context, not used': 1.75}  same
+423 {'plain': 0.37, 'rerank': 0.81, 'read': 0.26, 'context': 0.62, 'context, used': 5.37, 'context, not used': 0.62}  same
+431 {'plain': 0.67, 'rerank': 1.04, 'read': 0.3, 'context': 2.55, 'context, used': 2.55, 'context, not used': 0.62} used same
+437 {'plain': 0.28, 'rerank': 0.68, 'read': 0.3, 'context': 2.32, 'context, used': 2.32, 'context, not used': 0.62} used same
+443 {'plain': 0.86, 'rerank': 0.98, 'read': 0.27, 'context': 1.04, 'context, used': 2.32, 'context, not used': 1.04}  same
+449 {'plain': 0.42, 'rerank': 0.8, 'read': 0.3, 'context': 2.19, 'context, used': 2.19, 'context, not used': 1.04} used same
+455 {'plain': 0.56, 'rerank': 0.98, 'read': 0.2, 'context': 0.76, 'context, used': 2.19, 'context, not used': 0.76}  same
+461 {'plain': 0.39, 'rerank': 0.86, 'read': 0.31, 'context': 0.56, 'context, used': 2.19, 'context, not used': 0.56}  same
+467 {'plain': 0.29, 'rerank': 0.63, 'read': 0.35, 'context': 0.49, 'context, used': 2.19, 'context, not used': 0.49}  same
+474 {'plain': 0.44, 'rerank': 0.84, 'read': 0.28, 'context': 0.7, 'context, used': 2.19, 'context, not used': 0.7}  same
+480 {'plain': 0.34, 'rerank': 0.74, 'read': 0.31, 'context': 1.75, 'context, used': 1.75, 'context, not used': 0.7} used same
+486 {'plain': 0.48, 'rerank': 0.86, 'read': 0.28, 'context': 1.05, 'context, used': 1.05, 'context, not used': 0.7} used same
+LLM calls per sentence, where used: 12.1 ; settings ['{"margin": 6, "ahead": false}']
+mean s: {'plain': 0.51, 'rerank': 0.79, 'read': 0.27, 'context': 2.04, 'context, used': 3.14, 'context, not used': 0.75} median {'plain': 0.42, 'rerank': 0.75, 'read': 0.28, 'context': 1.67, 'context, used': 2.55, 'context, not used': 0.62} context used 17; same sentence as the experiment 29/30; peak RSS 5.23 GB load 3.10107421875
+-- app3
+GB after lip decoders, + LLM, + reader: [1.43, 4.5, 4.52] LLM dtype torch.bfloat16 threads 3
+300 {'plain': 0.62, 'rerank': 0.92, 'read': 0.35, 'context': 5.05, 'context, used': 5.05} used same
+306 {'plain': 0.39, 'rerank': 0.71, 'read': 0.42, 'context': 1.72, 'context, used': 1.72} used same
+313 {'plain': 0.3, 'rerank': 0.71, 'read': 0.32, 'context': 3.58, 'context, used': 3.58} used same
+319 {'plain': 0.47, 'rerank': 0.78, 'read': 0.26, 'context': 0.65, 'context, used': 3.58, 'context, not used': 0.65}  same
+326 {'plain': 0.54, 'rerank': 0.8, 'read': 0.32, 'context': 3.78, 'context, used': 3.78, 'context, not used': 0.65} used same
+332 {'plain': 0.86, 'rerank': 0.84, 'read': 0.3, 'context': 1.13, 'context, used': 3.78, 'context, not used': 1.13}  same
+339 {'plain': 0.38, 'rerank': 0.69, 'read': 0.33, 'context': 0.61, 'context, used': 3.78, 'context, not used': 0.61}  same
+345 {'plain': 0.35, 'rerank': 0.65, 'read': 0.38, 'context': 1.95, 'context, used': 1.95, 'context, not used': 0.61} used same
+351 {'plain': 0.42, 'rerank': 0.73, 'read': 0.3, 'context': 2.64, 'context, used': 2.64, 'context, not used': 0.61} used same
+357 {'plain': 0.48, 'rerank': 0.74, 'read': 0.25, 'context': 5.06, 'context, used': 5.06, 'context, not used': 0.61} used same
+363 {'plain': 0.38, 'rerank': 0.68, 'read': 0.29, 'context': 0.58, 'context, used': 5.06, 'context, not used': 0.58}  same
+369 {'plain': 0.39, 'rerank': 0.72, 'read': 0.29, 'context': 1.55, 'context, used': 1.55, 'context, not used': 0.58} used same
+375 {'plain': 0.56, 'rerank': 0.89, 'read': 0.28, 'context': 3.76, 'context, used': 3.76, 'context, not used': 0.58} used same
+382 {'plain': 0.91, 'rerank': 0.93, 'read': 0.27, 'context': 1.09, 'context, used': 3.76, 'context, not used': 1.09}  same
+389 {'plain': 1.55, 'rerank': 1.15, 'read': 0.3, 'context': 7.06, 'context, used': 7.06, 'context, not used': 1.09} used same
+395 {'plain': 0.43, 'rerank': 0.74, 'read': 0.32, 'context': 2.16, 'context, used': 2.16, 'context, not used': 1.09} used same
+405 {'plain': 0.4, 'rerank': 0.73, 'read': 0.28, 'context': 0.54, 'context, used': 2.16, 'context, not used': 0.54}  same
+411 {'plain': 1.13, 'rerank': 0.87, 'read': 0.34, 'context': 5.79, 'context, used': 5.79, 'context, not used': 0.54} used same
+417 {'plain': 0.55, 'rerank': 0.85, 'read': 0.28, 'context': 1.72, 'context, used': 5.79, 'context, not used': 1.72}  same
+423 {'plain': 0.41, 'rerank': 0.67, 'read': 0.29, 'context': 0.58, 'context, used': 5.79, 'context, not used': 0.58}  same
+431 {'plain': 0.64, 'rerank': 0.91, 'read': 0.27, 'context': 2.34, 'context, used': 2.34, 'context, not used': 0.58} used same
+437 {'plain': 0.3, 'rerank': 0.59, 'read': 0.31, 'context': 2.38, 'context, used': 2.38, 'context, not used': 0.58} used same
+443 {'plain': 0.75, 'rerank': 0.82, 'read': 0.25, 'context': 0.97, 'context, used': 2.38, 'context, not used': 0.97}  same
+449 {'plain': 0.37, 'rerank': 0.71, 'read': 0.3, 'context': 2.09, 'context, used': 2.09, 'context, not used': 0.97} used same
+455 {'plain': 0.51, 'rerank': 0.75, 'read': 0.19, 'context': 0.77, 'context, used': 2.09, 'context, not used': 0.77}  same
+461 {'plain': 0.38, 'rerank': 0.74, 'read': 0.32, 'context': 0.61, 'context, used': 2.09, 'context, not used': 0.61}  same
+467 {'plain': 0.37, 'rerank': 0.66, 'read': 0.27, 'context': 0.52, 'context, used': 2.09, 'context, not used': 0.52}  same
+474 {'plain': 0.59, 'rerank': 0.72, 'read': 0.26, 'context': 0.79, 'context, used': 2.09, 'context, not used': 0.79}  same
+480 {'plain': 0.32, 'rerank': 0.75, 'read': 0.28, 'context': 1.59, 'context, used': 1.59, 'context, not used': 0.79} used same
+486 {'plain': 0.47, 'rerank': 0.87, 'read': 0.3, 'context': 1.03, 'context, used': 1.03, 'context, not used': 0.79} used same
+LLM calls per sentence, where used: 12.1 ; settings []
+mean s: {'plain': 0.54, 'rerank': 0.77, 'read': 0.29, 'context': 2.05, 'context, used': 3.12, 'context, not used': 0.8} median {'plain': 0.45, 'rerank': 0.74, 'read': 0.29, 'context': 1.57, 'context, used': 2.38, 'context, not used': 0.61} context used 17; same sentence as the experiment 30/30; peak RSS 5.24 GB load 4.0009765625
+
+=== Has the LLM read the talks? (eval/r6_fusion_leak.py) ===
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 17815.43it/s]
+0 ted|0 {'lp': -3.0670669078826904, 'hit': 0.42735042735042733, 'clip_lp': -1.5402030944824219, 'clip_hit': 0.5, 'n': 6}
+50 ted|55 {'lp': -4.107174873352051, 'hit': 0.35294117647058826, 'clip_lp': -4.8345866203308105, 'clip_hit': 0.1111111111111111, 'n': 9}
+100 ted|105 {'lp': -3.2281408309936523, 'hit': 0.4214876033057851, 'clip_lp': -4.07632303237915, 'clip_hit': 0.26666666666666666, 'n': 14}
+150 ted|155 {'lp': -3.9896326065063477, 'hit': 0.36585365853658536, 'clip_lp': -2.783496379852295, 'clip_hit': 0.42857142857142855, 'n': 21}
+200 ted|205 {'lp': -3.0035581588745117, 'hit': 0.496, 'clip_lp': -1.1853742599487305, 'clip_hit': 0.7, 'n': 9}
+250 ted|257 {'lp': -2.8602731227874756, 'hit': 0.41739130434782606, 'clip_lp': -2.6744399070739746, 'clip_hit': 0.4, 'n': 10}
+300 ted|309 {'lp': -2.717458486557007, 'hit': 0.4881889763779528, 'clip_lp': -2.5814096927642822, 'clip_hit': 0.5263157894736842, 'n': 15}
+350 ted|362 {'lp': -3.9626476764678955, 'hit': 0.4583333333333333, 'clip_lp': -3.4074738025665283, 'clip_hit': 0.6666666666666666, 'n': 6}
+400 ted|418 {'lp': -3.0135698318481445, 'hit': 0.44537815126050423, 'clip_lp': -1.9808566570281982, 'clip_hit': 0.625, 'n': 8}
+exit 124
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 13046.89it/s]
+450 ted|471 {'lp': -2.936784029006958, 'hit': 0.4608695652173913, 'clip_lp': -1.8366498947143555, 'clip_hit': 1.0, 'n': 4}
+500 ted|527 {'lp': -2.967942476272583, 'hit': 0.4491525423728814, 'clip_lp': -1.2476202249526978, 'clip_hit': 0.7, 'n': 10}
+550 ted|587 {'lp': -4.652522087097168, 'hit': 0.36231884057971014, 'clip_lp': -2.7364704608917236, 'clip_hit': 0.5, 'n': 6}
+600 ted|638 {'lp': -3.3862318992614746, 'hit': 0.36134453781512604, 'clip_lp': -2.949479341506958, 'clip_hit': 0.2857142857142857, 'n': 6}
+650 nasa-old|4|11 {'lp': -3.2370996475219727, 'hit': 0.43333333333333335, 'clip_lp': -3.9748573303222656, 'clip_hit': 0.6, 'n': 10}
+700 nasa-old|13|9 {'lp': -2.951899766921997, 'hit': 0.38738738738738737, 'clip_lp': -3.6108245849609375, 'clip_hit': 0.2, 'n': 10}
+750 nasa-old|21|2 {'lp': -2.6924514770507812, 'hit': 0.49122807017543857, 'clip_lp': -2.9257149696350098, 'clip_hit': 0.7272727272727273, 'n': 10}
+800 nasa-new|9|1 {'lp': -3.621103525161743, 'hit': 0.3277310924369748, 'clip_lp': -2.720900535583496, 'clip_hit': 0.36363636363636365, 'n': 10}
+exit 124
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 9137.37it/s]
+ted       n= 623  log P per word -3.35  first choice right 42.2%  percentiles 5/50/95/99/max of that: [32.5 42.1 51.6 58.1 67.5]  passages over 70%: 0   clip itself: -2.98 per word, 42.9%
+nasa-old  n= 145  log P per word -3.37  first choice right 39.8%  percentiles 5/50/95/99/max of that: [31.4 39.8 49.1 52.2 52.9]  passages over 70%: 0   clip itself: -3.31 per word, 39.7%
+nasa-new  n=  49  log P per word -3.42  first choice right 38.3%  percentiles 5/50/95/99/max of that: [30.3 38.1 50.6 54.2 55.2]  passages over 70%: 0   clip itself: -3.50 per word, 33.3%
+exit 0
