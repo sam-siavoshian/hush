@@ -13,11 +13,12 @@ same rule for stopping. How it is computed:
   and p(t, c) the CTC probability of piece c, the score of "prefix + c" is sum over t of phi(t-1) p(t, c): one matrix
   product. The recursion over frames is only needed for the state of the hypotheses that survive, a cumulative sum.
 * No Python lists of per-hypothesis states.
-* Hypotheses that cannot matter are not scored (`prune`). Every score is a log-probability, so a hypothesis only ever
-  loses points (`headroom` bounds what a vocabulary bonus can give back). (a) If `beam` continuations already score
-  higher than hypothesis h does before its next piece, no continuation of h can enter the beam. (b) If `nbest`
-  finished sentences with different texts already score higher than h, nothing that starts with h can enter the list
-  that is asked for; and when no hypothesis is left, the search is over.
+* Hypotheses that cannot matter are dropped (`prune`). Every score is a log-probability, so a hypothesis only ever loses
+  points. Once `nbest` finished sentences with different texts score higher than hypothesis h, nothing that starts with h
+  can enter the list that is asked for, and what h pushes out of the beam scores lower still. When no hypothesis is left
+  the search is over, usually before espnet's rule for stopping sees it. (Not with a vocabulary bonus or a personal
+  language model: those can add points.) The same argument inside one step - skip h if `beam` continuations already
+  score higher than h itself - is just as true but useless: it removed none of 16.1 hypotheses a step.
 """
 import math
 import time
@@ -44,31 +45,41 @@ class Tree:
     """Which nodes (tokens) each running hypothesis consists of. Shared by all networks of a search."""
 
     def __init__(self):
-        self.mask = torch.zeros(1, 0, dtype=torch.bool)   # (hypotheses of the last step, nodes)
-        self.keep = None
+        self.mask = torch.zeros(1, 0, dtype=torch.bool)   # (hypotheses, nodes)
 
     def grow(self, parents):
-        """New running hypotheses: each one token after parents[i], a row of the last step."""
-        self.past = self.mask[parents]
-        self.mask = torch.zeros(len(parents), self.past.shape[1], dtype=torch.bool)
-        self.keep = None
-        live = self.past.any(0)
+        """New running hypotheses, each one token after hypothesis parents[i] of the last step. Returns what to add to
+        the attention scores (0 for ancestors, -inf for others) and the nodes to keep of the old ones (None: all)."""
+        old, keep = self.mask[parents], None
+        live = old.any(0)
         if len(live) > 32 and int(live.sum()) < 0.7 * len(live):   # drop nodes no hypothesis goes through any more
-            self.keep = live.nonzero()[:, 0]
-            self.past = self.past[:, self.keep]; self.mask = self.mask[:, self.keep]
+            keep = live.nonzero()[:, 0]
+            old = old[:, keep]
+        self.mask = torch.cat([old, torch.eye(len(parents), dtype=torch.bool)], 1)
+        return torch.zeros(self.mask.shape).masked_fill_(~self.mask, -math.inf), keep
 
-    def add(self, rows):
-        """Nodes for the last tokens of hypotheses `rows`. Returns (mask of the nodes they see, nodes to keep of the
-        old ones or None for all)."""
-        n, m = self.past.shape[0], len(rows)
-        new = torch.zeros(n, m, dtype=torch.bool)
-        new[rows, torch.arange(m)] = True
-        self.past = torch.cat([self.past, new], 1)
-        see = self.past[rows]
-        self.mask = torch.cat([self.mask, torch.zeros(n, m, dtype=torch.bool)], 1)
-        self.mask[rows] = see
-        keep, self.keep = self.keep, None
-        return see, keep
+
+def fused(*linears):
+    """One linear layer that gives the outputs of several on the same input, side by side: one larger product instead
+    of three small ones, for the same numbers. The weights are shared with the originals (32-bit) or copied (8-bit)."""
+    d = linears[0].in_features
+    if all(type(m) is torch.nn.Linear for m in linears):
+        out = torch.nn.Linear(1, 1); out.in_features, out.out_features = d, sum(m.out_features for m in linears)
+        out.weight = torch.nn.Parameter(torch.cat([m.weight.data for m in linears]), requires_grad=False)
+        out.bias = torch.nn.Parameter(torch.cat([m.bias.data for m in linears]), requires_grad=False)
+        a = 0
+        for m in linears:
+            b = a + m.out_features
+            m.weight.data, m.bias.data = out.weight.data[a:b], out.bias.data[a:b]
+            a = b
+        return out
+    w = [m.weight() for m in linears]            # 8-bit: every row keeps the scale it had
+    scale = torch.cat([q.q_per_channel_scales() if q.qscheme() == torch.per_channel_affine else torch.full((len(q),), q.q_scale(), dtype=torch.float64) for q in w])
+    out = type(linears[0])(d, len(scale), dtype=torch.qint8)
+    out.set_weight_bias(torch._make_per_channel_quantized_tensor(torch.cat([q.int_repr() for q in w]), scale,
+                                                                 torch.zeros(len(scale), dtype=torch.long), 0),
+                        torch.cat([m.bias() for m in linears]))
+    return out
 
 
 class Layer:
@@ -77,29 +88,43 @@ class Layer:
     def __init__(self, self_attn, norm1, ff, norm_ff, src_attn=None, norm2=None):
         self.att, self.n1, self.ff, self.nf, self.src, self.n2 = self_attn, norm1, ff, norm_ff, src_attn, norm2
         self.h, self.d = self_attn.h, self_attn.d_k
+        self.qkv = fused(self_attn.linear_q, self_attn.linear_k, self_attn.linear_v)
+        self.stop()
 
     def start(self, memory):
-        self.K = self.V = None
+        self.n = 0                              # nodes in use
+        if self.K is None:
+            self.K = torch.empty(1, self.h, 128, self.d); self.V = torch.empty_like(self.K)
         if self.src is not None:
             self.mk = self._heads(self.src.linear_k(memory)); self.mv = self._heads(self.src.linear_v(memory))
 
+    def stop(self):
+        self.K = self.V = self.mk = self.mv = None
+
     def _heads(self, x):       # (n, D) -> (1, heads, n, d)
-        return x.view(1, x.shape[0], self.h, self.d).transpose(1, 2)
+        return x.reshape(1, x.shape[0], self.h, self.d).transpose(1, 2)
 
     def _join(self, x):
         return x.transpose(1, 2).reshape(x.shape[2], -1)
 
+    def _store(self, k, v, keep):
+        if keep is not None:
+            old = self.K.index_select(2, keep), self.V.index_select(2, keep)
+            self.n = len(keep)
+            self.K[:, :, :self.n], self.V[:, :, :self.n] = old
+        a, self.n = self.n, self.n + k.shape[2]
+        if self.n > self.K.shape[2]:
+            size = max(2 * self.K.shape[2], self.n)
+            for name in 'KV':
+                old = getattr(self, name); new = torch.empty(1, self.h, size, self.d)
+                new[:, :, :a] = old[:, :, :a]; setattr(self, name, new)
+        self.K[:, :, a:self.n] = k; self.V[:, :, a:self.n] = v
+        return self.K[:, :, :self.n], self.V[:, :, :self.n]
+
     def step(self, x, mask, keep):
-        y = self.n1(x)
-        k, v = self._heads(self.att.linear_k(y)), self._heads(self.att.linear_v(y))
-        if self.K is not None:
-            K, V = self.K, self.V
-            if keep is not None:
-                K, V = K.index_select(2, keep), V.index_select(2, keep)
-            k, v = torch.cat([K, k], 2), torch.cat([V, v], 2)
-        self.K, self.V = k, v
-        a = F.scaled_dot_product_attention(self._heads(self.att.linear_q(y)), k, v, attn_mask=mask)
-        x = x + self.att.linear_out(self._join(a))
+        q, k, v = (self._heads(y) for y in self.qkv(self.n1(x)).chunk(3, -1))
+        k, v = self._store(k, v, keep)
+        x = x + self.att.linear_out(self._join(F.scaled_dot_product_attention(q, k, v, attn_mask=mask)))
         if self.src is not None:
             q = self._heads(self.src.linear_q(self.n2(x)))
             x = x + self.src.linear_out(self._join(F.scaled_dot_product_attention(q, self.mk, self.mv)))
@@ -121,7 +146,7 @@ class Network:
 
     def stop(self):
         for l in self.layers:
-            l.K = l.V = l.mk = l.mv = None
+            l.stop()
 
 
 class DecoderNet(Network):
@@ -332,7 +357,7 @@ class FastBeamSearch:
                 best = math.inf
                 for net in nets: net.start(x)
                 for i in range(6):
-                    see = torch.eye(n, dtype=torch.bool).repeat(1, i + 1)
+                    see = torch.zeros(n, n * (i + 1)).masked_fill_(~torch.eye(n, dtype=torch.bool).repeat(1, i + 1), -math.inf)
                     t = time.perf_counter()
                     run([partial(net.step, tok, i, see, None) for net in nets])
                     if i > 1: best = min(best, time.perf_counter() - t)
@@ -345,70 +370,44 @@ class FastBeamSearch:
         bs, w = self.bs, self.bs.weights
         T, beam, eos = len(x), bs.beam_size, bs.eos
         nets, ctcs, biases, plms = {}, {}, {}, {}
-        headroom = 0.0                            # the most a hypothesis can gain in one step
         for k, (kind, obj, own) in self.parts.items():
             mem = own.x if own is not None and hasattr(own, 'x') else x
             if kind == 'net':
                 obj.start(mem); nets[k] = obj
-                if hasattr(own, 'plm'):
-                    plms[k] = own.plm; headroom = math.inf          # no bound known
+                if hasattr(own, 'plm'): plms[k] = own.plm
             elif kind == 'ctc':
                 ctcs[k] = CTC(obj.ctc.log_softmax(mem.unsqueeze(0))[0], eos)
             else:
-                biases[k] = obj; headroom += w[k] * obj.w
-        if not prune:
-            headroom = math.inf
+                biases[k] = obj
+        prune = prune and nbest and not plms and not biases
         names = list(bs.full_scorers) + list(bs.part_scorers)
         tree = Tree()
-
-        def evaluate(rows, ys, score, i, states):
-            """All continuations of hypotheses `rows` worth a look: (total, part scores, piece) per (row, column)."""
-            see, keep = tree.add(torch.from_numpy(rows))
-            Y = torch.from_numpy(ys[rows])
-            full = dict(zip(nets, run([partial(net.step, Y[:, -1], i, see if i else None, keep) for net in nets.values()])))
-            for k in bs.full_scorers:
-                if k in plms:
-                    full[k] = plms[k].fuse(full[k], Y)
-                elif k in biases:
-                    full[k], st = biases[k].batch_score(Y, [states[k][a] for a in rows], x)
-                    for a, v in zip(rows, st): states[k][a] = v
-            total = sum(w[k] * v for k, v in full.items())
-            ids = torch.topk(total if bs.pre_beam_score_key == 'full' else full[bs.pre_beam_score_key], bs.pre_beam_size, -1)[1]
-            cand = torch.cat([ids, torch.full((len(rows), 1), eos)], 1)   # the end of the sentence has its own column
-            part = {k: v.gather(1, cand).double().numpy() for k, v in full.items()}
-            ids = ids.numpy()
-            for k, c in ctcs.items():
-                part[k] = np.concatenate(c.score(rows, ids), 1)
-            total = score[rows, None] + sum(w[k] * part[k] for k in names)
-            total[:, :-1][ids == eos] = -np.inf
-            return total, part, cand.numpy()
-
         ys = np.full((1, 1), bs.sos); score = np.zeros(1); past = {k: np.zeros(1) for k in names}
         states = {k: [None] for k in biases}; parents = np.zeros(1, dtype=np.int64)
         ended, texts = [], {}
         best_len, best, floor = {}, -math.inf, -math.inf
-        first, evaluated, steps = beam, 0, 0
+        evaluated = 0
         for i in range(T):
-            tree.grow(torch.from_numpy(parents))
-            n = len(ys); steps += 1
-            rows = np.arange(n if first >= n - 2 or headroom == math.inf else first)       # hypotheses are sorted by score
-            total, part, cand = evaluate(rows, ys, score, i, states)
-            if len(rows) < n:
-                bar = np.partition(total.reshape(-1), -beam)[-beam]
-                rest = np.nonzero(score[len(rows):] + headroom > bar)[0] + len(rows)
-                if len(rest):
-                    t2, p2, c2 = evaluate(rest, ys, score, i, states)
-                    total, cand = np.concatenate([total, t2]), np.concatenate([cand, c2])
-                    part = {k: np.concatenate([part[k], p2[k]]) for k in part}
-                    rows = np.concatenate([rows, rest])
-            evaluated += len(rows)
+            n = len(ys); evaluated += n; rows = np.arange(n)
+            see, keep = tree.grow(torch.from_numpy(parents))
+            Y = torch.from_numpy(ys)
+            full = dict(zip(nets, run([partial(net.step, Y[:, -1], i, see, keep) for net in nets.values()])))
+            for k in plms: full[k] = plms[k].fuse(full[k], Y)
+            for k in biases: full[k], states[k] = biases[k].batch_score(Y, states[k], x)
+            total = sum(w[k] * v for k, v in full.items())
+            ids = torch.topk(total if bs.pre_beam_score_key == 'full' else full[bs.pre_beam_score_key], bs.pre_beam_size, -1)[1]
+            cand = torch.cat([ids, torch.full((n, 1), eos)], 1)      # the end of the sentence has its own column
+            part = {k: v.gather(1, cand).double().numpy() for k, v in full.items()}
+            ids, cand = ids.numpy(), cand.numpy()
+            for k, c in ctcs.items():
+                part[k] = np.concatenate(c.score(rows, ids), 1)
+            total = score[:, None] + sum(w[k] * part[k] for k in names)
+            total[:, :-1][ids == eos] = -np.inf
             flat = total.reshape(-1)
             top = np.argpartition(-flat, beam - 1)[:beam] if len(flat) > beam else np.arange(len(flat))
             top = top[np.argsort(-flat[top], kind='stable')]
             r, col = top // total.shape[1], top % total.shape[1]
             tokens, gains = cand[r, col], {k: part[k][r, col] for k in names}
-            r = rows[r]                                  # row among the running hypotheses
-            first = int((score + headroom > flat[top[-1]]).sum()) + 1     # how many were needed: a guess for the next step
             score = flat[top]
             past = {k: past[k][r] + gains[k] for k in names}
             ys = np.concatenate([ys[r], tokens[:, None]], 1)
@@ -419,7 +418,7 @@ class FastBeamSearch:
                 ended.append(Result(ys[j].tolist(), float(score[j]), {k: float(past[k][j]) for k in names}))
                 m = ys.shape[1]
                 best_len[m] = max(best_len.get(m, -math.inf), score[j]); best = max(best, score[j])
-                if nbest and headroom == 0:
+                if prune:
                     t = self.text(ys[j])
                     texts[t] = max(texts.get(t, -math.inf), score[j])
                     if len(texts) >= nbest: floor = sorted(texts.values())[-nbest]
@@ -435,7 +434,7 @@ class FastBeamSearch:
             for k in states: states[k] = [states[k][a] for a in parents]
         for net in nets.values():
             net.stop()
-        self.stats = dict(steps=steps, evaluated=evaluated)
+        self.stats = dict(steps=i + 1, evaluated=evaluated)
         return sorted(ended, key=lambda h: -h.score)
 
     def text(self, ys):
