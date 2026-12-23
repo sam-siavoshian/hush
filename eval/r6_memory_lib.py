@@ -33,13 +33,18 @@ def split(d, seed=0, n_test_texts=15):
 
 
 class Heads:
-    """Output layers of both models, in full precision: teacher-forced probabilities from cached states."""
-    def __init__(self, rec):
-        self.dec = [m.decoder.output_layer for m in rec.models()]; self.ctc = [m.ctc.ctc_lo for m in rec.models()]
+    """Output layers of both models, in full precision: teacher-forced probabilities from cached states. Kept in a small
+    file, so that tuning jobs need not load the models."""
+    def __init__(self):
+        f = f'{DATA}/heads.pt'
+        if not os.path.exists(f):
+            R = recognizer(quantize=False, beam=1).models()
+            torch.save(dict(h=[m.decoder.output_layer.state_dict() for m in R], e=[m.ctc.ctc_lo.state_dict() for m in R]), f)
+        self.w = torch.load(f)
 
     @torch.no_grad()
     def logp(self, part, j, h):
-        return torch.log_softmax((self.dec if part == 'h' else self.ctc)[j - 1](h), -1)
+        return torch.log_softmax(torch.nn.functional.linear(h, self.w[part][j - 1]['weight'], self.w[part][j - 1]['bias']), -1)
 
 
 def cat(d, keys, name):

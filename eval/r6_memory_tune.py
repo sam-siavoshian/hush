@@ -10,10 +10,8 @@ from r6_memory_lib import *
 
 ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('spk'); ap.add_argument('--bg', default='')
 ap.add_argument('--n', type=int, default=50); ap.add_argument('--part', default='h'); ap.add_argument('--other', action='store_true', help='control: the memory of the next speaker')
-a = ap.parse_args(); torch.set_num_threads(4)
-from hush.recognizer import Recognizer
-from hush.ensemble import SECOND_MODEL
-heads = Heads(Recognizer(beam=1, second_model=SECOND_MODEL)); P = a.part
+a = ap.parse_args(); torch.set_num_threads(int(os.environ.get("THREADS", 2)))
+heads = Heads(); P = a.part
 spk = a.spk.split(','); D = {s: load(a.kind, s) for s in spk}
 norms = {'raw': [(None, None)] * 2}
 if a.bg:

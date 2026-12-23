@@ -1,6 +1,7 @@
 """The instant memory (hush/memory.py): alignment, mixing, look-up, and exactness of the recursive updates."""
 import itertools
 import torch
+from hush import memory
 from hush.memory import align, mix, Store, Ridge, Output
 
 
@@ -34,3 +35,14 @@ def test_recursive_updates_equal_one_ridge_fit():
     for i in range(0, 60, 7): r.update(X[i:i + 7], Y[i:i + 7])
     F = r.feat(X); W = torch.linalg.solve(F.T @ F + 3.0 * torch.eye(7).double(), F.T @ Y)
     assert torch.allclose(r.W.double(), W, atol=1e-4)
+
+
+def test_wrapped_model_in_eval_mode_uses_the_memory_in_both_parts():
+    m = torch.nn.Module(); m.decoder, m.ctc = torch.nn.Module(), torch.nn.Module()
+    m.decoder.output_layer, m.ctc.ctc_lo = torch.nn.Linear(8, 20), torch.nn.Linear(8, 20)
+    m.eval()
+    h = torch.randn(3, 8)
+    for out in memory.wrap(m):
+        before = out(h).softmax(-1)
+        out.store = memory.Store(8); out.store.add(h, torch.tensor([1, 2, 3])); out.gate = -9
+        assert (out(h).softmax(-1) - before).abs().max() > .05

@@ -24,6 +24,7 @@ class Lab:
         self.rec.quantize = True; self.rec.set_vocabulary([]); self.words = []
 
     def white(self, part, j, dim):
+        if not dim: return None, None   # the states as they are
         k = (part, j, dim)
         if k not in self.w:
             f = f'{DATA}/{self.kind}_white_{part}{j}_{dim}_{"-".join(self.bg)}.pt'

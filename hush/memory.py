@@ -82,6 +82,7 @@ class Output(torch.nn.Module):
         self.base, self.store, self.add = base, None, None      # add: (weight (V, D), scale) of the closed-form part
         self.k, self.temp, self.lam, self.gate, self.width = 8, 0.05, 0.3, 0.6, 0.05
         self.on = True
+        self.train(base.training)   # a new module starts in training mode, where the memory is off
 
     def forward(self, h):
         z = self.base(h)
