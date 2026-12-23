@@ -34,7 +34,8 @@ class Corrector:
         self.dtype = dtype
 
     def enc(self, texts, n=384):
-        return self.tok(texts, return_tensors='pt', padding=True, truncation=True, max_length=n)
+        # lengths padded to multiples of 64: few distinct shapes, so the CPU kernels' caches stay small
+        return self.tok(texts, return_tensors='pt', padding=True, truncation=True, max_length=n, pad_to_multiple_of=64)
 
     @torch.no_grad()
     def score(self, src, cands):
@@ -82,7 +83,7 @@ def train(a):
     rng = random.Random(step); t0 = time.time(); run = []
     while step < a.steps:
         b = [rows[rng.randrange(len(rows))] for _ in range(a.bs)]
-        x = c.enc([s for s, _ in b]); y = c.tok([t for _, t in b], return_tensors='pt', padding=True).input_ids
+        x = c.enc([s for s, _ in b]); y = c.tok([t for _, t in b], return_tensors='pt', padding=True, pad_to_multiple_of=16).input_ids
         y[y == c.tok.pad_token_id] = -100
         lr = a.lr * min(1, (step + 1) / 300) * max(0.05, 1 - step / a.steps)
         for g in opt.param_groups: g['lr'] = lr

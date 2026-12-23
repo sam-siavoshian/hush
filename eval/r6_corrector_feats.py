@@ -107,9 +107,11 @@ def main():
             if qwen is not None:
                 t0 = time.time()
                 ctx = r.get('context', '')
-                pl = qwen.logprobs(texts)
-                wc = qwen.logprobs(texts, ctx) if ctx else pl
-                for c, x, y in zip(cands, wc, pl): c['qwen_ctx'] = float(x); c['qwen_plain'] = float(y)
+                top = [c for c in cands if c['kind'] == 'nbest' and c['rank'] < 10]   # what the shipped re-ranker sees
+                tt = [c['text'] for c in top]
+                pl = qwen.logprobs(tt)
+                wc = qwen.logprobs(tt, ctx) if ctx else pl
+                for c, x, y in zip(top, wc, pl): c['qwen_ctx'] = float(x); c['qwen_plain'] = float(y)
                 sec['qwen'] = time.time() - t0
             f.write(json.dumps(dict(name=r['name'], ref=r['ref'], speaker=r.get('speaker'), context=r.get('context', ''),
                                     cands=cands, sec={k: round(v, 3) for k, v in sec.items()})) + '\n'); f.flush()

@@ -88,6 +88,11 @@ def methods(grid=True):
     M['shipped --context (Qwen 0.5B)'] = (nb10, lambda p: (lambda c: c['beam'] + 0.7 * c.get('qwen_ctx', 0) - 0.5 * c.get('qwen_plain', 0)), [{}])
     M['LM swap: fine-tuned beam LM'] = (nb40, lambda p: (lambda c: c['lip'] + p['a'] * c['lmft'] + (0.3 - p['a']) * c['lm'] + p['b'] * len(c['text'].split())),
                                         [dict(a=a, b=b) for a in (0.1, 0.2, 0.3) for b in (0, 0.5, 1.0)])
+    M['Qwen 0.5B context, weights tuned on dev'] = (nb10, lambda p: (lambda c: c['beam'] + p['x'] * c.get('qwen_ctx', 0) + p['y'] * c.get('qwen_plain', 0)),
+                                                    [dict(x=x, y=y) for x in (0.3, 0.7, 1.0) for y in (-0.8, -0.5, -0.2, 0.0)])
+    M['LM weight, n-best 40 re-scored'] = (nb40, lambda p: (lambda c: c['lip'] + p['a'] * c['lm']), [dict(a=a) for a in (0.0, 0.1, 0.2, 0.3)])
+    M['T5 + LM weight (n-best 40)'] = (nb40, lambda p: (lambda c: c['lip'] + p['a'] * c['lm'] + p['w'] * c['t5']),
+                                       [dict(a=a, w=w) for a in (0.0, 0.1, 0.2, 0.3) for w in (0.1, 0.2, 0.3, 0.5, 0.8)])
     M['T5 choose (n-best 10)'] = (nb10, lambda p: (lambda c: c['beam'] + p['w'] * c['t5']), [dict(w=w) for w in (0.1, 0.2, 0.3, 0.5, 0.8, 1.2)])
     M['T5 choose (n-best 40)'] = (nb40, lambda p: (lambda c: c['lip'] + 0.3 * c['lm'] + p['w'] * c['t5']), [dict(w=w) for w in (0.1, 0.2, 0.3, 0.5, 0.8, 1.2)])
 
@@ -189,7 +194,7 @@ def tune(rows):
         for p in spec[2]:
             h = run_method(rows, spec, p)
             if h is None: break
-            w = evaluate(rows, h, base, rare)['wer']
+            w = sum(errs(norm(r['ref']), norm(x)) for r, x in zip(rows, h))  # fast: WER only while tuning
             if best is None or w < best[0] - 1e-9: best = (w, p, h)
         if best: chosen[name] = (best[1], best[2])
     for name, kinds, k in (('oracle: best of n-best 10', ('nbest',), 10), ('oracle: best of n-best 40', ('nbest',), None),
@@ -198,15 +203,43 @@ def tune(rows):
     return chosen
 
 
+# settings chosen on the first 92 openbench dev clips (eval/r6_corrector_results.log), fixed before any other look
+FIXED = {'first guess': {}, 'shipped --context (Qwen 0.5B)': {}, 'Qwen 0.5B context, weights tuned on dev': dict(x=0.7, y=-0.2),
+         'LM weight, n-best 40 re-scored': dict(a=0.2), 'T5 choose (n-best 10)': dict(w=0.1), 'T5 word slots': dict(w=0.3, tau=1),
+         'T5 rewrite (lip-checked)': dict(w=0.2, tau=4), 'T5 all (n-best + slots + rewrite)': dict(w=0.3, tau=4)}
+
+
+def fixed_table(rows, title):
+    M = methods(); chosen = {n: (p, run_method(rows, M[n], p)) for n, p in FIXED.items()}
+    for name, kinds, k in (('oracle: best of n-best 10', ('nbest',), 10), ('oracle: best of n-best 40', ('nbest',), None),
+                           ('oracle: n-best 40 + slots + rewrites', ('nbest', 'slots', 'rewrite'), None)):
+        chosen[name] = ({}, oracle(rows, kinds, k))
+    return table(rows, chosen, title)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--dev', required=True); ap.add_argument('--test', default='')
     ap.add_argument('--json', default='')
+    ap.add_argument('--dev-part', default='', help="openbench dev only: '' (all current dev clips), first, new")
+    ap.add_argument('--test-part', default=''); ap.add_argument('--fixed', action='store_true', help='no tuning: FIXED settings on --dev')
     a = ap.parse_args()
-    dev = [json.loads(l) for l in open(a.dev)]
+
+    def keep(rows, split, part):
+        # only clips in the benchmark's current list (ids changed once), optionally the first-130 / new-speaker part
+        from eval.openbench import meta, only
+        m = {c['id']: c for c in meta(split)}
+        rows = [dict(r, id=r['name'], speaker=m[r['name']]['speaker']) for r in rows if r['name'] in m]
+        return only(rows, part)
+    dev = keep([json.loads(l) for l in open(a.dev)], 'dev', a.dev_part)
+    if a.fixed:
+        out = dict(fixed=fixed_table(dev, f'FIXED settings on {os.path.basename(a.dev)} {a.dev_part}'))
+        if a.json: json.dump(out, open(a.json, 'w'), indent=1)
+        sys.exit()
     ch = tune(dev)
     out = dict(dev=table(dev, ch, f'DEV (tuned here) {os.path.basename(a.dev)}'))
     if a.test:
         test = [json.loads(l) for l in open(a.test)]
+        test = keep(test, 'report' if 'rep' in os.path.basename(a.test) else 'dev', a.test_part)
         M = methods(); chosen = {}
         for name, (p, _) in ch.items():
             if name in M: chosen[name] = (p, run_method(test, M[name], p))
