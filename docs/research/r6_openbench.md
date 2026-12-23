@@ -57,6 +57,7 @@ clips. The picture moves by 0.81 crop pixels per frame through head motion and 0
 | mean13: averaged over 13 frames | 0.89 | 42.4 | +1.8 (+0.1 to +3.7) | +0.6 (-1.3 to +2.6) | +3.1 (+0.1 to +6.4) |
 | steady: r6/diagnose, 965567d | 0.21 | 40.7 | +0.1 (-1.4 to +1.6) | -0.2 (-2.1 to +1.8) | +0.3 (-1.9 to +2.5) |
 | mean5: averaged over 5 frames | 0.75 | 42.5 | +1.9 (+0.8 to +3.3) | +1.3 (-0.1 to +2.9) | +2.6 (+0.5 to +4.8) |
+| poly13: parabola over 13 frames | 0.78 | 41.3 | +0.7 (-0.5 to +2.0) | +0.3 (-0.8 to +1.5) | +1.2 (-1.0 to +3.7) |
 
 Averaging the centre lets the head move inside the crop, which hurts. `steady` removes most of the movement and gains nothing: the shakiest fifth, for which it was made,
 reads -2.0 (-7.3 to +1.2), the fourth fifth +4.2 (+1.1 to +8.1). Shaking goes with errors (odds 1.39 per standard deviation) but taking it out of the

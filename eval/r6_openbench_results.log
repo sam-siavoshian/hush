@@ -146,3 +146,16 @@ text settled by a third recognizer         19     20    293   45.4%  26.9 to 69.
 per speaker: words, errors 0.3 -> 0.15
 spk018 studio 131 11->9; spk019 studio 9 0->0; spk020 studio 20 3->2; spk021 webcam 80 23->21; spk023 webcam 98 28->23; spk024 webcam 15 2->2; spk031 studio 103 7->7; spk034 webcam 85 56->50; spk036 studio 44 3->3; spk039 webcam 88 66->58; spk042 webcam 89 71->70; spk043 webcam 15 3->2; spk044 webcam 8 1->0; spk050 webcam 71 9->9; spk052 studio 74 1->2; spk053 studio 64 7->7; spk054 studio 55 6->6; spk055 webcam 151 71->64; spk060 webcam 50 10->10; spk067 studio 162 34->35; spk071 webcam 6 0->5; spk073 webcam 14 18->17; spk079 webcam 123 152->154; spk083 webcam 116 95->83; spk085 studio 6 1->0; spk086 webcam 94 37->34; spk089 webcam 8 2->2; spk090 webcam 31 15->14; spk091 webcam 18 12->10; spk097 webcam 79 71->65; spk098 webcam 72 60->57; spk109 studio 49 2->2; spk110 studio 17 4->4; spk114 studio 14 0->1; spk116 studio 28 1->2; spk117 webcam 46 28->29; spk118 webcam 13 10->10; spk125 webcam 54 35->36; spk126 webcam 56 34->35; spk127 studio 83 2->2; spk128 studio 16 3->3; spk139 webcam 64 36->32
 clips better 43 worse 21 speakers better 19 worse 9
+
+=== Crop test, all arms (with poly13), 2026-12-23 11:36 UTC ===
+Movement per frame in crop pixels, mean over clips: {'head': 0.81, 'jitter': 0.7} ; left in the picture: {'app': 0.57, 'mean13': 0.89, 'steady': 0.21, 'mean5': 0.75, 'poly13': 0.78}
+all                        273 clips  app  40.6%   mean13 +1.8 (+0.1 to +3.7)   steady +0.1 (-1.4 to +1.6)   mean5 +1.9 (+0.8 to +3.3)   poly13 +0.7 (-0.5 to +2.0)
+steadiest half             136 clips  app  32.4%   mean13 +0.6 (-1.3 to +2.6)   steady -0.2 (-2.1 to +1.8)   mean5 +1.3 (-0.1 to +2.9)   poly13 +0.3 (-0.8 to +1.5)
+shakiest half              137 clips  app  49.3%   mean13 +3.1 (+0.1 to +6.4)   steady +0.3 (-1.9 to +2.5)   mean5 +2.6 (+0.5 to +4.8)   poly13 +1.2 (-1.0 to +3.7)
+fifth 1 by shake (steadiest)  55 clips  app  33.9%   mean13 +2.2 (-0.5 to +7.0)   steady +0.0 (-2.1 to +1.7)   mean5 +2.2 (-0.1 to +5.0)   poly13 +0.0 (-1.6 to +1.4)
+fifth 2 by shake            55 clips  app  33.8%   mean13 -0.6 (-3.4 to +2.3)   steady -0.3 (-2.8 to +2.7)   mean5 +1.0 (-0.5 to +2.8)   poly13 +0.4 (-2.0 to +2.6)
+fifth 3 by shake            54 clips  app  29.0%   mean13 +3.0 (-0.8 to +7.6)   steady -0.9 (-3.4 to +1.7)   mean5 +2.6 (-0.2 to +6.7)   poly13 +2.3 (-0.9 to +6.9)
+fifth 4 by shake            55 clips  app  40.0%   mean13 +4.9 (+0.3 to +9.9)   steady +4.2 (+1.1 to +8.1)   mean5 +1.0 (-1.5 to +4.1)   poly13 +0.7 (-1.8 to +4.3)
+fifth 5 by shake (shakiest)  54 clips  app  67.7%   mean13 +0.0 (-5.8 to +5.0)   steady -2.0 (-7.3 to +1.2)   mean5 +2.7 (-2.1 to +6.1)   poly13 +0.0 (-4.6 to +3.4)
+mostly head motion         177 clips  app  36.0%   mean13 +2.3 (+0.7 to +4.0)   steady +0.4 (-1.2 to +2.2)   mean5 +2.0 (+0.6 to +3.6)   poly13 +0.9 (-0.4 to +2.3)
+mostly tracker jitter       96 clips  app  48.2%   mean13 +1.1 (-2.5 to +5.1)   steady -0.5 (-3.7 to +2.4)   mean5 +1.8 (-1.0 to +5.0)   poly13 +0.5 (-2.3 to +3.5)
