@@ -111,3 +111,20 @@ all                     4088 words   13.3    13.2 (-0.0 [-0.8,+0.7])    14.1 (+0
 {"load": 2, "way": "plain", "spaced": false, "takes": 6, "lost_pct": 0.3, "worst_take_lost": 1.8, "longest_run": 3, "steady": 29.7, "steady_worst": 28.0, "median_rule": 30.0, "stamp_late_ms": 0.7, "stamp_worst_ms": 10.0, "step_ms": 17.9, "step_p95": 27.4}
 {"load": 4, "way": "stream", "spaced": false, "takes": 6, "lost_pct": 1.6, "worst_take_lost": 6.6, "longest_run": 1, "steady": 29.1, "steady_worst": 26.5, "median_rule": 30.0, "stamp_late_ms": 0.6, "stamp_worst_ms": 16.0, "step_ms": 24.8, "step_p95": 37.4}
 {"load": 4, "way": "plain", "spaced": false, "takes": 6, "lost_pct": 0.4, "worst_take_lost": 1.2, "longest_run": 1, "steady": 29.8, "steady_worst": 29.3, "median_rule": 30.0, "stamp_late_ms": 0.6, "stamp_worst_ms": 13.0, "step_ms": 24.3, "step_p95": 34.2}
+
+## DEV, freeze repair (~true = the missed pictures put back, a check of the code)
+dev: 151 sentences, 1929 words, 36 speakers
+v:w30:z                      WER  28.7  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  20.4  dec 4.2s
+v:w30:z/~blend               WER  40.9  change +12.2 [+9.6,+14.9] speakers [+9.6,+14.9]  better/worse 18/95  best of 10  33.2  dec 5.2s
+v:w30:z/~flow                WER  42.6  change +13.8 [+11.0,+16.7] speakers [+10.9,+17.1]  better/worse 20/98  best of 10  34.4  dec 4.6s
+v:w30:z/~out                 WER  42.6  change +13.8 [+10.9,+16.8] speakers [+10.8,+16.9]  better/worse 25/97  best of 10  33.3  dec 4.0s
+v:w30:z/~true                WER  19.9  change  -8.8 [-11.1,-6.7] speakers [-11.5,-6.4]  better/worse 78/11  best of 10  12.9  dec 4.2s
+v:p0                         WER  20.1  change  -8.7 [-11.1,-6.4] speakers [-11.9,-5.7]  better/worse 78/16  best of 10  12.5  dec 5.0s
+dev: 151 sentences, 1929 words, 36 speakers
+v:w30:.5                     WER  32.8  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  25.5  dec 4.2s
+v:w30:.5/~blend              WER  46.8  change +13.9 [+11.0,+17.0] speakers [+10.0,+17.6]  better/worse 22/92  best of 10  39.5  dec 4.6s
+v:w30:.5/~flow               WER  51.6  change +18.8 [+15.2,+22.5] speakers [+14.8,+22.3]  better/worse 19/102  best of 10  44.1  dec 4.8s
+v:w30:.5/~out                WER  49.6  change +16.8 [+13.8,+19.9] speakers [+14.1,+19.2]  better/worse 15/101  best of 10  41.6  dec 3.3s
+v:w30:.5/~true               WER  21.0  change -11.8 [-14.7,-9.2] speakers [-14.2,-9.4]  better/worse 91/12  best of 10  13.8  dec 4.0s
+v:p0                         WER  20.1  change -12.8 [-15.7,-10.1] speakers [-15.2,-10.3]  better/worse 97/10  best of 10  12.5  dec 5.0s
+grey levels off the true picture, in the changed ticks (every 6th sentence): freeze: hold 5.87 blend 4.08 flow 3.83; half repeated: hold 4.13 blend 2.93 flow 2.76

@@ -11,6 +11,8 @@ help, and what an uneven or slow camera costs. Numbers: `eval/r6_frames_results.
   second still averages 24 fps, but adds 8.8 points [7.2, 10.6]. The app's old check (median gap) reads that take as 30 fps.
 - **One number catches this:** total time divided by the sum of squared gaps between new pictures. The app now warns when
   it is under 21. The warning is a message only and never changes the text.
+- **A freeze cannot be repaired by simple means.** Blending, optical flow and leaving the gap out all add 12 to 19 points on
+  top of the freeze. Holding the last picture is best, so the cure is to avoid freezes and to warn.
 
 ## Data
 
@@ -36,7 +38,8 @@ different pictures.
 One such shift alone moves dev WER by 1.0 point, so a single 25 fps run is a noisy baseline. Main comparisons use the mean
 of both shifts. Intervals are paired bootstrap 95%, over sentences; those over speakers were nearly the same (in the log).
 
-**Variants tried on dev: 38 besides the baseline.** The test part was scored once, with 14 runs fixed in `eval/r6_frames_test.sh`
+**Variants tried on dev: 44 besides the baseline**, six of them freeze repairs, plus two
+checks with the true pictures. The test part was scored once, with 14 runs fixed in `eval/r6_frames_test.sh`
 before it was run.
 
 ## Extra frames do not help
@@ -97,9 +100,26 @@ it down hard. I chose it after seeing most of the dev numbers, then fixed it for
 
 The test has only 10 simulated cameras, so read this as "clearly better than the median", not as an exact figure.
 
-## Can a freeze be repaired?
+## Can a freeze be repaired? No, holding the last picture is best
 
-Being measured on dev.
+Only gaps over 80 ms were treated. Dev, WER, change against holding the last picture (what the app gets from such a camera):
+
+| What fills the gap | frozen 0.2 s each second | half the pictures repeated |
+|---|---|---|
+| Last picture held (today) | **28.7%** | **32.8%** |
+| Blend of the pictures on either side | 40.9%, +12.2 [+9.6, +14.9] | 46.8%, +13.9 [+11.0, +17.0] |
+| In-between pictures from optical flow | 42.6%, +13.8 [+11.0, +16.7] | 51.6%, +18.8 [+15.2, +22.5] |
+| Nothing, the missing ticks are left out | 42.6%, +13.8 [+10.9, +16.8] | 49.6%, +16.8 [+13.8, +19.9] |
+| The pictures the camera missed (check, not a repair) | 19.9% | 21.0% |
+
+The size of the damage looked like a bug, so I checked. Filling the gaps through the same code with the true pictures brings
+back the 20.1% of the undisturbed video, only ticks inside gaps change, and cached encoder outputs match fresh ones.
+
+Blended and flow pictures are closer to the truth, pixel by pixel, than a held one (4.1 and 3.8 grey levels off, against 5.9),
+and still read far worse. They are also blurrier. A likely reason, not tested: a held picture shows the model a clear stop,
+while an invented slow movement looks like speech that was never made. Leaving ticks out loses the timing as well. Nothing
+beat today's behaviour, so nothing was taken to the test speakers and the app is unchanged. Repairs made by a trained model
+were not tried.
 
 ## Does the app cause freezes itself?
 
@@ -146,4 +166,5 @@ be cached in 32 bits: 16 bits changed about one sentence in ten and moved WER by
 - README, camera advice: "30 frames a second is enough; 60 brings nothing. What hurts is a picture that freezes or drops below
   20 a second: add light, and close other programs that use the camera."
 - `plan.md`, measured without gain: "Reading 50/60 fps video with the present models (+0.4 points [-0.2, +1.0], 59 test
-  speakers). Reopen only with open 50/60 fps training video from many speakers."
+  speakers). Reopen only with open 50/60 fps training video from many speakers. Filling camera freezes by blending, optical
+  flow or leaving them out (+12 to +19 points against holding the last picture)."

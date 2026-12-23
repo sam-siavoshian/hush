@@ -48,11 +48,12 @@ def between(a, b, w):
 def mend(F, k, t, how, limit=.08):
     """25 fps crops at times t (frames of F) when only pictures k arrived. Gaps up to `limit` seconds: nearest picture.
     Longer ones: blend = weighted mean of the pictures on either side, flow = between(), out = ticks without a picture
-    within 20 ms are left out of the clip."""
+    within 20 ms are left out of the clip. true = the pictures the camera missed (a check of this code, not a repair)."""
     out = []
     for u in t:
         j = np.searchsorted(k, u); a, b = k[max(j - 1, 0)], k[min(j, len(k) - 1)]; near = a if u - a <= b - u else b
         if (b - a) / RATE <= limit + 1e-6: out.append(F[near]); continue
+        if how == 'true': out.append(F[min(int(u + .5), len(F) - 1)]); continue
         w = float(np.clip((u - a) / (b - a), 0, 1))
         if how == 'out':
             if abs(near - u) / RATE <= .02: out.append(F[near])
@@ -65,7 +66,7 @@ def stream(c, name):
     """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
     h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
     f.5 (made up: mean of the frames at 0 and 1); r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
-    camera that loses one frame in ten), w30:.25 / d30:.25 / w30:z / d30:z (webcam that repeats or skips pictures), /~blend /~flow /~out = its long gaps mended, jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
+    camera that loses one frame in ten), w30:.25 / d30:.25 / w30:z / d30:z (webcam that repeats or skips pictures), /~blend /~flow /~out /~true = its long gaps mended, jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
     s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
     if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
     elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
