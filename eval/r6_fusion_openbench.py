@@ -12,6 +12,9 @@ Contexts, all fixed before the first result:
           (quality.read_spans), every piece kept, as the app window types it. Plain search, no context.
   other   the true text before a clip of another speaker in another recording, drawn at random (seed: the clip's id)
 Arms: plain; pick (--context, picks among 10); search (--context-search with its gate, each sentence on its own).
+The words before the clips are not published (openbench.contexts()); without $OPENBENCH_DATA/context_dev.json only `own` can be run.
+The run was made on the list of 265 clips; 7 were taken out for privacy while it ran. `show` counts the 258 left and, if the
+old list is there (dev_before_3f8de92.jsonl), all 265 too.
 A clip without the context keeps the plain sentence and counts. 32-bit throughout; language-model weight 0.15; depth 8 as in the app.
 """
 import sys, os, json, time, argparse, random, subprocess, collections, glob
@@ -124,7 +127,16 @@ def decode(a):
 
 
 def show(a):
-    A = {r['id']: r for p in sorted(glob.glob(f'{R}/arms.*.jsonl')) for r in map(json.loads, open(p))}; C = meta('dev'); lines = []
+    lines = []; old = f'{DATA}/dev_before_3f8de92.jsonl'; now = meta('dev')
+    lists = [('the published dev list', now, True)]
+    if os.path.exists(old): lists.append(('the list the run was made on, 7 more clips', [json.loads(l) for l in open(old)], False))
+    for name, C, each in lists:
+        lines.append(f'=== {name} ({len(C)} clips) ==='); print(lines[-1]); table(C, lines, each); lines.append(''); print()
+    if a.log: open(LOG, 'w').write('\n'.join(lines))
+
+
+def table(C, lines, each):
+    A = {r['id']: r for p in sorted(glob.glob(f'{R}/arms.*.jsonl')) for r in map(json.loads, open(p))}
     own = {r['id']: r for p in glob.glob(f'{R}/own.*.jsonl') for r in map(json.loads, open(p))}
     def say(s=''): print(s); lines.append(s)
     say(f'{len(A)} of {len(C)} clips decoded'); rows = []
@@ -172,7 +184,9 @@ def show(a):
                 e += edits(' '.join(t), ' '.join(h[-len(t):])); n += len(t)
             say(f"  {g}, own reading: median {np.median([len(o['text'].split()) for o in O]):.0f} words from {np.median([o['pieces'] for o in O]):.0f} pieces, under 20 words in {sum(len(o['text'].split()) < 20 for o in O)} of {len(O)}, "
                 f"face in view {100 * np.mean([o['face'] for o in O]):.0f}%, about {100 * e / max(1, n):.0f}% of its words wrong (against the last 100 true ones; the ends do not line up exactly)")
-    if a.log: open(LOG, 'w').write('\n'.join(lines) + '\n')
+    if each:
+        lines.append('\nper clip: id, words, words wrong: plain; then for the contexts true, own, other: pick, search (* = the gate used the context)')
+        lines.extend(' '.join([r['id'], str(r['words']), str(r['plain'])] + [f"{r[k, 'pick']},{r[k, 'search']}{'*' if r[k, 'used'] else ''}" for k in CTX]) for r in rows)
 
 
 if __name__ == '__main__':
