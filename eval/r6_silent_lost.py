@@ -8,7 +8,7 @@ from r6_silent_eval import items, clip, OUT
 from hush.recognizer import Recognizer
 from hush.adapt import Tokenizer
 ap = argparse.ArgumentParser(); ap.add_argument('--part', default='report'); ap.add_argument('--grid', default='0,0.1,0.3;1,0.1,0'); ap.add_argument('--other', type=int, default=2000); a = ap.parse_args()
-torch.set_num_threads(1); rec = Recognizer(device='cpu', beam=10, quantize=False, fast=False); tok = Tokenizer(rec.token_list); m = rec.model; bs = rec.beam_search; lm = bs.scorers['lm']; other = rec.encode(clip(a.other)); plain = bs.scorers['decoder']
+torch.set_num_threads(1); torch.set_grad_enabled(False); rec = Recognizer(device='cpu', beam=10, quantize=False, fast=False); tok = Tokenizer(rec.token_list); m = rec.model; bs = rec.beam_search; lm = bs.scorers['lm']; other = rec.encode(clip(a.other)); plain = bs.scorers['decoder']
 
 
 @torch.no_grad()
@@ -31,8 +31,9 @@ def lift(ys, enc):
     return float(np.mean([losses(m, e, [ys])[0] for e in prior]) - losses(m, enc, [ys])[0])
 
 
-R = []
+SAVE = f'{OUT}/lost_{a.part}.json'; R = json.load(open(SAVE)) if os.path.exists(SAVE) else []
 for n, t in items(a.part):
+    if n in {r['n'] for r in R}: continue
     enc = rec.encode(clip(n)); true = tok(t); row = dict(n=n)
     for g, c, l in [tuple(map(float, x.split(','))) for x in a.grid.split(';')]:
         d = Guided(m.decoder, g, other); bs.scorers['decoder'] = bs.full_scorers['decoder'] = d; bs.weights.update(decoder=1 - c, ctc=c, lm=l)
