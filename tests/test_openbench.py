@@ -37,3 +37,13 @@ def test_reserved_list_and_no_names_in_addresses(tmp_path, monkeypatch):
     for s in ('dev', 'report'):
         import os
         if os.path.exists(f'{ob.LISTS}/{s}.jsonl'): assert 'nasa.gov/' not in open(f'{ob.LISTS}/{s}.jsonl').read()
+
+
+def test_lag_finds_a_shift():
+    import numpy as np
+    from eval.r6_openbench_lag import lag, verdict
+    r = np.random.default_rng(0); n = 1500; a = np.convolve(np.repeat(r.random(n // 5), 5), np.ones(3) / 3, 'same'); lm = np.zeros((n, 68, 2)); lm[:, 54, 0] = 50; lm[:, 66, 1] = 10 * a
+    for d in (0, 15):   # sound late by 0.6 s
+        x = (np.repeat(np.roll(a, d), 640) + 0.05) * r.normal(size=n * 640) * 0.1; got, _, sd = lag(lm, x, 25.0)
+        assert abs(got - d / 25) <= 0.08 and sd > 5
+    assert (verdict(0.1, 2), verdict(0.6, 8), verdict(0.6, 3)) == ('keep', 'shift', 'out')
