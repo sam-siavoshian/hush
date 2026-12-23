@@ -91,7 +91,7 @@ Nobody listened to the clips; this is machine against machine, read by the autho
 
 - Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the
   highest baseline WER, so it is a correction after a look; the rule itself uses neither WER nor a lip model and is the same for all parts. WER before and after: dev 41.3 to 40.8, report 44.1 to 42.8.
-- Picture and sound: tested by loudness against lip movement; nothing was changed (`eval/r6_openbench_lag.py` tells why). Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks.
+- Picture and sound: tested by loudness against lip movement; nothing was changed (`eval/r6_openbench_lag.py` tells why). Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks. It costs nothing measurable: with the pictures taken 0.12 s later, 187 dev webcam clips read 53.8 instead of 53.2 (+0.6, -1.4 to +3.0).
 - Before the freeze: grouping by faces alone had made ten people with blurred pictures one speaker; seven pairs of recordings shared a shortened name and are left out.
 
 ## What is in it
