@@ -429,6 +429,9 @@ class FakeRecognizer:
     def enable_accel(self, **k):
         return False
 
+    def warm_up(self):
+        self(np.zeros((40, 96, 96), np.uint8), nbest=1)
+
     def models(self):
         return []
 

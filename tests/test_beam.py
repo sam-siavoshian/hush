@@ -80,14 +80,6 @@ def test_pace_finds_the_faster_way_and_notices_a_change():
     assert sum(picked[10:60]) >= 44 and sum(picked[100:]) <= 4
 
 
-def test_pace_hardly_ever_tries_a_way_that_crawls():
-    p = Pace(); shared = 0
-    for i in range(1000):
-        side = p.side_by_side(); shared += not side
-        p.note(side, 0.02 if side else 3.0, 10)
-    assert shared == 1
-
-
 @torch.no_grad()
 def test_a_scorer_with_weight_zero_is_left_out():
     bs, x = setup(1); ref = bs(x); bs.weights['lm'] = 0.0
@@ -112,3 +104,26 @@ def test_personal_language_model_and_unknown_scorers():
     from espnet.nets.scorers.length_bonus import LengthBonus
     bs.scorers['length_bonus'] = LengthBonus(V)
     assert not FastBeamSearch.supports(bs)     # the caller then uses espnet's search
+
+
+def test_pace_hardly_ever_tries_a_way_that_crawls():
+    p = Pace(); shared = 0
+    for i in range(1000):
+        side = p.side_by_side(); shared += not side
+        p.note(side, 0.02 if side else 3.0, 10)
+    assert shared == 1
+
+
+def test_slow_report_names_the_stages():
+    from hush.app import slow_report
+    s = slow_report(3.2, 0.4, 0.0, 0.1, 8.8, 1.3, ['encoder 1 2.0s, search 6.1s'])
+    assert 'queued 0.4s' in s and 'search 6.1s' in s and 'app used 1.3 cores' in s
+
+
+@torch.no_grad()
+def test_depth_keeps_everything_near_the_best():
+    for seed in range(6):
+        bs, x = setup(seed); fast = FastBeamSearch(bs); full = {tuple(h.yseq.tolist()): h.score for h in fast(x, nbest=30)}
+        fast.depth = 4.0; near = {tuple(h.yseq.tolist()): h.score for h in fast(x, nbest=30)}; best = max(full.values())
+        want = {k for k, v in full.items() if v > best - 3.99}
+        assert want and want <= near.keys() and all(abs(near[k] - full[k]) < 1e-3 for k in want)

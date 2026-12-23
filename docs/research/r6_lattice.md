@@ -85,7 +85,7 @@ The comparison is the app today.
 
 In sentences: with the chosen rule 30 sentences of B need fewer keys and 10 need more (A 35/5, C 53/8). Per cent of all keys: A -10.4, C -11.8, B -13.4.
 
-- **Offering is as good as changing.** Letting Hush change the words saves about as much, and in 13 to 15% of fixes it puts a new error
+- **Offering is as good as changing.** On A and C together, letting Hush change the words saves 1.3 points more keys (3,783 against 3,840 of 4,324 today), and in 13 to 15% of fixes it puts a new error
   somewhere the user is not looking. So the app changes nothing: the words you see stay, and the guesses behind them and the three sentences
   on keys 1-3 are the new ones.
 - Sorting the old list again without the models costs keys on all three splits: too few listed sentences start with the right words.

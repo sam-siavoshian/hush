@@ -48,6 +48,7 @@ class PrefixReader:
             from hush.beam import FastBeamSearch
             f = self.fast = FastBeamSearch.__new__(FastBeamSearch); f.__dict__.update(engine.__dict__)
             f.bs, f.parts = self.bs, dict(engine.parts, forced=('bias', self.forced, None))
+            f.depth = float('inf')      # as measured: the whole list, however far below the best
 
     def _set(self, enc):
         if isinstance(enc, tuple):

@@ -79,8 +79,8 @@ fosdem21-introtothepowerdevroom-047931.mp4 [3.84 9.12 1.06 7.8  2.2  0.66 1.28 1
 fosdem21-osgeolive-129486.mp4 [2.24 7.13 0.91 5.93 1.86 0.53 1.08 1.  ]
 fosdem21-osgeolive-138021.mp4 [2.84 8.57 0.8  7.51 2.32 0.49 1.57 0.  ]
 fosdem21-sca-update-qna-013915.mp4 [ 7.04 19.37  1.17 17.93  4.13  0.94  2.91  1.  ]
-nasa-GSFC-NSL-Climate-Ep60-002910.mp4 [ 5.12 10.27  1.1   8.91  2.44  0.75  1.43  1.  ]
-nasa-MSFC-Rae-Ann-Meyer-SB-Message-wCC-005055.mp4 [ 6.88 16.7   1.49 14.95  3.19  0.81  2.13  1.  ]
+nasa-clip-002910.mp4 [ 5.12 10.27  1.1   8.91  2.44  0.75  1.43  1.  ]
+nasa-clip-005055.mp4 [ 6.88 16.7   1.49 14.95  3.19  0.81  2.13  1.  ]
 all: 11 clips of 4.6 s, same text 8
    before                                            wait 11.23 s (slowest 20.05), encoders 1.02, search 9.94
    now                                               wait 2.63 s (slowest 4.13), encoders 0.66, search 1.70
@@ -100,8 +100,8 @@ fosdem21-introtothepowerdevroom-011410.mp4 [5.92 4.54 1.12 3.16 2.96 1.1  1.6  2
 fosdem21-introtothepowerdevroom-059913.mp4 [8.28 5.41 1.71 3.45 3.58 1.74 1.58 3.07 1.19 1.61 3.46 1.3  1.9  1.  ]
 fosdem21-osgeolive-134762.mp4 [2.4  3.37 0.94 2.19 2.02 0.82 0.96 1.88 0.54 1.06 1.83 0.47 1.11 1.  ]
 fosdem21-postgresql-and-the-sql-standard-170056.mp4 [8.72 5.79 1.55 3.94 3.87 1.6  1.97 3.06 1.01 1.76 3.11 0.87 1.95 1.  ]
-nasa-GSFC-NSL-Climate-Ep60-002682.mp4 [2.28 2.85 0.75 1.86 1.69 0.62 0.83 1.64 0.48 0.92 1.95 0.72 0.99 1.  ]
-nasa-MSFC-Rae-Ann-Meyer-SB-Message-wCC-005055.mp4 [6.88 5.02 1.13 3.64 3.7  1.32 2.13 3.18 0.85 2.07 3.3  0.83 2.22 1.  ]
+nasa-clip-002682.mp4 [2.28 2.85 0.75 1.86 1.69 0.62 0.83 1.64 0.48 0.92 1.95 0.72 0.99 1.  ]
+nasa-clip-005055.mp4 [6.88 5.02 1.13 3.64 3.7  1.32 2.13 3.18 0.85 2.07 3.3  0.83 2.22 1.  ]
 all: 10 clips of 6.2 s, same text 8
    all cores per product  wait 5.02 s (slowest 7.35), encoders 1.20, search 3.55
    search side by side    wait 3.15 s (slowest 4.03), encoders 1.17, search 1.71
@@ -117,3 +117,96 @@ under 5 s: 2 clips of 2.3 s, same text 2
    search side by side    wait 3.47 s (slowest 4.03), encoders 1.28, search 1.92
    both side by side      wait 3.07 s (slowest 3.81), encoders 0.89, search 1.90
    measured as it goes    wait 3.35 s (slowest 4.64), encoders 0.96, search 2.12
+
+== beside busy programs (eval/r6_speed_load.py): front and tail, then train; default and passive waiting
+wait policy: default
+0 busy programs, front by threads  1: 0.134 (worst 0.136)   2: 0.073 (worst 0.077)   3: 0.050 (worst 0.051)   4: 0.040 (worst 0.042)
+0 busy programs, tail  by threads  1: 0.443 (worst 0.510)   2: 0.320 (worst 0.344)
+2 busy programs, front by threads  1: 0.079 (worst 0.086)   2: 0.055 (worst 0.056)   3: 0.109 (worst 0.322)   4: 0.076 (worst 0.082)
+2 busy programs, tail  by threads  1: 0.495 (worst 0.574)   2: 0.632 (worst 0.803)
+4 busy programs, front by threads  1: 0.144 (worst 0.164)   2: 0.231 (worst 0.315)   3: 0.185 (worst 0.365)   4: 0.169 (worst 0.197)
+4 busy programs, tail  by threads  1: 0.790 (worst 0.929)   2: 1.000 (worst 1.977)
+wait policy: PASSIVE
+0 busy programs, front by threads  1: 0.089 (worst 0.112)   2: 0.076 (worst 0.089)   3: 0.059 (worst 0.064)   4: 0.061 (worst 0.072)
+0 busy programs, tail  by threads  1: 0.449 (worst 0.471)   2: 0.341 (worst 0.382)
+2 busy programs, front by threads  1: 0.138 (worst 0.141)   2: 0.077 (worst 0.087)   3: 0.093 (worst 0.098)   4: 0.084 (worst 0.094)
+2 busy programs, tail  by threads  1: 0.547 (worst 0.659)   2: 0.535 (worst 0.627)
+4 busy programs, front by threads  1: 0.173 (worst 0.193)   2: 0.128 (worst 0.133)   3: 0.148 (worst 0.192)   4: 0.157 (worst 0.168)
+4 busy programs, tail  by threads  1: 0.853 (worst 1.140)   2: 1.064 (worst 1.180)
+wait policy: default
+0 busy programs, train by threads  4: 1.117 (worst 1.183)   3: 1.543 (worst 1.628)   2: 1.790 (worst 1.862)
+2 busy programs, train by threads  4: 20.434 (worst 20.434)   3: 3.563 (worst 3.741)   2: 1.768 (worst 1.835)
+4 busy programs, train by threads  4: 21.534 (worst 21.534)   3: 13.376 (worst 13.376)   2: 4.272 (worst 8.638)
+passive, train:
+0 busy programs, train by threads  4: 1.327 (worst 1.380)   2: 1.757 (worst 1.836)
+2 busy programs, train by threads  4: 2.087 (worst 2.289)   2: 1.622 (worst 1.803)
+4 busy programs, train by threads  4: 4.150 (worst 4.377)   2: 4.220 (worst 4.365)
+
+== real app beside 0 and 2 busy programs
+0_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.38 s (slowest 3.36), encoders 0.71, search 1.40
+0_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.37 s (slowest 3.21), encoders 0.67, search 1.43
+2_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.52 s (slowest 4.92), encoders 1.21, search 1.99
+2_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.66 s (slowest 4.79), encoders 1.22, search 2.08
+
+== one thread for the whole search, idle, paired
+32-bit old, auto 1.340 s
+32-bit one thread, auto 1.277 s
+32-bit old, side by side 1.276 s
+32-bit one thread, side by side 1.281 s
+8-bit old, auto 0.758 s
+8-bit one thread, auto 0.757 s
+8-bit old, side by side 0.732 s
+8-bit one thread, side by side 0.746 s
+
+== first sentence, 6 busy programs
+load 6, 32-bit, none    0.0 s then [5.16, 4.94, 4.09, 4.59] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 2.0s, 9 steps, 0 of them split over the cores (longest step 0.27s), encoders PyTorch on cpu, 4 threads, 32-bit
+load 6, 32-bit, warm-up 5.4 s then [4.85, 4.83, 4.38, 4.5] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 1.9s, 9 steps, 0 of them split over the cores (longest step 0.25s), encoders PyTorch on cpu, 4 threads, 32-bit
+
+== sentences over 5 s in the app: take, then wait / encoders / search without and with the depth limit and 8-bit conformers, same text
+fosdem21-0ad-088856.mp4 [5.68 1.93 0.58 1.1  1.58 0.42 0.91 1.  ]
+fosdem21-community-devroom-oss-more-than-licence-236540.mp4 [7.   2.66 0.75 1.63 2.39 0.51 1.6  0.  ]
+fosdem21-foss-for-historians-001853.mp4 [5.4  1.76 0.61 0.87 1.41 0.35 0.8  1.  ]
+fosdem21-hatchet-151283.mp4 [5.92 2.31 0.67 1.38 2.1  0.49 1.34 1.  ]
+fosdem21-introtothepowerdevroom-059913.mp4 [8.28 2.86 1.13 1.47 2.56 0.89 1.41 1.  ]
+fosdem21-porting-fwupd-to-the-bsd-105246.mp4 [6.08 3.08 0.76 2.05 2.28 0.49 1.53 0.  ]
+fosdem21-python-reloading-174032.mp4 [8.12 3.99 0.93 2.76 3.61 0.7  2.59 0.  ]
+fosdem21-ttddatascience-139081.mp4 [7.12 2.69 1.1  1.33 2.03 0.6  1.16 0.  ]
+nasa-08385631-012000.mp4 [5.48 3.   0.84 1.9  2.36 0.57 1.54 1.  ]
+nasa-7b4821eb-008312.mp4 [5.56 2.19 0.8  1.12 1.76 0.55 0.93 1.  ]
+nasa-clip-000269.mp4 [5.2  2.66 0.76 1.64 2.09 0.49 1.36 1.  ]
+nasa-clip-010120.mp4 [6.48 2.38 0.75 1.37 2.23 0.61 1.36 1.  ]
+all: 12 clips of 6.4 s, same text 8
+   no shortcuts                                      wait 2.63 s (slowest 3.99), encoders 0.81, search 1.55
+   depth 8, 8-bit conformers                         wait 2.20 s (slowest 3.61), encoders 0.56, search 1.38
+
+== 146 new dev clips, 36 new speakers, one look
+146 clips, 1794 words, 36 speakers; change against beam=20, 95% interval over speakers
+beam=20,margin=5                    0.756 s  WER  41.0   +0.1 (-1.2 to +1.5)  best of 10:  33.3  hypotheses 246
+beam=20,lm=0.15                     0.770 s  WER  38.4   -2.6 (-5.0 to +0.3)  best of 10:  31.0  hypotheses 334
+beam=20                             0.845 s  WER  41.0   +0.0 (+0.0 to +0.0)  best of 10:  32.7  hypotheses 350
+beam=20,enc8=1                        nan s  WER  40.2   -0.7 (-1.9 to +0.4)  best of 10:  33.6  hypotheses 351
+beam=20,margin=5,depth=8,enc8=1       nan s  WER  40.4   -0.6 (-1.5 to +0.5)  best of 10:  33.8  hypotheses 238
+
+== depth limit, 32-bit
+32-bit 31 clips; depth 8 keeps every candidate within 8 points, in order: 31 ; same best text with margin 5 too: 27 ; word choices identical with depth 8: 15 ; doubted words identical: 31
+   40 candidates 1.77 s (over 5 s of video: 2.17), hypotheses 12525
+   depth 8 1.49 s (over 5 s of video: 1.89), hypotheses 11050
+   depth 8, margin 5 1.41 s (over 5 s of video: 1.77), hypotheses 8311
+
+== draft coverage
+osdem21-0ad-088856 5.72 steps 19 nodes 327 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 215 | cut 2.0: hit 35%, steps all hit 1, few(<=4) 3, draft nodes 325 | cut 1.0: hit 68%, steps all hit 1, few(<=4) 8, draft nodes 475
+-historians-001853 5.44 steps 17 nodes 294 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 116 | cut 2.0: hit 37%, steps all hit 1, few(<=4) 3, draft nodes 231 | cut 1.0: hit 58%, steps all hit 2, few(<=4) 4, draft nodes 350
+m21-gfxprim-098074 5.88 steps 28 nodes 509 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 232 | cut 2.0: hit 39%, steps all hit 1, few(<=4) 7, draft nodes 626 | cut 1.0: hit 53%, steps all hit 3, few(<=4) 9, draft nodes 907
+ipt-welcome-001608 7.76 steps 35 nodes 654 | cut 3.0: hit 33%, steps all hit 1, few(<=4) 2, draft nodes 368 | cut 2.0: hit 49%, steps all hit 1, few(<=4) 5, draft nodes 569 | cut 1.0: hit 66%, steps all hit 1, few(<=4) 20, draft nodes 770
+ql-standard-170056 8.76 steps 28 nodes 520 | cut 3.0: hit 48%, steps all hit 1, few(<=4) 6, draft nodes 366 | cut 2.0: hit 55%, steps all hit 1, few(<=4) 7, draft nodes 459 | cut 1.0: hit 72%, steps all hit 4, few(<=4) 13, draft nodes 602
+sa-0cce44ac-005478 6.44 steps 26 nodes 492 | cut 3.0: hit 49%, steps all hit 2, few(<=4) 7, draft nodes 313 | cut 2.0: hit 65%, steps all hit 4, few(<=4) 13, draft nodes 445 | cut 1.0: hit 81%, steps all hit 9, few(<=4) 10, draft nodes 597
+sa-9ef40caf-002910 5.16 steps 17 nodes 316 | cut 3.0: hit 26%, steps all hit 1, few(<=4) 0, draft nodes 124 | cut 2.0: hit 39%, steps all hit 1, few(<=4) 4, draft nodes 249 | cut 1.0: hit 68%, steps all hit 1, few(<=4) 7, draft nodes 405
+che-L30-UHD-322474 7.64 steps 38 nodes 720 | cut 3.0: hit 45%, steps all hit 1, few(<=4) 8, draft nodes 445 | cut 2.0: hit 62%, steps all hit 2, few(<=4) 19, draft nodes 633 | cut 1.0: hit 76%, steps all hit 5, few(<=4) 22, draft nodes 777
