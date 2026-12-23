@@ -13,6 +13,19 @@ def load(dataset):
     return d
 
 
+def rover(lists, T=1.5, depth=20):
+    """n-best ROVER over takes (Liberman, Yuan, Stolcke, ICASSP 2013): both lists merged into one word network, each
+    take with half the probability; the most probable word of every slot. T, depth: the app's word slots' settings."""
+    from hush import wordnet
+    c = []
+    for nb in lists:
+        nb = [h for h in nb[:depth] if h['text']]
+        if nb: c += [(h['text'].split(), p / len(lists)) for h, p in zip(nb, wordnet.posteriors([h['score'] for h in nb], T))]
+    if not c: return ''
+    c.sort(key=lambda x: -x[1]); net = wordnet._rover([w for w, _ in c], [p for _, p in c], True)
+    return ' '.join(s['words'][0][0] for s in net if s['words'][0][0])
+
+
 def rows(d, half_=None):
     out = []
     for g in d.values():
@@ -24,6 +37,7 @@ def rows(d, half_=None):
         c = [A[f'one{i}'][0]['conf'] for i in range(3) if f'one{i}' in A]
         r['text']['best2'] = A[f'one{int(np.argmax(c[:2]))}'][0]['text']
         if len(c) == 3: r['text']['best3'] = A[f'one{int(np.argmax(c))}'][0]['text']
+        r['text']['rover2'] = rover([A['one0'], A['one1']])
         r['text']['oracle2'] = min((A[f'one{i}'][0]['text'] for i in (0, 1)), key=lambda t: dist(g['ref'], t))
         for k, t in r['text'].items(): r[k] = dist(g['ref'], t)
         r['ref'] = g['ref']; r['sec'] = {k: v['sec'] for k, v in g['arms'].items()}; out.append(r)

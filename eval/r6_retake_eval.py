@@ -9,7 +9,7 @@ Arms (t0, t1, t2: the takes in the group's fixed random order; "first" is t0):
   scale     joint, lips weighted 1.5 and 2 times against the LM     -> joint_s1.5 joint_s2
   conf      joint, takes weighted by their own confidence           -> joint_conf1 joint_conf3
   three     t0 + t1 + t2                                            -> joint3
-  union     the best of both n-best lists by the joint score        -> union
+  union     the best of both n-best lists by the joint score        -> union   (Liberman et al., ICASSP 2013: mean score)
   align     t1's encoder output warped onto t0's (DTW), averaged    -> align
   single    model 1 alone: t0; t0 + t1 (as much computing as the two-model vote on t0) -> m1_one0 m1_joint
   same      control: t0 + t0 moved by 3 pixels and mirrored         -> same      (loads the encoders: more memory)
