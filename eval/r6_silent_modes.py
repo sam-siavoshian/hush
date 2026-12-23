@@ -12,7 +12,7 @@ import r6_silent_lib as W
 from hush.silent import fit_mode_map, apply_mode_map, dtw
 ap = argparse.ArgumentParser(); ap.add_argument('--layer', default='l6'); ap.add_argument('--m', type=int, default=20); ap.add_argument('--n', type=int, default=100); ap.add_argument('--out', default='x')
 ap.add_argument('--epochs', type=int, default=25); ap.add_argument('--fe', type=int, default=12); ap.add_argument('--flr', type=float, default=1e-3); ap.add_argument('--speakers', default=None); ap.add_argument('--np', type=int, default=4)
-ap.add_argument('--arms', default='base,mean,linear,N,W,NW,NthenW,NWmark,NWdtw,Wself'); ap.add_argument('--klw', type=float, default=1.0); ap.add_argument('--folds', type=int, default=4); a = ap.parse_args()
+ap.add_argument('--arms', default='base,mean,linear,N,W,NW,NthenW,NWmark,NWdtw,Wself'); ap.add_argument('--klw', type=float, default=1.0); ap.add_argument('--folds', type=int, default=4); ap.add_argument('--rep', type=int, default=0, help='times each whispered clip is repeated in the mix; 0 = until they balance the voiced ones'); a = ap.parse_args()
 MDL = '/home/user/data/avw_heads'
 
 
@@ -57,10 +57,10 @@ def job(x):
             put(kind, base, [dict(d, x=torch.from_numpy(apply_mode_map(m, d['x'].numpy())).float()) if d['mode'] == 'whisper' else d for d in te])
     if {'N', 'NthenW', 'Wself'} & set(arms): hN = ft(base, ni); put('N', hN)
     if 'W' in arms: put('W', ft(base, wi))
-    if 'NW' in arms: put('NW', ft(base, ni + wi * max(1, round(len(ni) / len(wi)))))
+    if 'NW' in arms: put('NW', ft(base, ni + wi * (a.rep or max(1, round(len(ni) / len(wi))))))
     if 'NthenW' in arms: put('NthenW', ft(hN, wi))
     if 'NWmark' in arms:
-        h = W.Head(dim, len(V) + 1, markers=2); h.load_state_dict(base.state_dict(), strict=False); put('NWmark', ft(h, ni + wi * max(1, round(len(ni) / len(wi))), use_mode=True), use_mode=True)
+        h = W.Head(dim, len(V) + 1, markers=2); h.load_state_dict(base.state_dict(), strict=False); put('NWmark', ft(h, ni + wi * (a.rep or max(1, round(len(ni) / len(wi)))), use_mode=True), use_mode=True)
     if 'NWdtw' in arms: put('NWdtw', fit_dtw(copy.deepcopy(hN or base), ni[:a.m] + wi, pairs, V, a.fe, a.flr))
     if 'Wself' in arms:
         ps = [dict(w, u=u) for (w, _), u in zip(pairs, W.read(hN, [n for _, n in pairs], INV)) if u and len(u) + 1 < len(w['x'])]
