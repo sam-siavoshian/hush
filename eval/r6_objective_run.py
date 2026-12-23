@@ -24,7 +24,9 @@ VARIANTS = {
     'team1': dict(team=1.0), 'team5': dict(team=0.5),
     'ema': dict(ema=0.98),
     'blend25': dict(blend=0.25), 'blend50': dict(blend=0.5), 'blend75': dict(blend=0.75),   # no training: part of the way from the original to 'base'
-    'noapart': dict(skip=('R010', 'R013')),   # 'base' without the clips of the two recordings whose sound and picture may be apart (S02: 17 clips, S03: 18)
+    # 'base' without training clips that may teach the wrong thing: recordings whose sound and picture may be apart (R010, R013) and
+    # clips whose crop leaves the mouth (eval/r6_objective_crops.py). S02: 17 clips, S03: 15; the others lose none.
+    'clean': dict(skip=('R010', 'R013', 'S03_R017_0018450', 'S03_R017_0050693', 'S03_R017_0054577')),
     **{f'sel_{m}': dict(select=m) for m in ('rand', 'words', 'vis', 'hard', 'easy', 'lossy')},  # which 20 clips (eval/r6_objective_select.py)
 }
 
@@ -63,7 +65,7 @@ def job(corpus, spk, var, n, seed, save=True):
         elif cfg is not None:
             cfg = dict(cfg); how = cfg.pop('select', None); skip = cfg.pop('skip', ())
             train = L.clips(corpus, spk, 'pool', None if how else n)
-            train = [c for c in train if not any(f'_{x}_' in c[0] for x in skip)]
+            train = [c for c in train if not any(x in c[0] for x in skip)]
             if how:
                 from r6_objective_select import choose
                 tok = L.A.Tokenizer(rec.token_list)

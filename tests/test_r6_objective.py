@@ -42,3 +42,14 @@ def test_choosing_prompts_covers_more_with_the_same_words():
     a, b = S.choose('vis', texts), S.choose('rand', texts)
     assert len(set(a)) == len(a) and abs(w(a) - w(b)) < 25 and n(a) > n(b)
     assert S.visemes('mad bat') == '|PeD|PeD|'  # look the same on the lips
+
+
+def test_jump_finds_a_lost_mouth():
+    import numpy as np
+    from r6_objective_crops import jump
+    lm = np.random.default_rng(0).normal(100, 1, (30, 68, 2)); lm[:, 54, 0] += 40
+    assert jump(lm) < 0.2
+    lm[10] = np.nan
+    assert jump(lm) < 0.2
+    lm[20:] += 200
+    assert jump(lm) > 1
