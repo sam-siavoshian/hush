@@ -11,6 +11,8 @@ Contexts, all fixed before the first result:
   own     what Hush itself reads in the BEFORE seconds of video before the clip, cut at pauses by the app's own rule
           (quality.read_spans), every piece kept, as the app window types it. Plain search, no context.
   other   the true text before a clip of another speaker in another recording, drawn at random (seed: the clip's id)
+  ownother Hush's own reading of the video before a clip of another speaker in another recording. Added AFTER the results of the three
+          above were seen, as a control: does the gate recognise a fitting text, or only one that sounds like Hush? (step `control`)
 Arms: plain; pick (--context, picks among 10); search (--context-search with its gate, each sentence on its own).
 The words before the clips are not published (openbench.contexts()); without $OPENBENCH_DATA/context_dev.json only `own` can be run.
 The run was made on the list of 265 clips; 7 were taken out for privacy while it ran. `show` counts the 258 left and, if the
@@ -126,6 +128,25 @@ def decode(a):
             f.write(json.dumps(r) + '\n'); f.flush()
 
 
+def control(a):
+    """Search with the wrong own reading, on the published list. Donor: at least 60 words read, drawn at random (seed: 'own' + the clip's id)."""
+    import torch
+    from hush.fusion import ContextReader
+    from hush.llm import NBestRescorer
+    rec = recognizer(); rs = NBestRescorer(dtype=torch.float32, verbose=False); reader = ContextReader(rs.lm, rs.tok, rec); C = load('dev')
+    assert reader.settings == ContextReader.SETTINGS
+    own = {r['id']: r['text'] for p in glob.glob(f'{R}/own.*.jsonl') for r in map(json.loads, open(p))}
+    done = {json.loads(l)['id'] for p in glob.glob(f'{R}/control.*.jsonl') for l in open(p)}
+    with open(f'{R}/control.{a.part}.jsonl', 'a') as f:
+        for c in C[a.part::a.procs]:
+            if c['id'] in done: continue
+            x = own[random.Random('own' + c['id']).choice([d['id'] for d in C if d['speaker'] != c['speaker'] and d['media'] != c['media'] and len(own.get(d['id'], '').split()) >= 60])]
+            e = rec.encode(c['crops']); reader.earlier, reader.last, reader.text = [], None, None
+            reader.prime(x); t = time.time(); rec.fusion = reader.fusion(x); nb = rec.decode(e, 10); gain = rec.fusion.gain; rec.fusion = None
+            f.write(json.dumps(dict(id=c['id'], search=dict(text=nb[0]['text'] if nb else '', sec=time.time() - t, used=bool(nb and 'context' in nb[0]['scores']),
+                                                            gain=gain[0] / gain[1] if gain else None))) + '\n'); f.flush()
+
+
 def show(a):
     lines = []; old = f'{DATA}/dev_before_3f8de92.jsonl'; now = meta('dev')
     lists = [('the published dev list', now, True)]
@@ -137,14 +158,15 @@ def show(a):
 
 def table(C, lines, each):
     A = {r['id']: r for p in sorted(glob.glob(f'{R}/arms.*.jsonl')) for r in map(json.loads, open(p))}
+    K = {r['id']: r for p in glob.glob(f'{R}/control.*.jsonl') for r in map(json.loads, open(p))}; full = all(c['id'] in K for c in C); ctx = CTX + (('ownother',) if full else ())
     own = {r['id']: r for p in glob.glob(f'{R}/own.*.jsonl') for r in map(json.loads, open(p))}
     def say(s=''): print(s); lines.append(s)
-    say(f'{len(A)} of {len(C)} clips decoded'); rows = []
+    say(f"{sum(c['id'] in A for c in C)} of {len(C)} clips decoded"); rows = []
     for c in C:
         if c['id'] not in A: continue
-        r = A[c['id']]; ref = normalize(c['text']); d = dict(id=c['id'], speaker=c['speaker'], kind='webcam' if c['kind'] == 'webcam' else 'studio', words=len(ref.split()))
+        r = dict(A[c['id']], ownother=K.get(c['id'], {})); ref = normalize(c['text']); d = dict(id=c['id'], speaker=c['speaker'], kind='webcam' if c['kind'] == 'webcam' else 'studio', words=len(ref.split()))
         err = lambda t: edits(ref, normalize(t)); d['plain'] = err(r['plain']['text'])
-        for k in CTX:
+        for k in ctx:
             d[k, 'has'] = 'search' in r[k]
             for m in ('pick', 'search'): d[k, m] = err(r[k][m]['text']) if m in r[k] else d['plain']
             s = r[k].get('search', {}); d[k, 'used'] = bool(s.get('used')); d[k, 'gain'] = s.get('gain'); d[k, 'sec'] = s.get('sec'); d[k, 'psec'] = r['plain']['sec'] + r[k].get('pick', {}).get('sec', 0)
@@ -152,29 +174,32 @@ def table(C, lines, each):
     for g, f in (('webcam', lambda r: r['kind'] == 'webcam'), ('studio', lambda r: r['kind'] == 'studio'), ('all', lambda r: True)):
         S = [r for r in rows if f(r)]; lo, hi = boot(S, lambda x: wer(x, 'plain'))
         say(f"\n{g}: {len(S)} clips, {len({r['speaker'] for r in S})} speakers, {sum(r['words'] for r in S)} words; plain {wer(S, 'plain'):.1f}% ({lo:.1f} to {hi:.1f}), exactly right {sum(r['plain'] == 0 for r in S)}")
-        for k in CTX:
+        for k in ctx:
             H = [r for r in S if r[k, 'has']]
             say(f"  context {k}: there for {len(H)} clips; gate uses it for {sum(r[k, 'used'] for r in S)} ({100 * sum(r[k, 'used'] for r in H) / max(1, len(H)):.0f}%)")
-            for m in ('pick', 'search'):
+            for m in (('search',) if k == 'ownother' else ('pick', 'search')):
                 q = lambda x: wer(x, (k, m)) - wer(x, 'plain'); lo, hi = boot(S, q)
                 say(f"    {m:<7}{wer(S, (k, m)):5.1f}%  {q(S):+.1f} ({lo:+.1f} to {hi:+.1f})   better/worse {sum(r[k, m] < r['plain'] for r in S)}/{sum(r[k, m] > r['plain'] for r in S)}"
                     f"   made right/broken {sum(r[k, m] == 0 < r['plain'] for r in S)}/{sum(r['plain'] == 0 < r[k, m] for r in S)}")
-            q = lambda x: wer(x, (k, 'search')) - wer(x, (k, 'pick')); lo, hi = boot(S, q); say(f'    search against pick {q(S):+.1f} ({lo:+.1f} to {hi:+.1f})')
+            if k == 'ownother': q = lambda x: wer(x, ('own', 'search')) - wer(x, (k, 'search')); lo, hi = boot(S, q); say(f'    right own reading against wrong one {q(S):+.1f} ({lo:+.1f} to {hi:+.1f})')
+            else: q = lambda x: wer(x, (k, 'search')) - wer(x, (k, 'pick')); lo, hi = boot(S, q); say(f'    search against pick {q(S):+.1f} ({lo:+.1f} to {hi:+.1f})')
             G = [r[k, 'gain'] for r in H if r[k, 'gain'] is not None]
             if G: say('    the gate\'s evidence per word (0.6 needed): quarter %.2f, median %.2f, three quarters %.2f' % tuple(np.percentile(G, [25, 50, 75])))
             u = [r[k, 'sec'] for r in H if r[k, 'used']]; n = [r[k, 'sec'] for r in H if not r[k, 'used']]
-            say(f"    seconds, mean: used {np.mean(u or [0]):.1f}, not used {np.mean(n or [0]):.1f}, pick {np.mean([r[k, 'psec'] for r in H]):.1f}")
+            say(f"    seconds, mean: used {np.mean(u or [0]):.1f}, not used {np.mean(n or [0]):.1f}" + ('' if k == 'ownother' else f", pick {np.mean([r[k, 'psec'] for r in H]):.1f}"))
         say(f"  seconds: encoders {np.mean([r['enc'] for r in S]):.1f}, plain search {np.mean([r['sec'] for r in S]):.1f}")
     # does the gate still tell a fitting context from a wrong one when the first guess is bad?
     say('\nby how wrong the plain sentence is (all clips): share where the gate uses the context')
     for lo, hi in ((0, 0), (0.001, 0.34), (0.34, 0.67), (0.67, 9)):
         S = [r for r in rows if lo <= r['plain'] / r['words'] <= hi]
-        say(f'  {100 * lo:.0f}-{100 * min(hi, 1):.0f}% wrong ({len(S)} clips): ' + ', '.join(f"{k} {sum(r[k, 'used'] for r in S)}/{sum(r[k, 'has'] for r in S)}" for k in CTX))
+        say(f'  {"over " if lo else ""}{100 * lo:.0f}-{100 * min(hi, 1):.0f}% wrong ({len(S)} clips): ' + ', '.join(f"{k} {sum(r[k, 'used'] for r in S)}/{sum(r[k, 'has'] for r in S)}" for k in ctx))
     for g in ('webcam', 'studio'):
         S = [r for r in rows if r['kind'] == g]
         for k in ('true', 'own'):
             p = [r[k, 'gain'] for r in S if r[k, 'gain'] is not None]; q = [r['other', 'gain'] for r in S if r['other', 'gain'] is not None]
-            if p and q: say(f'  {g}: chance that a {k} context shows more evidence than a wrong one: {np.mean([(x > np.array(q)).mean() for x in p]):.2f}')
+            if k == 'own' and full: q = [r['ownother', 'gain'] for r in S if r['ownother', 'gain'] is not None]
+            sort = 'a wrong own reading' if k == 'own' and full else 'a wrong true text'
+            if p and q: say(f"  {g}: chance that the {k} context shows more evidence than {sort}: {np.mean([(x > np.array(q)).mean() for x in p]):.2f}")
         O = [own[c['id']] for c in C if c['id'] in own and ('webcam' if c['kind'] == 'webcam' else 'studio') == g]
         if O:
             e = n = 0
@@ -185,11 +210,11 @@ def table(C, lines, each):
             say(f"  {g}, own reading: median {np.median([len(o['text'].split()) for o in O]):.0f} words from {np.median([o['pieces'] for o in O]):.0f} pieces, under 20 words in {sum(len(o['text'].split()) < 20 for o in O)} of {len(O)}, "
                 f"face in view {100 * np.mean([o['face'] for o in O]):.0f}%, about {100 * e / max(1, n):.0f}% of its words wrong (against the last 100 true ones; the ends do not line up exactly)")
     if each:
-        lines.append('\nper clip: id, words, words wrong: plain; then for the contexts true, own, other: pick, search (* = the gate used the context)')
-        lines.extend(' '.join([r['id'], str(r['words']), str(r['plain'])] + [f"{r[k, 'pick']},{r[k, 'search']}{'*' if r[k, 'used'] else ''}" for k in CTX]) for r in rows)
+        lines.append('\nper clip: id, words, words wrong: plain; then for the contexts true, own, other (and ownother, search only): pick, search (* = the gate used the context)')
+        lines.extend(' '.join([r['id'], str(r['words']), str(r['plain'])] + [f"{r[k, 'pick']},{r[k, 'search']}{'*' if r[k, 'used'] else ''}" for k in ctx]) for r in rows)
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('step', choices=['before', 'read', 'decode', 'show'])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('step', choices=['before', 'read', 'decode', 'control', 'show'])
     ap.add_argument('--procs', type=int, default=3); ap.add_argument('--part', type=int, default=-1); ap.add_argument('--log', action='store_true'); a = ap.parse_args()
-    show(a) if a.step == 'show' else split_work(a, dict(before=before, read=read, decode=decode)[a.step])
+    show(a) if a.step == 'show' else split_work(a, dict(before=before, read=read, decode=decode, control=control)[a.step])
