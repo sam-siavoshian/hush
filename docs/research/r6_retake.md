@@ -66,7 +66,7 @@ fixed here beforehand.
 | Better of two against the first take | -3.2 (-5.0 to -1.5) | -0.6 (-1.7 to +0.4) | -3.5 (-6.2 to -0.7) |
 | Joint against the first take | -4.6 (-6.4 to -3.0) | -2.1 (-3.2 to -1.1) | -3.5 (-6.4 to -0.4) |
 | Joint against the better of two | -1.4 (-2.8 to -0.1) | -1.5 (-2.3 to -0.7) | +0.0 (-2.5 to +2.5) |
-| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | -0.5 (no interval sent) |
+| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | -0.5 (-1.6 to +0.5) |
 
 When Hush was unsure of the first take (below LOW_CONF, 114 MEAD groups): first 76.4%, better of two 70.1% (-6.3, -12.3 to
 -0.3), ROVER 68.5% (-7.9, -12.4 to -3.5), joint 67.7% (-8.7, -14.6 to -2.5), joint with three takes 64.0%. Joint against the
@@ -183,6 +183,8 @@ sentences said again with one word changed on purpose.
 
 ## Limits
 
+- **Not measured: a second take after personal training.** `eval/r6_retake_mead.py --adapter c150` is ready and was not run.
+- **The repeat detector has not been tested on MEAD yet**, so its false alarms on ordinary sentences are not known.
 - Everything here is spoken aloud. Two silent takes share whatever silence does to the lips, so the gain may be smaller.
   `eval/r6_retake_soni.py` gives an upper bound from SoniSpeech, no more. What would settle it: one person mouthing 30 to
   50 sentences twice.
