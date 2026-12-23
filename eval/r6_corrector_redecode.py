@@ -48,6 +48,8 @@ def main():
         from eval.openbench import meta, only
         m = {c['id']: c for c in meta('dev')}
         keep = {r['id'] for r in only([dict(id=i, speaker=c['speaker']) for i, c in m.items()], a.part)}
+        if a.part == 'first':  # only() gives the first 130 clips themselves for 'first'
+            keep = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'openbench', 'dev_first130.txt')).read().split())
         rows = [r for r in rows if r['name'] in keep]
     if a.limit: rows = rows[:a.limit]
     done = {json.loads(l)['id'] for l in open(a.out)} if os.path.exists(a.out) else set()
