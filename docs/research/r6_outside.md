@@ -48,9 +48,26 @@ One reading per method, fixed beforehand. Nobody else reads it without asking th
 |---|---|---|---|---|
 | 2026-12-23 | `main`, both models, weight 0.15, 32-bit | a2cc2e5 | r6/speed | 51.9% (42.2 to 61.5) |
 | to come, once | r6/opentrain's recipe | | r6/opentrain | |
-| to come, once | FLARE, PRIMARY and SECONDARY | 8a30efe (r6/flare) | r6/flare | |
+| 2026-12-23 | FLARE, PRIMARY (main model + FLARE) | 8a30efe (r6/flare) | r6/flare | 46.5% (37.8 to 55.1) |
+| 2026-12-23 | FLARE, SECONDARY (both Hush models + FLARE) | 8a30efe (r6/flare) | r6/flare | 44.5% (35.8 to 52.8) |
 
 Before a reading on another machine: `python eval/r6_outside_read.py crops` must say that the mouth crops are the same as here.
+
+## FLARE as a further reader: 5.4 points fewer words wrong
+
+Read once by r6/flare, on crops equal to those here in all 94 clips; scored here from its errors per clip (b2b86ca on r6/flare).
+
+| change against `main` | all 26 speakers | Debian (19) | OpenStreetMap (7) | speakers better / worse / same |
+|---|---|---|---|---|
+| **PRIMARY** (decided beforehand to be the one that counts) | **-5.4 (-10.0 to -0.9)** | -7.2 (-12.9 to -1.4) | -1.4 (-7.6 to +3.9) | 15 / 9 / 2 |
+| SECONDARY | -7.4 (-10.8 to -4.0) | -7.2 (-11.7 to -2.3) | -7.7 (-12.8 to -2.7) | 18 / 4 / 4 |
+
+- The gain found on FOSDEM (-5.4 on dev webcams) holds outside it, by the rules written beforehand. No single speaker carries it: without any one of them
+  PRIMARY stays between -4.4 and -6.2.
+- The interval is wide and ends near zero, so the size is uncertain. At OpenStreetMap alone PRIMARY's change is not settled.
+- SECONDARY against PRIMARY: -2.0 (-4.4 to +0.5), not settled. That it looks better here is no reason to choose it from this set.
+- Whole sentences right hardly change: 8 for `main`, 8 and 9 with FLARE, of 94.
+- Not checked: whether speakers of this set are in FLARE's training video (see Limits).
 
 ## Where it comes from
 
