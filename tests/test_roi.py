@@ -2,7 +2,7 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hush.roi import REF, capture_fps, interpolate, mouth_crops, resample_to_25fps
+from hush.roi import REF, capture_fps, interpolate, mouth_crops, resample_to_25fps, steady_fps
 
 
 def test_resample_30_to_25_keeps_duration_and_order():
@@ -23,6 +23,17 @@ def test_capture_fps_ignores_a_few_dropped_frames():
     assert abs(capture_fps(ts) - 30) < 0.5
     assert abs(capture_fps(np.arange(40) / 15.0) - 15) < 0.5
     assert capture_fps([0.0]) == 0.0
+
+
+def test_steady_fps_sees_freezes_and_repeated_pictures():
+    ts = np.arange(150) / 30.0                                 # 5 s at 30 fps
+    assert abs(steady_fps(ts) - 30) < 0.01 and abs(steady_fps(np.arange(60) / 20.0) - 20) < 0.01
+    assert steady_fps(np.delete(ts, [10, 50, 90])) > 27        # a few lost frames are harmless
+    frozen = ts[np.arange(150) % 30 >= 6]                      # stuck for 0.2 s once a second
+    assert capture_fps(frozen) > 29 and steady_fps(frozen) < 14
+    pics = [np.full((4, 4), i // 2, np.uint8) for i in range(150)]   # every picture sent twice
+    assert abs(steady_fps(ts, pics) - 15) < 0.1 and abs(steady_fps(ts, [p + i for i, p in enumerate(pics)]) - 30) < 0.01
+    assert steady_fps([0.0]) == 0.0 and steady_fps(ts, [pics[0]] * 150) < 1   # one picture all along
 
 
 def test_interpolate_fills_gaps_and_ends():
