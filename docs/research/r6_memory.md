@@ -100,7 +100,12 @@ No clear harm. With a trained model S04 and S06 are one word worse each (of 654 
 
 ## Next
 
-Once, when r6/cohort's webcam tuning speakers are out: closed form alone and after fine-tuning, own against another person's sentences, nothing re-tuned. If that is empty too, the question is closed.
+The language-model weight 0.15 is the app's default since 4701166 on main (`docs/research/r6_lm_weight.md` there). All other tables on this page were measured at 0.3, and the scripts keep 0.3 unless told otherwise.
+
+Once, when r6/cohort's webcam tuning speakers are out, read at 0.15 with a row at 0.3 beside it, nothing re-tuned:
+
+1. closed form alone and after fine-tuning, own against another person's sentences. If that is empty too, the question is closed;
+2. fine-tuned against untrained at 0.15, to see whether training again gains less than at 0.3.
 
 ## How to reproduce
 
