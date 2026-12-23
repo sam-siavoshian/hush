@@ -335,6 +335,15 @@ Not measured: silent mouthing. The test clips are voiced like the training clips
 camera" half of personalization; whether voiced practice carries over to silent mouthing is the open question it
 is built to answer. The microphone path has also not been run on a real microphone yet.
 
+What we know about that so far (`docs/research/r6_silent.md`; ten people whispering in Mandarin, a small reader on Hush's encoder, so
+only a stand-in): clip for clip, voiceless clips are worth more than voiced ones. Voiced clips helped on top of 20 voiceless ones (-2.4
+points) and added nothing on top of 60. So record silent sentences first, at least 20 and better 60; voice clips fill in until then.
+
+**Where do your own errors come from?** `python -m hush.train --study causes` records 16 sentences four ways: aloud, silently, silently at
+talking pace, silently with big clear lips (about 9 minutes by estimate; can be stopped early). `python -m hush.study` then says how much is
+lost to face and camera, to silence, to pace and to the size of the movements, and what to do. The clips stay on your computer and are never
+trained on. Nobody has recorded it yet.
+
 ## Use
 
 ```bash

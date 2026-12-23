@@ -1,0 +1,339 @@
+# Round 6, silent speech. Every number quoted in docs/research/r6_silent.md. SSR7000 = Kimura et al., LREC 2022.
+ORDER clip timit-N is TIMIT sentence number N: 73 of 73 sentences tested (25 sx, 48 si) fit best at exactly their own number among 8 neighbours (chance 1/8); the 2 "sa" sentences do not follow the rule and are not used
+SSR report (103 clips, 885 words) two models, beam 20, as in the app, true speed (60 fps frames), untrained: WER 111.4% [104.4, 119.0], best of 10 105.1%, exact 0, 1.47 words/s incl. idle ends
+SSR dev (25 clips) greedy CTC WER by playing speed 1.5/2.0/2.5/3.0/3.5: 97/97/99/97/98; loss per word piece 3.19/2.88/2.71/2.69/2.77 (2.0 = true speed)
+SSR dev mouth size 0.25/0.31/0.36/0.42 at 2.5: loss 2.77/2.71/2.71/2.86; contrast normalised 2.72; black border 2.66; idle ends trimmed 2.73
+SSR retrieval: each of 128 silent clips against 128 known texts, one model, untrained, loss minus the text's mean loss on other clips: right one first 99.2% (chance 0.8%); only texts with equal piece count 126/126 (chance 13%); raw loss 27.3%; prior from 1/2/5/20 other clips 93.9/96.7/98.4/99.1%
+SSR personal training, 2 folds, 128 clips, 1058 words, one model, beam 10: 0 clips 113.0 [107.4, 119.0]; 20 clips 102.4, change -10.7 [-15.9, -5.6]; 64 clips 91.4, change -21.6 [-28.1, -15.6]; words right 12.7/21.1/27.5%
+SSR untrained output: 0/103 empty, 8/103 with loops, 1031 words written for 885 said
+CREMA-D repeats (1066 takes, 16 people): see eval/r6_silent_power.py; loss vs WER across people r=0.93; 16 sentences: 80% power at 12-19 points by loss, 17-26 by WER
+WHISPER DB (Zenodo 17424107), 10 speakers, 203 items both ways: movement whispered/voiced, speakers' geometric mean and bootstrap interval over speakers
+phrases   syl_s        whispered/voiced x1.07 [0.99, 1.15]  up in 6/10 speakers  each: 1.25 0.98 1.01 0.88 0.94 1.14 1.25 1.27 0.97 1.07
+phrases   open_mean    whispered/voiced x1.08 [0.99, 1.17]  up in 7/10 speakers  each: 1.08 1.29 1.27 0.98 0.80 1.14 1.06 1.18 1.11 0.96
+phrases   open_peak    whispered/voiced x1.05 [0.97, 1.14]  up in 6/10 speakers  each: 1.05 1.09 1.26 0.97 0.86 1.16 0.94 1.29 1.05 0.90
+phrases   open_range   whispered/voiced x1.01 [0.93, 1.11]  up in 6/10 speakers  each: 1.04 1.02 1.23 0.94 0.86 1.15 0.88 1.28 1.01 0.81
+phrases   width_range  whispered/voiced x1.06 [0.94, 1.21]  up in 4/10 speakers  each: 0.95 0.93 1.55 0.85 0.81 1.17 0.92 1.42 0.98 1.23
+phrases   width_min    whispered/voiced x0.97 [0.94, 1.00]  up in 2/10 speakers  each: 1.02 0.97 0.92 1.04 0.98 0.99 0.98 0.89 0.99 0.95
+phrases   jaw_range    whispered/voiced x1.05 [0.95, 1.16]  up in 7/10 speakers  each: 1.08 1.01 1.26 0.81 0.88 1.34 0.91 1.09 1.03 1.22
+phrases   lip_speed    whispered/voiced x1.01 [0.94, 1.10]  up in 5/10 speakers  each: 0.93 1.03 1.26 1.00 0.93 1.14 0.82 1.19 1.01 0.89
+phrases   lip_amp      whispered/voiced x1.02 [0.94, 1.12]  up in 4/10 speakers  each: 1.00 0.96 1.29 0.93 0.87 1.16 0.89 1.31 0.99 0.93
+phrases   flow_amp     whispered/voiced x1.06 [0.96, 1.20]  up in 4/10 speakers  each: 0.97 1.00 1.28 0.94 0.89 1.27 0.90 1.56 0.98 1.02
+phrases   flow_speed   whispered/voiced x1.05 [0.94, 1.18]  up in 6/10 speakers  each: 0.91 1.04 1.32 1.03 0.90 1.25 0.80 1.47 0.97 1.00
+phrases   closure_ms   whispered/voiced x0.89 [0.82, 0.95]  up in 2/10 speakers  each: 1.05 0.87 0.82 0.94 0.92 0.90 0.72 1.08 0.84 0.78
+syllables syl_s        whispered/voiced x0.99 [0.89, 1.09]  up in 5/10 speakers  each: 1.02 0.73 0.89 0.98 1.03 1.06 0.86 1.19 0.91 1.33
+syllables open_mean    whispered/voiced x1.24 [1.11, 1.39]  up in 9/10 speakers  each: 1.26 1.16 1.23 1.38 0.89 1.79 1.08 1.24 1.50 1.10
+syllables open_peak    whispered/voiced x1.13 [1.04, 1.24]  up in 8/10 speakers  each: 1.13 1.06 1.34 1.17 0.93 1.43 1.01 1.25 1.20 0.93
+syllables open_range   whispered/voiced x1.07 [0.95, 1.21]  up in 8/10 speakers  each: 1.13 1.04 1.50 1.06 0.92 1.19 1.03 1.32 1.05 0.69
+syllables width_range  whispered/voiced x0.98 [0.87, 1.14]  up in 2/10 speakers  each: 0.94 0.80 1.68 0.90 0.81 0.95 0.88 1.30 0.97 0.83
+syllables width_min    whispered/voiced x0.98 [0.96, 1.00]  up in 3/10 speakers  each: 1.01 0.99 0.95 1.03 0.97 0.97 0.96 0.93 1.01 0.97
+syllables jaw_range    whispered/voiced x1.08 [0.97, 1.22]  up in 7/10 speakers  each: 1.10 0.88 1.55 1.01 1.02 1.06 1.03 1.53 0.94 0.87
+syllables lip_speed    whispered/voiced x1.03 [0.93, 1.13]  up in 7/10 speakers  each: 0.94 1.09 1.38 1.10 0.90 1.02 1.07 1.15 1.02 0.73
+syllables lip_amp      whispered/voiced x1.05 [0.94, 1.18]  up in 5/10 speakers  each: 1.02 0.97 1.54 0.98 0.93 1.15 1.05 1.30 0.96 0.78
+syllables flow_amp     whispered/voiced x1.08 [0.95, 1.22]  up in 5/10 speakers  each: 0.99 0.95 1.60 0.92 0.91 1.32 1.02 1.38 0.82 1.09
+syllables flow_speed   whispered/voiced x1.05 [0.93, 1.20]  up in 6/10 speakers  each: 0.93 1.03 1.55 1.13 0.88 1.17 0.96 1.35 1.00 0.74
+syllables closure_ms   whispered/voiced x0.75 [0.54, 0.99]  up in 3/10 speakers  each: 0.91 0.90 0.52 0.50 1.21 0.22 0.95 0.86 1.15 1.06
+SSR guided decoding dev (25 clips, one model, beam 10), 11 settings (g, ctc, lm):
+dev guide 0.0 ctc 0.1 lm 0.3: WER 114.5%  vs first +0.0 [+0.0, +0.0]  best of 10 111.0%  words written/said 201/173
+dev guide 0.5 ctc 0.1 lm 0.3: WER 111.0%  vs first -3.5 [-12.3, +4.4]  best of 10 98.3%  words written/said 190/173
+dev guide 1.0 ctc 0.1 lm 0.3: WER 105.2%  vs first -9.2 [-20.8, +1.2]  best of 10 100.6%  words written/said 173/173
+dev guide 0.5 ctc 0.1 lm 0.0: WER 103.5%  vs first -11.0 [-21.3, -1.7]  best of 10 98.8%  words written/said 176/173
+dev guide 0.0 ctc 0.1 lm 0.0: WER 115.6%  vs first +1.2 [-7.8, +10.4]  best of 10 105.2%  words written/said 203/173
+dev guide 0.5 ctc 0.3 lm 0.3: WER 112.7%  vs first -1.7 [-8.2, +4.7]  best of 10 108.7%  words written/said 197/173
+dev guide 0.0 ctc 0.1 lm 0.3: WER 114.5%  vs first +0.0 [+0.0, +0.0]  best of 10 111.0%  words written/said 201/173
+dev guide 1.0 ctc 0.1 lm 0.0: WER 101.2%  vs first -13.3 [-22.8, -5.5]  best of 10 96.0%  words written/said 162/173
+dev guide 2.0 ctc 0.1 lm 0.0: WER 100.0%  vs first -14.5 [-25.1, -5.6]  best of 10 94.8%  words written/said 162/173
+dev guide 1.0 ctc 0.1 lm 0.15: WER 106.4%  vs first -8.1 [-18.7, +2.2]  best of 10 98.3%  words written/said 180/173
+dev guide 2.0 ctc 0.1 lm 0.3: WER 104.6%  vs first -9.8 [-21.3, +0.6]  best of 10 97.1%  words written/said 170/173
+dev guide 1.0 ctc 0.3 lm 0.0: WER 103.5%  vs first -11.0 [-20.0, -3.4]  best of 10 97.7%  words written/said 176/173
+SSR guided REPORT (103 clips, 885 words, two models, beam 20, frozen): app 111.4%; LM off 105.6% (-5.8 [-9.9, -1.8]); guided g=1 + LM off 96.3% (-15.1 [-20.1, -10.6]); guided minus LM off -9.4 [-13.6, -5.5]
+  words right: app 13.6 [10.5, 17.0], LM off 16.4 [13.4, 19.7], guided 13.4 [10.5, 16.5]; by chance 5.1/5.2/2.8; guided minus app -0.1 [-2.8, +2.5]; words written 1031/1007/862. The WER gain is fewer wrong words, not more right ones
+SSR search or score (103 clips, one model, beam 10; true text and winner scored with the beam's own formula, which reproduces the beam's score to 0.00): true text scores higher than the winner (lost by the search) in 2% (app) / 0% (guided); winner ahead by median 27.8 / 51.5
+  lift = log probability given this clip minus mean over 5 other clips: truth 33.0, app's winner 42.6 (truth higher in 24%), guided winner 52.2 (truth higher in 5%)
+
+WHISPER ADAPTATION, ten Mandarin speakers, 100 voiced + 20 whispered calibration clips, lip-unit error:
+== m20n100 layer l6 N 100 M 20: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      43.8%  vs base -0.6 [-1.2, -0.1]  better for 7/10
+  linear    45.3%  vs base +0.9 [-0.3, +2.1]  better for 4/10
+  N         39.8%  vs base -4.6 [-7.1, -2.3]  better for 9/10
+  W         41.6%  vs base -2.8 [-4.7, -1.1]  better for 8/10
+  NW        37.9%  vs base -6.5 [-9.0, -4.2]  better for 10/10
+  NthenW    39.4%  vs base -5.0 [-7.9, -2.6]  better for 10/10
+  NWmark    37.8%  vs base -6.6 [-9.2, -4.2]  better for 10/10
+  NWdtw     40.0%  vs base -4.4 [-7.1, -2.0]  better for 9/10
+  Wself     39.9%  vs base -4.5 [-7.3, -2.0]  better for 9/10
+== m20n100 layer l6 N 100 M 20: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  linear    42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         38.2%  vs base -4.7 [-7.1, -2.6]  better for 10/10
+  W         42.0%  vs base -0.9 [-2.6, +0.5]  better for 6/10
+  NW        37.3%  vs base -5.6 [-8.0, -3.4]  better for 10/10
+  NthenW    39.6%  vs base -3.3 [-5.7, -1.4]  better for 10/10
+  NWmark    37.2%  vs base -5.7 [-8.2, -3.4]  better for 10/10
+  NWdtw     40.1%  vs base -2.8 [-5.4, -0.5]  better for 7/10
+  Wself     40.1%  vs base -2.8 [-5.4, -0.5]  better for 8/10
+== m20n100 layer l6 N 100 M 20: all whisper, 10 speakers, 2030 clips, 15231 units
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      46.5%  vs base -0.6 [-1.1, -0.1]  better for 8/10
+  linear    47.8%  vs base +0.7 [-0.4, +1.9]  better for 4/10
+  N         42.3%  vs base -4.8 [-7.0, -2.7]  better for 9/10
+  W         44.1%  vs base -2.9 [-4.8, -1.3]  better for 9/10
+  NW        40.6%  vs base -6.5 [-8.9, -4.4]  better for 10/10
+  NthenW    41.9%  vs base -5.2 [-7.9, -3.0]  better for 10/10
+  NWmark    40.5%  vs base -6.5 [-9.0, -4.3]  better for 10/10
+  NWdtw     42.5%  vs base -4.5 [-7.1, -2.2]  better for 9/10
+  Wself     42.4%  vs base -4.7 [-7.3, -2.4]  better for 9/10
+== m20n100 layer l6 N 100 M 20: all normal, 10 speakers, 2030 clips, 15054 units
+  base      45.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      45.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  linear    45.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         40.5%  vs base -4.9 [-7.0, -3.2]  better for 10/10
+  W         44.5%  vs base -0.9 [-2.3, +0.3]  better for 7/10
+  NW        39.5%  vs base -5.8 [-8.1, -4.0]  better for 10/10
+  NthenW    41.8%  vs base -3.6 [-5.8, -2.0]  better for 10/10
+  NWmark    39.4%  vs base -5.9 [-8.2, -4.0]  better for 10/10
+  NWdtw     42.2%  vs base -3.2 [-5.5, -1.2]  better for 8/10
+  Wself     42.4%  vs base -3.0 [-5.3, -1.1]  better for 9/10
+m20n100 gap whispered-voiced, base  +1.5 [-1.3, +4.2]  worse whispered for 7/10, speakers -7.2..+7.8
+m20n100 gap whispered-voiced, N     +1.6 [-1.0, +4.3]  worse whispered for 6/10, speakers -4.1..+9.6
+m20n100 gap whispered-voiced, NW    +0.6 [-2.0, +3.1]  worse whispered for 5/10, speakers -5.1..+7.1
+m20n100 whisper     NW - N      -1.9 [-2.7, -1.0]  better for 10/10
+m20n100 whisper     NW - W      -3.7 [-4.8, -2.6]  better for 10/10
+m20n100 whisper      N - W      -1.8 [-3.0, -0.6]  better for 7/10
+m20n100 whisper NthenW - W      -2.2 [-3.4, -1.2]  better for 10/10
+m20n100 whisper NthenW - N      -0.4 [-1.5, +0.6]  better for 5/10
+m20n100 whisper     NW - NthenW -1.5 [-2.4, -0.6]  better for 8/10
+m20n100 whisper NWmark - NW     -0.1 [-0.4, +0.2]  better for 6/10
+m20n100 whisper  NWdtw - NW     +2.1 [+1.5, +2.8]  better for 0/10
+m20n100 whisper  Wself - N      +0.1 [-0.8, +1.0]  better for 5/10
+m20n100 whisper   mean - base   -0.6 [-1.2, -0.1]  better for 7/10
+m20n100 normal      NW - N      -0.9 [-1.7, -0.1]  better for 9/10
+m20n100 normal      NW - W      -4.7 [-6.0, -3.3]  better for 10/10
+m20n100 normal       N - W      -3.7 [-5.1, -2.4]  better for 10/10
+m20n100 normal  NthenW - W      -2.4 [-3.5, -1.4]  better for 9/10
+m20n100 normal  NthenW - N      +1.3 [+0.5, +2.1]  better for 0/10
+m20n100 normal      NW - NthenW -2.2 [-3.2, -1.3]  better for 10/10
+m20n100 normal  NWmark - NW     -0.1 [-0.4, +0.2]  better for 6/10
+m20n100 normal   NWdtw - NW     +2.8 [+2.1, +3.5]  better for 0/10
+m20n100 normal   Wself - N      +1.9 [+1.1, +2.7]  better for 0/10
+m20n100 normal    mean - base   +0.0 [+0.0, +0.0]  better for 0/10
+
+WHISPER ADAPTATION, other clip counts (N voiced, M whispered; each fold has 75 phrases, so clips 76-100 are single syllables); m20long = whispered-only arm with 120 instead of 12 passes:
+== m5n100 layer l6 N 100 M 5: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      44.0%  vs base -0.4 [-1.0, +0.1]  better for 8/10
+  linear    47.0%  vs base +2.6 [+1.2, +3.9]  better for 2/10
+  N         39.8%  vs base -4.6 [-7.0, -2.3]  better for 9/10
+  W         44.7%  vs base +0.3 [-1.0, +1.6]  better for 4/10
+  NW        39.1%  vs base -5.3 [-8.0, -2.9]  better for 9/10
+  NthenW    41.8%  vs base -2.6 [-5.3, -0.3]  better for 8/10
+  Wself     42.2%  vs base -2.2 [-5.1, +0.4]  better for 7/10
+== m5n100 layer l6 N 100 M 5: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  mean      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  linear    42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         38.2%  vs base -4.7 [-7.1, -2.6]  better for 10/10
+  W         44.4%  vs base +1.6 [+0.4, +2.7]  better for 1/10
+  NW        37.4%  vs base -5.5 [-8.1, -3.3]  better for 10/10
+  NthenW    40.5%  vs base -2.4 [-4.5, -0.7]  better for 8/10
+  Wself     41.2%  vs base -1.7 [-4.2, +0.6]  better for 7/10
+== m60n100 layer l6 N 100 M 60: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         39.8%  vs base -4.6 [-7.1, -2.3]  better for 9/10
+  W         37.6%  vs base -6.7 [-9.1, -4.5]  better for 10/10
+  NW        35.7%  vs base -8.7 [-11.3, -6.3]  better for 10/10
+  NthenW    36.2%  vs base -8.2 [-10.7, -5.9]  better for 10/10
+  Wself     37.2%  vs base -7.2 [-10.1, -4.3]  better for 9/10
+== m60n100 layer l6 N 100 M 60: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         38.2%  vs base -4.7 [-7.1, -2.6]  better for 10/10
+  W         39.4%  vs base -3.5 [-5.5, -1.6]  better for 9/10
+  NW        36.0%  vs base -6.9 [-9.6, -4.4]  better for 10/10
+  NthenW    37.2%  vs base -5.7 [-8.1, -3.6]  better for 10/10
+  Wself     38.2%  vs base -4.7 [-7.4, -2.1]  better for 9/10
+== m20n20 layer l6 N 20 M 20: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         43.2%  vs base -1.2 [-2.9, +0.4]  better for 7/10
+  W         41.6%  vs base -2.8 [-4.7, -1.1]  better for 8/10
+  NW        41.2%  vs base -3.2 [-5.5, -1.4]  better for 9/10
+  NthenW    41.2%  vs base -3.2 [-5.4, -1.4]  better for 9/10
+== m20n20 layer l6 N 20 M 20: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         41.5%  vs base -1.4 [-3.0, +0.1]  better for 7/10
+  W         42.0%  vs base -0.9 [-2.5, +0.4]  better for 6/10
+  NW        40.8%  vs base -2.1 [-3.9, -0.5]  better for 9/10
+  NthenW    41.8%  vs base -1.1 [-2.8, +0.3]  better for 5/10
+== m100n100 layer l6 N 100 M 100: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         39.8%  vs base -4.6 [-7.0, -2.3]  better for 9/10
+  W         37.2%  vs base -7.2 [-9.6, -4.9]  better for 10/10
+  NW        36.8%  vs base -7.6 [-10.0, -5.3]  better for 10/10
+== m100n100 layer l6 N 100 M 100: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         38.2%  vs base -4.7 [-7.1, -2.6]  better for 10/10
+  W         39.5%  vs base -3.4 [-5.5, -1.6]  better for 9/10
+  NW        36.6%  vs base -6.3 [-8.6, -4.3]  better for 10/10
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+== m20long layer l6 N 100 M 20: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         40.3%  vs base -4.1 [-6.6, -1.9]  better for 10/10
+== m20long layer l6 N 100 M 20: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         41.9%  vs base -1.0 [-2.7, +0.7]  better for 6/10
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         42.9%  vs base -4.1 [-6.5, -2.1]  better for 10/10
+m5n100 gap whispered-voiced, base  +1.5 [-1.2, +4.0]  worse whispered for 7/10, speakers -7.2..+7.8
+m5n100 gap whispered-voiced, N     +1.6 [-1.0, +4.3]  worse whispered for 6/10, speakers -4.1..+9.6
+m5n100 gap whispered-voiced, NW    +1.7 [-1.0, +4.4]  worse whispered for 6/10, speakers -4.4..+9.3
+m5n100 whisper     NW - N      -0.7 [-1.5, -0.0]  better for 8/10
+m5n100 whisper     NW - W      -5.7 [-7.4, -4.1]  better for 10/10
+m5n100 whisper      N - W      -4.9 [-6.6, -3.4]  better for 10/10
+m5n100 whisper NthenW - W      -3.0 [-4.5, -1.6]  better for 10/10
+m5n100 whisper NthenW - N      +2.0 [+1.1, +2.9]  better for 0/10
+m5n100 whisper     NW - NthenW -2.7 [-3.6, -1.8]  better for 10/10
+m5n100 whisper  Wself - N      +2.4 [+1.3, +3.4]  better for 1/10
+m5n100 whisper   mean - base   -0.4 [-1.0, +0.1]  better for 8/10
+m5n100 normal      NW - N      -0.8 [-1.6, -0.1]  better for 8/10
+m5n100 normal      NW - W      -7.1 [-9.5, -4.8]  better for 10/10
+m5n100 normal       N - W      -6.2 [-8.6, -4.1]  better for 10/10
+m5n100 normal  NthenW - W      -4.0 [-5.7, -2.5]  better for 10/10
+m5n100 normal  NthenW - N      +2.3 [+1.1, +3.4]  better for 1/10
+m5n100 normal      NW - NthenW -3.1 [-4.3, -1.8]  better for 9/10
+m5n100 normal   Wself - N      +3.0 [+1.9, +4.1]  better for 0/10
+m5n100 normal    mean - base   +0.0 [+0.0, +0.0]  better for 0/10
+m60n100 gap whispered-voiced, base  +1.5 [-1.3, +4.1]  worse whispered for 7/10, speakers -7.2..+7.8
+m60n100 gap whispered-voiced, N     +1.6 [-0.9, +4.3]  worse whispered for 6/10, speakers -4.1..+9.6
+m60n100 gap whispered-voiced, NW    -0.4 [-2.8, +2.1]  worse whispered for 4/10, speakers -7.4..+6.0
+m60n100 whisper     NW - N      -4.1 [-4.9, -3.3]  better for 10/10
+m60n100 whisper     NW - W      -2.0 [-2.7, -1.2]  better for 10/10
+m60n100 whisper      N - W      +2.1 [+1.1, +3.2]  better for 0/10
+m60n100 whisper NthenW - W      -1.4 [-2.1, -0.8]  better for 10/10
+m60n100 whisper NthenW - N      -3.6 [-4.5, -2.7]  better for 10/10
+m60n100 whisper     NW - NthenW -0.5 [-1.1, +0.1]  better for 9/10
+m60n100 whisper  Wself - N      -2.6 [-3.6, -1.6]  better for 9/10
+m60n100 normal      NW - N      -2.2 [-3.1, -1.2]  better for 9/10
+m60n100 normal      NW - W      -3.4 [-4.6, -2.2]  better for 10/10
+m60n100 normal       N - W      -1.2 [-2.4, +0.1]  better for 7/10
+m60n100 normal  NthenW - W      -2.2 [-2.9, -1.5]  better for 10/10
+m60n100 normal  NthenW - N      -1.0 [-2.1, +0.1]  better for 9/10
+m60n100 normal      NW - NthenW -1.2 [-2.1, -0.3]  better for 8/10
+m60n100 normal   Wself - N      +0.0 [-1.1, +1.3]  better for 6/10
+m20n20 gap whispered-voiced, base  +1.5 [-1.2, +4.1]  worse whispered for 7/10, speakers -7.2..+7.8
+m20n20 gap whispered-voiced, N     +1.7 [-0.6, +4.0]  worse whispered for 8/10, speakers -4.6..+6.7
+m20n20 gap whispered-voiced, NW    +0.4 [-1.9, +2.7]  worse whispered for 5/10, speakers -5.9..+6.3
+m20n20 whisper     NW - N      -2.0 [-3.0, -1.1]  better for 10/10
+m20n20 whisper     NW - W      -0.4 [-1.2, +0.4]  better for 5/10
+m20n20 whisper      N - W      +1.6 [+0.8, +2.5]  better for 1/10
+m20n20 whisper NthenW - W      -0.4 [-1.0, +0.2]  better for 7/10
+m20n20 whisper NthenW - N      -2.0 [-3.0, -1.1]  better for 10/10
+m20n20 whisper     NW - NthenW +0.0 [-0.6, +0.7]  better for 5/10
+m20n20 normal      NW - N      -0.7 [-1.5, +0.2]  better for 7/10
+m20n20 normal      NW - W      -1.2 [-1.9, -0.5]  better for 9/10
+m20n20 normal       N - W      -0.5 [-1.5, +0.5]  better for 6/10
+m20n20 normal  NthenW - W      -0.2 [-0.7, +0.4]  better for 6/10
+m20n20 normal  NthenW - N      +0.3 [-0.6, +1.2]  better for 3/10
+m20n20 normal      NW - NthenW -1.0 [-1.6, -0.4]  better for 10/10
+m100n100 gap whispered-voiced, base  +1.5 [-1.2, +4.1]  worse whispered for 7/10, speakers -7.2..+7.8
+m100n100 gap whispered-voiced, N     +1.6 [-1.0, +4.3]  worse whispered for 6/10, speakers -4.1..+9.6
+m100n100 gap whispered-voiced, NW    +0.2 [-2.5, +2.9]  worse whispered for 4/10, speakers -6.7..+6.9
+m100n100 whisper     NW - N      -3.0 [-4.0, -2.1]  better for 10/10
+m100n100 whisper     NW - W      -0.4 [-1.2, +0.3]  better for 7/10
+m100n100 whisper      N - W      +2.6 [+1.5, +3.7]  better for 0/10
+m100n100 normal      NW - N      -1.6 [-2.4, -0.9]  better for 10/10
+m100n100 normal      NW - W      -2.9 [-3.7, -1.9]  better for 10/10
+m100n100 normal       N - W      -1.3 [-2.5, +0.0]  better for 8/10
+m20long gap whispered-voiced, base  +1.5 [-1.2, +4.0]  worse whispered for 7/10, speakers -7.2..+7.8
+cross whisper NW m20n100 - W long m20: -2.4 [-3.3, -1.4] better 10/10
+cross normal  NW m20n100 - W long m20: -4.6 [-5.8, -3.3] better 10/10
+cross whisper N100 - W long m20: -0.5 [-1.8, +0.8] better 6/10
+cross normal  N100 - W long m20: -3.7 [-5.1, -2.2] better 9/10
+cross whisper W long - W m20: -1.3 [-2.2, -0.4] better 8/10
+cross normal  W long - W m20: -0.1 [-1.0, +0.9] better 5/10
+cross whisper W100 - N100: -2.6 [-3.7, -1.5] better 10/10
+cross normal  W100 - N100: +1.3 [-0.0, +2.5] better 2/10
+cross whisper NW m60 - NW m20: -2.2 [-2.9, -1.5] better 10/10
+cross normal  NW m60 - NW m20: -1.3 [-2.1, -0.5] better 9/10
+cross whisper NW m100 - NW m60: +1.1 [+0.5, +1.7] better 0/10
+cross normal  NW m100 - NW m60: +0.6 [-0.2, +1.3] better 3/10
+cross whisper NW m20 - NW m5: -1.2 [-2.0, -0.4] better 8/10
+cross normal  NW m20 - NW m5: -0.1 [-0.8, +0.7] better 5/10
+cross whisper NW n100m20 - n20m20: -3.3 [-4.3, -2.4] better 10/10
+cross normal  NW n100m20 - n20m20: -3.5 [-4.6, -2.4] better 10/10
+cross whisper N100+20W - W60: +0.2 [-0.6, +1.2] better 5/10
+cross normal  N100+20W - W60: -2.1 [-3.1, -1.0] better 9/10
+cross whisper N100+20W - W100: +0.7 [-0.2, +1.5] better 1/10
+cross normal  N100+20W - W100: -2.2 [-3.3, -1.0] better 9/10
+
+WHISPER ADAPTATION, controls: 75+75 phrases only; whispered clips repeated once or twice in the mix; m60long = whispered-only arm with 44 passes (steps of the mix):
+== m75n75 layer l6 N 75 M 75: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         40.0%  vs base -4.4 [-7.1, -1.7]  better for 9/10
+  W         37.1%  vs base -7.3 [-9.7, -5.1]  better for 10/10
+  NW        36.1%  vs base -8.3 [-11.0, -5.8]  better for 10/10
+== m75n75 layer l6 N 75 M 75: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  N         37.8%  vs base -5.0 [-7.3, -3.1]  better for 10/10
+  W         39.1%  vs base -3.8 [-6.0, -2.0]  better for 10/10
+  NW        37.0%  vs base -5.9 [-8.5, -3.8]  better for 10/10
+== m60rep1 layer l6 N 100 M 60: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        36.6%  vs base -7.8 [-10.4, -5.4]  better for 10/10
+== m60rep1 layer l6 N 100 M 60: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        36.3%  vs base -6.6 [-9.0, -4.4]  better for 10/10
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        39.4%  vs base -7.7 [-10.0, -5.5]  better for 10/10
+== m100rep2 layer l6 N 100 M 100: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        35.6%  vs base -8.8 [-11.4, -6.4]  better for 10/10
+== m100rep2 layer l6 N 100 M 100: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        36.6%  vs base -6.3 [-9.1, -3.9]  better for 10/10
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  NW        38.0%  vs base -9.0 [-11.5, -6.9]  better for 10/10
+== m60long layer l6 N 100 M 60: phrases whisper, 10 speakers, 1000 clips, 13269 units
+  base      44.4%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         35.1%  vs base -9.3 [-12.0, -6.9]  better for 10/10
+== m60long layer l6 N 100 M 60: phrases normal, 10 speakers, 1000 clips, 13094 units
+  base      42.9%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         38.4%  vs base -4.5 [-6.7, -2.4]  better for 10/10
+  base      47.0%  vs base +0.0 [+0.0, +0.0]  better for 0/10
+  W         38.3%  vs base -8.8 [-11.3, -6.7]  better for 10/10
+m75n75 gap whispered-voiced, base  +1.5 [-1.3, +4.1]  worse whispered for 7/10, speakers -7.2..+7.8
+m75n75 gap whispered-voiced, N     +2.1 [-0.3, +4.9]  worse whispered for 6/10, speakers -3.1..+11.3
+m75n75 gap whispered-voiced, NW    -0.9 [-3.5, +1.8]  worse whispered for 3/10, speakers -7.2..+6.4
+m75n75 whisper     NW - N      -3.9 [-5.3, -2.6]  better for 10/10
+m75n75 whisper     NW - W      -1.1 [-1.9, -0.2]  better for 9/10
+m75n75 whisper      N - W      +2.9 [+1.3, +4.7]  better for 1/10
+m75n75 normal      NW - N      -0.9 [-1.9, +0.1]  better for 7/10
+m75n75 normal      NW - W      -2.1 [-3.0, -1.2]  better for 9/10
+m75n75 normal       N - W      -1.2 [-2.5, +0.2]  better for 8/10
+cross whisper m75n75:NW - m60n100:NW: +0.4 [-0.2, +1.0]  better for 3/10
+cross normal  m75n75:NW - m60n100:NW: +0.9 [+0.2, +1.7]  better for 3/10
+cross whisper m75n75:NW - m100n100:NW: -0.7 [-1.4, -0.1]  better for 7/10
+cross normal  m75n75:NW - m100n100:NW: +0.4 [-0.3, +1.0]  better for 2/10
+cross whisper m60rep1:NW - m60n100:NW: +0.9 [+0.3, +1.5]  better for 1/10
+cross normal  m60rep1:NW - m60n100:NW: +0.3 [-0.4, +1.0]  better for 4/10
+cross whisper m60rep1:NW - m100n100:NW: -0.2 [-0.9, +0.5]  better for 5/10
+cross normal  m60rep1:NW - m100n100:NW: -0.3 [-0.9, +0.4]  better for 6/10
+cross whisper m100rep2:NW - m100n100:NW: -1.2 [-1.8, -0.5]  better for 10/10
+cross normal  m100rep2:NW - m100n100:NW: -0.1 [-0.7, +0.6]  better for 6/10
+cross whisper m100rep2:NW - m60n100:NW: -0.0 [-0.8, +0.7]  better for 5/10
+cross normal  m100rep2:NW - m60n100:NW: +0.5 [+0.0, +1.1]  better for 1/10
+cross whisper m75n75:N - m60n100:N: +0.2 [-0.7, +1.2]  better for 4/10
+cross normal  m75n75:N - m60n100:N: -0.4 [-1.0, +0.3]  better for 7/10
+cross whisper m75n75:W - m60n100:W: -0.5 [-1.2, +0.2]  better for 6/10
+cross normal  m75n75:W - m60n100:W: -0.3 [-0.9, +0.3]  better for 6/10
+cross whisper m75n75:W - m100n100:W: -0.1 [-0.7, +0.5]  better for 5/10
+cross normal  m75n75:W - m100n100:W: -0.4 [-1.0, +0.2]  better for 8/10
+cross whisper m75n75:NW - m20n100:NW: -1.8 [-2.6, -1.1]  better for 10/10
+cross normal  m75n75:NW - m20n100:NW: -0.4 [-1.2, +0.5]  better for 5/10
+cross whisper m60n100:NW - m60long:W: +0.6 [-0.3, +1.4]  better for 3/10
+cross normal  m60n100:NW - m60long:W: -2.4 [-3.4, -1.4]  better for 9/10
+cross whisper m60long:W - m60n100:W: -2.6 [-3.3, -1.8]  better for 10/10
+cross normal  m60long:W - m60n100:W: -1.0 [-1.7, -0.3]  better for 9/10
+cross whisper m20n100:NW - m60long:W: +2.8 [+1.9, +3.7]  better for 0/10
+cross normal  m20n100:NW - m60long:W: -1.1 [-2.1, +0.0]  better for 9/10
+cross whisper m60long:W - m20long:W: -5.2 [-6.1, -4.2]  better for 10/10
+cross normal  m60long:W - m20long:W: -3.5 [-4.4, -2.6]  better for 10/10
