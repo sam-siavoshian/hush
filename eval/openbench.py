@@ -2,13 +2,13 @@
 
   python eval/openbench.py fetch --split dev               # download and crop the clips (needs ffmpeg; resumable)
   python eval/openbench.py decode --split dev --setup both # main | second | both; app defaults: beam 20, 8-bit decoder
-  python eval/openbench.py context RUN.jsonl               # re-rank a run with the true text before (the app's --context)
+  python eval/openbench.py context RUN.jsonl               # re-rank a run with the true text before (the app's --context; see contexts())
   python eval/openbench.py score RUN.jsonl                 # WER, 95% interval over speakers, by group
   python eval/openbench.py compare BASE.jsonl NEW.jsonl    # paired change with 95% interval
 
 From your own script:
   from eval.openbench import load, wer_table, normalize
-  for c in load('dev'): c['id'], c['crops'], c['text'], c['context'], c['speaker'], c['video']
+  for c in load('dev'): c['id'], c['crops'], c['text'], c['speaker'], c['video']
 8-bit runs change a little with the number of threads: keep OPENBENCH_THREADS equal on both sides of a comparison, or use 32-bit.
 A run is a JSON-lines file, one clip per line: {"id": ..., "nbest": [{"text": ..., "score": ...}, ...]}; only id and
 nbest[0].text are needed for scoring. Tune on dev. Use report once per finished method. sealed is not published.
@@ -123,8 +123,15 @@ def wer(rows, key='err'):
     return 100 * sum(r[key] for r in rows) / max(1, sum(r['words'] for r in rows))
 
 
+def contexts(split):
+    """{clip id: what was said before it}, from $OPENBENCH_DATA/context_{split}.json; {} without that file. It is not published:
+    people name colleagues and tell personal things there. eval/r6_openbench_build.py makes it from the videos."""
+    p = f'{DATA}/context_{split}.json'; return json.load(open(p)) if os.path.exists(p) else {}
+
+
 def meta(split):
-    return [json.loads(l) for l in open(os.path.join(LISTS, split + '.jsonl'))]
+    C = contexts(split); R = [json.loads(l) for l in open(os.path.join(LISTS, split + '.jsonl'))]
+    return [dict(r, context=C[r['id']]) if r['id'] in C else r for r in R]
 
 
 def only(rows, part):
@@ -234,7 +241,8 @@ def _fetch(c):
 
 
 def load(split='dev', crops=True):
-    """The clips of a split, each with: id, crops (T,96,96 uint8, 25 fps), text, context (true text before), speaker,
+    """The clips of a split, each with: id, crops (T,96,96 uint8, 25 fps), text, speaker,
+    context (true text before, only if you have it: contexts()),
     video (path of the full-face clip with sound), kind, voice, mouth_px, source page, licence, credit."""
     out = []; adopt(meta(split))
     for c in meta(split):
@@ -274,8 +282,10 @@ def decode(split, setup, out, clips=None, nbest=10, lm_weight=None):
 
 
 def rerank(run, out, clips):
+    by = {c['id']: c for c in clips}; ids = [json.loads(l)['id'] for l in open(run)]
+    if any('context' not in by[i] for i in ids if i in by): raise SystemExit(f'The text before the clips is not published. It belongs in {DATA}/context_dev.json (or _report), see contexts().')
     from hush.llm import NBestRescorer
-    lm, by = NBestRescorer(), {c['id']: c for c in clips}
+    lm = NBestRescorer()
     with open(out, 'w') as f:
         for l in open(run):
             r = json.loads(l)

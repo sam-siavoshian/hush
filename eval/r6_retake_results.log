@@ -491,3 +491,38 @@ keys to fix what is wrong: repeat alone 21.5, both 21.3 per sentence
    words wrong in the last sentence: -2.2 points (-4.1 to -0.3) against the repeat alone
    1 key per word deleted: saves 5.5 keys per repeat (5.1 to 6.0); break-even undo 0.4% of takes (at the upper limit 0.6%) no_undo 8.3% of takes (at the upper limit 13.1%)
    1 key to delete: saves 1.1 keys per repeat (0.7 to 1.5); break-even undo 1.8% of takes (at the upper limit 3.0%) no_undo 31.9% of takes (at the upper limit 43.8%)
+
+== repeating only the wrong words on MEAD, places marked (r6_retake_phrase.py mead --report) ==
+mead : 285 wrong first guesses, 2668 words
+                 WER  right   change against the first guess   seconds of video
+first           54.8     0%     +0.0 (+0.0 to +0.0)   0.0
+whole           50.8     4%     -4.0 (-7.1 to -0.8)   3.8
+err alone       51.7     0%     -3.1 (-6.0 to -0.1)   2.3
+err joint       47.2     4%     -7.6 (-10.0 to -5.3)   2.3
+err joint0.5    48.5     3%     -6.3 (-8.3 to -4.3)   2.3
+err joint2      47.5     4%     -7.3 (-10.1 to -4.5)   2.3
+err auto        52.1     1%     -2.7 (-4.0 to -1.6)   2.3
+ctx alone       55.6     0%     +0.8 (-2.4 to +4.0)   2.6
+ctx joint       48.9     2%     -5.9 (-8.4 to -3.5)   2.6
+ctx joint0.5    49.4     2%     -5.4 (-7.6 to -3.2)   2.6
+ctx joint2      49.2     2%     -5.6 (-8.4 to -2.8)   2.6
+ctx auto        51.4     1%     -3.4 (-4.8 to -2.1)   2.6
+err: place found (overlaps) 86%
+ctx: place found (overlaps) 93%
+
+== controls, stopped at the time limit after 232 of 285 in random order (r6_retake_marks.py mead --report) ==
+mead: 232 wrong first guesses, 2151 words; the place of the errors is marked
+first              56.2  against first +0.0 (+0.0 to +0.0)   right 0%
+whole              52.4  against first -3.7 (-7.4 to +0.0)   right 3%
+whole-old          51.9  against first -4.3 (-8.1 to -0.4)   right 5%
+marks              56.1  against first -0.1 (-1.6 to +1.5)   right 3%
+marks-old          54.9  against first -1.3 (-3.3 to +0.7)   right 6%
+marks+whole        49.4  against first -6.8 (-10.0 to -3.6)   right 6%
+marks+whole-old    48.3  against first -7.8 (-11.1 to -4.6)   right 8%
+phrase             49.0  against first -7.2 (-9.8 to -4.4)   right 2%
+phrase-old         48.1  against first -8.0 (-10.9 to -5.2)   right 4%
+phrase against whole: -3.4 (-6.0 to -1.0)
+phrase against marks: -7.1 (-9.8 to -4.3)
+phrase-old against marks-old: -6.7 (-9.6 to -3.9)
+phrase against marks+whole: -0.4 (-2.4 to +1.6)
+phrase-old against marks+whole-old: -0.2 (-2.4 to +1.9)

@@ -6,7 +6,7 @@ own way. Comparing what the lips say does. Used by --repeats in hush/app.py, whi
 from hush.rescore import SentenceScorer
 
 SAME = -1.81   # alike() above this is a repeat. Measured on 2,698 pairs of different sentences: 1 false alarm; it finds 71%
-#                (Lombard Grid, 78% of words misread) to 97% (CREMA-D) of repeats
+#                (Lombard Grid, 78% of words misread) to 97% (CREMA-D) of repeats. Then tested on MEAD: 73%, 1 false in 900
 
 
 def alike(rec, a, b, enough=float('-inf')):

@@ -13,8 +13,8 @@ Study: `eval/r6_retake_*.py`. All tables made here: `eval/r6_retake_results.log`
 - **A first look at MEAD had promised more**: -7.9 on 90 groups against -3.5 on all 300.
 - The second take is new information, not more computing: the same take read twice gains nothing.
 - **On short sentences it saves no time** against fixing the word: 4.5 to 6.3 s against 1.1 s on CREMA-D.
-- **Hush can notice a repeat by itself**, from the lips and not from the text: 71 to 97% found, 1 false alarm in 2,698 pairs of
-  different sentences. This is what the app patch uses, off by default.
+- **Hush can notice a repeat by itself**, from the lips and not from the text: on MEAD, with a
+  threshold set on the other two sets, it finds 73% of repeats with 1 false alarm in 900 pairs of different sentences. This is what the app patch uses, off by default.
 
 Not claimed: anything about silent speech. No data set used here has the same person mouthing a sentence silently twice.
 
@@ -66,7 +66,7 @@ fixed here beforehand.
 | Better of two against the first take | -3.2 (-5.0 to -1.5) | -0.6 (-1.7 to +0.4) | -3.5 (-6.2 to -0.7) |
 | Joint against the first take | -4.6 (-6.4 to -3.0) | -2.1 (-3.2 to -1.1) | -3.5 (-6.4 to -0.4) |
 | Joint against the better of two | -1.4 (-2.8 to -0.1) | -1.5 (-2.3 to -0.7) | +0.0 (-2.5 to +2.5) |
-| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | -0.5 (no interval sent) |
+| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | -0.5 (-1.6 to +0.5) |
 
 When Hush was unsure of the first take (below LOW_CONF, 114 MEAD groups): first 76.4%, better of two 70.1% (-6.3, -12.3 to
 -0.3), ROVER 68.5% (-7.9, -12.4 to -3.5), joint 67.7% (-8.7, -14.6 to -2.5), joint with three takes 64.0%. Joint against the
@@ -104,6 +104,33 @@ The words around the phrase matter: 26.1% without them, 17.5% with them. The pla
 words alone and 96% with one more word on each side. Two other weights of the repeat (0.5, 2) were tried: 0.5 is worse, 2 is
 about the same. **The clips are cut out of fluent speech**; words spoken on their own look different, probably clearer.
 
+### The same on longer sentences, and what the marks alone do
+
+MEAD: six people, 285 sentences whose first guess was wrong (`eval/r6_retake_phrase.py mead`). The errors are marked exactly, as if by a perfect user.
+Repeating only the marked words: 54.8% -> 47.2% (-7.6, -10.0 to -5.3) with 2.3 s of video. The whole sentence again: 50.8% (-4.0) with 3.8 s.
+
+But marks help by themselves: the words that are right cannot get worse. So the control (`eval/r6_retake_marks.py`, stopped at its time limit after 232 of
+the 285, taken in random order):
+
+| | Words wrong | Against the first guess | Sentences right |
+|---|---|---|---|
+| First guess | 56.2% | | 0% |
+| Marks, no second take: the marked place read again from the first | 56.1% | -0.1 (-1.6 to +1.5) | 3% |
+| Whole sentence again, no marks | 52.4% | -3.7 (-7.4 to 0.0) | 3% |
+| Whole sentence again, only the marked place may change | 49.4% | -6.8 (-10.0 to -3.6) | 6% |
+| Only the marked words again | 49.0% | -7.2 (-9.8 to -4.4) | 2% |
+
+Never offering the marked reading again gives about one point more in each of the last four rows (the last: 48.1%).
+
+- **The gain comes from the repeat**, not from the marks: with the same marks, repeating is 7.1 points better (4.3 to 9.8) than reading the first take again.
+- **Repeating less is as good, not better.** With marks, the short repeat and the whole one are equal (-0.4, -2.4 to +1.6). The short one only saves 1.5 s
+  of speaking. The advantage over an unmarked repeat is what the marks add.
+- **It rarely finishes the job here**: 2 to 6% of the sentences end up fully right (at most 8% when the marked reading is not offered again), so the user still has to fix words by hand. On CREMA-D's short sentences
+  it was 39%, and the whole sentence again was better there (53%).
+- Found without marks, the place is right 86% of the time, but the gain falls to -2.7 points.
+
+So this is not a feature of the app. Limits: spoken aloud, clean video, the repeat is cut from fluent speech, perfect marks, language-model weight 0.3.
+
 ### Does it save the user time?
 
 The simulated user of `eval/wc_sim.py`, with 0.2 s per key press. Seconds per wrong sentence, CREMA-D:
@@ -134,6 +161,11 @@ the report part; thresholds set on the tuning part.
 Lombard Grid is the hard case: all sentences look alike and 78% of words are misread (this test uses the app's language
 model). The app's threshold is strict: it finds 97% of repeats on CREMA-D and 71% on Lombard Grid, with 0 false alarms in
 1,803 and 1 in 895 (both parts together, so partly the data it was set on).
+
+**The test on MEAD** (the coordinator's run; six people, 300 repeats, 900 pairs of different sentences; the threshold was fixed
+before): 220 of 300 found (73%), **1 false alarm in 900** (0.1%; 95% interval 0.003% to 0.6%). A looser threshold (-2.71), for
+information only: 252 found (84%), 4 false. The other sentences were drawn by chance, except that one in three is the one
+sharing the most words in the same places. Sentences changed by one word on purpose are still not covered.
 
 ### What if Hush replaced the typed sentence by itself?
 
@@ -183,6 +215,7 @@ sentences said again with one word changed on purpose.
 
 ## Limits
 
+- **Not measured: a second take after personal training.** `eval/r6_retake_mead.py --adapter c150` is ready and was not run.
 - Everything here is spoken aloud. Two silent takes share whatever silence does to the lips, so the gain may be smaller.
   `eval/r6_retake_soni.py` gives an upper bound from SoniSpeech, no more. What would settle it: one person mouthing 30 to
   50 sentences twice.
