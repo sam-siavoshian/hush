@@ -8,6 +8,8 @@ for t, f in zip('ut', sys.argv[1:3]):
     for r in map(json.loads, open(f)):
         if r['config'] in ('base', 'lm0.15'): D[t + r['config'], r['spk'], r['clip']] = (r['err'], r['words'])
 K = sorted(set.intersection(*({k[1:] for k in D if k[0] == c} for c in ('ubase', 'ulm0.15', 'tbase', 'tlm0.15'))))
+if '--same' in sys.argv:   # only cohort clips that both recognizers heard alike
+    from r6_memory_cache import cohort_module; keep = cohort_module().identical({k[1]: 0 for k in K}); K = [k for k in K if k[1] in keep]
 V = {c: [D[(c,) + k] for k in K] for c in ('ubase', 'ulm0.15', 'tbase', 'tlm0.15')}; G = [k[0] for k in K]
 def wer(x, s=None): x = [v for v, g in zip(x, G) if s in (None, g)]; return 100 * sum(e for e, _ in x) / sum(w for _, w in x)
 def show(name, a, b, both=True):

@@ -1,6 +1,6 @@
 # Can Hush learn from a correction at once, without training?
 
-Status, 2026-12-23: **no gain on natural speech; nothing goes into the app.** One repeat is planned, on webcam speakers, with the settings frozen here.
+Status, 2026-12-23: **no gain on natural speech; nothing goes into the app.** A repeat on four webcam speakers with frozen settings found no gain either. **The question is closed.**
 
 ## Question
 
@@ -75,6 +75,41 @@ Texts read by eye: 20 sentences change 44 of 200 texts, 19 better and 19 worse. 
 
 Closed form: 0.4-0.5 s per sentence on one free core. Memory: 0-19 ms per sentence to store; a look-up is one matrix product (not timed on its own). Fine-tuning on 20 clips, both models: 8-11 minutes here on a busy 4-core machine; recomputing the stored states after it: 2.4 s per clip.
 
+## Repeat on webcam speakers
+
+Four new people from r6/cohort, conference talks given at a webcam, 167 test clips, 2,717 words. The plan was fixed and pushed (aa8ac12) before any of them was read; nothing was chosen on them.
+
+> Fixed on 2026-12-23, 15:30 UTC, before any of these people was read: W01-W04 of r6/cohort 45e853f (webcam list a1bca289bb42), settings `closed` and `closed_other` of `eval/r6_memory_cohort_main.json`, whitening from S02 S04 S06, after 20 sentences and after up to 96 (all there are: W02 78, W03 58, W04 88); another person = the next one in the list; fine-tuning on the 20 recorded clips, one run; weight 0.15 (main) and 0.3. Main comparison: closed form after 20 own sentences against nothing, at 0.15, all test clips. Every result twice: all test clips, and those both recognizers heard alike. Test and training clips come from one recording, which flatters everything that learns.
+
+Weight 0.15, change in WER in points:
+
+| | All test clips | Sentences | Speakers | Heard alike only (132 clips) | Sentences | Speakers |
+|---|---|---|---|---|---|---|
+| Untrained | 50.1% | | | 47.6% | | |
+| **Closed form, 20 own (main comparison)** | **-0.8** | -2.3 to +0.6 | -3.3 to +1.1 | -0.4 | -2.2 to +1.3 | -3.3 to +1.4 |
+| Closed form, up to 96 own | -0.8 | -2.7 to +1.1 | -5.1 to +2.9 | -0.5 | -2.7 to +1.7 | -5.0 to +2.7 |
+| Closed form, 20 of another person | -1.1 | -2.5 to +0.3 | -3.0 to +0.2 | -0.8 | -2.4 to +0.8 | -2.3 to 0.0 |
+| Closed form, up to 96 of another person | -0.4 | -2.3 to +1.4 | -3.1 to +1.2 | -0.2 | -2.3 to +2.0 | -3.2 to +1.2 |
+| Fine-tuning, 20 | **-15.3** | -18.9 to -12.0 | -24.3 to -4.0 | -15.5 | -19.5 to -11.6 | -25.1 to -3.4 |
+| Closed form on top of fine-tuning, 20 own | -0.2 | -1.1 to +0.7 | -1.2 to +0.3 | 0.0 | -1.1 to +1.1 | -0.7 to +0.3 |
+| Closed form on top of fine-tuning, up to 96 own | 0.0 | -1.1 to +1.1 | -1.6 to +1.4 | +0.1 | -1.1 to +1.4 | -0.7 to +0.9 |
+
+| WER per person, weight 0.15 | W01 | W02 | W03 | W04 |
+|---|---|---|---|---|
+| Untrained | 56.6 | 72.9 | 84.3 | 12.9 |
+| Closed form, 20 own | 58.2 | 68.3 | 83.7 | 12.4 |
+| Closed form, 20 of another person | 56.2 | 68.8 | 84.8 | 12.7 |
+| Fine-tuning, 20 | 31.3 | 53.9 | 62.3 | 12.4 |
+
+- **No proven gain, and nothing personal.** Another person's 20 sentences do as well as one's own (own minus other +0.3, sentences -1.2 to +1.8). A gain of up to about 2 points is not excluded. At 0.3 the picture is the same (-0.4, -2.0 to +1.0).
+- W02 is the only one with a visible drop (-4.6), and gets nearly all of it (-4.1) from another person's sentences too.
+- After fine-tuning, 96 sentences of another person do harm: +2.0 (sentences +0.7 to +3.4, all four people worse).
+- **Fine-tuning helps a lot where reading is bad**: 19 to 25 points for the three hard people, 0.5 for W04, who is read well from the start. Training and test come from the same talk, so part of this is the recording (light, camera, position), and a new day would probably give less.
+- **Weight 0.15 against 0.3**: untrained 52.4 to 50.1 (-2.4, sentences -4.1 to -0.8, speakers -5.2 to -0.8), fine-tuned 37.4 to 34.7 (-2.7, sentences -4.4 to -1.0, speakers -5.9 to +0.2). Fine-tuned W04 is one point worse (11.4 to 12.4). Training gains as much at 0.15 as at 0.3 (difference -0.3, -2.3 to +1.7), unlike on the studio speakers.
+- Read by eye, 12 of the 88 texts that 20 own sentences changed (37 better, 31 worse, 20 equal): mostly other wrong words in the same places.
+
+Three of these people are very hard to read. That is not a fault of the crops as far as we can tell: r6/objective read the same clips and got within 1.3 points per person, 165 of 167 clips within two errors; the true text fits the lips better than another clip's text in all 167.
+
 ## Lips or words?
 
 Mostly neither: on Grid it is the **format**.
@@ -105,20 +140,14 @@ No clear harm. With a trained model S04 and S06 are one word worse each (of 654 
 
 ## Limits
 
-- Four people, all speaking aloud, in good studio-like video. Nothing here is about silent mouthing. An effect below about 1 point cannot be excluded.
+- Four people in good studio-like video and four at a webcam, all speaking aloud. Nothing here is about silent mouthing. An effect below about 1 point (studio) or 2 points (webcam) cannot be excluded.
+- Each webcam person has one recording, so learning and test share light and camera. That flatters everything that learns; the closed form still shows nothing.
 - S03's transcript times are uncertain for two of its recordings.
 - The curve stops at 96 sentences (no person has 200), one sentence was tested only on Grid, and fine-tuning was measured at 20 sentences and one seed only.
-- Tried: about 30 settings in beam search and 5,400 memory settings per part by loss on Grid's tuning speakers; about 35 settings by loss on the cohort, of which one went to beam search, plus the frozen Grid setting.
+- Tried: about 30 settings in beam search and 5,400 memory settings per part by loss on Grid's tuning speakers; about 35 settings by loss on the cohort, of which one went to beam search, plus the frozen Grid setting. On the webcam people: that one setting only.
 - For a while the CTC side of the memory was silently off (the wrapper began in training mode). Found, fixed, covered by a test; the affected rows were thrown away and run again.
 
-## Next
-
-The language-model weight 0.15 is the app's default since 4701166 on main (`docs/research/r6_lm_weight.md` there). All other tables on this page were measured at 0.3, and the scripts keep 0.3 unless told otherwise.
-
-Once, when r6/cohort's webcam tuning speakers are out, read at 0.15 with a row at 0.3 beside it, nothing re-tuned:
-
-1. closed form alone and after fine-tuning, own against another person's sentences. If that is empty too, the question is closed;
-2. fine-tuned against untrained at 0.15, to see whether training again gains less than at 0.3.
+The language-model weight 0.15 is the app's default since 4701166 on main (`docs/research/r6_lm_weight.md` there). The Grid and studio tables were measured at 0.3 unless they say otherwise, and the scripts keep 0.3 unless told otherwise.
 
 ## How to reproduce
 
@@ -134,5 +163,6 @@ Once, when r6/cohort's webcam tuning speakers are out, read at 0.15 with a row a
     python eval/r6_memory_report.py run.jsonl                        # tables; --ref closed_other compares own with other
     # weight 0.15: both run commands again with --lm 0.15, then
     python eval/r6_memory_lm.py run.jsonl ft.jsonl
+    # webcam people: the same with C=W01,W02,W03,W04; --same in both table scripts keeps the clips heard alike
 
 The method is in `eval/r6_memory_core.py` (tests: `tests/test_memory.py`), all numbers in `eval/r6_memory_results.log`.

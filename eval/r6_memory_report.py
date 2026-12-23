@@ -2,10 +2,12 @@
 import sys, os, json, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from r6_memory_lib import boot
-ap = argparse.ArgumentParser(); ap.add_argument('files', nargs='+'); ap.add_argument('--ref', default='base'); ap.add_argument('--refn', type=int)
+ap = argparse.ArgumentParser(); ap.add_argument('files', nargs='+'); ap.add_argument('--ref', default='base'); ap.add_argument('--refn', type=int); ap.add_argument('--same', action='store_true', help='only cohort clips that both recognizers heard alike')
 a = ap.parse_args(); R = collections.defaultdict(dict)
 for f in a.files:
     for r in map(json.loads, open(f)): R[r['config'], r['n']][r['spk'], r['clip']] = (r['err'], r['words'])
+if a.same:
+    from r6_memory_cache import cohort_module; keep = cohort_module().identical({k[1]: 0 for v in R.values() for k in v}); R = {c: {k: x for k, x in v.items() if k[1] in keep} for c, v in R.items()}
 for (c, n), v in R.items():
     ref = next((R[k] for k in R if k[0] == a.ref and k[1] in (0, n if a.refn is None else a.refn)), None)
     if ref is None: continue
