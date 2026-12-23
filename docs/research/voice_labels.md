@@ -266,6 +266,7 @@ Not done, and worth knowing:
 - Not run, for lack of machine time (the machine was shared, and every training waited for a lock): other numbers of
   passes or learning rates for the voiced stage; small.en labels as a training arm; arm e on the tune speakers;
   300 clips on more than one speaker; the tune speakers with both models.
+  (Fewer passes and small.en labels were run the day after: "Faster training and better labels" below.)
 
 ## Open
 
@@ -274,3 +275,90 @@ Not done, and worth knowing:
 - A larger recognizer. small.en makes 40% fewer label errors on MEAD; whether that matters depends on how much of
   the label-noise cost above is real, and it costs 970 MB instead of 290 MB.
 - More than 150 clips with as many different sentences, which MEAD cannot give.
+
+## Faster training and better labels (2026-12-23)
+
+Two problems of the shipped feature were looked at: voice training takes about 35 minutes on 4 CPU cores, and
+Whisper base.en gets 13 to 30% of the label words wrong. Code: `eval/voice2_*.py`; numbers: `eval/voice2_results.log`.
+Same speakers, frozen splits, true-text scoring and paired bootstrap as above. One training run (seed 0) per arm.
+"d" is the shipped recipe: 150 voice clips for 5 passes, then the 20 recorded clips for 5 passes, both models.
+
+**Bottom line: nothing here beats or equals the shipped recipe, so the app is unchanged.** Every way of cutting the
+time that was tried gave up part of the gain, and neither better labels nor leaving out unsure words showed any gain.
+Training time is spent where the gain comes from.
+
+### What was tried
+
+| Arm | Speakers, models | Words wrong | vs shipped d | vs today's 20 clips | Minutes (4 cores) | Peak memory |
+|---|---|---|---|---|---|---|
+| Today's 20 recorded clips (b) | test, both | 43.9% | +4.6 [+1.5, +7.6] | | 4.5 | 3.8 GB |
+| Shipped: voice clips for both models (d) | test, both | 39.3% | | -4.6 [-7.6, -1.5] | about 35 | 4.3 GB |
+| Voice clips for the main model only; the second model on the 20 recorded alone | test, both | 41.2% | +1.9 [-0.3, +4.4], worse on 3 of 3 | -2.7 [-5.2, -0.2] | about 20 | 4.3 GB |
+| Shipped d | tune, main | 38.3% | | -2.5 [-5.3, +0.5] | 17.5 | 4.3 GB |
+| 2 passes over the voice clips, then the 20 recorded | tune, main | 40.3% | +2.1 [-0.2, +4.5] | -0.4 [-2.8, +1.9] | 8.6 | 4.2 GB |
+| 3 passes over the voice clips, then the 20 recorded | tune, main | 39.9% | +1.6 [-0.6, +4.0] | -0.8 [-3.4, +1.8] | 13.1 | 4.3 GB |
+| Whisper small.en labels, 5 passes, then the 20 recorded | tune, main | 39.0% | +0.7 [-1.4, +3.0] | -1.7 [-4.5, +1.0] | 21 (see note) | 4.4 GB |
+
+Minutes are measured training time for one model unless the row says both; "about 20" is 15.4 + 2.2 for the main
+model plus 2.2 for the second, from the cost table above (the adapters of that arm already existed, so nothing was
+trained for it). The small.en row was trained after the machine was restarted and ran slower (16.5 to 20.3 minutes
+for the same 150 clips that took 13.8 to 16.5 before); its labels do not change the amount of work.
+
+- **Voice clips for the main model only** is the one faster arm that was scored on the test speakers, because it
+  needed no training. It takes a bit more than half the time and keeps a bit more than half the gain. Against the
+  shipped recipe it is 1.9 points worse, and worse for each of the three speakers; the interval reaches zero, so the
+  loss is not secured, but it is far from showing "no loss". On the test clips whose sentence is in no training clip:
+  +2.0 [-0.3, +4.5] against d, -2.3 [-5.0, +0.1] against today's recipe.
+- **Fewer passes** lost on the tune speakers: 2 passes kept almost nothing of the gain over today's recipe, and
+  3 passes were no better than 2 (M007 alone moved by 4.6 points, which is run-to-run noise as much as anything).
+  Neither was carried to the test speakers. One pass was not run after 2 and 3 lost.
+- **Small.en labels** have 40% fewer wrong words on the tune speakers (8.9, 12.7 and 9.5% instead of 13.1, 21.3 and
+  16.3%), and training on them changed nothing: one stage -0.1 [-2.3, +2.2] against base.en labels, two stages
+  +0.7 [-1.4, +3.0]. Not carried to the test speakers. On the test speakers' 150 clips small.en labels would be
+  15.4, 10.6 and 12.2% wrong instead of 29.6, 16.3 and 19.3%; true text there was worth 1.4 points [-1.2, +3.9] after
+  two stages, so half the errors gone is worth well under a point, which 150 test sentences cannot show.
+  Labelling time: base.en 0.66 s per clip (the app's code path, 3 threads, 0.9 GB); small.en 1.5 s per clip
+  (faster-whisper, 8-bit weights, beam 5, 3 threads, 0.8 GB), so about 2 minutes more for 150 clips, and a 970 MB
+  download instead of 290 MB. small.en was run with faster-whisper from this machine's cache, not through the
+  `transformers` path the app uses; nothing was downloaded.
+
+### Word-level confidence (measured on labels only, not trained)
+
+Whisper's token probabilities do tell wrong label words from right ones (`eval/voice2_words.py`; a word's score is
+its least likely token). Ranking quality (AUC) is 0.84 on the tune speakers and 0.85 on the test speakers. Marking
+every word under probability 0.7 as unsure flags 26% of the label words on the tune speakers (30% on test), catches
+70% (73%) of the wrong ones, and leaves 6.3% (7.9%) wrong words among the rest, fewer than small.en leaves. But
+57% (51%) of the flagged words were right. A training arm that leaves the unsure words out of the attention loss is
+written (`eval/voice2_train.py`, label files with an `unsure` list; that code path has never been executed) and **was not run**: the machine became shared,
+and small.en's cleaner labels had just shown no effect on the same speakers, which makes a gain from masking
+unlikely. It stays open.
+
+### Engineering speed-ups that would not change the result
+
+None found.
+
+- **Nothing can be computed once and reused.** The trained weights are the front end, which is the first thing
+  every frame goes through, and the norms of all 12 encoder layers. So every pass has to run the whole model forward
+  and backward. A forward pass is 40% front end, 50% encoder layers and 7% decoder; the backward pass costs as much
+  again.
+- **Where the time goes** (one training step, profiler): convolutions 44% (28% backward, 16% forward), matrix
+  products of the encoder layers 20%, drawing dropout masks 8%. No single wasteful step.
+- **Training the two models side by side** (two threads of the program with 2 CPU threads each, instead of one after
+  the other with 4): 15.6 s against 17.2 s for the same steps, 1.1 times faster, with both models' training memory
+  held at once. Not worth it. One model alone: 28, 17 and 11 ms per video frame with 1, 2 and 4 threads.
+
+### What this means for the user
+
+The 35 minutes stay. The only measured way to roughly halve them is to train the second model on the recorded
+clips alone, at a likely cost of about 2 of the 4.6 points; that is a possible "quick" option, not a better
+default, and it is not built. The real fix for the time is the GPU of the user's Mac (not measured here).
+
+### Limits
+
+- One seed per arm. Two runs that differ only in the number of passes moved single speakers by up to 4.6 points, so
+  the tune-speaker rows separate "clearly not better" from "better", not 2 passes from 3.
+- The faster recipes and small.en labels were judged on the three tune speakers with the main model alone and were
+  not run on the test speakers or with both models. Only the main-model-only arm has test-speaker numbers.
+- As above, all test clips are voiced; none of this says anything about silent mouthing.
+- Not run: one pass; a higher learning rate with fewer passes (one such training was started and dropped unscored
+  when the machine became shared); the word-masking arm; small.en through `transformers`.
