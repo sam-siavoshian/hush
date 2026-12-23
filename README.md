@@ -100,6 +100,10 @@ Same model, same weights. The bugs that were fixed:
 - **Checks that tell you what went wrong** instead of typing garbage: face lost during the take, head turned
   away, face too dark, too far from the camera, take too short. Typing waits until you let go of the
   talk key, so Alt is never held while text is typed.
+- **Stays with your face during a sentence.** A round, shiny object or a poster can look like a larger face to the tracker, and
+  Hush used to switch to it. If it still loses your mouth for a moment, training asks for the sentence again, and dictation types
+  the text with a warning but never trains on that take. It cannot notice an object that it follows from the first moment
+  to the last. Details: `docs/research/r6_face_jump.md`.
 - **Training on your lips** (`python -m hush.train`). The model learned from people speaking out loud on
   TED, and your silent mouthing, lips and accent look different. Training mode shows a sentence, you mouth
   it, and it moves on by itself. Press `t` and Hush trains in the background, checks the result, and switches

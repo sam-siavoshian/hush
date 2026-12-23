@@ -426,8 +426,11 @@ class Hush:
         t2 = time.time()
         if crops is None:
             self.status = 'ready'; return
+        jumped = quality.face_jump(lms) > quality.MAX_JUMP   # part of the crops shows something else: never train on them
         if self.train is not None:
+            if jumped: self.status = 'ready'; self.say('Hush lost your mouth for a moment, so this was not kept - do the sentence again', 5); return
             self.train.on_clip(crops); return
+        if jumped: self.say('Hush lost your mouth for a moment - check the text', 5)
         nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
@@ -440,7 +443,7 @@ class Hush:
             except Exception as e: print('ollama error:', e)
         alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
-        result = dict(text=text, alts=alts, crops=crops, conf=conf)
+        result = dict(text=text, alts=alts, crops=crops, conf=conf, jumped=jumped)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
         result['enc'] = self.take_enc if getattr(self.a, 'reread', True) else None   # to read the rest again after a word fix
@@ -462,7 +465,7 @@ class Hush:
             self.status = f'not sure ({took:.1f}s)'
             print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
             return
-        if self.a.learn:  # confident and typed as read: a training clip (see hush/autolearn.py)
+        if self.a.learn and not jumped:  # confident and typed as read: a training clip (see hush/autolearn.py)
             from hush import autolearn
             result['auto'] = autolearn.save(crops, text)
         self._type_result(result)
@@ -787,7 +790,7 @@ class Hush:
             for ext in ('.npy', '.txt'):
                 try: os.remove(os.path.join(CALIB_DIR, old + ext))
                 except OSError: pass
-        result['fix'] = save_training_pair(result['crops'], text, 'fix')
+        if not result.get('jumped'): result['fix'] = save_training_pair(result['crops'], text, 'fix')
 
     @staticmethod
     def _forget_auto(result):
@@ -828,7 +831,7 @@ class Hush:
             if not replace:
                 self.say('A newer sentence was typed since, so the text on screen was left as it is', 4)
             if self.a.learn:
-                self._save_correction(target, fixed); self.say('Thanks - saved for training (run hush.adapt)', 3)
+                self._save_correction(target, fixed); self.say('Thanks - saved for training (run hush.adapt)' if target.get('fix') else 'Thanks - the text is corrected (not kept for training: your mouth was lost in that take)', 3)
                 self._learn_words(fixed)
         threading.Thread(target=ask, daemon=True).start()
         self.say('Type the correct sentence in the terminal window', 3)
@@ -844,6 +847,7 @@ class Hush:
         """One camera frame: track the face, start/stop recording, buffer the take. Returns the landmarks.
         Shared by the OpenCV window (run) and the app window (hush.ui)."""
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        self.lm.stay = self.recording   # during a take: the same face, whatever else comes into view
         lm, _ = self.lm.track(rgb, t * 1000)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         item = (t, gray, lm)
