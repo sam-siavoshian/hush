@@ -11,3 +11,5 @@ matplotlib
 pywebview>=5  # python -m hush.ui: a native window, and the bar that floats over other apps without taking focus (a browser can't); without it the window opens in the browser
 # optional: LM re-ranking of the n-best list (pip install transformers)
 # optional: faster video encoders (python -m hush.accel_bench): pip install onnx onnxruntime coremltools
+# optional: voice training (python -m hush.train --voice, off unless you opt in): pip install sounddevice transformers
+#   (sounddevice needs the PortAudio library; on Linux: apt install libportaudio2)

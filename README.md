@@ -285,6 +285,45 @@ How much to record: in our test (below), 12-20 clips barely helped, and 31 clips
 data kept helping, so aim for 100+ over a few short sessions, in the place and light where you will use
 Hush.
 
+### Voice training (optional, opt-in)
+
+`python -m hush.train --voice` collects training clips while you talk **aloud**: say anything, one sentence at a
+time, with a short pause between sentences. A speech recognizer on your computer (Whisper base.en, 290 MB,
+downloaded once) writes down what you said, so each sentence becomes a labelled lip clip with nothing to read or
+type. The window shows the text it heard; press `r` to drop the last clip if it is wrong, `t` to train.
+
+What it keeps and what it does not:
+
+- **Off unless you turn it on.** The first run explains this and asks you to type `yes`.
+- **Everything stays on your computer.** Nothing is sent anywhere.
+- **No sound is stored.** The microphone is held in memory for at most two minutes, the words are written down,
+  and the sound is dropped. It is never written to disk.
+- **Only mouth crops and the text are kept**, in `~/.hush/voice`, the same as other training clips.
+- `--voice --list` shows the clips and their text, `--voice --drop NAME` deletes one, `--voice --forget` deletes
+  all of them and turns voice training off again.
+
+It needs two optional packages, `pip install sounddevice transformers` (and the PortAudio library for the
+microphone: `brew install portaudio`). `--voice --video FILE` reads a video of yourself talking instead of the
+camera and microphone.
+
+Training then runs in two steps: the voice clips first, your recorded silent sentences last, so the silent ones
+have the final word. With 60+ recorded sentences the usual before/after check on silent clips decides whether the
+result is installed; with fewer, the check uses voice clips that were set aside, which shows that your voiced
+speech is read better and cannot show the effect on silent mouthing.
+
+What is measured (`docs/research/voice_labels.md`, six MEAD speakers, voiced test clips): with both models voting, no training 52.2% words
+wrong, today's 20 recorded sentences 43.9%, 150 voiced sentences (about 10 minutes of talking) followed by the same
+20 recorded ones 39.3%: 4.6 points better than the 20 alone [1.5 to 7.6], on three of three test speakers. (MEAD
+actors read from one script, so some test sentences were also said in training; leaving out every voiced clip
+that says a test sentence gives the same: 4.3 points better [1.1 to 7.6].) The
+recognizer got 13 to 30% of the words wrong on that data and it still worked; true text would have been worth
+about 3 points more. It takes volume: 50 voiced sentences were only as good as 20 recorded ones, so aim for
+150 or more. Training both models on 150 + 20 clips took about 35 minutes on 4 CPU cores.
+
+Not measured: silent mouthing. The test clips are voiced like the training clips, so this is the "your face, your
+camera" half of personalization; whether voiced practice carries over to silent mouthing is the open question it
+is built to answer. The microphone path has also not been run on a real microphone yet.
+
 ## Use
 
 ```bash

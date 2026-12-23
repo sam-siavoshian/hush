@@ -61,6 +61,11 @@ def describe_report(r):
     if r.get('heldout'):
         s = f"check on {r['heldout']} unseen clips: original {r['original_wer']:.0%} -> yours {r['new_wer']:.0%} words wrong"
         return s + ('' if r.get('installed') else ' (kept the previous model)')
+    if r.get('mode') == 'voice':
+        c = r.get('voice_check') or {}
+        return (f"learned from {r.get('from_voice', 0)} voice clips" + (f" and {r['clips']} recorded" if r.get('clips') else '')
+                + (f": {c['before']:.0%} -> {c['after']:.0%} words wrong on {c['clips']} unseen voice clips" if c else '')
+                + ('' if r.get('installed') else ' (kept the previous model)') + '; silent mouthing is not checked yet')
     if r.get('mode') == 'from_use':
         return (f"learned from {r.get('trained_on', 0)} sentences of normal use {r.get('time', '')}"
                 + ('' if r.get('installed') else ' (not installed: it looked broken)') + '; recording 20 sentences helps more')

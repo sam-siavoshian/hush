@@ -8,6 +8,8 @@
   python -m hush.train --status             # progress, words covered, last before/after check
   python -m hush.train --fit                # train now without opening the camera (same as python -m hush.adapt)
   python -m hush.train --hold               # hold the talk key for each sentence instead of hands-free
+  python -m hush.train --voice              # experimental, opt-in: talk ALOUD and every sentence becomes a training clip;
+                                            # a local speech recognizer writes the text, sound is never saved (hush/voice.py)
   python -m hush.train --study diagnostic   # research: 30 sentences aloud + silently, never trained on (hush/study.py)
 
 Any other option is passed on to the app (e.g. --camera 1).
@@ -23,6 +25,9 @@ def status():
     print(f"Clips recorded: {n}  (next goal {goal}; 30+ needed for a real gain, more keeps helping)")
     from hush import autolearn
     print(f"Clips kept from normal use: {autolearn.count()} (used by the next training run; --no-learn in the app stops this)")
+    from hush import voice
+    if voice.opted_in() or voice.voice_count():
+        print(f"Voice clips (said aloud, text heard by the local speech recognizer): {voice.voice_count()} (python -m hush.train --voice)")
     print(f"Prompts: {st['prompts']} available, {st['recorded']} done, {st['skipped']} skipped, {st['mine']} of your own ({MY_SENTENCES})")
     print(f"Words mouthed so far: {st['words_mouthed']} of {st['words_in_library']} in the library")
     print('Packs:', ', '.join(pack_names()))
@@ -46,6 +51,7 @@ def main():
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--words', metavar='PACK_OR_WORDS')
     ap.add_argument('--fit', action='store_true')
+    ap.add_argument('--voice', action='store_true')
     ap.add_argument('-h', '--help', action='store_true')
     a, rest = ap.parse_known_args()
     if a.help:
@@ -72,6 +78,9 @@ def main():
         add_vocabulary(a.words); return
     if a.status:
         status(); return
+    if a.voice and not a.fit:
+        from hush import voice
+        voice.main(rest); return
     if a.fit:
         from hush import adapt
         sys.argv = [sys.argv[0]] + rest

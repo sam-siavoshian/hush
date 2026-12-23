@@ -347,6 +347,8 @@ def main():
     ap.add_argument('--out', default=os.path.expanduser('~/.hush/adapter.pt'))
     ap.add_argument('--auto-data', default=os.path.expanduser('~/.hush/auto'),
                     help="clips Hush typed in normal use, labelled with what it read (see hush/autolearn.py); '' = none")
+    ap.add_argument('--voice-data', default=os.path.expanduser('~/.hush/voice'),
+                    help="clips of sentences said aloud, labelled by the local speech recognizer (hush/voice.py, opt-in); '' = none")
     ap.add_argument('--epochs', type=int, default=5, help='training passes over your clips; 0 = choose on held-out clips')
     ap.add_argument('--lr', type=float, default=1e-4)
     ap.add_argument('--l2sp', type=float, default=0.0, help='pull weights back toward the original model')
@@ -359,6 +361,13 @@ def main():
     report_path = os.path.join(os.path.dirname(a.out), 'training_report.json')
     named = load_pairs(a.data, with_names=True)
     print(f'{len(named)} usable clips in {a.data}', flush=True)
+    voice_named = []
+    if a.voice_data and os.path.isdir(a.voice_data):  # sentences said aloud (opt-in): trained on first, see hush/voice.py
+        from hush import voice
+        voice_named = voice.training_clips(a.voice_data)
+    held_n = sum(is_heldout(n) for n, _, _ in named)
+    if voice_named and (held_n < 6 if len(named) >= 10 else len(voice_named) >= voice.VOICE_MIN):
+        return voice.fit_with_voice(a, named, voice_named, report_path)  # no check on recorded clips yet: checked on voice clips
     if len(named) < 10:
         auto_named = load_pairs(a.auto_data, with_names=True) if a.auto_data and os.path.isdir(a.auto_data) else []
         if len(auto_named) < AUTO_ONLY_MIN:
@@ -375,11 +384,14 @@ def main():
         print(f'({len(auto)} clips from normal use are waiting: they are used once the before/after check runs, '
               f'at about 60-80 recorded clips)', flush=True)
         auto = []
+    if voice_named:  # (here the before/after check on recorded clips runs)
+        print(f'+ {len(voice_named)} voice clips (text heard by the speech recognizer), trained on first', flush=True)
+        auto = [(c, t) for _, c, t in voice_named] + auto
     from hush.ensemble import SECOND_MODEL
     rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model else SECOND_MODEL)
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs) + len(auto),
                   heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()),
-                  from_use=len(auto))
+                  from_use=len(auto) - len(voice_named), from_voice=len(voice_named))
     cur_wer = None
     if measure:
         print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)
@@ -394,7 +406,7 @@ def main():
             print('(could not check the current personal model:', e, ')')
         print(f'  original model: {report["original_wer"]:.1%} of words wrong'
               + (f', your current model: {cur_wer:.1%}' if cur_wer is not None else ''), flush=True)
-    print(f'training on {len(train_pairs)} clips' + (f' (after {len(auto)} clips from normal use)' if auto else '') + f', {a.device}', flush=True)
+    print(f'training on {len(train_pairs)} clips' + (f' (after {len(auto)} voice and normal-use clips)' if auto else '') + f', {a.device}', flush=True)
     t0 = time.time()
     fit = dict(epochs=a.epochs or None, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     try:

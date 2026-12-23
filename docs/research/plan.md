@@ -297,6 +297,11 @@ audio as free supervision for open-vocabulary silent video, and measuring how mu
 it replaces, has not been published. LipLearner's voice-labelled commands are the nearest prior art
 and should be cited as such.
 
+**Status (part 1, voice labels).** `docs/research/voice_labels.md`: on six MEAD speakers (voiced test clips),
+150 voiced clips labelled by Whisper base.en, then the 20 recorded clips, beat today's 20-clip recipe by 4.6
+points [1.5, 7.6] with both models; 50 voiced clips did not. Shipped as the opt-in `python -m hush.train --voice`
+(no sound stored). Transfer to silent mouthing is the open part; the microphone path has not run on a Mac.
+
 ### H2. Context and a personal language model inside the decoder
 
 **Idea.** The video cannot separate look-alikes; only a prior can. Replace the TED-talk prior with the
