@@ -21,7 +21,11 @@ def load(kind, spk):
 
 
 def split(d, seed=0, n_test_texts=15):
-    """Test clips say sentences that no pool clip says. Pool order: every sentence once before any repeats."""
+    """Test clips say sentences that no pool clip says. Pool order: every sentence once before any repeats.
+    Cohort: its own fixed split; the pool is the 20 recorded clips, then the rest in random order."""
+    if 'part' in next(iter(d.values())):
+        P = {p: sorted(k for k in d if d[k]['part'] == p) for p in ('test', 'rec20', 'train')}
+        np.random.default_rng(seed).shuffle(P['train']); return P['rec20'] + P['train'], P['test']
     by = {}
     for k in sorted(d): by.setdefault(d[k]['text'], []).append(k)
     rng = np.random.default_rng(seed); T = sorted(by); rng.shuffle(T)
