@@ -57,7 +57,7 @@ The port and an independent one by the scout agent give the same encoder output 
 the text on real clips says otherwise (CREMA-D: 4.4% of words wrong).
 
 One change to the authors' search: FLARE has no CTC head that says how much was spoken, and on unclear video its decoder
-can go round in circles ("we don't we don't we don't ..."). Sentences that repeat the same 2-8 pieces three times are
+can go round in circles, writing the same few words again and again. Sentences that repeat the same 2-8 pieces three times are
 dropped. Lips and face 49.7 -> 46.4%, lips only 42.3 -> 42.2% (first 92 clips). It was added after seeing those clips.
 
 FLARE writes digits and lower case; everything is scored after spelling numbers out (`as_hush_writes`).
@@ -273,10 +273,10 @@ Changes over people:
   can if few other programs are open. Not measured on a Mac. Times: Hush's main model 3.2 minutes, FLARE 7.4, the second model for the comparison 3.7. Longer clips take more.
 - In that run the path worked as meant (FLARE stayed: 28.0% against 34.4% on 7 clips, far too few to say anything about accuracy). Changing a running app
   from a personal model with FLARE to one without it gave the same text and scores on 6 clips as starting Hush with that model.
-- Four people are few: the intervals over people rest on them. W01 and W03 are dark pictures, W03 has a beard, and in about four of W04's training clips a hand passes the mouth. All of it stayed.
+- Four people are few: the intervals over people rest on them. Two of them have dark pictures, and in about four of one person's training clips a hand passes the mouth. All of it stayed.
 - Cut from the same list on the same machine: training and reading with 4 threads, votes with 1. Compare only with the Hush rows here.
 
-**The eight reporting people, one look.** *Written on 2026-12-23 before their clips were built here.* W05 to W12 of the webcam list (fingerprint 395c20dbed2b), 20 recorded clips
+**The eight reporting people, one look: the result is not in yet.** *Plan, written on 2026-12-23 before their clips were built here.* W05 to W12 of the webcam list (fingerprint 395c20dbed2b), 20 recorded clips
 each, 323 test clips. The same arms as for W01 to W04, two seeds, language model 0.15, 8-bit votes, the same script. Per person and in total, for all clips and for those
 both speech recognizers heard alike. Training and test clips again come from one recording.
 
@@ -295,6 +295,7 @@ nobody reads the numbers of one half on their own, and the two files of wrong wo
 - **Machine check first,** on W02, a tuning person: untrained Hush, untrained FLARE and FLARE trained with seed 0, against this machine's counts (`eval/r6_flare_w02_counts.json`). Limit: each
   untrained arm within 1% of W02's words in total, the trained one within 5 points of words wrong (two seeds on this machine lie 4 points apart for W02, and other processors round
   differently). Outside the limit: stop, and W09 to W12 run here instead.
+- *Passed on 2026-12-23:* the same number of wrong words on all 40 clips, for the trained arm too.
 - The check says that the other machine does the same work. It cannot show that single readings are equal, and trained models will not be.
 
 ## The licence question in ten lines

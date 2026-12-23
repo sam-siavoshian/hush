@@ -125,6 +125,8 @@ Same model, same weights. The bugs that were fixed:
   four earlier sentences, no time limit); picking among 10 guesses (`--context`) gave 20.6% and 22.8%. For the first sentences of a
   text it is no better than picking. On 183 webcam clips of the open benchmark, also without the limit: 49.9% to 47.1% with the true text;
   with Hush's own the gain is not certain (-1.3, -2.9 to +0.3). Text from another talk did no harm in either test.
+  Over several webcam sentences in a row, wrong earlier text is let through more often (34% of sentences instead of 23%); harm from that is
+  neither shown nor ruled out (+0.7 points, -0.4 to +1.9; `docs/research/r6_fusion_sequence.md`).
   On webcams picking among 10 guesses gave no certain gain (-0.6, -1.9 to +0.6), and cost 2.1 points (0.7 to 3.6) when the text came from another talk.
   On our test machine these sentences took about 4 s in all, and the limit costs part of the gain. On clear video `--context` is the better choice there.
   Not timed on a Mac, not tried on silent mouthing. Details: `docs/research/r6_fusion.md`, `docs/research/r6_fusion_webcam.md`.
@@ -462,6 +464,8 @@ on 2026-12-23; not legal advice):
 - **Second model** comes from the authors of [auto_avsr](https://github.com/mpc001/auto_avsr#license). Their code is
   Apache 2.0; the models "may have their own licenses or terms and conditions derived from the dataset used for training".
 - Hush downloads all three files from copies on Hugging Face whose pages name no licence.
+- **FLARE** (only if you use `--flare`) comes from its authors' own page, labelled MIT. Part of the video it was trained on was for
+  non-commercial research only.
 
 So treat Hush as something for personal, non-commercial use. Ask the models' authors before you sell it or build it into a product.
 

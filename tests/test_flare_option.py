@@ -42,6 +42,12 @@ def test_training_learns_and_can_be_repeated_and_undone(saved, mode):
     if mode == 'lora': assert sum(x.numel() for x in learned.values()) < 0.6 * sum(x.numel() for x in before.values())
 
 
+@pytest.fixture(autouse=True)
+def enough_memory(monkeypatch):
+    """The small models here need none of the memory the real FLARE asks for; tests about too little set their own number."""
+    monkeypatch.setattr(flare_vote, 'free_memory', lambda: 16.0)
+
+
 def test_what_the_voter_learns_is_what_is_saved(saved, monkeypatch):
     monkeypatch.setattr(flare_train, 'KEEP', 8); v = voter(saved); before = {k: x.clone() for k, x in v.model.state_dict().items()}
     part = v.learn(PAIRS[:2], first=PAIRS[2:]); assert not SAME(v.model, before) and all(x.dtype == torch.float16 for x in part.values())

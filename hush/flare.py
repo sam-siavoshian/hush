@@ -236,7 +236,7 @@ class Decoder(nn.Module):
 
 def loops(ids):
     """Does this end in the same 2 to 8 pieces three times in a row (or one piece five times)? With no CTC head to say how
-    much was spoken, the decoder can get stuck on unclear video: "we don't we don't we don't ..."."""
+    much was spoken, the decoder can get stuck on unclear video and write the same few words over and over."""
     return any(len(ids) >= n * r and ids[-n * r:] == ids[-n:] * r for n, r in ((1, 5), *((n, 3) for n in range(2, 9))))
 
 
