@@ -106,6 +106,12 @@ def wer_table(rows, base=None):
         if base is not None and ns > 1:
             f = lambda x: wer(x) - wer(x, 'base'); a, z = boot(rs, f); s += f'   {f(rs):+8.1f}  {a:+.1f} to {z:+.1f}'
         print(s)
+    by = collections.defaultdict(list)
+    for r in rows: by[r['speaker']].append(r)
+    v = sorted((wer(x), k, len(x)) for k, x in by.items())
+    if len(v) > 3:
+        q = np.percentile([a for a, *_ in v], [0, 25, 50, 75, 100]); print('WER per speaker: lowest %.0f, quarter %.0f, median %.0f, three quarters %.0f, highest %.0f%%' % tuple(q))
+        print('  ' + ', '.join(f'{k} {a:.0f}% ({n})' for a, k, n in v))
 
 
 # ---------------------------------------------------------------- video
