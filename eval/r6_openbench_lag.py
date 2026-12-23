@@ -45,16 +45,17 @@ def verdict(d, sd):
 
 
 def one(job):
-    import cv2
     from hush.landmarks import FaceLandmarks68
-    from hush.roi import resample_to_25fps
     key, media, t0, t1 = job
-    p = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-user_agent', UA, '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', media, '-map', '0:v:0', '-vf',
-                        'fps=25,scale=960:540:force_original_aspect_ratio=decrease:flags=area,pad=960:540', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1',
-                        '-map', '0:a:0', '-ac', '1', '-ar', str(SR), '-f', 's16le', '-y', f'{B}/lag_{key}.s16'.replace(' ', '_')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
-    V = np.frombuffer(p.stdout, np.uint8); V = V[:V.size // (960 * 540 * 3) * 960 * 540 * 3].reshape(-1, 540, 960, 3); q = f'{B}/lag_{key}.s16'.replace(' ', '_'); x = np.fromfile(q, np.int16).astype(np.float32) / 32768; os.remove(q)
-    if not len(V): return key, None
-    tr = FaceLandmarks68(); L = [tr.track(f, i * 40)[0] for i, f in enumerate(V)]; tr.close(); lm = np.stack([np.full((68, 2), np.nan) if l is None else l for l in L])
+    q = f'{B}/lag_{code(key)}.s16'
+    p = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-user_agent', UA, '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', media, '-map', '0:v:0', '-vf',
+                          'fps=25,scale=960:540:force_original_aspect_ratio=decrease:flags=area,pad=960:540', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1',
+                          '-map', '0:a:0', '-ac', '1', '-ar', str(SR), '-f', 's16le', '-y', q], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    tr, L = FaceLandmarks68(), []
+    while len(f := p.stdout.read(960 * 540 * 3)) == 960 * 540 * 3: L.append(tr.track(np.frombuffer(f, np.uint8).reshape(540, 960, 3), len(L) * 40)[0])
+    p.wait(); tr.close()
+    if not L or not os.path.exists(q): return key, None
+    x = np.fromfile(q, np.int16).astype(np.float32) / 32768; os.remove(q); lm = np.stack([np.full((68, 2), np.nan) if l is None else l for l in L])
     d, c, sd = lag(lm, x, 25.0); return key, dict(lag=round(d, 2), corr=round(c, 3), sd=round(sd, 1), secs=round(t1 - t0, 1), verdict=verdict(d, sd))
 
 
