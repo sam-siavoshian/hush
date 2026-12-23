@@ -125,7 +125,7 @@ Never offering the marked reading again gives about one point more in each of th
 - **The gain comes from the repeat**, not from the marks: with the same marks, repeating is 7.1 points better (4.3 to 9.8) than reading the first take again.
 - **Repeating less is as good, not better.** With marks, the short repeat and the whole one are equal (-0.4, -2.4 to +1.6). The short one only saves 1.5 s
   of speaking. The advantage over an unmarked repeat is what the marks add.
-- **It rarely finishes the job here**: 2 to 8% of the sentences end up fully right, so the user still has to fix words by hand. On CREMA-D's short sentences
+- **It rarely finishes the job here**: 2 to 6% of the sentences end up fully right (at most 8% when the marked reading is not offered again), so the user still has to fix words by hand. On CREMA-D's short sentences
   it was 39%, and the whole sentence again was better there (53%).
 - Found without marks, the place is right 86% of the time, but the gain falls to -2.7 points.
 
