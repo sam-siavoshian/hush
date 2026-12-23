@@ -2,7 +2,8 @@
 
   python eval/r6_openbench_why.py [RUN.jsonl]
 Tables of WER by face width (pixels at 720p), real new pictures per second and sharpness, then one joint model: log-odds that a word of
-the reference is wrong, on all of them at once, standardised, with speakers resampled for the intervals.
+the reference is wrong, on all of them at once, standardised, with speakers resampled for the intervals. Vocabulary is in the model as the
+loss per word of the reference under Qwen2.5-0.5B without context, and the share of words under 10 uses per million (pip install wordfreq).
 Sharpness here = share of the mouth crop's detail in the upper half of the spatial frequencies (does not depend on brightness or contrast).
 """
 import sys, os, json
@@ -21,6 +22,17 @@ def features(c):
     x = np.load(p + '.npy')[::5, 16:80, 16:80].astype(np.float32); h = np.hanning(64)[:, None] * np.hanning(64)[None]
     P = np.mean([np.abs(np.fft.fftshift(np.fft.fft2((q - q.mean()) * h))) ** 2 for q in x], 0); r = np.hypot(*np.mgrid[-32:32, -32:32]); s = np.sqrt(P)
     return dict(face=float(np.median(w)) if w else c['mouth_px'] / 0.37, sharp=float(100 * s[(r > 16) & (r <= 32)].sum() / s[(r > 1) & (r <= 32)].sum()), light=float(np.load(p + '.npy').mean()))
+
+
+def vocabulary(rows, F):
+    todo = [r for r in rows if 'lm_loss' not in F[r['id']]]
+    if not todo: return
+    from hush.llm import NBestRescorer
+    from wordfreq import zipf_frequency
+    q = NBestRescorer(verbose=False)
+    for i in range(0, len(todo), 8):
+        for r, v in zip(todo[i:i + 8], q.logprobs([r['ref'] for r in todo[i:i + 8]])):
+            w = r['ref'].split(); F[r['id']].update(lm_loss=-float(v) / len(w), rare_share=100 * float(np.mean([zipf_frequency(x.lower(), 'en') < 3 for x in w])), speed=len(w) / (r['end'] - r['start']))
 
 
 def table(rows, key, edges, name):
@@ -43,15 +55,16 @@ if __name__ == '__main__':
     rows = [r for r in read_run(sys.argv[1] if len(sys.argv) > 1 else f'{DATA}/runs/dev_both.jsonl') if r['split'] == 'dev']; C = f'{DATA}/why.json'; F = json.load(open(C)) if os.path.exists(C) else {}
     for r in rows:
         if r['id'] not in F: F[r['id']] = features(r)
-        r.update(F[r['id']])
-    json.dump(F, open(C, 'w'))
-    q = lambda k: [round(float(v), 1) for v in np.percentile([r[k] for r in rows], [0, 25, 50, 75])] + [1e4]
-    table(rows, 'face', [0, 100, 150, 200, 250, 300, 1e4], 'face width, pixels'); table(rows, 'live_fps', [0, 20, 23, 24.5, 26], 'new pictures per second'); table(rows, 'sharp', q('sharp'), 'sharpness, quarters')
-    W = [r for r in rows if r['kind'] == 'webcam']; print('\nWebcams only'); table(W, 'face', [0, 100, 150, 200, 250, 300, 1e4], 'face width, pixels'); table(W, 'sharp', [round(float(v), 1) for v in np.percentile([r['sharp'] for r in W], [0, 25, 50, 75])] + [1e4], 'sharpness, quarters')
+    vocabulary(rows, F); json.dump(F, open(C, 'w'))
+    for r in rows: r.update(F[r['id']])
+    print('Webcam against studio, medians:', {k: (round(float(np.median([r[k] for r in rows if r['kind'] == 'webcam'])), 2), round(float(np.median([r[k] for r in rows if r['kind'] != 'webcam'])), 2)) for k in ('face', 'live_fps', 'sharp', 'shake', 'light', 'lm_loss', 'rare_share', 'speed')})
+    q = lambda k: [round(float(v), 1) for v in np.percentile([r[k] for r in rows], [0, 25, 50, 75])] + [9999]
+    table(rows, 'face', [0, 100, 150, 200, 250, 300, 9999], 'face width, pixels'); table(rows, 'live_fps', [0, 20, 23, 24.5, 26], 'new pictures per second'); table(rows, 'sharp', q('sharp'), 'sharpness, quarters')
+    W = [r for r in rows if r['kind'] == 'webcam']; print('\nWebcams only'); table(W, 'face', [0, 100, 150, 200, 250, 300, 9999], 'face width, pixels'); table(W, 'lm_loss', [round(float(v), 1) for v in np.percentile([r['lm_loss'] for r in W], [0, 33, 67])] + [9999], 'language-model loss per word'); table([r for r in rows if r['kind'] != 'webcam'], 'lm_loss', [0, 3.5, 4.5, 9999], 'the same, studio'); table(W, 'sharp', [round(float(v), 1) for v in np.percentile([r['sharp'] for r in W], [0, 25, 50, 75])] + [9999], 'sharpness, quarters')
     for name, D in (('all', rows), ('webcam', W)):
         D = [r for r in D if r['face'] >= 200 and r['live_fps'] >= 20]; lo, hi = boot(D, wer); print(f"\nDesk set-up ({name}: face >= 200 px, >= 20 new pictures/s): {wer(D):.1f}% ({lo:.0f} to {hi:.0f}), {len(D)} clips, {len({r['speaker'] for r in D})} speakers", end='')
     print('\n\nJoint model: odds of a wrong word, multiplied by this for one standard deviation more (webcam: yes against no)')
-    keys = ('face', 'live_fps', 'sharp', 'shake', 'yaw', 'light')
+    keys = ('face', 'live_fps', 'sharp', 'shake', 'yaw', 'light', 'lm_loss', 'rare_share', 'speed')
     def design(R, m, s): return np.column_stack([np.ones(len(R))] + [([r[k] for r in R] - m[k]) / s[k] for k in keys] + [[float(r['kind'] == 'webcam') for r in R], [np.log(r['words']) - 2.4 for r in R]])
     m = {k: np.mean([r[k] for r in rows]) for k in keys}; s = {k: np.std([r[k] for r in rows]) for k in keys}; y = lambda R: (np.array([min(r['err'], r['words']) for r in R], float), np.array([r['words'] for r in R], float))
     b = fit(design(rows, m, s), *y(rows)); S = sorted({r['speaker'] for r in rows}); by = {k: [r for r in rows if r['speaker'] == k] for k in S}; g = np.random.default_rng(0)
