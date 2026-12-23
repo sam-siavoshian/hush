@@ -42,14 +42,16 @@ into new clips (20 clips); an n-gram of the user's own text in the beam (helps o
 
 ## Data and splits
 
-- **LRS3 test, first file** (661 clips, `/home/user/data/lrs3test/p0.parquet`, `eval/bench.py` loads it). A = 0-199: tune
-  here. C = 200-299 and 500-660: extra development clips. B = 300-499: report here, once per finished method.
-- **LRS3 test, second file: sealed.** Do not download, open or score it. The benchmark agent alone runs finished methods on it.
-- **New speakers.** `eval/cohort.py` (branch `r6/cohort` until it is merged) builds a group of speakers from public-domain and
-  CC BY video published by its makers, so anything learned from it can be shipped.
-- **MEAD** (CC BY-NC) was used for the earlier personal-training results. Do not download it: its authors' host is over quota,
-  and fetching copies that others re-uploaded is a way around that.
-- CREMA-D (`eval/adapt_cremad.py`) and Lombard Grid (CC BY 4.0, Zenodo 3736465) are also available.
+- **Open benchmark** (`eval/openbench.py`, branch `r6/openbench` until merged): sentences by many speakers, cut from
+  public-domain and CC BY video published by its makers. It has a `dev` part to tune on, a `report` part to use once per
+  finished method, and a `sealed` part that only the benchmark agent scores.
+- **New speakers** for personal training (`eval/cohort.py`, branch `r6/cohort` until merged): the same kind of source, many
+  sentences per person from several recordings, with tune, test and background speakers.
+- **CREMA-D** (`eval/adapt_cremad.py`; 91 people, 12 sentences, from the authors' GitHub, ODbL) and **Lombard Grid** (54 people,
+  fixed grammar, CC BY 4.0, Zenodo 3736465) are available now: good for speed, timing and plumbing, poor for language.
+- **LRS3 test and MEAD: do not download.** Their authors do not hand them out freely any more, and the copies on the web are
+  other people's re-uploads. The numbers above were measured with copies on the coordinator's machine; if your method
+  should be scored there, deliver a script that does it in one command, and the coordinator will run it.
 
 ## Measuring
 
@@ -58,7 +60,7 @@ into new clips (20 clips); an n-gram of the user's own text in the beam (helps o
 - State how many variants you tried. If you tried ten and one won, say ten.
 - Check for leaks: the same sentence, speaker or talk in training and test; language models that have read the TED talks.
 - Report time and memory as well. Read a sample of outputs yourself; look for fluent but wrong sentences.
-- First reproduce the baseline on your machine. If it differs from the numbers above, say so before going on.
+- First measure the baseline on your own data, with the app's default settings, and quote changes against that.
 
 ## Rules
 
