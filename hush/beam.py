@@ -362,12 +362,12 @@ class FastBeamSearch:
     def __call__(self, x, nbest=None, prune=True, parallel=None):
         """The finished hypotheses for encoder output x, best first."""
         before = torch.get_num_threads()
-        nets = sum(v[0] == 'net' for v in self.parts.values())
+        nets = sum(v[0] == 'net' and self.bs.weights[k] != 0 for k, v in self.parts.items())
         parallel = PARALLEL if parallel is None else parallel
         if nets < 2 or before < 2:
             parallel = False
         if parallel is not False and self.threads is None:
-            self.threads = Threads(nets - 1)
+            self.threads = Threads(len(self.parts))      # idle workers cost nothing
 
         def run(jobs, n):
             side = self.pace.side_by_side() if parallel is None else parallel
@@ -389,7 +389,9 @@ class FastBeamSearch:
         bs, w = self.bs, self.bs.weights
         T, beam, eos = len(x), bs.beam_size, bs.eos
         nets, ctcs, biases, plms = {}, {}, {}, {}
-        for k, (kind, obj, own) in self.parts.items():
+        used = [k for k in self.parts if w[k] != 0]      # a scorer whose weight was set to 0 costs nothing
+        for k in used:
+            kind, obj, own = self.parts[k]
             mem = own.x if own is not None and hasattr(own, 'x') else x
             if kind == 'net':
                 obj.start(mem); nets[k] = obj
@@ -399,7 +401,7 @@ class FastBeamSearch:
             else:
                 biases[k] = obj
         prune = prune and nbest and not plms and not biases
-        names = list(bs.full_scorers) + list(bs.part_scorers)
+        names = [k for k in (*bs.full_scorers, *bs.part_scorers) if k in used]
         tree = Tree()
         ys = np.full((1, 1), bs.sos); score = np.zeros(1); past = {k: np.zeros(1) for k in names}
         states = {k: [None] for k in biases}; parents = np.zeros(1, dtype=np.int64)

@@ -57,6 +57,7 @@ def read(which):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('step'); ap.add_argument('settings', nargs='*'); ap.add_argument('--set', default='open')
     ap.add_argument('--shard', default='0/1'); ap.add_argument('--threads', type=int, default=4); ap.add_argument('--base', default='beam=20'); ap.add_argument('--stride', type=int, default=1); ap.add_argument('--enc8', action='store_true')
+    ap.add_argument('--only', default='', help='table: clip ids in this file'); ap.add_argument('--but', default='', help='table: not those in this file')
     a = ap.parse_args(); torch.set_num_threads(a.threads); i, n = map(int, a.shard.split('/')); os.makedirs(RUNS, exist_ok=True); os.makedirs(ENC, exist_ok=True)
     if a.step == 'encode':
         rec = recognizer()
@@ -87,6 +88,8 @@ if __name__ == '__main__':
         old.update({s: round(float(np.mean([min(q) for q in v])), 4) for s, v in T.items()}); json.dump(old, open(f'{RUNS}/time.json', 'w')); print({s: old[s] for s in a.settings})
     if a.step == 'table':
         N = norm(''); runs = read(a.set); C = clips(a.set)[::a.stride]; tm = json.load(open(f'{RUNS}/time.json')) if os.path.exists(f'{RUNS}/time.json') else {}
+        ids = lambda f: set(open(f).read().split())
+        C = [c for c in C if (not a.only or c[0] in ids(a.only)) and (not a.but or c[0] not in ids(a.but))]
         rows = lambda s: [dict(speaker=sp, words=len(N.normalize(r).split()), err=N.edits(N.normalize(r), N.normalize((runs[s][c]['nbest'] or [['']])[0][0])),
                                oracle=min([N.edits(N.normalize(r), N.normalize(t)) for t, _ in runs[s][c]['nbest']] or [len(r.split())])) for c, sp, r, _ in C]
         full = [s for s in runs if all(c[0] in runs[s] for c in C)]; base = rows(a.base)
