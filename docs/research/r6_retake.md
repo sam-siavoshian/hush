@@ -132,6 +132,30 @@ Lombard Grid is the hard case: all sentences look alike and 78% of words are mis
 model). The app's threshold is strict: it finds 97% of repeats on CREMA-D and 71% on Lombard Grid, with 0 false alarms in
 1,803 and 1 in 895 (both parts together, so partly the data it was set on).
 
+### What if Hush replaced the typed sentence by itself?
+
+An estimate (`eval/r6_retake_auto.py`), not a feature: today `--auto-again` acts only on an unsure sentence that is not typed
+yet. Assumed: people repeat a sentence when it was read wrong. Without the feature they delete the old sentence and fix the
+new one; with it, both takes are pooled and replace the old one. People of the report part, the app's strict threshold:
+
+| | CREMA-D (82 repeats) | Lombard Grid, app's language model (172) |
+|---|---|---|
+| Repeats noticed | 93% | 73% |
+| False replacements | 0 of 993 (under 0.3%) | 0 of 514 (under 0.6%) |
+| Words wrong, repeat alone | 17.2% | 77.1% |
+| Change in words wrong from replacing | -4.2 (-8.1 to -0.5) | -1.4 (-3.4 to +0.6) |
+| Keys saved per repeat, if deleting takes 1 key per word | 5.2 (4.6 to 5.9) | 4.2 (3.6 to 4.8) |
+| Keys saved per repeat, if deleting takes 1 key | 1.5 (1.1 to 2.0) | 0.5 (0.1 to 1.0) |
+
+- **The gain is mostly tidying up, not accuracy.** On all of CREMA-D the change in words wrong is -1.4 (-4.2 to +1.3).
+- **It needs an undo key.** A false replacement can lose two sentences. If both must be typed again, and false alarms are at
+  the upper limit above, the feature saves keys only when more than 2.9% (CREMA-D) or 6.4% (Lombard Grid) of takes are
+  repeats, or 9% and 35% if deleting takes one key. With an undo of two keys: 0.1% to 2.1%.
+- **The looser threshold is not worth it**: on Lombard Grid it notices 89% but replaces wrongly 5 times in 514.
+- **Not covered: the sentence said again with one word changed on purpose** ("at five", then "at six"). Only 12 of the 895
+  Lombard pairs share four or more of their six words; the strict threshold took none for a repeat, the looser one 2. That
+  is too few to rely on. Nor can keys count a sentence that is lost without being noticed.
+
 ## In the app (this branch only)
 
 - **`a`**: the next take is the same sentence. Both takes are pooled, up to three. An unsure sentence is typed if it is now

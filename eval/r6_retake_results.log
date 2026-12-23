@@ -443,3 +443,51 @@ lombard: report half 173 repeats, 514 other sentences (74 near)
 words   AUC 0.833 | 1.0% false alarms allowed on tune (>0.33): finds 43% (43% when the first guess was wrong), false 1.4%, near 9.5% | 0.1% false alarms allowed on tune (>0.46): finds 31% (31% when the first guess was wrong), false 1.2%, near 8.1%
 texts   AUC 0.947 | 1.0% false alarms allowed on tune (>0.67): finds 57% (57% when the first guess was wrong), false 1.4%, near 9.5% | 0.1% false alarms allowed on tune (>0.72): finds 49% (49% when the first guess was wrong), false 0.6%, near 4.1%
 lips    AUC 0.995 | 1.0% false alarms allowed on tune (>-2.71): finds 89% (89% when the first guess was wrong), false 1.0%, near 1.4% | 0.1% false alarms allowed on tune (>-1.81): finds 73% (73% when the first guess was wrong), false 0.0%, near 0.0%
+
+cremad report: 82 repeats of a wrongly read sentence, 993 pairs of different sentences
+words wrong: first 37.1%, repeat alone 17.2%, both 13.8%
+keys to fix what is wrong: repeat alone 2.9, both 2.1 per sentence
+-- strict, as in the app (> -1.81): notices 93%, false 0 of 993 (0.00%, at most about 0.30%)
+   words wrong in the last sentence: -4.2 points (-8.1 to -0.5) against the repeat alone
+   1 key per word deleted: saves 5.2 keys per repeat (4.6 to 5.9); break-even undo 0.0% of takes (at the upper limit 0.1%) no_undo 0.0% of takes (at the upper limit 2.9%)
+   1 key to delete: saves 1.5 keys per repeat (1.1 to 2.0); break-even undo 0.0% of takes (at the upper limit 0.4%) no_undo 0.0% of takes (at the upper limit 9.1%)
+-- 1% false on tuning people (> -2.71): notices 95%, false 0 of 993 (0.00%, at most about 0.30%)
+   words wrong in the last sentence: -3.7 points (-7.8 to -0.0) against the repeat alone
+   1 key per word deleted: saves 5.3 keys per repeat (4.7 to 5.9); break-even undo 0.0% of takes (at the upper limit 0.1%) no_undo 0.0% of takes (at the upper limit 2.9%)
+   1 key to delete: saves 1.5 keys per repeat (1.1 to 2.0); break-even undo 0.0% of takes (at the upper limit 0.4%) no_undo 0.0% of takes (at the upper limit 9.1%)
+
+cremad all: 164 repeats of a wrongly read sentence, 1803 pairs of different sentences
+words wrong: first 37.7%, repeat alone 16.1%, both 14.6%
+keys to fix what is wrong: repeat alone 2.9, both 1.9 per sentence
+-- strict, as in the app (> -1.81): notices 91%, false 0 of 1803 (0.00%, at most about 0.17%)
+   words wrong in the last sentence: -1.4 points (-4.2 to +1.3) against the repeat alone
+   1 key per word deleted: saves 5.1 keys per repeat (4.6 to 5.6); break-even undo 0.0% of takes (at the upper limit 0.1%) no_undo 0.0% of takes (at the upper limit 1.6%)
+   1 key to delete: saves 1.7 keys per repeat (1.3 to 2.1); break-even undo 0.0% of takes (at the upper limit 0.2%) no_undo 0.0% of takes (at the upper limit 4.7%)
+-- 1% false on tuning people (> -2.71): notices 96%, false 0 of 1803 (0.00%, at most about 0.17%)
+   words wrong in the last sentence: -1.4 points (-4.2 to +1.4) against the repeat alone
+   1 key per word deleted: saves 5.5 keys per repeat (5.0 to 6.1); break-even undo 0.0% of takes (at the upper limit 0.1%) no_undo 0.0% of takes (at the upper limit 1.5%)
+   1 key to delete: saves 1.9 keys per repeat (1.4 to 2.4); break-even undo 0.0% of takes (at the upper limit 0.2%) no_undo 0.0% of takes (at the upper limit 4.2%)
+
+lombard report: 172 repeats of a wrongly read sentence, 514 pairs of different sentences
+words wrong: first 78.2%, repeat alone 77.1%, both 73.3%
+keys to fix what is wrong: repeat alone 21.2, both 21.1 per sentence
+-- strict, as in the app (> -1.81): notices 73%, false 0 of 514 (0.00%, at most about 0.58%)
+   words wrong in the last sentence: -1.4 points (-3.4 to +0.6) against the repeat alone
+   1 key per word deleted: saves 4.2 keys per repeat (3.6 to 4.8); break-even undo 0.0% of takes (at the upper limit 0.3%) no_undo 0.0% of takes (at the upper limit 6.4%)
+   1 key to delete: saves 0.5 keys per repeat (0.1 to 1.0); break-even undo 0.0% of takes (at the upper limit 2.1%) no_undo 0.0% of takes (at the upper limit 34.6%)
+-- 1% false on tuning people (> -2.71): notices 89%, false 5 of 514 (0.97%, at most about 1.95%)
+   words wrong in the last sentence: -1.9 points (-4.4 to +0.4) against the repeat alone
+   1 key per word deleted: saves 5.3 keys per repeat (4.7 to 5.9); break-even undo 0.4% of takes (at the upper limit 0.7%) no_undo 8.4% of takes (at the upper limit 15.5%)
+   1 key to delete: saves 0.8 keys per repeat (0.3 to 1.3); break-even undo 2.4% of takes (at the upper limit 4.8%) no_undo 38.3% of takes (at the upper limit 55.4%)
+
+lombard all: 299 repeats of a wrongly read sentence, 895 pairs of different sentences
+words wrong: first 78.7%, repeat alone 76.5%, both 73.3%
+keys to fix what is wrong: repeat alone 21.5, both 21.3 per sentence
+-- strict, as in the app (> -1.81): notices 71%, false 1 of 895 (0.11%, at most about 0.34%)
+   words wrong in the last sentence: -1.1 points (-2.8 to +0.5) against the repeat alone
+   1 key per word deleted: saves 4.2 keys per repeat (3.7 to 4.6); break-even undo 0.1% of takes (at the upper limit 0.2%) no_undo 1.3% of takes (at the upper limit 3.9%)
+   1 key to delete: saves 0.6 keys per repeat (0.3 to 0.9); break-even undo 0.4% of takes (at the upper limit 1.1%) no_undo 8.4% of takes (at the upper limit 21.5%)
+-- 1% false on tuning people (> -2.71): notices 89%, false 9 of 895 (1.01%, at most about 1.68%)
+   words wrong in the last sentence: -2.2 points (-4.1 to -0.3) against the repeat alone
+   1 key per word deleted: saves 5.5 keys per repeat (5.1 to 6.0); break-even undo 0.4% of takes (at the upper limit 0.6%) no_undo 8.3% of takes (at the upper limit 13.1%)
+   1 key to delete: saves 1.1 keys per repeat (0.7 to 1.5); break-even undo 1.8% of takes (at the upper limit 3.0%) no_undo 31.9% of takes (at the upper limit 43.8%)
