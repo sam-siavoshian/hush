@@ -1,0 +1,34 @@
+"""The list losses and intervals of the objective study (no models needed)."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'eval'))
+import numpy as np, torch
+import r6_objective_lib as L
+
+
+def test_word_error_loss_prefers_the_true_text():
+    errs = [0, 2, 1]
+    good, bad = L.list_loss(torch.tensor([5., 0., 0.]), errs, 'mwer'), L.list_loss(torch.tensor([0., 5., 0.]), errs, 'mwer')
+    assert 0 < good < bad < 2
+    s = torch.zeros(3, requires_grad=True); L.list_loss(s, errs, 'mwer').backward()
+    assert s.grad[0] < 0 < s.grad[1] and abs(float(s.grad.sum())) < 1e-6   # one step moves probability to the truth
+
+
+def test_contrast_counts_wrong_words_and_goes_to_zero():
+    near, far = L.list_loss(torch.zeros(2), [0, 1], 'contrast'), L.list_loss(torch.zeros(2), [0, 3], 'contrast')
+    assert 0 < near < far
+    assert float(L.list_loss(torch.tensor([30., 0.]), [0, 3], 'contrast')) < 1e-6
+
+
+def test_ctc_of_several_texts_matches_one_at_a_time():
+    logp = torch.log_softmax(torch.randn(1, 12, 7, generator=torch.Generator().manual_seed(0)), -1)
+    both = L.ctc_nll(logp, [[1, 2, 3], [4]])
+    assert torch.allclose(both, torch.stack([L.ctc_nll(logp, [[1, 2, 3]])[0], L.ctc_nll(logp, [[4]])[0]]))
+
+
+def test_interval_holds_the_change():
+    rng = np.random.default_rng(0)
+    rows = {s: [(int(rng.integers(0, 4)), int(rng.integers(0, 3)), 8) for _ in range(30)] for s in 'abcd'}
+    a, b, d, lo, hi = L.boot(rows, draws=500)
+    assert abs((b - a) - d) < 1e-9 and lo < d < hi
+    same = {s: [(x, x, w) for x, _, w in v] for s, v in rows.items()}
+    assert L.boot(same, draws=50)[2:] == (0, 0, 0)

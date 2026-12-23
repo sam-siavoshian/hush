@@ -49,6 +49,8 @@ def recognizer(beam=10):
     global _REC
     if _REC is None:
         from hush.recognizer import Recognizer
+        from selfadapt_lib import _mmap_load
+        _mmap_load()  # frozen weights stay file-backed and shared between processes
         from hush.ensemble import SECOND_MODEL
         _REC = Recognizer(beam=beam, second_model=SECOND_MODEL)
         assert _REC.voting
@@ -81,7 +83,7 @@ def ctc_nll(logp, ys):
 
 def hyp_scores(model, enc, logp, hyps):
     """0.9 attention + 0.1 CTC log-probability of each token list, with gradient (what one model adds to the beam)."""
-    ys_in, ys_out = add_sos_eos([torch.tensor(h, dtype=torch.long) for h in hyps], model.sos, model.eos, model.ignore_id)
+    ys_in, ys_out = add_sos_eos(torch.nn.utils.rnn.pad_sequence([torch.tensor(h, dtype=torch.long) for h in hyps], batch_first=True, padding_value=-1), model.sos, model.eos, model.ignore_id)
     lp = F.log_softmax(att_logits(model, enc, ys_in), dim=-1)
     att = lp.gather(2, ys_out.clamp(min=0).unsqueeze(2)).squeeze(2).masked_fill(ys_out == model.ignore_id, 0).sum(1)
     return 0.9 * att - 0.1 * ctc_nll(logp, hyps)
@@ -134,15 +136,16 @@ def _enter(rec, crops):
     return enc[0]
 
 
-def list_loss(scores, errs, words, kind, margin=1.0):
-    """scores: the beam's score of each hypothesis. mwer: expected word errors per true word. contrast: how much
+def list_loss(scores, errs, kind, margin=1.0):
+    """scores: the beam's score of each hypothesis. mwer: expected number of word errors (today's loss is a
+    sum over the pieces of the sentence, so this is on its scale). contrast: how much
     probability the wrong ones hold against the true text, with a head start of `margin` per wrong word."""
     e = torch.tensor(errs, dtype=torch.float32)
     if kind == 'mwer':
-        return (torch.softmax(scores, 0) * e).sum() / max(1, words)
+        return (torch.softmax(scores, 0) * e).sum()
     s = scores + margin * e
     good = e == 0
-    return (torch.logsumexp(s, 0) - torch.logsumexp(s[good], 0)) / max(1, words)
+    return torch.logsumexp(s, 0) - torch.logsumexp(s[good], 0)
 
 
 # ------------------------------------------------------------------ training
@@ -182,6 +185,7 @@ def fit(rec, data, which=(0, 1), epochs=5, lr=1e-4, mode='frontend+norms', ctc_w
     models = rec.models()
     res = dict(states=[None, None], ema=[None, None], loss=[], decode_s=0.0)
     groups = [tuple(which)] if team > 0 else [(i,) for i in which]
+    first = None
     start = [state(m, pick_names(m, mode)) for m in models]
     for g in groups:
         rng = np.random.default_rng(seed); torch.manual_seed(seed)
@@ -202,7 +206,11 @@ def fit(rec, data, which=(0, 1), epochs=5, lr=1e-4, mode='frontend+norms', ctc_w
             if (mwer or contrast) and ep >= list_from and (lists is None or (refresh and (ep - list_from) % refresh == 0)):
                 t = time.time()
                 for m in models: m.eval()
-                lists = [nbest(rec, c, txt, tok, nb) for c, _, txt in items]
+                if ep == list_from and list_from == 0 and first is not None:  # both models start from the same lists
+                    lists = first
+                else:
+                    lists = [nbest(rec, c, txt, tok, nb) for c, _, txt in items]
+                    if ep == 0: first = lists
                 res['decode_s'] += time.time() - t
             for i in g:
                 models[i].train(); A._freeze_bn(models[i])
@@ -221,12 +229,12 @@ def fit(rec, data, which=(0, 1), epochs=5, lr=1e-4, mode='frontend+norms', ctc_w
                     joint = (1 - ctc_weight) * models[0].criterion(mix, y_out) + ctc_weight * 0.5 * sum(ctc_nll(logps[i], [ys])[0] / len(ys) for i in g)
                     loss = team * len(g) * joint + (1 - team) * own
                 if lists is not None:
-                    L = lists[j]; words = len(A.normalize_text(txt).split()); hy = [h['ys'] for h in L]; errs = [h['err'] for h in L]
+                    L = lists[j]; hy = [h['ys'] for h in L]; errs = [h['err'] for h in L]
                     for i in (g if any(errs) and len(L) > 1 else ()):
                         s = hyp_scores(models[i], encs[i], logps[i], hy)
                         lm = torch.tensor([h['lm'] for h in L])
                         s = 0.5 * s + lm + torch.tensor([h['own'][1 - i] for h in L]) if vote else s + lm
-                        extra = (mwer * list_loss(s, errs, words, 'mwer') if mwer else 0) + (contrast * list_loss(s, errs, words, 'contrast') if contrast else 0)
+                        extra = (mwer * list_loss(s, errs, 'mwer') if mwer else 0) + (contrast * list_loss(s, errs, 'contrast') if contrast else 0)
                         loss = loss + extra; tl += float(extra.detach())
                 if not torch.isfinite(loss):
                     raise RuntimeError('training diverged')
