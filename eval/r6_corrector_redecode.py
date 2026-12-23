@@ -12,10 +12,12 @@ import torch
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--run', required=True); ap.add_argument('--out', required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('--run', default=''); ap.add_argument('--out', required=True)
     ap.add_argument('--lm', default=''); ap.add_argument('--w', type=float, default=0.3); ap.add_argument('--mix', type=float, default=1.0,
                     help='weight-space interpolation: shipped*(1-mix) + fine-tuned*mix')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--lrs3', type=int, default=-1, help='coordinator machine: LRS3 split offset (0=A, 300=B) from the '
+                    'cached encoder outputs of eval/mbr_nbest.py instead of --run')
     a = ap.parse_args(); torch.set_num_threads(a.threads)
     from eval.mbr_lib import load_decoders, hyps_of
     from eval.r6_corrector_lm import load_lm
@@ -33,15 +35,23 @@ def main():
         _quantize(lm)
         bs.scorers['lm'] = lm; bs.full_scorers['lm'] = lm
     bs.weights['lm'] = a.w
-    rows = [json.loads(l) for l in open(a.run + '.jsonl')]
+    if a.lrs3 >= 0:
+        refs = [json.loads(l)['ref'].strip() for l in open(f'/home/user/data/usr/nbest_prod_{a.lrs3}_200.jsonl')]
+        cache = torch.load(f'/home/user/data/enc2_cache_{a.lrs3}_200.pt', mmap=True)
+        rows = [dict(name=f'lrs3_{a.lrs3 + k}', ref=r, e=(cache['e1'][k], cache['e2'][k])) for k, r in enumerate(refs)]
+    else:
+        rows = [json.loads(l) for l in open(a.run + '.jsonl')]
     if a.limit: rows = rows[:a.limit]
     done = {json.loads(l)['id'] for l in open(a.out)} if os.path.exists(a.out) else set()
     with open(a.out, 'a') as f, torch.no_grad():
         for r in rows:
             if r['name'] in done: continue
-            enc = torch.load(f'{a.run}_enc/{r["name"]}.pt'); e1, e2 = enc['e1'].float(), enc['e2'].float()
+            if 'e' in r:
+                e1, e2 = r['e'][0].float().clone(), r['e'][1].float().clone()
+            else:
+                enc = torch.load(f'{a.run}_enc/{r["name"]}.pt'); e1, e2 = enc['e1'].float(), enc['e2'].float()
             t = time.time(); rec._set_second(e2); hs = hyps_of(rec, bs(e1))[:10]; t = time.time() - t
-            f.write(json.dumps(dict(id=r['name'], nbest=[dict(text=h['text'], score=h['score']) for h in hs], sec=round(t, 3))) + '\n')
+            f.write(json.dumps(dict(id=r['name'], ref=r['ref'], nbest=[dict(text=h['text'], score=h['score']) for h in hs], sec=round(t, 3))) + '\n')
             f.flush()
 
 

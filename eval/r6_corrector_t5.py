@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, torch
 
 BASE = 'google/flan-t5-small'
-K = 8           # candidates shown
+K = 5           # candidates shown
 CTX_WORDS = 30  # words of preceding text shown
 
 

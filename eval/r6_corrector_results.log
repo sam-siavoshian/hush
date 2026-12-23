@@ -19,3 +19,28 @@ real {'n': 92, 'words': 1200, 'wer': 0.465, 'oracle10': 0.399, 'exact': 0.109, '
 0.271 {'noise': 0.1, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 2.0} {'wer': 0.399, 'gap': 0.047, 'exact': 0.117, 'bad50': 0.32, 'phrase_share': 0.876, 'div_mean_wer_vs_top': 0.252, 'len_ratio': 0.992, 'homophene_of_single_subs': 0.015, 'single_sub_share': 0.306}
 0.284 {'noise': 0.14, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 2.0} {'wer': 0.417, 'gap': 0.052, 'exact': 0.109, 'bad50': 0.359, 'phrase_share': 0.91, 'div_mean_wer_vs_top': 0.324, 'len_ratio': 0.954, 'homophene_of_single_subs': 0.02, 'single_sub_share': 0.233}
 0.388 {'noise': 0.1, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 4.0} {'wer': 0.346, 'gap': 0.042, 'exact': 0.156, 'bad50': 0.289, 'phrase_share': 0.879, 'div_mean_wer_vs_top': 0.267, 'len_ratio': 0.983, 'homophene_of_single_subs': 0.054, 'single_sub_share': 0.283}
+
+## Q3: the beam's language model on open video (openbench dev, re-decoded from cached encoder outputs, app search otherwise)
+# shipped = Auto-AVSR lm_en_subword; ft1500 = same, 1500 steps x 48 sentences of dictation-style text (lr 5e-5); mix0.5 = weight average
+92 clips of dev; base redec_obdev_ship_w0.3.jsonl
+redec_obdev_ship_w0.3.jsonl                   WER  46.58 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 38.00 rare  33.3% 0/0 sec 5.79
+redec_obdev_ship_w0.4.jsonl                   WER  49.42 change  +2.83 [+0.52,+5.33] spk [-0.36,+5.27] fluent-wrong 40.75 rare  33.3% 10/23 sec 6.39
+redec_obdev_ship_w0.2.jsonl                   WER  43.58 change  -3.00 [-5.69,-0.92] spk [-4.88,-1.30] fluent-wrong 35.67 rare  33.3% 24/9 sec 5.52
+redec_obdev_ship_w0.1.jsonl                   WER  42.83 change  -3.75 [-7.73,-0.50] spk [-7.73,-0.21] fluent-wrong 34.42 rare  33.3% 27/15 sec 5.30
+redec_obdev_ship_w0.0.jsonl                   WER  42.08 change  -4.50 [-8.42,-1.27] spk [-8.17,-1.41] fluent-wrong 34.17 rare  33.3% 32/17 sec 6.47
+redec_obdev_ft1500_w0.4.jsonl                 WER  46.17 change  -0.42 [-2.44,+1.61] spk [-3.49,+1.60] fluent-wrong 37.25 rare  33.3% 17/18 sec 5.92
+redec_obdev_ft1500_w0.3.jsonl                 WER  45.33 change  -1.25 [-3.43,+0.62] spk [-2.52,-0.25] fluent-wrong 36.50 rare  33.3% 15/11 sec 5.65
+redec_obdev_ft1500_w0.2.jsonl                 WER  43.33 change  -3.25 [-6.35,-0.83] spk [-6.73,-0.51] fluent-wrong 34.75 rare  37.5% 23/12 sec 5.59
+redec_obdev_ft1500_w0.1.jsonl                 WER  42.25 change  -4.33 [-8.33,-1.08] spk [-7.80,-1.43] fluent-wrong 34.25 rare  33.3% 29/15 sec 6.30
+redec_obdev_ft1500mix0.5_w0.3.jsonl           WER  45.83 change  -0.75 [-2.71,+0.87] spk [-2.60,+0.93] fluent-wrong 37.08 rare  33.3% 11/14 sec 5.29
+
+## Q3: loss of the beam LM on held-out dictation text (test part, nats per word incl. end of sentence)
+shipped  soda      n=500 nats/word 4.530
+shipped  oasst     n=500 nats/word 6.366
+shipped  wildchat  n=500 nats/word 7.015
+shipped  dolly     n=500 nats/word 6.399
+lm_step500.pth w=1.0 soda      nats/word 4.178  gain -0.352 [-0.383, -0.325]
+lm_step500.pth w=1.0 oasst     nats/word 5.859  gain -0.506 [-0.552, -0.464]
+lm_step500.pth w=1.0 wildchat  nats/word 6.430  gain -0.585 [-0.632, -0.542]
+lm_step500.pth w=1.0 dolly     nats/word 6.092  gain -0.307 [-0.336, -0.280]
+# (run before a sign fix: in the lines above, a NEGATIVE 'gain' means the fine-tuned LM is better; later runs print positive = better)
