@@ -219,30 +219,48 @@ def clip(job):
 # ---------------------------------------------------------------- 4. lips and sound
 def lips():
     """Does the text fit the lips better than other sentences do? The main lip model's CTC score of the clip's own
-    text is ranked among the texts of 60 other clips of similar length. A voice-over gives a random rank. The bar is low
-    on purpose (better than the median), so that hard but genuine clips stay in. Also: correlation of mouth opening
+    text is compared with 60 sentences of similar length from other recordings; margin = how many standard deviations
+    better it is. A voice-over, or a listener on screen, gives a margin near 0; genuine clips lie far above. Also: correlation of mouth opening
     with loudness, which uses no lip model."""
     import torch
     from eval.openbench import recognizer
     from hush.adapt import Tokenizer
     rec = recognizer('main'); tok = Tokenizer(rec.token_list); st = jload(f'{B}/lips.json', {})
     C = [c for c in map(jload, sorted(glob.glob(f'{B}/clip/*.json'))) if not c.get('drop')]
-    T = [(tok(c['text']), c['rec']) for c in C]; rng = np.random.default_rng(0)
-    for c, (own, _) in zip(C, T):
+    T = [(r['rec'], tok(r['text'])) for f in sorted(glob.glob(f'{B}/text/*.json')) for r in jload(f) if r['agree']]
+    for c in C:
         if c['id'] in st: continue
-        enc = rec.encode(np.load(f'{DATA}/clips/{c["id"]}.npy')); lp = rec.model.ctc.log_softmax(enc[None])[0]
-        near = [t for t, k in T if k != c['rec'] and abs(len(t) - len(own)) <= max(2, 0.15 * len(own)) and t != own]
-        other = [near[i] for i in rng.permutation(len(near))[:60]]
-        def score(t): return -float(torch.nn.functional.ctc_loss(lp[:, None], torch.tensor([t]), [len(lp)], [len(t)], reduction='sum')) / len(t)
-        s = score(own); o = np.array([score(t) for t in other]) if other else np.array([s])
+        own = tok(c['text']); enc = rec.encode(np.load(f'{DATA}/clips/{c["id"]}.npy')); lp = rec.model.ctc.log_softmax(enc[None])[0]
+        near = sorted((t for k, t in T if k != c['rec'] and t != own), key=lambda t: abs(len(t) - len(own)))[:60]   # the 60 nearest in length
+        Y = [own] + near; n = torch.tensor([len(t) for t in Y])
+        s = -torch.nn.functional.ctc_loss(lp[:, None].expand(-1, len(Y), -1), torch.tensor(sum(Y, [])), torch.full((len(Y),), len(lp)), n, reduction='none').detach().numpy() / n.numpy()
+        s, o = s[0], s[1:]; o = o[np.isfinite(o)]
         a = np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', f'{DATA}/clips/{c["id"]}.mp4', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(np.float32)
         ap = np.array(c['aperture']); n = min(len(ap), len(a) // 640); e = np.log(np.sqrt((a[:n * 640].reshape(n, 640) ** 2).mean(1)) + 30); ap = ap[:n]
         cc = {}
         for k in range(-12, 13):
             u, v = (ap[k:], e[:n - k]) if k >= 0 else (ap[:n + k], e[-k:]); cc[k] = float(np.corrcoef(u, v)[0, 1]) if u.std() > 0 and v.std() > 0 else 0.
         st[c['id']] = dict(rank=float((o >= s).mean()), margin=round(float((s - o.mean()) / (o.std() + 1e-6)), 2), corr={k: round(v, 3) for k, v in cc.items()}, pitch=pitch(a))
-        jdump(f'{B}/lips.json', st)
-    r = np.array([v['rank'] for v in st.values()]); print(len(st), 'clips; own text better than the median of others:', round(float((r < 0.5).mean()), 3), '; best of all:', round(float((r == 0).mean()), 3))
+        st[c['id']]['voice'] = voice(a); jdump(f'{B}/lips.json', st)
+    m = np.array([v['margin'] for v in st.values()]); print(len(st), 'clips; own text at least 4 deviations better than other texts:', round(float((m >= 4).mean()), 3), '; under 2:', round(float((m < 2).mean()), 3))
+
+
+_voice = None
+def voice(a):
+    """Voice vector (WeSpeaker ResNet34, CC BY 4.0): tells whether the person on screen is the one heard; never published."""
+    global _voice
+    import onnxruntime, torch, torchaudio
+    if _voice is None: _voice = onnxruntime.InferenceSession(f'{DATA}/models/voice.onnx')
+    f = torchaudio.compliance.kaldi.fbank(torch.tensor(a.copy())[None], num_mel_bins=80, frame_length=25, frame_shift=10, sample_frequency=16000, window_type='hamming', dither=0)
+    v = _voice.run(None, {'feats': (f - f.mean(0))[None].numpy()})[0].ravel(); return (v / np.linalg.norm(v)).round(5).tolist()
+
+
+def get_models():
+    import requests
+    for n, u in (('sface.onnx', 'https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx'),
+                 ('voice.onnx', 'https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM/resolve/main/voxceleb_resnet34_LM.onnx')):
+        p = f'{DATA}/models/{n}'; os.makedirs(os.path.dirname(p), exist_ok=True)
+        if not os.path.exists(p): open(p, 'wb').write(requests.get(u, timeout=300).content)
 
 
 def pitch(a, sr=16000):
@@ -258,6 +276,7 @@ if __name__ == '__main__':
     step = sys.argv[1]
     for d in ('scan', 'text', 'clip'): os.makedirs(f'{B}/{d}', exist_ok=True)
     os.makedirs(f'{DATA}/clips', exist_ok=True); t = time.time(); from multiprocessing import get_context
+    get_models()
     if step == 'lips': lips(); sys.exit()
     S = json.load(open(sys.argv[2])); jobs = int(sys.argv[3]) if len(sys.argv) > 3 else 4
     if step == 'scan':

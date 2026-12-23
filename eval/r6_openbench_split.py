@@ -12,6 +12,7 @@ from eval.openbench import DATA, LISTS, normalize
 from eval.r6_openbench_build import B, jload, jdump
 
 SAME_FACE = 0.42      # SFace cosine; the maker's threshold for "same person" is 0.363, single linkage over clip averages
+SURE, SAME_VOICE = 4, 0.45
 PER_SPEAKER = 12
 SHARE = dict(dev=0.4, report=0.3, sealed=0.3)
 
@@ -25,7 +26,6 @@ for f in sorted(glob.glob(f'{B}/clip/*.json')):
     if c['rec'] not in src: drop['source withdrawn'] += 1
     elif c.get('drop'): drop[c['drop'].split(' fps')[0] if ' fps' not in c['drop'] else 'under 25 fps'] += 1
     elif c['id'] not in lips: drop['lips not checked yet'] += 1
-    elif lips[c['id']]['rank'] >= 0.5: drop['text does not fit the lips'] += 1
     else: C.append(c)
 
 # speakers: single linkage on the faces, over all recordings
@@ -35,8 +35,21 @@ def root(i):
     while lab[i] != i: lab[i] = lab[lab[i]]; i = lab[i]
     return i
 for i, j in zip(*np.where(np.triu(G, 1) > SAME_FACE)): lab[root(j)] = root(i)
-by = collections.defaultdict(list)
-for i, c in enumerate(C): by[root(i)].append(c)
+face = collections.defaultdict(list)
+for i, c in enumerate(C): face[root(i)].append(c)
+
+# is the person on screen the one heard? Clips whose text fits the lips far better than other texts (4 deviations) tie a
+# voice to a face. All other clips of that face are judged by the voice alone, never by how well the lips can be read.
+by = {}
+for i, cs in face.items():
+    V = {c['id']: np.array(lips[c['id']]['voice']) for c in cs}; sure = [c['id'] for c in cs if lips[c['id']]['margin'] >= SURE]
+    keep = []
+    for c in cs:
+        own = [V[k] for k in sure if k != c['id']]; v = float(np.mean(own, 0) @ V[c['id']] / np.linalg.norm(np.mean(own, 0))) if own else None
+        if c['id'] in sure and (v is None or v >= SAME_VOICE - 0.15): keep.append(c)
+        elif v is not None and v >= SAME_VOICE: keep.append(c)
+        else: drop['another voice than this face (listener on screen, voice-over)' if v is not None else 'no clip ties this face to a voice'] += 1
+    if keep: by[i] = keep
 
 # recordings that share a speaker, and speakers that share a recording, stay together
 comp = {}
