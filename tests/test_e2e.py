@@ -20,7 +20,7 @@ FRAME = 1 / 29.97
 @pytest.fixture(scope='module')
 def streams(tmp_path_factory):
     d = tmp_path_factory.mktemp('streams')
-    keys = H.cremad_keys('1001')
+    keys = [k for k in H.cremad_keys('1001') if k.endswith('_NEU_XX')]      # 12 sentences, also where more of CREMA-D is on disk
     out = {'three': H.build_stream(str(d / 'three.avi'), keys[:3])}
     # training mode waits 1.3 s of stillness, then 0.8 s before the next take: someone reading the next prompt
     out['slow'] = H.build_stream(str(d / 'slow.avi'), keys[3:6], rest_s=3.0)
@@ -179,6 +179,7 @@ def test_hands_free_finds_each_sentence_and_trims_the_wait(home, streams):
     assert len(frames_in(r.screen.text)) == 3
 
 
+@pytest.mark.skipif(not os.path.exists(H.ALIGN), reason='needs the word times of the clips, to cut the pauses out')
 def test_hands_free_past_the_30_second_limit_keeps_listening(home, streams):
     st = streams['nonstop']
     assert st['duration'] > 33
