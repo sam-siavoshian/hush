@@ -2,6 +2,7 @@
 
   python eval/r6_openbench_build.py scan SOURCES.json    # windows of each recording: sound, and where one large frontal face is
   python eval/r6_openbench_build.py text SOURCES.json    # sentences on which two recognizers agree (and captions, if any)
+  python eval/r6_openbench_build.py third SOURCES.json   # a third recognizer settles some of the disagreements
   python eval/r6_openbench_build.py clips SOURCES.json   # cut each sentence from the source, check every frame, crop, embed the face
   python eval/r6_openbench_build.py lips                 # do lips and sound belong together?
 SOURCES.json: list of {key, source, media, page, licence, date, credit, title, kind, windows: [[t0, t1], ...], speakers?, srt?}
@@ -154,15 +155,27 @@ def text(src, para, whis):
         for ii, t, a, b in cand:
             ref = normalize(t).split(); m = matched(ref, W, a, 1.5); cap = matched(ref, srt, a) is not None if srt else None
             r = dict(rec=src['key'], win=w, text=t, start=a, end=b, agree=m is not None, caption=cap)
-            if m:
-                r['start'], r['end'] = min(a, W[m[0]][1]) if a - W[m[0]][1] < 0.5 else a, max(b, W[m[1] - 1][2])
-                nxt = P[ii[-1] + 1][1] if ii[-1] + 1 < len(P) else t1; prv = P[ii[0] - 1][2] + 0.1 if ii[0] else t0
-                # lips move before and after the sound (docs/research/boundaries.md): up to 0.3 s, never past half the gap to the neighbour
-                r['start'] = round(max(t0, a - 0.05, r['start']) if prv > a - 0.05 else max(t0, r['start'] - min(0.3, max(0.04, (r['start'] - prv) / 2))), 3)
-                r['end'] = round(min(t1, max(b, min(r['end'] + 0.3, max(r['end'], (r['end'] + nxt) / 2)))), 3)
-                r['context'] = ' '.join(' '.join(p[0] for p in P[:ii[0]]).split()[-100:])
+            if m: r['start'], r['end'] = min(a, W[m[0]][1]) if a - W[m[0]][1] < 0.5 else a, max(b, W[m[1] - 1][2])
+            nxt = P[ii[-1] + 1][1] if ii[-1] + 1 < len(P) else t1; prv = P[ii[0] - 1][2] + 0.1 if ii[0] else t0
+            # lips move before and after the sound (docs/research/boundaries.md): up to 0.3 s, never past half the gap to the neighbour
+            r['start'] = round(max(t0, a - 0.05, r['start']) if prv > a - 0.05 else max(t0, r['start'] - min(0.3, max(0.04, (r['start'] - prv) / 2))), 3)
+            r['end'] = round(min(t1, max(b, min(r['end'] + 0.3, max(r['end'], (r['end'] + nxt) / 2)))), 3)
+            r['context'] = ' '.join(' '.join(p[0] for p in P[:ii[0]]).split()[-100:])
             rows.append(r)
     jdump(out, rows); return f"{sum(r['agree'] for r in rows)}/{len(rows)}"
+
+
+def third(src, big, most=3):
+    """Agreement of two recognizers favours sentences without rare words. A third one (Whisper large-v3-turbo) settles up to
+    three disagreements per recording: the sentence comes in when it writes the same words as the first."""
+    p = f'{B}/text/{src["key"]}.json'; R = jload(p, [])
+    if any('third' in r for r in R): return 'have'
+    no = [r for r in R if not r['agree'] and 'context' in r]
+    for r in (no if len(no) <= most else [no[i] for i in np.linspace(0, len(no) - 1, most).astype(int)]):
+        t0 = src['windows'][r['win']][0]; x = wav(f'{B}/scan/{src["key"]}.{r["win"]}.wav')[max(0, int((r['start'] - t0) * 16000)):int((r['end'] - t0) * 16000)]
+        r['third'] = ' '.join(s.text.strip() for s in big.transcribe(np.pad(x, 4000), language='en', beam_size=2, condition_on_previous_text=False)[0])
+        r['agree'] = normalize(r['third']) == normalize(r['text'])
+    jdump(p, R); return f"{sum(r['agree'] for r in R if 'third' in r)}/{sum('third' in r for r in R)}"
 
 
 # ---------------------------------------------------------------- 3. final clips
@@ -292,6 +305,10 @@ if __name__ == '__main__':
             if not ready and time.time() - t > 7200: break
             for s in ready[:1]: r = text(s, para, whis); print(round(time.time() - t), s['key'], r, flush=True); S.remove(s)
             if not ready: time.sleep(10)
+    elif step == 'third':
+        from faster_whisper import WhisperModel
+        big = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=jobs)
+        for s in S: r = third(s, big); print(round(time.time() - t), s['key'], r, flush=True)
     elif step == 'clips':
         J = []
         for s in S:
