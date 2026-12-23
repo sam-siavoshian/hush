@@ -250,3 +250,12 @@ def test_a_sentence_fix_after_a_word_fix_keeps_one_pair(typed):
     assert typed.use_text(sid, 'We charge the economics for the bad guys') is None
     assert pairs(typed) == ['We charge the economics for the bad guys']   # the word fix's pair was replaced
     assert 'words' not in typed.state()['history'][0]
+
+
+def test_a_dropped_connection_prints_nothing_but_other_errors_do(capsys):
+    from hush.ui.server import Server
+    s = Server.__new__(Server)
+    for e, shown in ((ConnectionResetError(54, 'reset'), False), (BrokenPipeError(), False), (KeyError('x'), True)):
+        try: raise e
+        except Exception: s.handle_error(None, ('127.0.0.1', 1))
+        assert bool(capsys.readouterr().err) == shown
