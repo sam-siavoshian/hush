@@ -630,6 +630,19 @@ where this PyTorch build lacks it). 200 TED-talk sentences, two models, 4-core C
 | **+ 8-bit (default in the app)** | **22.1%** | **0.94** |
 | beam 10 instead of 20 | 23.6% | - |
 
+**A search of our own (`hush/beam.py`).** It takes the same steps as ESPnet's beam search without the repeated work: it stores
+what the decoders computed for all guesses once, scores the CTC part as one matrix product, and stops as soon as no
+unfinished guess can still get into the list. In full precision the answers are identical: 40 of 40 lists of 10 on LRS3 clips, scores
+within 0.00001 (`eval/r6_speed_lrs3.py`; one thread, two models, beam 20, search only):
+
+| | ESPnet's search | Ours | Words wrong |
+|---|---|---|---|
+| Full precision, 40 clips | 4.56 s | **1.82 s** | 17.1% → 17.1% |
+| 8-bit, 60 clips | 2.08 s | **0.72 s** | 20.7% → 20.9% (one word) |
+| 8-bit with a word list, 30 clips | 2.12 s | **1.15 s** | 31.0% → 30.0% (two words) |
+
+8-bit answers can differ by a word because its rounding depends on which guesses are computed together. Not timed on a Mac yet.
+
 The two encoders add about 0.3 s per sentence on this CPU (on Apple Silicon they run on the GPU). A smaller beam
 cost accuracy, so the beam stays at 20. Training always uses full precision.
 
