@@ -45,8 +45,10 @@ into new clips (20 clips); an n-gram of the user's own text in the beam (helps o
 - **LRS3 test, first file** (661 clips, `/home/user/data/lrs3test/p0.parquet`, `eval/bench.py` loads it). A = 0-199: tune
   here. C = 200-299 and 500-660: extra development clips. B = 300-499: report here, once per finished method.
 - **LRS3 test, second file: sealed.** Do not download, open or score it. The benchmark agent alone runs finished methods on it.
-- **MEAD** (actors reading sentences, with sound): **CC BY-NC, research only.** `eval/cohort.py` builds a fresh group of
-  speakers. M005, M007, M009, W036, W038 and W040 were used to design today's recipe, so do not report on them as new.
+- **New speakers.** `eval/cohort.py` (branch `r6/cohort` until it is merged) builds a group of speakers from public-domain and
+  CC BY video published by its makers, so anything learned from it can be shipped.
+- **MEAD** (CC BY-NC) was used for the earlier personal-training results. Do not download it: its authors' host is over quota,
+  and fetching copies that others re-uploaded is a way around that.
 - CREMA-D (`eval/adapt_cremad.py`) and Lombard Grid (CC BY 4.0, Zenodo 3736465) are also available.
 
 ## Measuring
@@ -62,7 +64,8 @@ into new clips (20 clips); an n-gram of the user's own text in the beam (helps o
 
 - **Licences.** Nothing that is non-commercial, and nothing derived from it (weights, crops, transcripts), goes in this public
   repository or in the app. Record the licence of everything you download. No scraping of sites that forbid it.
-- Do not get around quotas, access gates, CAPTCHAs or refusals. Retry a few times, then report it as blocked.
+- Do not get around quotas, access gates, CAPTCHAs or refusals. Retry a few times, then report it as blocked. That includes
+  fetching the same files from somebody else's re-upload: download only from the authors, or from a copy they point to.
 - Use only free public downloads and this machine. No paid services, no uploads of data, models or results anywhere except
   code, documents and number logs to your branch.
 - No personal information in code, documents, commits or requests to other services.
