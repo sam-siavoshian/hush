@@ -184,6 +184,10 @@ class HushUI(happ.Hush):
         super()._type_result(result)
         self.hub.on_result(result, copied=self.typist.copied)
 
+    def _settle_repeat(self, old, new):
+        super()._settle_repeat(old, new)
+        if old.get('ui_id'): self.hub.on_repeat(old, self.last)
+
     def _read_rest(self, target):
         new = super()._read_rest(target)
         if new: self.hub.on_reread(target)
@@ -301,6 +305,16 @@ class Hub:
             if h is not None:
                 h['text'] = result['text']; h['alts'] = result['alts'][:3]; h['fixed'] = True
                 h['again'] = again   # alts were made knowing the fix: worth showing
+                save_json(HISTORY_FILE, self.history)
+
+    def on_repeat(self, old, result):
+        """The last sentence was mouthed again: one line in the history, with the reading that was kept."""
+        with self.lock:
+            rid = result['ui_id'] = old['ui_id']
+            h = next((x for x in self.history if x['id'] == rid), None)
+            if h is not None:
+                self.results[rid] = result
+                h.update(text=result['text'], alts=result['alts'][:3], unsure=bool(result['conf'] < quality.LOW_CONF))
                 save_json(HISTORY_FILE, self.history)
 
     def on_reread(self, result):

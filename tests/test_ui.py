@@ -250,6 +250,23 @@ def test_the_rest_is_read_again_after_a_fix_in_the_window(typed):
     assert fix(at['We'], 'They', 'We') == 200 and not app._read_rest(r)    # you chose a later word, though it is the first guess again
 
 
+def test_a_repeated_sentence_stays_one_line_in_the_history(typed, monkeypatch):
+    """--repeats (hush.app.Hush._settle_repeat): the surer reading, with the other one offered under it."""
+    from hush import cursor
+    monkeypatch.setattr(cursor, 'text_before_cursor', lambda *a: typed.screen.text)
+    old = typed.app.last; new = dict(text='We chained the economics.', alts=[], conf=-0.1, crops=None, words=None, at=1.0)
+    typed.app._settle_repeat(old, new)
+    h = typed.state()['history']
+    assert len(h) == 1 and h[0]['text'] == new['text'] and h[0]['alts'][0] == old['text'] and typed.screen.text == new['text'] + ' '
+    assert typed.results[h[0]['id']] is new                                   # a fix from the page now teaches with this clip
+    # Hush's own window in front: what was typed cannot be reached, so it stays and the new reading is offered
+    monkeypatch.setattr(cursor, 'text_before_cursor', lambda *a: '')
+    third = dict(new, text='We change the economics.', alts=[], conf=-0.05)
+    typed.app._settle_repeat(new, third)
+    h = typed.state()['history']
+    assert len(h) == 1 and h[0]['text'] == new['text'] and h[0]['alts'][0] == third['text'] and typed.screen.text == new['text'] + ' '
+
+
 def test_word_fixes_are_refused_cleanly(typed):
     sid = typed.history[-1]['id']
     assert request(typed, 'POST', '/api/history/word', dict(id='nope', slot=1, text='x'))[0] == 409

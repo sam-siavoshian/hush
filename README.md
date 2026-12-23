@@ -361,6 +361,13 @@ words after it, usually within a second or so. It never changes those words by i
 200 LRS3 sentences the settings were not chosen on: 13% fewer key presses to put the sentences right (95% interval 6 to 22;
 `docs/research/r6_lattice.md`). `--no-reread` turns it off.
 
+**Say it again** (`--repeats`, off by default, new): when you mouth the last sentence again within a minute, Hush notices, keeps
+the reading it is surer of and offers the other one as the first alternative. On six MEAD actors (300 sentences, never trained
+on): 51.7% -> 48.2% of words wrong (-3.5, 95% interval -6.2 to -0.7), and 76.4% -> 70.1% where Hush was unsure the first time.
+Typed text is replaced only if Hush can see that it still stands right before the cursor (macOS; it reads the text before the
+cursor for that, and keeps nothing). That part has not been tried on a real Mac yet; where it cannot see the text, it only
+offers. Details: `docs/research/r6_retake.md`.
+
 Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
   when you are too far. Dim light costs accuracy (darkened test clips: 6.1% → 8.5% of words wrong),
