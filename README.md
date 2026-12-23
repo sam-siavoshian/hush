@@ -388,6 +388,21 @@ Tips that matter a lot for accuracy:
   100 sentences both ways) it doubled the words wrong, from 35% to 70%. Whether training on your own lips closes
   that gap is what we are measuring now (`eval/sonispeech_train.py`).
 
+### Licences: what the models allow
+
+Hush's own code is MIT, but the lip-reading models it downloads are not part of it, and their terms are unclear (checked
+on 2026-12-23; not legal advice):
+
+- **First model** (LRS3_V_WER19.1) and its language model come from the authors of
+  [Visual_Speech_Recognition_for_Multiple_Languages](https://github.com/mpc001/Visual_Speech_Recognition_for_Multiple_Languages#license).
+  That page says its code "can only be used for comparative or benchmarking purposes" and only "for non-commercial
+  purposes". It does not name the model files.
+- **Second model** comes from the authors of [auto_avsr](https://github.com/mpc001/auto_avsr#license). Their code is
+  Apache 2.0; the models "may have their own licenses or terms and conditions derived from the dataset used for training".
+- Hush downloads all three files from copies on Hugging Face whose pages name no licence.
+
+So treat Hush as something for personal, non-commercial use. Ask the models' authors before you sell it or build it into a product.
+
 ## Does an LLM "fix-up" step help?
 
 Not measurably, on independent sentences (LRS3, TED talks):
