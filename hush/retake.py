@@ -10,6 +10,7 @@ import torch
 from hush.ensemble import OwnInputCTC, OwnInputDecoder
 
 LIP = ('decoder', 'ctc', 'decoder2', 'ctc2')  # the scorers of hush/ensemble.py that look at the video
+MAX_TAKES = 3  # the last ones; each adds about 1 s of reading
 SCALE = 1.0  # total weight of the lips against the language model, 1.0 = the same as for one take
 
 
@@ -50,7 +51,7 @@ def decode(rec, encs, nbest=10, take_weights=None, scale=SCALE, search=None):
         dec.x = ctc.x = encs[t][m]
         bs.weights[f'decoder_{t}_{m}'] = scale * w[t] * share[m] * (1 - c['ctc_weight'])
         bs.weights[f'ctc_{t}_{m}'] = scale * w[t] * share[m] * c['ctc_weight']
-    hyps = bs(max((e[0] for e in encs), key=len))  # the longest take sets the limit on the number of pieces
+    hyps = bs(min((e[0] for e in encs), key=len))  # no text has more pieces than the shortest take has frames
     seen, out = set(), []
     for h in hyps:
         text = rec.tokens_to_text(h.yseq.tolist())

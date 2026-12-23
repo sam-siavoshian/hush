@@ -10,6 +10,7 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 
 class Recognizer:
+    last_enc = _takes_search = None
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
@@ -84,6 +85,7 @@ class Recognizer:
         """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
         c = self.cfg
         self._words, self._weight = words, weight
+        self._takes_search = None  # it shares this beam search's scorers
         if self.voting:
             from hush.ensemble import build_beam_search
             self.vocab = None; extra = {}
@@ -120,6 +122,7 @@ class Recognizer:
         from hush.plm import attach
         self.plm = plm
         attach(self.beam_search, plm)
+        self._takes_search = None
 
     def models(self):
         return [self.model] + ([self.model2] if self.model2 is not None else [])
@@ -232,7 +235,17 @@ class Recognizer:
         return out
 
     def __call__(self, crops, nbest=10, tta=False, features=None):
-        return self.decode(self.encode(crops, tta, features), nbest)
+        enc = self.encode(crops, tta, features)
+        self.last_enc = (self.weights_version, enc)  # kept in case the user says the sentence again (hush/retake.py)
+        return self.decode(enc, nbest)
+
+    def decode_takes(self, encs, nbest=10):
+        """One n-best list for several takes of the same sentence (encoder outputs of encode), hush/retake.py."""
+        from hush import retake
+        key = (id(self.beam_search), len(encs))
+        if self._takes_search is None or self._takes_search[0] != key:
+            self._takes_search = (key, retake.build(self, len(encs)))
+        return retake.decode(self, encs, nbest, search=self._takes_search[1])
 
 
 def _check(model, sd):

@@ -11,6 +11,7 @@ Keys in the preview window:
   Tab     fix one word: select the next word Hush doubts (underlined)    , .  select the word to the left / right
           x = that word's next other guess    e = type the word (Enter = done, Esc = cancel)
           (only what changes is retyped; the fixed sentence is saved as training data, like 1-3 and t)
+  a       again: mouth the same sentence once more; Hush reads both takes together and corrects the sentence
   Enter   type a sentence Hush was unsure about (shown as "Not sure")      Esc  drop it
           (it waits until you do one of these, also while later sentences are typed)
   Space   start/stop recording (if the hotkey does not work)    c  copy-only mode    q  quit
@@ -45,6 +46,7 @@ HELD_S = 2.5        # training mode: how much video of a sentence whose start wa
 class Take(list):
     """A take's frames, as queued for decoding, with .stream: what hush/stream.py read during the take."""
     stream = None
+    again = None   # the result this take repeats (the a key), or None
 
 
 def best_device():
@@ -145,6 +147,7 @@ CONTEXT_GAP_S = 600  # a pause this long (seconds) between sentences ends their 
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     take = None      # the current take's TakeStream
+    again = None     # the result the next take repeats (the a key), see hush/retake.py
     held = None      # training mode: the frames since a start that was refused (see step); [] once given up on
     typing = None    # the preview window: the letters typed so far for the selected word (e), None when not typing
 
@@ -289,8 +292,9 @@ class Hush:
             self.status = 'ready'; return
         if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
             self.status = 'ready'; self.say('Too short - mouth a whole sentence'); return
-        if take is not None:  # what was read during the take goes along (a plain list is read the offline way)
-            frames = Take(frames); frames.stream = take
+        again, self.again = self.again, None
+        if take is not None or again is not None:  # what was read during the take goes along (a plain list is read the offline way)
+            frames = Take(frames); frames.stream = take; frames.again = again
         self.jobs.put(frames); self.status = 'reading lips...'
 
     # ---------- recognition ----------
@@ -352,7 +356,10 @@ class Hush:
         def read(s, e):
             f = stream.features(s, e) if stream is not None else None
             return self.rec(crops[s:e], nbest=max(10, wordnet.DEPTH), tta=self.a.tta, **({'features': f} if f is not None else {}))
+        self._enc = None
         nbests = [read(s, e) for s, e in bounds if e - s >= 10]
+        if len(bounds) == 1:  # a take read in one piece can be read again together with a repeat
+            self._enc = getattr(self.rec, 'last_enc', None)
         nbests = [nb for nb in nbests if nb and nb[0]['text']]
         if not nbests:
             return None
@@ -384,6 +391,14 @@ class Hush:
         if self.train is not None:
             self.train.on_clip(crops); return
         nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
+        encs = [self._enc] if self._enc is not None else []
+        again = getattr(frames, 'again', None)
+        if again is not None and nbest:
+            both = self._read_together(again, encs)
+            if both is None:
+                self.say('Could not read the two takes together (too long, or the model changed): this take alone was read', 5)
+            else:
+                nbest, encs = both
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
         if self.rescorer:
@@ -395,18 +410,29 @@ class Hush:
             except Exception as e: print('ollama error:', e)
         alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
-        result = dict(text=text, alts=alts, crops=crops, conf=conf)
+        result = dict(text=text, alts=alts, crops=crops, conf=conf, encs=encs)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
+        if again is not None:
+            with self.lock:
+                if again is self.pending:
+                    self.pending = None           # its repeat takes its place below
+                elif again is self.last:
+                    self.typist.replace_tail(again['text'] + ' ', text + ' ')
+                    self._fix_history(text); self._forget_auto(again); self.last = result
+                    self.status = f'corrected in {took:.1f}s'
+                    print(f'> {text}    [both takes; was: {again["text"]}]', flush=True)
+                    return
+            # neither: a newer sentence was typed meanwhile. This one is handled like any other sentence.
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
             with self.lock:
                 old, self.pending = self.pending, result
             if old is not None:  # only one unsure sentence can wait: say which one went, never drop it silently
                 self.say(f'Dropped the earlier unsure sentence: {old["text"]}', 6)
             self.status = f'not sure ({took:.1f}s)'
-            print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
+            print(f'? {text}    [Enter: type it | a: mouth it again | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
             return
         if self.a.learn:  # confident and typed as read: a training clip (see hush/autolearn.py)
             from hush import autolearn
@@ -415,6 +441,26 @@ class Hush:
         if self.rescorer:  # read the new context now, while the next sentence is being mouthed
             self.rescorer.prime(self.rerank_context())
         self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
+
+    def say_again(self):
+        """The a key: the next take is the same sentence as the one shown. Pressed again: it is not."""
+        if self.again is not None:
+            self.again = None; self.say('The next take is a new sentence', 2); return
+        target = self.pending or self.last
+        if target is None:
+            return
+        if not target.get('encs'):
+            self.say('This sentence was too long to combine with a second take', 3); return
+        self.again = target; self.say('Mouth the same sentence again', 6)
+
+    def _read_together(self, target, encs):
+        """-> (n-best list, encoder outputs) of target's takes and the new one, or None if they do not go together."""
+        from hush.retake import MAX_TAKES
+        encs = (target.get('encs') or []) + encs
+        if len(encs) <= len(target.get('encs') or []) or len(encs) < 2 or len({v for v, _ in encs}) != 1:
+            return None   # nothing new or nothing old to combine, or a personal model was loaded in between
+        encs = encs[-MAX_TAKES:]
+        return self.rec.decode_takes([e for _, e in encs], nbest=wordnet.DEPTH), encs
 
     def format(self, raw):
         """Model output (upper case, no punctuation) -> the text to type."""
@@ -787,6 +833,7 @@ class Hush:
             elif k in (13, 10) and self.pending: self.accept_pending()
             elif k == 27 and self.pending: self.pending = None; self.status = 'dropped'
             elif k == ord('t'): self.teach()
+            elif k == ord('a'): self.say_again()
             elif k == 9: self.word_select('tab')
             elif k in (ord(','), ord('.')): self.word_select(1 if k == ord('.') else -1)
             elif k == ord('x'): self.word_cycle()
@@ -823,7 +870,7 @@ class Hush:
             else:
                 self._draw_words(frame, shown, we, color)
             alts = '  '.join(f'[{i}] {t[:26]}' for i, t in enumerate(shown['alts'][:3], 1))
-            hint = '   Enter=type  Esc=drop' if shown is self.pending else '   t=teach'
+            hint = '   Enter=type  a=say it again  Esc=drop' if shown is self.pending else '   a=again  t=teach'
             if we is not None and we.sel is None and any(s['flag'] for s in we.slots):
                 hint += '  Tab=fix a word'
             cv2.putText(frame, alts + hint, (10, h - 12), 0, 0.45, (180, 220, 255), 1)
