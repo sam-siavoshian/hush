@@ -48,9 +48,12 @@ def work(args):
     from eval.r6_corrector_channel import build_lexicon, Params, nbest_for
     lex = build_lexicon(); rng = random.Random(seed); out = []
     for r in rows:
-        pr = random_params(rng) if params == 'random' else params
+        if params == 'random':
+            pr = random_params(rng)
+        else:  # the fitted channel, jittered a little so the corrector does not depend on the exact fit
+            pr = dict(params, noise=params.get('noise', 0.16) * rng.uniform(0.7, 1.3), word_bonus=params.get('word_bonus', 2.0) + rng.uniform(-0.5, 0.5))
         nb = nbest_for(r['truth'], lex, Params(**pr), rng, beam_lm=None, nbest=20)
-        if nb: out.append(dict(r, nbest=nb, params=pr if params == 'random' else None))
+        if nb: out.append(dict(r, nbest=nb, params=pr))
     return out
 
 
