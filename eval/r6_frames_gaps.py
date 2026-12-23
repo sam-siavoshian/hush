@@ -32,5 +32,5 @@ if __name__ == '__main__':
         if not os.path.exists(f'{D}/hyp/{a.part}/v:{v}.jsonl'): continue
         r = R(v); g = [np.diff(times(C[k], v)) for k in K]; med = np.mean([1 / np.median(x) for x in g]); g = np.concatenate(g); e = [r[k]['err'] for k in K]; d = boot(e, b, n); s = boot(e, b, n, spk)
         m = [med, len(g) / g.sum(), g.sum() / (g ** 2).sum()]; X.append((*m, d[0])); print(f'{v:10s} {m[0]:6.1f} {m[1]:6.1f} {m[2]:8.1f}            {d[0]:+5.1f} [{d[1]:+.1f},{d[2]:+.1f}] [{s[1]:+.1f},{s[2]:+.1f}]')
-    X = np.array(X); rk = lambda x: np.argsort(np.argsort(x))
+    X = np.array(X); rk = lambda x: np.array([(x < v - .05).sum() + ((abs(x - v) <= .05).sum() - 1) / 2 for v in x])  # equal rates share a rank
     for i, t in enumerate(('median', 'mean', 'steady-equivalent')): print(f'rank correlation of {t} fps with the change: {np.corrcoef(rk(X[:, i]), rk(X[:, 3]))[0, 1]:+.2f}; linear, of its inverse: {np.corrcoef(1 / X[:, i], X[:, 3])[0, 1]:+.2f}')
