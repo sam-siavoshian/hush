@@ -46,4 +46,4 @@ def test_lag_finds_a_shift():
     for d in (0, 15):   # sound late by 0.6 s
         x = (np.repeat(np.roll(a, d), 640) + 0.05) * r.normal(size=n * 640) * 0.1; got, _, sd = lag(lm, x, 25.0)
         assert abs(got - d / 25) <= 0.08 and sd > 5
-    assert (verdict(0.1, 2), verdict(0.6, 8), verdict(0.6, 3)) == ('keep', 'shift', 'out')
+    assert (verdict(0.1, 2), verdict(0.6, 8), verdict(0.6, 3)) == ('keep', 'shift', 'keep')

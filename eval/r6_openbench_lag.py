@@ -2,12 +2,14 @@
 lip opening and movement are matched with loudness over the whole stretch that holds a recording's clips (lag() and lip_speed() are from
 r6/activity, eval/r6_activity_labels.py at e498264).
 
-One rule for all parts, fixed before the first run and blind to WER and part. "Clear" = the best match stands 5 standard deviations
+One rule for all parts, blind to WER and part. "Clear" = the best match stands 5 standard deviations
 above the other shifts (r6/activity's value). Shifts up to 3 s are tried.
   clear, within 0.2 s          keep
   clear, further away          the pictures are taken from that much earlier or later (same text)
-  not clear, within 0.2 s      keep (by chance this happens in about 7% of cases)
-  not clear, further away      out: nothing shows that these lips belong to this sound
+  not clear                    keep: nothing shows that anything is wrong
+CHANGED after the first 65 stretches, still without WER: the rule first said "not clear, further away: out". That would have thrown out 14 of
+65, and in at least 12 of them the text fits the lips well at the original time (lip model's margin of 6 to 22), so the picture was in
+step and only the loudness signal too weak. A clip is now shifted or dropped only when something shows that it is wrong.
 And: a clip is out if the mouth never moves (standard deviation of the lip opening under 0.01 of the mouth's width).
 
   python eval/r6_openbench_lag.py run [jobs]     # -> build/lag.json, one entry per stretch
@@ -40,8 +42,7 @@ def lag(lm, x, fps, longest=LONGEST):
 
 
 def verdict(d, sd):
-    if abs(d) <= NEAR: return 'keep'
-    return 'shift' if sd >= CLEAR else 'out'
+    return 'shift' if abs(d) > NEAR and sd >= CLEAR else 'keep'
 
 
 def one(job):
@@ -80,5 +81,6 @@ if __name__ == '__main__':
             for k, r in p.imap_unordered(one, J):
                 print(round(time.time() - t), k, r, flush=True)
                 if r: st[k] = r; jdump(P, st)
-    for v in ('keep', 'shift', 'out'): print(v, sum(r['verdict'] == v for r in st.values()))
+    for r in st.values(): r['verdict'] = verdict(r['lag'], r['sd'])
+    for v in ('keep', 'shift'): print(v, sum(r['verdict'] == v for r in st.values()))
     print('shifts:', sorted(r['lag'] for r in st.values() if r['verdict'] == 'shift')); print('kept without a clear peak:', sum(r['verdict'] == 'keep' and r['sd'] < CLEAR for r in st.values()))

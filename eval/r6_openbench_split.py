@@ -30,6 +30,7 @@ for f in sorted(glob.glob(f'{B}/clip/*.json')):
     elif c['rec'] not in src: drop['source withdrawn'] += 1
     elif c.get('drop'): drop[c['drop'].split(' fps')[0] if ' fps' not in c['drop'] else 'under 25 fps'] += 1
     elif c['id'] not in lips: drop['lips not checked yet'] += 1
+    elif np.std(c['aperture']) < 0.01: drop['mouth never moves (photo, listener)'] += 1
     else: C.append(c)
 
 # faces: average linkage. (Single linkage chained blurred webcam faces: ten people became one.)
