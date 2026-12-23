@@ -76,4 +76,4 @@ if __name__ == '__main__':
         for s in sorted({r['ref'] for r in R}):
             S = [r for r in R if r['ref'] == s and 'joint' in r]; n = sum(r['n'] for r in S)
             if n: say(f'{s[:38]:<40}{len(S):>5}' + ''.join(f'{100 * sum(r[k] for r in S) / n:>7.1f}' for k in ('one0', 'best2', 'joint')))
-    if a.log or a.dataset == 'mead': open(LOG, 'a').write('\n'.join(lines) + '\n')
+    if a.log or a.dataset.startswith('mead'): open(LOG, 'a').write('\n'.join(lines) + '\n')
