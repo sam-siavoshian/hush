@@ -21,6 +21,8 @@ whole face, mean for privacy?
   (-2.0, -2.7 to -1.1; 4 speakers, two seeds, language model 0.3). Training only Hush's side gives 10.4%.
   Four people at home webcams, language model 0.15: Hush 34.7%, the vote 31.5% (-3.2, -6.2 to -0.9). **There FLARE must be trained too:** untrained beside
   a trained Hush it makes things worse (37.3%).
+- **That held on eight more webcam people**, one look, plan written first: trained Hush 34.8%, the vote with both trained 29.7% (-5.0, -7.1 to -3.0), better for all
+  eight. An untrained FLARE beside a trained Hush was worse again (36.3%, +1.6, +0.3 to +3.1). Training and test clips came from one recording.
 - **Silent speech: not tested.** Everything here is spoken aloud. `eval/r6_flare_sonispeech.py` is ready for the user's computer.
 - **The licence is not clear-cut.** The owner of Hush decided on 2026-12-23 to add the option, switched off by default. The weights are labelled MIT, but part of the training video was
   for non-commercial research only. Nothing is downloaded or switched on by itself.
@@ -276,7 +278,7 @@ Changes over people:
 - Four people are few: the intervals over people rest on them. Two of them have dark pictures, and in about four of one person's training clips a hand passes the mouth. All of it stayed.
 - Cut from the same list on the same machine: training and reading with 4 threads, votes with 1. Compare only with the Hush rows here.
 
-**The eight reporting people, one look: the result is not in yet.** *Plan, written on 2026-12-23 before their clips were built here.* W05 to W12 of the webcam list (fingerprint 395c20dbed2b), 20 recorded clips
+**The eight reporting people, one look.** *Plan, written on 2026-12-23 before their clips were built here.* W05 to W12 of the webcam list (fingerprint 395c20dbed2b), 20 recorded clips
 each, 323 test clips. The same arms as for W01 to W04, two seeds, language model 0.15, 8-bit votes, the same script. Per person and in total, for all clips and for those
 both speech recognizers heard alike. Training and test clips again come from one recording.
 
@@ -297,6 +299,27 @@ nobody reads the numbers of one half on their own, and the two files of wrong wo
   differently). Outside the limit: stop, and W09 to W12 run here instead.
 - *Passed on 2026-12-23:* the same number of wrong words on all 40 clips, for the trained arm too.
 - The check says that the other machine does the same work. It cannot show that single readings are equal, and trained models will not be.
+
+*Result, read once on 2026-12-23, when both halves were in:* 323 test clips, 4,878 words; heard alike 208 clips, 2,863 words. Changes over people.
+
+| | All 323 test clips | The 208 heard alike | W05 to W12 (all clips) |
+|---|---|---|---|
+| Hush as shipped | 44.4% | 43.5% | 71, 31, 18, 73, 31, 43, 33, 58 |
+| Vote as shipped (the option) | 40.5% (-3.9, -8.3 to -0.7) | 38.0% (-5.4, -10.9 to -0.0) | 62, 31, 18, 72, 27, 44, 31, 43 |
+| Vote as shipped, both Hush models | 38.7% (-5.7, -11.0 to -1.7) | 36.6% (-6.9, -13.0 to -1.3) | 60, 27, 17, 73, 25, 41, 30, 39 |
+| Hush trained, both models (today) | 34.8% | 31.0% | 44, 21, 16, 63, 27, 39, 27, 39 |
+| FLARE alone, trained | 30.2% (-4.5, -7.1 to -1.9) | 28.1% (-2.9, -6.5 to +0.4) | 46, 16, 15, 58, 23, 37, 19, 28 |
+| Vote, only Hush's side trained | 36.3% (+1.6, +0.3 to +3.1) | 33.5% (+2.5, +1.1 to +4.2) | 50, 25, 18, 64, 26, 40, 28, 40 |
+| **Vote, both sides trained** | **29.7% (-5.0, -7.1 to -3.0)** | **26.2% (-4.8, -7.0 to -2.3)** | 43, 16, 15, 57, 25, 32, 19, 30 |
+
+Rows two and three are compared with Hush as shipped, the last three with trained Hush. Trained rows are means of two seeds.
+
+1. **Confirmed: training FLARE too helps.** -5.0 points, better for all eight (by 1.5 to 9.5 points). Each seed alone says the same.
+2. **FLARE as shipped helps here too,** as much as expected, but unevenly: most of the gain comes from two people (W12 -15, W05 -8). Four changed by about a point or less.
+3. **The safety rule stays.** An untrained FLARE beside a trained Hush was worse for seven of eight.
+
+- Not one of the three questions, but worth knowing: trained FLARE alone reads almost as well as the vote (30.2 against 29.7%; -0.5, -1.8 to +0.6). After training, most of the gain is FLARE's.
+- What this does not show: how much of the training gain is left on another day (one recording per person), silent mouthing, a Mac. Eight people are still few.
 
 ## The licence question in ten lines
 

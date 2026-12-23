@@ -428,8 +428,10 @@ aloud; **silent mouthing has not been tested.** On our 4-core test machine the t
 
 *The first start* downloads 1.7 GB from the authors' page and keeps 0.8 GB. Nothing you record leaves your computer, and Hush keeps no new kind of recording.
 
-*If you train Hush on your lips*, FLARE must learn them too (`python -m hush.train --fit --flare`). Beside a trained Hush, an untrained FLARE made four webcam
-speakers worse, so then it stays out, and Hush says so. Its training needs 6 GB of free memory; the whole training process used 11 GB at its peak. By these
+*If you train Hush on your lips*, FLARE must learn them too (`python -m hush.train --fit --flare`). On eight webcam speakers never used for tuning, 20 clips
+each, words wrong were 34.8% with a trained Hush and 29.7% with FLARE trained as well (95% interval of the change -7.1 to -3.0), better for all eight; training and test clips came from the
+same recording, so expect less on another day. Beside a trained Hush, an untrained FLARE made webcam
+speakers worse on average, so then it stays out, and Hush says so. Its training needs 6 GB of free memory; the whole training process used 11 GB at its peak. By these
 numbers a Mac with 8 GB cannot do that; with 16 GB, close other programs first.
 
 *The licence is not clear-cut.* The authors publish the weights under the MIT licence, which allows any use. But part of the video they trained on was given out for
