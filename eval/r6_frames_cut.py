@@ -33,13 +33,13 @@ def follows(lm, wav, t0, t1, a):
     """lip opening over eye distance: spread, and best correlation with the sound's loudness within +-0.2 s"""
     f0, f1 = int((t0) * RATE) - a, int((t1) * RATE) - a
     L = lm[max(0, f0):f1]
-    if len(L) < 20: return 0., 0.
+    if len(L) < 45: return 0., 0.   # under 0.75 s: too short to judge
     op = np.linalg.norm(L[:, 62] - L[:, 66], axis=1) / np.linalg.norm(L[:, 36:42].mean(1) - L[:, 42:48].mean(1), axis=1)
     hop = 16000 / RATE; x = wav.astype(np.float32) / 32768
     env = np.array([np.sqrt((x[int(i * hop):int(i * hop) + 800] ** 2).mean() + 1e-9) for i in range(a + max(0, f0), a + max(0, f0) + len(L))])
     env = np.log(env + 1e-4); k = np.ones(7) / 7; op2, env = np.convolve(op, k, 'same'), np.convolve(env, k, 'same')
     c = [np.corrcoef(op2[12 + s:len(op2) - 12 + s], env[12:len(env) - 12])[0, 1] for s in range(-12, 13, 2)]
-    return float(op.std()), float(np.nanmax(c))
+    return float(op.std()), float(np.nan_to_num(np.max(np.nan_to_num(c, nan=-1.0))))
 
 
 if __name__ == '__main__':
