@@ -509,6 +509,10 @@ could find, so a negative result is still reportable in a sentence.
 - **Reading 50/60 fps video with the present models** (+0.4 points, -0.2 to +1.0, 59 test speakers) **and filling camera freezes** by
   blending, optical flow or leaving them out (+12 to +19 points against holding the last picture): `r6_frames.md`. Reopen the first only
   with open 50/60 fps training video from many speakers.
+- **Learning from one correction at once, without training** (a memory of past sentences, or a correction solved in closed form):
+  0.0 points on natural speech after 3 to 96 sentences (four people aloud), against -1.5 for today's training on 20 clips
+  (`r6_memory.md`). On fixed commands it seems to win 51 points, but another person's sentences give 46 of them: it learns the
+  command format. Do not judge personal training on command data. One repeat on webcam speakers is still to come.
 - **A bigger general LLM re-ranking without context.** Already measured: no gain. The literature agrees.
 - **LoRA or prompts in place of the current fine-tuning, for accuracy.** Yeo et al.'s own table has
   full fine-tuning ahead. Worth it only for adapter size or for USR 2.0, where full fine-tuning is
