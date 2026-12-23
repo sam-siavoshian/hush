@@ -67,3 +67,95 @@ def decode(rec, encs, nbest=10, take_weights=None, scale=SCALE, search=None):
         if len(out) >= nbest:
             break
     return out
+
+
+# ---------- repeating only a phrase: the words left and right of it are kept as they stand ----------
+@torch.no_grad()
+def score(rec, toks, enc, lm=False):
+    """Teacher-forced score of whole texts (lists of token ids) given one take: the lips' share of the beam's score;
+    with lm=True also a list of language-model log-probabilities."""
+    import torch.nn.functional as F
+    from espnet.nets.pytorch_backend.transformer.mask import subsequent_mask
+    enc = enc if isinstance(enc, tuple) else (enc,)
+    eos, n, L = len(rec.token_list) - 1, len(toks), max(len(t) for t in toks) + 1
+    inp, tgt = torch.full((n, L), eos), torch.full((n, L), eos)
+    valid = torch.zeros(n, L)
+    for i, t in enumerate(toks):
+        inp[i, 1:len(t) + 1] = tgt[i, :len(t)] = torch.tensor(t, dtype=torch.long)
+        valid[i, :len(t) + 1] = 1
+    mask, a = subsequent_mask(L).unsqueeze(0), rec.cfg['ctc_weight']
+    pick = lambda logits: (logits.log_softmax(-1).gather(-1, tgt.unsqueeze(-1)).squeeze(-1) * valid).sum(1)
+    total = torch.zeros(n)
+    share = [1 - rec.second_weight, rec.second_weight] if rec.voting else [1.0]
+    for m, e, w in zip(_models(rec), enc, share):
+        dec = pick(m.decoder(inp, mask, e.unsqueeze(0).expand(n, *e.shape), None)[0])
+        lp = m.ctc.log_softmax(e.unsqueeze(0)).transpose(0, 1).expand(-1, n, -1)
+        loss = F.ctc_loss(lp, torch.tensor([x for t in toks for x in t], dtype=torch.long), torch.full((n,), lp.size(0)),
+                          torch.tensor([len(t) for t in toks]), blank=0, reduction='none')
+        total += w * ((1 - a) * dec - a * loss.clamp(max=1e4))  # a text too long for the clip: a very low score
+    if not lm:
+        return total.tolist()
+    net = rec.beam_search.scorers['lm']
+    net = getattr(net, 'lm', net)
+    h, _ = net.encoder(net.embed(inp), mask.expand(n, L, L))
+    return total.tolist(), pick(net.decoder(h)).tolist()
+
+
+class _InContext:
+    """A scorer that reads the phrase as the continuation of the words left of it. When the phrase ends, it scores the
+    first piece of the words right of it (or the end of the sentence)."""
+    def __init__(self, scorer, left, after, eos):
+        self.s, self.left, self.after, self.eos = scorer, torch.tensor(left, dtype=torch.long), after, eos
+
+    def __call__(self, ys, xs):
+        n = ys.size(0)
+        full = torch.cat([ys[:, :1], self.left.expand(n, -1), ys[:, 1:]], 1)
+        lp, _ = self.s.batch_score(full, [None] * n, xs)
+        lp = lp.clone(); lp[:, self.eos] = lp[:, self.after]
+        return lp
+
+
+def _phrase_scorer(scorer, left, after, eos):
+    from espnet.nets.scorer_interface import BatchScorerInterface
+
+    class S(BatchScorerInterface):
+        f = _InContext(scorer, left, after, eos)
+        def init_state(self, x): return None
+        def batch_init_state(self, x): return None
+        def select_state(self, state, i, new_id=None): return None
+        def batch_score(self, ys, states, xs): return self.f(ys, xs), [None] * ys.size(0)
+    return S()
+
+
+@torch.no_grad()
+def decode_phrase(rec, enc, phrase_enc, left, right, tokens, extra=(), nbest=10, weight=1.0, take1=1.0):
+    """The user repeated only the words between left and right (texts, '' for none). enc: the whole sentence's take,
+    phrase_enc: the repeat. tokens: text -> token ids. extra: more readings of the phrase to consider (what the first
+    take offered there). Search the phrase with both takes and the words on its left, then score each reading inside the
+    whole sentence. Returns [dict(text, phrase, score)], best first. weight: the repeat's lips against the first take's."""
+    from espnet.nets.batch_beam_search import BatchBeamSearch
+    pair = lambda e: e if isinstance(e, tuple) else (e,)
+    base, c, eos = rec.beam_search, rec.cfg, len(rec.token_list) - 1
+    L, R = tokens(left) if left else [], tokens(right) if right else []
+    after = R[0] if R else eos
+    share = [1 - rec.second_weight, rec.second_weight] if rec.voting else [1.0]
+    scorers, weights = {}, {}
+    for m, (model, e1, e2) in enumerate(zip(_models(rec), pair(enc), pair(phrase_enc))):
+        own, ctc, ctx = OwnInputDecoder(model.decoder), OwnInputCTC(model.ctc, model.eos), OwnInputDecoder(model.decoder)
+        own.x = ctc.x = e2; ctx.x = e1
+        scorers.update({f'p{m}': own, f'c{m}': ctc, f's{m}': _phrase_scorer(ctx, L, after, eos)})
+        weights.update({f'p{m}': weight * share[m] * (1 - c['ctc_weight']), f'c{m}': weight * share[m] * c['ctc_weight'],
+                        f's{m}': max(take1, 1e-9) * share[m]})
+    scorers['lm'] = _phrase_scorer(base.scorers['lm'], L, after, eos); weights['lm'] = base.weights['lm']
+    bs = BatchBeamSearch(beam_size=base.beam_size, vocab_size=base.n_vocab, weights=weights, scorers=scorers, sos=base.sos,
+                         eos=base.eos, token_list=base.token_list, pre_beam_score_key='full').eval()
+    found = [rec.tokens_to_text(h.yseq.tolist()) for h in bs(pair(phrase_enc)[0])[:20]]
+    phrases = [p for p in dict.fromkeys(list(found) + list(extra)) if p]
+    if not phrases:
+        return []
+    texts = [' '.join(x for x in (left, p, right) if x) for p in phrases]
+    lips, lm = score(rec, [tokens(t) for t in texts], enc, lm=True)
+    again = score(rec, [tokens(p) for p in phrases], phrase_enc)
+    out = [dict(text=t, phrase=p, score=take1 * a + base.weights['lm'] * b + weight * r, first=a, lm=b, again=r)
+           for t, p, a, b, r in zip(texts, phrases, lips, lm, again)]
+    return sorted(out, key=lambda h: -h['score'])[:nbest]

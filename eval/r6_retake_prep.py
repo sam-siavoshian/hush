@@ -6,28 +6,42 @@
 Writes /home/user/data/retake/<set>/<clip>.npy (crops) and <clip>.pt (dict e1, e2: both models' encoder outputs, float16).
 CREMA-D: 3 takes per person and sentence, drawn at random from the 6 emotions (3 intensities for IEO). Resumable.
 """
-import sys, os, glob, random, argparse, time
+import sys, os, glob, json, random, argparse, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 
 OUT = '/home/user/data/retake'
 
 
-def cremad_clips(per=3):
+def cremad_plan(per=3):
+    """[(group id, [clip, ...])] in a fixed random order, so any finished part is a fair sample."""
     by = {}
-    for f in sorted(l.strip().strip('"') for l in open('/home/user/data/cremad_names.csv') for l in l.split(',')[1:]):
+    for f in sorted(x.strip('"') for l in open('/home/user/data/cremad_names.csv') for x in l.strip().split(',')[1:]):
         if f[:4].isdigit():
-            by.setdefault(tuple(f.split('_')[:2]), []).append(f)
+            by.setdefault('_'.join(f.split('_')[:2]), []).append(f)
+    for k, v in by.items():
+        random.Random(k).shuffle(v)
+    return _shuffled([(k, v[:per]) for k, v in sorted(by.items())])
+
+
+def lombard_plan():
+    """Pairs (plain, Lombard) of one sentence by one person, only those the authors marked as spoken correctly."""
     out = []
-    for k, v in sorted(by.items()):
-        random.Random('_'.join(k)).shuffle(v)
-        out += v[:per]
-    return [(f, f'/home/user/data/cremad/{f}.flv') for f in out]
+    for f in sorted(glob.glob('/home/user/data/lombard/json/*.json')):
+        ok = {}
+        for x in json.load(open(f)):
+            if x['STATUS'] == 'CORRECT': ok.setdefault(x['UTTERANCE'], set()).add(x['COND'])
+        s = os.path.basename(f)[:-5]
+        out += [(f'{s}_{u}', [f'{s}_p_{u}', f'{s}_l_{u}']) for u, c in sorted(ok.items()) if c >= {'p', 'l'}]
+    return _shuffled(out)
 
 
-def lombard_clips():
-    d = '/home/user/data/lombard/front'
-    return [(os.path.basename(f)[:-4], f) for f in sorted(glob.glob(f'{d}/**/*.mov', recursive=True) + glob.glob(f'{d}/**/*.mp4', recursive=True))]
+def _shuffled(x):
+    random.Random(1).shuffle(x); return x
+
+
+PLAN = dict(cremad=cremad_plan, lombard=lombard_plan)
+SRC = dict(cremad='/home/user/data/cremad/{}.flv', lombard='/home/user/data/lombard/front/lombardgrid/front/{}.mov')
 
 
 def main():
@@ -47,9 +61,7 @@ def main():
     torch.set_num_threads(1)
     rec = Recognizer(beam=5, second_model=SECOND_MODEL)
     rec.beam_search = rec.model.decoder = rec.model2.decoder = None
-    clips = cremad_clips() if a.set == 'cremad' else lombard_clips()
-    random.Random(1).shuffle(clips)          # any finished part is a fair sample
-    if a.limit: clips = clips[:a.limit]
+    clips = [(c, SRC[a.set].format(c)) for _, v in PLAN[a.set]()[:a.limit or None] for c in v]
     hp = HushPipeline(); os.makedirs(f'{OUT}/{a.set}', exist_ok=True); t0 = time.time(); n = 0
     for name, path in clips[a.part::a.procs]:
         p = f'{OUT}/{a.set}/{name}'

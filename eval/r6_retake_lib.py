@@ -27,19 +27,14 @@ def groups(dataset):
     if os.path.exists(f'{OUT}/{dataset}/manifest.json'):   # written by the data set's own script (MEAD, open video)
         g = json.load(open(f'{OUT}/{dataset}/manifest.json'))
     else:
-        by = collections.defaultdict(list)
-        for f in sorted(glob.glob(f'{OUT}/{dataset}/*.pt')):
-            k = os.path.basename(f)[:-3]; p = k.split('_')
-            by[(p[0], p[1] if dataset == 'cremad' else p[2])].append(k)
-        if dataset == 'cremad':
-            from eval.e2e_cremad import SENT
-            text = SENT.get
-        else:
-            text = grid_text
-        g = [dict(id=f'{p}_{s}', person=p, sentence=s, ref=text(s), takes=v) for (p, s), v in by.items()]
-        for x in g:
-            random.Random(x['id']).shuffle(x['takes'])     # which take is "first" is chance
-            if dataset == 'lombard': x['takes'].sort(key=lambda k: k.split('_')[1] == 'l')   # plain first, then Lombard
+        from eval.r6_retake_prep import PLAN
+        from eval.e2e_cremad import SENT
+        have = {f[:-3] for f in os.listdir(f'{OUT}/{dataset}') if f.endswith('.pt')}
+        none = {f[:-5] for f in os.listdir(f'{OUT}/{dataset}') if f.endswith('.none')}
+        g = [dict(id=k, person=k.split('_')[0], sentence=k.split('_')[1], takes=[t for t in v if t in have],
+                  ref=(SENT.get if dataset == 'cremad' else grid_text)(k.split('_')[1]))
+             for k, v in PLAN[dataset]() if all(t in have or t in none for t in v)]
+        return [x for x in g if len(x['takes']) >= 2]
     g = [x for x in g if len(x['takes']) >= 2]
     random.Random(0).shuffle(g)
     return g
