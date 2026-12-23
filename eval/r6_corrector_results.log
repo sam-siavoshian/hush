@@ -136,3 +136,53 @@ lm_step1500.pth w=1.0 soda      nats/word 3.944  gain +0.586 [+0.543, +0.630]
 lm_step1500.pth w=1.0 oasst     nats/word 5.644  gain +0.722 [+0.663, +0.783]
 lm_step1500.pth w=1.0 wildchat  nats/word 6.230  gain +0.784 [+0.729, +0.844]
 lm_step1500.pth w=1.0 dolly     nats/word 5.947  gain +0.452 [+0.410, +0.496]
+
+## Coordinator follow-ups (dev, 143 clips of speakers added later; weights 0.15/0.1 were not tuned there)
+143 clips of dev; base devnew_w0.3.jsonl
+devnew_w0.3.jsonl                             WER  40.57 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 31.23 rare  17.6% 0/0 sec 8.17
+new_w0.15_b0.0.jsonl                          WER  37.76 change  -2.81 [-5.22,-0.58] spk [-5.89,+0.06] fluent-wrong 29.04 rare  20.6% 33/19 sec 5.20
+new_w0.1_b0.0.jsonl                           WER  37.37 change  -3.21 [-5.86,-0.74] spk [-6.50,-0.33] fluent-wrong 28.53 rare  17.6% 39/21 sec 4.46
+devnew_w0.0.jsonl                             WER  38.21 change  -2.36 [-5.18,+0.44] spk [-6.64,+1.31] fluent-wrong 29.38 rare  23.5% 42/33 sec 6.72
+143 clips of dev new
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+devnew_w0.3.jsonl            all                143   1777  40.57  26.56   6.08   7.93    1.019   8.17
+devnew_w0.3.jsonl            webcam             104   1295  51.51  33.67   7.10  10.73    1.036   8.91
+devnew_w0.3.jsonl            studio or field     39    482  11.20   7.47   3.32   0.41    0.971   6.20
+new_w0.15_b0.0.jsonl         all                143   1777  37.76  25.60   5.29   6.87    1.016   5.20
+new_w0.15_b0.0.jsonl         webcam             104   1295  47.26  31.74   6.41   9.11    1.027   5.67
+new_w0.15_b0.0.jsonl         studio or field     39    482  12.24   9.13   2.28   0.83    0.985   3.95
+new_w0.1_b0.0.jsonl          all                143   1777  37.37  25.66   5.51   6.19    1.007   4.46
+new_w0.1_b0.0.jsonl          webcam             104   1295  46.80  31.81   6.80   8.19    1.014   4.34
+new_w0.1_b0.0.jsonl          studio or field     39    482  12.03   9.13   2.07   0.83    0.988   4.76
+devnew_w0.0.jsonl            all                143   1777  38.21  25.83   5.68   6.70    1.010   6.72
+devnew_w0.0.jsonl            webcam             104   1295  47.34  31.97   7.03   8.34    1.013   6.78
+devnew_w0.0.jsonl            studio or field     39    482  13.69   9.34   2.07   2.28    1.002   6.55
+# report, error types (LM 0.3 vs 0.0)
+189 clips of report 
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+base_real_obrep.jsonl        all                189   2419  42.79  29.14   5.83   7.81    1.020   4.81
+base_real_obrep.jsonl        webcam             127   1544  61.59  42.16   7.58  11.85    1.043   4.79
+base_real_obrep.jsonl        studio or field     62    875   9.60   6.17   2.74   0.69    0.979   4.87
+redec_obrep_ship_w0.0.jsonl  all                189   2419  39.15  27.61   4.92   6.61    1.017   5.35
+redec_obrep_ship_w0.0.jsonl  webcam             127   1544  55.44  39.25   6.54   9.65    1.031   5.23
+redec_obrep_ship_w0.0.jsonl  studio or field     62    875  10.40   7.09   2.06   1.26    0.992   5.59
+
+## Clip-dependent LM weight (eval/r6_corrector_adaptive.py): rule chosen on the first 130 dev clips, checked once on the new speakers
+first 129 clips, new 143 clips
+constant 0.3: first 41.64  new 40.57
+constant 0.15: first 38.16  new 37.76
+constant 0.0: first 37.46  new 38.21
+114 rules tried on first; best: CTC entropy > 0.337: 0.0, else 0.15  first 37.04
+  NEW best rule      all               143 clips  WER  37.65 | vs 0.15: -0.11 [-1.45,+1.39] | vs 0.0: -0.56 [-1.51,+0.35]
+  NEW best rule      webcam            104 clips  WER  47.03 | vs 0.15: -0.23 [-2.12,+1.74] | vs 0.0: -0.31 [-1.39,+0.70]
+  NEW best rule      studio or field    39 clips  WER  12.45 | vs 0.15: +0.21 [+0.00,+0.71] | vs 0.0: -1.24 [-3.26,+0.61]
+  NEW constant 0.3   all               143 clips  WER  40.57 | vs 0.15: +2.81 [+0.58,+5.22] | vs 0.0: +2.36 [-0.44,+5.18]
+  NEW constant 0.3   webcam            104 clips  WER  51.51 | vs 0.15: +4.25 [+1.27,+7.39] | vs 0.0: +4.17 [+0.63,+7.85]
+  NEW constant 0.3   studio or field    39 clips  WER  11.20 | vs 0.15: -1.04 [-3.22,+0.74] | vs 0.0: -2.49 [-5.35,+0.00]
+  NEW constant 0.15  all               143 clips  WER  37.76 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -0.45 [-2.12,+1.17]
+  NEW constant 0.15  webcam            104 clips  WER  47.26 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -0.08 [-2.30,+1.96]
+  NEW constant 0.15  studio or field    39 clips  WER  12.24 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -1.45 [-3.53,+0.42]
+  NEW constant 0.0   all               143 clips  WER  38.21 | vs 0.15: +0.45 [-1.17,+2.12] | vs 0.0: +0.00 [+0.00,+0.00]
+  NEW constant 0.0   webcam            104 clips  WER  47.34 | vs 0.15: +0.08 [-1.96,+2.30] | vs 0.0: +0.00 [+0.00,+0.00]
+  NEW constant 0.0   studio or field    39 clips  WER  13.69 | vs 0.15: +1.45 [-0.42,+3.53] | vs 0.0: +0.00 [+0.00,+0.00]
+share of new clips given the lower weight: 0.34
