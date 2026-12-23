@@ -1,0 +1,90 @@
+"""Train and score variants of personal training; one JSON per job, finished jobs are skipped (safe to stop and resume).
+  python eval/r6_objective_run.py --corpus lombard --spk s2,s5 --variants base,mwer --seeds 0,1 --n 20 [--threads 2] [--part 0/2]
+  python eval/r6_objective_run.py --parity          # fit() == hush.adapt.adapt on random clips
+Jobs of all speakers x variants x seeds are shared out by --part i/k over k processes."""
+import sys, os, json, time, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, torch
+import r6_objective_lib as L
+
+VARIANTS = {
+    'none': None,
+    'base': {},                                                  # today's recipe
+    'frontend': dict(mode='frontend'), 'norms': dict(mode='norms'), 'conv3d': dict(mode='conv3d'), 'trunk': dict(mode='trunk'),
+    'low': dict(mode='frontend+low'),
+    'ctc0': dict(ctc_weight=0.0), 'ctc3': dict(ctc_weight=0.3), 'ctc1': dict(ctc_weight=1.0),
+    'mwer': dict(mwer=1.0, list_from=0, refresh=0),              # lists from the original models, never refreshed
+    'mwer_r1': dict(mwer=1.0, list_from=0, refresh=1),           # new lists before every pass
+    'mwer_r2': dict(mwer=1.0, list_from=0, refresh=2),
+    'mwer3': dict(mwer=3.0, list_from=0, refresh=0),
+    'mwer_solo': dict(mwer=1.0, list_from=0, vote=False),
+    'contrast': dict(contrast=1.0, list_from=0, refresh=0),
+    'contrast_r2': dict(contrast=1.0, list_from=0, refresh=2),
+    'team1': dict(team=1.0), 'team5': dict(team=0.5),
+    'ema': dict(ema=0.98),
+}
+
+
+def path(corpus, spk, var, n, seed, ext='json'):
+    d = f'{L.OUT}/{corpus}'; os.makedirs(d, exist_ok=True)
+    return f'{d}/{spk}_{var}_n{n}_s{seed}.{ext}'
+
+
+def save_states(states, p):
+    torch.save([None if s is None else {k: v.half() for k, v in s.items()} for s in states], p + '.tmp'); os.replace(p + '.tmp', p)
+
+
+def load_states(p):
+    return [None if s is None else {k: v.float() for k, v in s.items()} for s in torch.load(p, weights_only=True)]
+
+
+def score(rec, test):
+    tok = L.A.Tokenizer(rec.token_list); t = time.time()
+    rows = L.decode_test(rec, test)
+    return dict(rows=rows, wer=round(100 * sum(r[0] for r in rows) / sum(r[1] for r in rows), 2), decode_s=round(time.time() - t, 1),
+                held=[L.held_loss(m, test, tok) for m in rec.models()])
+
+
+def job(corpus, spk, var, n, seed, save=True):
+    out = path(corpus, spk, var, n, seed)
+    if os.path.exists(out): return
+    rec = L.recognizer(); rec.unload_adapter()
+    orig = [L.state(m, L.pick_names(m, 'frontend+low')) for m in rec.models()]
+    test = L.clips(corpus, spk, 'test')
+    cfg = VARIANTS[var]; r = dict(corpus=corpus, spk=spk, var=var, n=n, seed=seed)
+    try:
+        if cfg is not None:
+            t = time.time()
+            f = L.fit(rec, [(c, x) for _, c, x in L.clips(corpus, spk, 'pool', n)], seed=seed, **cfg)
+            r.update(minutes=round((time.time() - t) / 60, 2), list_s=round(f['decode_s'], 1), loss=f['loss'])
+            if save: save_states(f['states'], path(corpus, spk, var, n, seed, 'pt'))
+            if f['ema'][0]:
+                for m, s in zip(rec.models(), f['ema']): L.put(m, s)
+        r.update(score(rec, test), gb=round(L.peak_gb(), 1))
+    finally:
+        for m, s in zip(rec.models(), orig): L.put(m, s)
+    json.dump(r, open(out + '.tmp', 'w')); os.replace(out + '.tmp', out)
+    print(spk, var, n, seed, r['wer'], r.get('minutes'), r['decode_s'], r['gb'], flush=True)
+
+
+def parity():
+    import copy
+    rng = np.random.default_rng(0); rec = L.recognizer()
+    data = [(rng.integers(0, 255, (30, 96, 96), dtype=np.uint8), t) for t in ('HELLO THERE', 'HOW ARE YOU TODAY')]
+    names = L.pick_names(rec.model, 'frontend+norms'); o = L.state(rec.model, names)
+    a = L.A.adapt(rec, data, epochs=2, seed=3, log=lambda *_: None); L.put(rec.model, o)
+    b = L.fit(rec, data, which=(0,), epochs=2, seed=3)['states'][0]
+    print('largest difference between hush.adapt and fit():', max(float((a[k] - b[k]).abs().max()) for k in a),
+          ' (largest change by training:', max(float((a[k] - o[k]).abs().max()) for k in a), ')')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--corpus', default='cohort'); ap.add_argument('--spk', default=''); ap.add_argument('--variants', default='none,base')
+    ap.add_argument('--seeds', default='0'); ap.add_argument('--n', type=int, default=20); ap.add_argument('--threads', type=int, default=1)
+    ap.add_argument('--part', default='0/1'); ap.add_argument('--parity', action='store_true')
+    a = ap.parse_args(); torch.set_num_threads(a.threads)
+    if a.parity: parity(); sys.exit()
+    i, k = map(int, a.part.split('/'))
+    jobs = [(a.corpus, s, v, a.n, int(sd)) for v in a.variants.split(',') for sd in (a.seeds.split(',') if v != 'none' else ['0']) for s in a.spk.split(',')]
+    for j in jobs[i::k]: job(*j)
