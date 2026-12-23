@@ -1,0 +1,225 @@
+"""Open lip-reading benchmark: sentences cut from video that its makers publish as public domain or CC BY.
+
+  python eval/openbench.py fetch --split dev               # download and crop the clips (needs ffmpeg; resumable)
+  python eval/openbench.py decode --split dev --setup both # main | second | both; app defaults: beam 20, 8-bit decoder
+  python eval/openbench.py context RUN.jsonl               # re-rank a run with the true text before (the app's --context)
+  python eval/openbench.py score RUN.jsonl                 # WER, 95% interval over speakers, by group
+  python eval/openbench.py compare BASE.jsonl NEW.jsonl    # paired change with 95% interval
+
+From your own script:
+  from eval.openbench import load, wer_table, normalize
+  for c in load('dev'): c['id'], c['crops'], c['text'], c['context'], c['speaker'], c['video']
+A run is a JSON-lines file, one clip per line: {"id": ..., "nbest": [{"text": ..., "score": ...}, ...]}; only id and
+nbest[0].text are needed for scoring. Tune on dev. Use report once per finished method. sealed is not published.
+Data lives in $OPENBENCH_DATA (default /home/user/data/openbench). Clip lists with sources, licences and credits:
+eval/openbench/{dev,report}.jsonl. Write-up: docs/research/r6_openbench.md.
+"""
+import sys, os, re, json, time, argparse, subprocess, collections
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+DATA = os.environ.get('OPENBENCH_DATA', '/home/user/data/openbench')
+LISTS = os.path.join(ROOT, 'eval', 'openbench')
+UA = 'hush-openbench/0.1 (open research benchmark)'
+MAX_H = 720   # the app's camera height: taller video is scaled down to it before anything else
+
+
+# ---------------------------------------------------------------- text and scoring
+SAME = {'OK': 'OKAY', "'CAUSE": 'BECAUSE', 'CAUSE': 'BECAUSE', "'EM": 'THEM', 'GONNA': 'GOING TO', 'WANNA': 'WANT TO', 'GOTTA': 'GOT TO',
+        'ALRIGHT': 'ALL RIGHT', 'COLOUR': 'COLOR', 'FAVOURITE': 'FAVORITE', 'CENTRE': 'CENTER', 'MR': 'MISTER', 'DR': 'DOCTOR', 'VS': 'VERSUS'}
+
+
+def normalize(text):
+    """Upper case, words and apostrophes only, a few spellings of the same spoken word made equal."""
+    t = text.upper().replace('\u2019', "'").replace('&', ' AND ').replace('%', ' PERCENT ')
+    t = re.sub(r"\b([A-Z])\.(?=[A-Z]\b)", r'\1', t)                 # U.S. -> US.
+    t = re.sub(r"[^A-Z0-9' ]+", ' ', t)
+    t = re.sub(r'\bTO MORROW\b', 'TOMORROW', t)                     # the lip models' training text splits it
+    return ' '.join(SAME.get(w, w) for w in t.split() if w.strip("'"))
+
+
+def edits(ref, hyp):
+    r, h = ref.split(), hyp.split(); d = list(range(len(h) + 1))
+    for i in range(1, len(r) + 1):
+        prev, d[0] = d[0], i
+        for j in range(1, len(h) + 1):
+            cur = min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1])); prev, d[j] = d[j], cur
+    return d[len(h)]
+
+
+def boot(rows, stat, n=2000, seed=0):
+    """95% interval of stat(rows) from resampling speakers (all of a speaker's clips move together)."""
+    by = collections.defaultdict(list)
+    for r in rows: by[r['speaker']].append(r)
+    by = list(by.values()); rng = np.random.default_rng(seed)
+    v = [stat([r for i in rng.integers(0, len(by), len(by)) for r in by[i]]) for _ in range(n)]
+    return float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))
+
+
+def wer(rows, key='err'):
+    return 100 * sum(r[key] for r in rows) / max(1, sum(r['words'] for r in rows))
+
+
+def meta(split):
+    return [json.loads(l) for l in open(os.path.join(LISTS, split + '.jsonl'))]
+
+
+def read_run(path, clips=None):
+    hyp = {}
+    for l in open(path):
+        r = json.loads(l); hyp[r['id']] = normalize(r['nbest'][0]['text']) if r['nbest'] else ''
+    if clips is None:
+        clips = [c for s in ('dev', 'report') if os.path.exists(os.path.join(LISTS, s + '.jsonl')) for c in meta(s)]
+        clips = [c for c in clips if c['id'] in hyp]
+        missing = [c['id'] for s in {c['split'] for c in clips} for c in meta(s) if c['id'] not in hyp]
+        if missing: print(f'WARNING: {len(missing)} clips of the split are missing from {os.path.basename(path)}; they are not scored')
+    out = []
+    for c in clips:
+        ref = normalize(c['text']); out.append(dict(c, words=len(ref.split()), err=edits(ref, hyp[c['id']]), hyp=hyp[c['id']], ref=ref))
+    return out
+
+
+def groups(rows):
+    yield 'all', rows
+    for g in ('kind', 'voice'):
+        for v in sorted({r[g] for r in rows}): yield f'{g}: {v}', [r for r in rows if r[g] == v]
+    for lo, hi in ((25, 40), (40, 60), (60, 90), (90, 9999)):
+        yield f'mouth {lo}-{hi if hi < 9999 else ""} px', [r for r in rows if lo <= r['mouth_px'] < hi]
+
+
+def wer_table(rows, base=None):
+    """Print WER per group; with base (rows of another run, same clips) also the paired change."""
+    if base is not None:
+        b = {r['id']: r['err'] for r in base}; rows = [dict(r, base=b[r['id']]) for r in rows if r['id'] in b]
+    print(f"{'group':28s}{'speakers':>9s}{'clips':>7s}{'words':>7s}{'WER':>8s}  95% interval" + ('      change  95% interval' if base else ''))
+    for name, rs in groups(rows):
+        ns = len({r['speaker'] for r in rs})
+        if not rs: continue
+        lo, hi = boot(rs, wer) if ns > 1 else (float('nan'),) * 2
+        s = f"{name:28s}{ns:9d}{len(rs):7d}{sum(r['words'] for r in rs):7d}{wer(rs):7.1f}%  {lo:4.1f} to {hi:4.1f}"
+        if base is not None and ns > 1:
+            f = lambda x: wer(x) - wer(x, 'base'); a, z = boot(rs, f); s += f'   {f(rs):+8.1f}  {a:+.1f} to {z:+.1f}'
+        print(s)
+
+
+# ---------------------------------------------------------------- video
+def cut(url, t0, t1, save=None):
+    """Decode [t0, t1) of a remote or local video. -> frames (list of BGR, at most 720 high), fps. The seek is
+    frame-accurate, so everybody gets the same frames. save: also write the piece with its sound to this mp4."""
+    p = subprocess.run(['ffprobe', '-v', 'error', *(['-user_agent', UA] if url.startswith('http') else []), '-select_streams', 'v:0', '-show_entries',
+                        'stream=width,height,avg_frame_rate', '-of', 'json', url], capture_output=True, timeout=90)
+    st = json.loads(p.stdout)['streams'][0]; a, b = st['avg_frame_rate'].split('/'); fps = float(a) / float(b)
+    w, h = st['width'], st['height']
+    if h > MAX_H: w, h = 2 * round(w * MAX_H / h / 2), MAX_H
+    cmd = ['ffmpeg', '-nostdin', '-v', 'error', *(['-user_agent', UA] if url.startswith('http') else []), '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', url,
+           '-map', '0:v:0', '-vf', f'scale={w}:{h}:flags=area', '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'bgr24', 'pipe:1']
+    if save:
+        cmd += ['-map', '0:v:0', '-map', '0:a:0?', '-vf', f'scale={w}:{h}:flags=area,format=yuv420p', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '160k', '-y', save]
+    raw = subprocess.run(cmd, capture_output=True, timeout=240)
+    x = np.frombuffer(raw.stdout, np.uint8); n = x.size // (w * h * 3)
+    if not n: raise RuntimeError(raw.stderr.decode()[-300:] or 'no frames')
+    return list(x[:n * w * h * 3].reshape(n, h, w, 3)), fps
+
+
+def as_camera(frames, fps):
+    """50 and 60 fps video at half rate, like the app's 30 fps camera. The saved .mp4 keeps the source's rate."""
+    k = max(1, round(fps / 30)); return frames[::k], fps / k
+
+
+def fingerprint(frames):
+    """8x8 grey thumbnails of the first, middle and last frame: tells whether you got the same video as we did."""
+    import cv2
+    return [cv2.resize(cv2.cvtColor(frames[i], cv2.COLOR_BGR2GRAY), (8, 8), interpolation=cv2.INTER_AREA).ravel().tolist() for i in (0, len(frames) // 2, -1)]
+
+
+def same_video(a, b, tol=6):
+    return float(np.abs(np.array(a, float) - np.array(b, float)).mean()) <= tol
+
+
+def _fetch(c):
+    out = f'{DATA}/clips/{c["id"]}'
+    if os.path.exists(out + '.npy') and os.path.exists(out + '.mp4'): return c['id'], 'have'
+    from eval.e2e_cremad import HushPipeline
+    for k in range(4):
+        try:
+            frames, fps = cut(c['media'], c['start'], c['end'], out + '.part.mp4'); break
+        except Exception as e:
+            err = str(e)[:200]; time.sleep(5 * 2 ** k)
+    else: return c['id'], 'FAILED ' + err
+    if not same_video(fingerprint(frames), c['fingerprint']): return c['id'], 'CHANGED: the source is not the video this clip was cut from'
+    x = HushPipeline().crops(*as_camera(frames, fps))
+    if x is None: return c['id'], 'FAILED no face'
+    np.save(out + '.part.npy', x); os.replace(out + '.part.npy', out + '.npy'); os.replace(out + '.part.mp4', out + '.mp4')
+    return c['id'], 'ok'
+
+
+def load(split='dev', crops=True):
+    """The clips of a split, each with: id, crops (T,96,96 uint8, 25 fps), text, context (true text before), speaker,
+    video (path of the full-face clip with sound), kind, voice, mouth_px, source page, licence, credit."""
+    out = []
+    for c in meta(split):
+        p = f'{DATA}/clips/{c["id"]}'
+        if not os.path.exists(p + '.npy'): raise SystemExit(f'{c["id"]} is missing. Run: python eval/openbench.py fetch --split {split}')
+        out.append(dict(c, video=p + '.mp4', **(dict(crops=np.load(p + '.npy')) if crops else {})))
+    return out
+
+
+# ---------------------------------------------------------------- the app's models
+def recognizer(setup='both', beam=20):
+    import torch; torch.set_num_threads(os.cpu_count())
+    from hush.recognizer import Recognizer
+    from hush.ensemble import SECOND_MODEL, load_second_model
+    if setup == 'second':
+        r = Recognizer(beam=beam, quantize=False)
+        r.model = load_second_model(SECOND_MODEL, len(r.token_list), r.train_args)
+        from hush.fast import speed_up
+        from hush.recognizer import _quantize
+        speed_up(r.model); _quantize(r.model.decoder); r.quantize = True; r.set_vocabulary([])
+        return r
+    r = Recognizer(beam=beam, second_model=SECOND_MODEL if setup == 'both' else None, quantize=True)
+    assert setup != 'both' or r.voting, 'second model missing: bash setup_hush.sh'
+    return r
+
+
+def decode(split, setup, out, clips=None, nbest=10):
+    done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set()
+    rec, t0, n = recognizer(setup), time.time(), 0
+    with open(out, 'a') as f:
+        for c in clips or load(split):
+            if c['id'] in done: continue
+            h = rec(c['crops'], nbest=nbest); n += 1
+            f.write(json.dumps(dict(id=c['id'], nbest=h)) + '\n'); f.flush()
+    if n: print(f'{n} clips, {(time.time() - t0) / n:.2f} s per clip ({setup})')
+
+
+def rerank(run, out, clips):
+    from hush.llm import NBestRescorer
+    lm, by = NBestRescorer(), {c['id']: c for c in clips}
+    with open(out, 'w') as f:
+        for l in open(run):
+            r = json.loads(l); f.write(json.dumps(dict(id=r['id'], nbest=lm.rerank(r['nbest'], by[r['id']]['context']))) + '\n')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('step', choices=['fetch', 'decode', 'context', 'score', 'compare']); ap.add_argument('runs', nargs='*')
+    ap.add_argument('--split', default='dev'); ap.add_argument('--setup', default='both', choices=['main', 'second', 'both'])
+    ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--out', default=''); a = ap.parse_args()
+    os.makedirs(f'{DATA}/clips', exist_ok=True); os.makedirs(f'{DATA}/runs', exist_ok=True)
+    if a.step == 'fetch':
+        from multiprocessing import get_context
+        with get_context('spawn').Pool(a.jobs, maxtasksperchild=40) as p:
+            st = collections.Counter()
+            for i, s in p.imap_unordered(_fetch, meta(a.split)):
+                st[s.split()[0]] += 1
+                if s.split()[0] not in ('ok', 'have'): print(i, s, flush=True)
+        print(dict(st))
+    elif a.step == 'decode':
+        out = a.out or f'{DATA}/runs/{a.split}_{a.setup}.jsonl'; decode(a.split, a.setup, out); print(out); wer_table(read_run(out))
+    elif a.step == 'context':
+        out = a.out or a.runs[0].replace('.jsonl', '_context.jsonl')
+        rerank(a.runs[0], out, [c for s in ('dev', 'report') if os.path.exists(f'{LISTS}/{s}.jsonl') for c in meta(s)]); print(out)
+        wer_table(read_run(out), read_run(a.runs[0]))
+    elif a.step == 'score': wer_table(read_run(a.runs[0]))
+    else: wer_table(read_run(a.runs[1]), read_run(a.runs[0]))
