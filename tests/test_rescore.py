@@ -101,8 +101,23 @@ def test_the_rest_after_a_fix():
     assert rest_after(H, ['A'], ['X']) == ([['B', 'C'], ['B', 'D'], ['X']], [-1.0, -2.0, -3.0])
     assert rest_after(H, ['A'], ['X'], margin=5)[0] == [['X'], ['B', 'C'], ['B', 'D']]      # not clearly better: it stays
     assert rest_after(H, ['A'], ['X'], margin=1)[0][0] == ['B', 'C']
-    assert rest_after(H, ['A'], ['Q'], banned={'B'})[0] == [['X']]                         # the user just took B out
+    assert rest_after(H, ['A'], ['Q'], banned={'B'}, old_score=-9.0)[0] == [['X'], ['Q']]                         # the user just took B out
     assert rest_after(H, ['Z'], ['Q', 'R']) == ([['Q', 'R']], [0.0])
+
+
+def test_only_words_in_doubt_may_change():
+    from hush.wordnet import only_doubtful, rest_after
+    w = lambda t, flag=False: dict(top=t, cur=t, alts=[], flag=flag)
+    slots = [w('A'), w('B', True), w('C'), dict(top='', cur='', alts=['X'], flag=True), w('D')]
+    ok = only_doubtful(slots)
+    assert ok('A B C D'.split()) and ok('A Q C D'.split()) and ok('A C D'.split()) and ok('A B C X D'.split())
+    assert not ok('Q B C D'.split()) and not ok('A B C'.split()) and not ok('X A B C D'.split()) and not ok('A Q C Z'.split())
+    assert ok('A Q R C D'.split())                                       # two words for one that was in doubt
+    H = [('S A Q C Z'.split(), -1.0), ('S A Q C D'.split(), -2.0), ('S A B C D'.split(), -3.0)]
+    T, S = rest_after(H, ['S'], 'A B C D'.split(), allowed=ok)
+    assert T == ['A Q C D'.split(), 'A Q C Z'.split(), 'A B C D'.split()] and S == [-2.0, -1.0, -3.0]
+    assert rest_after(H, ['S'], 'A B C D'.split(), margin=float('inf'))[0][0] == 'A B C D'.split()   # only offers
+    T, S = rest_after(H, ['S'], ['K'], old_score=-9.0); assert T[-1] == ['K'] and S[-1] == -9.0
 
 
 def test_word_edit_says_what_is_settled():
@@ -123,14 +138,14 @@ def test_the_app_reads_the_rest_again():
     from hush.app import Hush, Reread
     h = Hush.__new__(Hush); h.forms = {}; h.lock = threading.Lock(); h.jobs = queue.Queue(); h.recording = False; h.typing = None
     h.a = argparse.Namespace(learn=False, reread=True); said = []; h.say = lambda m, s=0: said.append(m); h._fix_history = lambda t: None
-    typed = []; h.typist = argparse.Namespace(replace_tail=lambda old, new: typed.append(new)); h.pending = None
+    typed = []; h.typist = argparse.Namespace(replace_tail=lambda old, new: typed.append(new), reaches=lambda: True); h.pending = None
     texts = ['WE KNOW WE ARE RIGHT THERE', 'WE KNOW WE ARE BRIGHT THERE']
     r = dict(cands=[(h._words(t), -float(k)) for k, t in enumerate(texts)], text=h.format(texts[0]), alts=[], enc='enc'); r['words'] = h._word_edit(r, r['text']); h.last = r
     asked = []
 
     class Rec:
-        def read_on(self, enc, words, nbest):
-            asked.append((enc, words)); return [dict(text='WE KNOW WE ARE RIGHT AND THEY ARE WRONG', score=-1.0), dict(text='WE KNOW WE ARE RIGHT AND THERE', score=-2.0)]
+        def read_on(self, enc, words, rest, nbest):
+            asked.append((enc, words)); return [dict(text='WE KNOW WE ARE RIGHT AND THEY ARE WRONG', score=-1.0), dict(text='WE KNOW WE ARE RIGHT AND THERE', score=-2.0)], -30.0
     h.rec = Rec()
     i = len(r['words'].slots) - 1
     assert h.word_fix(r, i, 'and') and r['text'] == 'We know we are right and.'
@@ -141,3 +156,18 @@ def test_the_app_reads_the_rest_again():
     h.word_fix(r, 0, 'they'); h.recording = True; h._read_rest(r); assert len(asked) == 1     # a new take is being mouthed: leave it
     h.recording = False; h.last = None; h._read_rest(r); assert len(asked) == 1               # another sentence came
     h.last = r; r['enc'] = None; h.word_fix(r, 0, 'we'); assert h.jobs.qsize() == 1           # nothing to read from: only the fix above asked
+
+
+def test_reading_again_with_the_fast_search_gives_the_same():
+    from hush.refix import PrefixReader
+    from hush.beam import FastBeamSearch
+    rec, enc = tiny_rec(); slow = PrefixReader(rec)
+    rec.fast_engine = lambda: FastBeamSearch(rec.beam_search, UNITS); fast = PrefixReader(rec)
+    assert slow.fast is None and fast.fast is not None
+    for prefix in ([], [1], [3, 4, 2], [2, 2], [1, 3] * 3):     # the last one is unlikely and long: no early stop inside it
+        a, b = slow.read(enc, prefix), fast.read(enc, prefix)
+        assert a[0]['text'] == b[0]['text'] and abs(a[0]['score'] - b[0]['score']) < 1e-3
+        assert all(h['toks'][:len(prefix)] == prefix for h in b)
+        for h in b:
+            if len(h['toks']) < len(enc) - 1:      # cut off by the length of the video: ends without a score for ending
+                assert abs(fast.score(enc, h['toks']) - h['score']) < 1e-3

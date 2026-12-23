@@ -235,16 +235,20 @@ class Recognizer:
             enc, _ = model.encoder(x.cpu().unsqueeze(0), None)
         return enc.squeeze(0).to(self.device)
 
+    def fast_engine(self):
+        """hush/beam.py set up for the current beam search, or None where it does not know every scorer."""
+        bs = self.beam_search
+        if not (self.fast_search and self.device == 'cpu'):
+            return None
+        from hush.beam import FastBeamSearch
+        if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
+            self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
+        return self._fast[2]
+
     def _search(self, enc, nbest):
         """Beam search with hush/beam.py (same answer, less work) where it knows every scorer, else espnet's."""
-        bs = self.beam_search
-        if self.fast_search and self.device == 'cpu':
-            from hush.beam import FastBeamSearch
-            if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
-                self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
-            if self._fast[2] is not None:
-                return self._fast[2](enc, nbest)
-        return bs(enc)
+        fast = self.fast_engine()
+        return fast(enc, nbest) if fast is not None else self.beam_search(enc)
 
     @torch.no_grad()
     def decode(self, enc, nbest=10):
@@ -267,20 +271,20 @@ class Recognizer:
         return self.decode(self.last_enc, nbest)
 
     @torch.no_grad()
-    def read_on(self, enc, words, nbest=40):
-        """The n-best list of a sentence whose first words are settled (hush/refix.py). enc: last_enc of that sentence.
-        Empty when a settled word cannot be written in the model's word pieces."""
+    def read_on(self, enc, words, rest=(), nbest=40):
+        """The n-best list of a sentence whose first words are settled (hush/refix.py), and the score of the sentence
+        as it stands (words + rest). enc: last_enc of that sentence. ([], None) when a settled word cannot be written
+        in the model's word pieces."""
         from hush.adapt import normalize_text, Tokenizer
         from hush.refix import PrefixReader
-        if getattr(self, '_reader', None) is None or self._reader.source is not self.beam_search:   # new vocabulary, new search
-            self._reader = PrefixReader(self)
         if getattr(self, '_tok', None) is None:
             self._tok = Tokenizer(self.token_list)
-        text = normalize_text(' '.join(words)); toks = [int(t) for t in self._tok(text)]
-        if not toks or self.tokens_to_text([0] + toks) != text:
-            return []
-        return self._reader.read(enc, toks, nbest)
-
+        text, whole = normalize_text(' '.join(words)), normalize_text(' '.join([*words, *rest]))
+        toks = [int(t) for t in self._tok(text)]
+        if self.tokens_to_text([0] + toks) != text:
+            return [], None
+        reader = PrefixReader(self)       # borrows everything: nothing to keep in step with vocabulary and adapters
+        return reader.read(enc, toks, nbest), reader.score(enc, [int(t) for t in self._tok(whole)])
 
 def _check(model, sd):
     own = model.state_dict()

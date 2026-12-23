@@ -18,7 +18,7 @@ from hush.wordnet import rest_after
 from eval.wc_lib import shown_slots, boot_diff, boot_ratio, chars
 from eval.r6_lattice_lib import OUT, Data, errs
 
-BIG = 10**6; TOUCH = 1; MARGINS = (0.0, 0.5, 1.0, 2.0, 4.0)
+BIG = 10**6; TOUCH = 1
 
 
 def plan(slots, ref):
@@ -68,6 +68,11 @@ def slots_of(texts, scores):
     return shown_slots(wordnet.build(texts, scores), wordnet.FLAG)
 
 
+def right(hyp, ref):
+    """Positions of the true words that hyp has."""
+    return {j for i, j in wordnet.align(hyp, ref) if i is not None and j is not None and hyp[i] == ref[j]}
+
+
 def simulate(c, reread, sentence_keys=True):
     """reread(settled words) -> ([word lists that follow them], scores) best first, or None: static.
     Returns keys, fixes and per fix (errors in the rest before reading again, after)."""
@@ -89,37 +94,55 @@ def simulate(c, reread, sentence_keys=True):
         banned = (banned if j == 0 else set()) | ({sl[si]['top']} if acts[0][2] == '' else set())   # words the user took out right here
         settled = settled + rest[:j]; rest = rest[j:]
         old = [s['top'] for s in sl[si + 1:] if s['top']]
-        texts, scores = reread(c, settled, old, banned)
-        log.append((errs(old, rest), errs(texts[0], rest), len(rest)))
+        texts, scores = reread(c, settled, old, banned, sl[si + 1:])
+        log.append((errs(old, rest), errs(texts[0], rest), len(rest), len(right(old, rest) - right(texts[0], rest)), texts[0] != old))
         if not rest and not texts[0]: break
     return keys, fixes, log
 
 
+INF = float('inf')
+RULES = {'always': (0.0, False), 'margin 1': (1.0, False), 'margin 2': (2.0, False), 'margin 4': (4.0, False), 'doubtful words only': (0.0, True),
+         'doubtful words only, margin 1': (1.0, True), 'doubtful words only, margin 2': (2.0, True), 'offer only, change nothing': (INF, False)}
+
+
 class Reader:
-    """Reads the rest again with the models; cached on disk."""
-    def __init__(self, split, load=True, budget=1e9, beam=20):
-        self.beam = beam; self.path = f'{OUT}/fix_beam{beam if beam != 20 else ""}_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.t0 = time.time(); self.budget = budget; self.r = None; self.load = load; self.margin = 0.0
+    """Reads the rest again with the models (hush/refix.py on hush/beam.py); cached on disk. rule: when the screen changes."""
+    def __init__(self, split, load=True, budget=1e9, beam=10):
+        self.beam = beam; self.path = f'{OUT}/fix_fast{beam}_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.olds = {}; self.t0 = time.time(); self.budget = budget
+        self.r = None; self.load = load; self.rule = 'always'
         if os.path.exists(self.path):
             for l in open(self.path):
-                x = json.loads(l); self.cache[x['i'], x['p']] = x
+                x = json.loads(l); (self.olds if 'old' in x else self.cache)[x['i'], x['p']] = x
 
-    def __call__(self, c, settled, old, banned):
+    def _ready(self, k):
+        if not self.load: raise KeyError(k)
+        if time.time() - self.t0 > self.budget: raise TimeoutError
+        if self.r is None:
+            from eval.mbr_lib import load_decoders
+            from hush.refix import PrefixReader
+            self.rec, _ = load_decoders(20); self.r = PrefixReader(self.rec, self.beam); assert self.r.fast is not None
+
+    def _keep(self, d, k, x):
+        d[k] = x
+        with open(self.path, 'a') as f: f.write(json.dumps(x) + '\n')
+
+    def __call__(self, c, settled, old, banned, slots):
         k = (c['i'], ' '.join(settled))
         if k not in self.cache:
-            if not self.load: raise KeyError(k)
-            if time.time() - self.t0 > self.budget: raise TimeoutError
-            if self.r is None:
-                from eval.mbr_lib import load_decoders
-                from hush.refix import PrefixReader
-                self.rec, _ = load_decoders(self.beam); self.r = PrefixReader(self.rec, self.beam)
-            t = time.time(); h = self.r.read(self.D.enc(c['i']), self.D.encode(k[1]))
-            x = dict(i=c['i'], p=k[1], sec=round(time.time() - t, 3), hyps=[(q['text'], round(q['score'], 3)) for q in h]); self.cache[k] = x
-            with open(self.path, 'a') as f: f.write(json.dumps(x) + '\n')
-        x = self.cache[k]
-        return rest_after(((t.split(), s) for t, s in x['hyps']), settled, old, banned, self.margin)
+            self._ready(k); t = time.time(); h = self.r.read(self.D.enc(c['i']), self.D.encode(k[1]) if k[1] else [])
+            self._keep(self.cache, k, dict(i=c['i'], p=k[1], sec=round(time.time() - t, 3), hyps=[(q['text'], round(q['score'], 3)) for q in h]))
+        H = [(t.split(), s) for t, s in self.cache[k]['hyps']]; whole = ' '.join(settled + old); so = None
+        if whole and whole not in {t for t, _ in self.cache[k]['hyps']}:
+            q = (c['i'], whole)
+            if q not in self.olds:
+                self._ready(q); t = time.time(); v = self.r.score(self.D.enc(c['i']), self.D.encode(whole))
+                self._keep(self.olds, q, dict(i=c['i'], p=whole, old=round(v, 3), sec=round(time.time() - t, 3)))
+            so = self.olds[q]['old']
+        margin, doubt = RULES[self.rule]
+        return rest_after(H, settled, old, banned, so, margin, wordnet.only_doubtful([dict(s, cur=s['top']) for s in slots]) if doubt else None)
 
 
-def from_list(c, settled, old, banned):
+def from_list(c, settled, old, banned, slots):
     return rest_after(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
 
 
@@ -133,48 +156,45 @@ def out_of_order(c, reread):
     si, _, act, j = acts[1]
     settled = [s['top'] for s in sl[:si] if s['top']] + act.split(); old = [s['top'] for s in sl[si + 1:] if s['top']]; rest = ref[j:]
     if not settled or not rest: return None
-    new = reread(c, settled, old, {sl[si]['top']} if not act else set())[0][0]
+    new = reread(c, settled, old, {sl[si]['top']} if not act else set(), sl[si + 1:])[0][0]
     return errs(old, rest), errs(new, rest)
 
 
 def report(D, readers):
     C = D.clips; nw = np.array([len(c['ref'].split()) for c in C], float)
     base = np.array([simulate(c, None)[:2] for c in C], float); wrong = sum(c['hyps'][0]['text'] != c['ref'] for c in C)
-    print(f'split {D.split}: {len(C)} sentences, {int(nw.sum())} words, first guess wrong in {wrong}')
-    print(f'  {"":28s} {"keys":>6} {"per word":>9} {"change, 95% interval":>30} {"fixes":>6}   per fix: errors left in the rest before -> after reading again')
-    print(f'  {"static (the app today)":28s} {int(base[:, 0].sum()):6d} {base[:, 0].sum() / nw.sum():9.3f} {"":>30} {int(base[:, 1].sum()):6d}')
+    print(f'split {D.split}: {len(C)} sentences, {int(nw.sum())} words, first guess wrong in {wrong}; the app today: {int(base[:, 0].sum())} keys, {base[:, 0].sum() / nw.sum():.3f} per word, {int(base[:, 1].sum())} fixes')
+    print(f'  {"after a fix":32s} {"keys":>5} {"per word: change, 95% interval":>32} {"%":>6} {"sentences: fewer/more keys":>27} | {"fixes with words after":>23} {"screen changed":>15} {"errors before->after":>21} {"removed some":>13} {"ADDED some":>11} {"broke a right word":>19}')
     for name, r in readers:
-        R = [simulate(c, r) for c in C]; k = np.array([x[0] for x in R], float); L = [y for x in R for y in x[2] if y[2]]
-        d = boot_diff(k, base[:, 0], nw, scale=1.0); b, a = sum(y[0] for y in L), sum(y[1] for y in L)
-        pb = np.array([sum(y[0] for y in x[2]) for x in R], float); pa = np.array([sum(y[1] for y in x[2]) for x in R], float); nf = np.array([sum(1 for y in x[2] if y[2]) for x in R], float)
-        g = boot_ratio(pb - pa, nf, scale=1.0)
-        print(f'  {name:28s} {int(k.sum()):6d} {k.sum() / nw.sum():9.3f} {(k.sum() - base[:, 0].sum()) / nw.sum():+10.3f} [{d[0]:+.3f}, {d[1]:+.3f}] {sum(x[1] for x in R):6d}   {b} -> {a} over {len(L)} fixes with words after them: '
-              f'{(b - a) / max(len(L), 1):.2f} errors gone per fix [{g[0]:.2f}, {g[1]:.2f}]; fixes that removed some {sum(y[1] < y[0] for y in L)}, added some {sum(y[1] > y[0] for y in L)}; keys down in {int((k < base[:, 0]).sum())} sentences, up in {int((k > base[:, 0]).sum())}')
+        R = [simulate(c, r) for c in C]; k = np.array([x[0] for x in R], float); L = [y for x in R for y in x[2] if y[2]]; m = max(len(L), 1)
+        d = boot_diff(k, base[:, 0], nw, scale=1.0); pc = lambda v: f'{v} ({100 * v / m:.0f}%)'
+        print(f'  {name:32s} {int(k.sum()):5d} {(k.sum() - base[:, 0].sum()) / nw.sum():+14.3f} [{d[0]:+.3f}, {d[1]:+.3f}] {100 * (k.sum() / base[:, 0].sum() - 1):+5.1f}% {int((k < base[:, 0]).sum()):>15}/{int((k > base[:, 0]).sum())}            | {len(L):>23} '
+              f'{pc(sum(y[4] for y in L)):>15} {sum(y[0] for y in L):>12} -> {sum(y[1] for y in L):<5} {pc(sum(y[1] < y[0] for y in L)):>13} {pc(sum(y[1] > y[0] for y in L)):>11} {pc(sum(y[3] > 0 for y in L)):>19}')
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true'); ap.add_argument('--margins', action='store_true'); ap.add_argument('--order', action='store_true', help='only the fixes made out of order'); ap.add_argument('--beam', type=int, default=20)
-    ap.add_argument('--threads', type=int, default=3); ap.add_argument('--budget', type=float, default=2400); ap.add_argument('--limit', type=int, default=999)
-    a = ap.parse_args(); R = Reader(a.split, load=not a.report, budget=a.budget, beam=a.beam)
-    if a.order:
-        import torch; torch.set_num_threads(a.threads)
-        x = [y for y in (out_of_order(c, R) for c in R.D.clips) if y]; b, e = np.array(x, float).T; g = boot_ratio(b - e, np.ones(len(b)), scale=1.0)
-        print(f'split {a.split}, second fix made first (an error still stands before it): {len(x)} fixes, errors in the rest {int(b.sum())} -> {int(e.sum())}, {np.mean(b - e):+.2f} gone per fix [{g[0]:+.2f}, {g[1]:+.2f}]; removed some {int((e < b).sum())}, added some {int((e > b).sum())}\nALLDONE-ORDER')
-        sys.exit(0)
+    ap = argparse.ArgumentParser(); ap.add_argument('--splits', default='AC'); ap.add_argument('--report', action='store_true', help='no models: only what is cached')
+    ap.add_argument('--threads', type=int, default=1); ap.add_argument('--budget', type=float, default=660); ap.add_argument('--beams', default='10'); ap.add_argument('--rules', default='', help='comma list of RULES (default: all)')
+    ap.add_argument('--order', action='store_true', help='also: the second fix made first')
+    a = ap.parse_args(); rules = [r for r in RULES if not a.rules or r in a.rules.split(';')]; t0 = time.time()
     if not a.report:
         import torch; torch.set_num_threads(a.threads)
-        try:
-            for m in MARGINS if a.margins else (0.0,):
-              R.margin = m
-              for c in R.D.clips[:a.limit]:
-                x = simulate(c, R)
-                if x[2]: print(c['i'], x, flush=True)
-        except TimeoutError: print('time is up; run again to go on'); sys.exit(3)
-        R.margin = 0.0; print('ALLDONE' + ('-MARGINS' if a.margins else ''), flush=True)
-    R.D.clips = R.D.clips[:a.limit]
-    if a.margins:
-        rs = []
-        for m in MARGINS: q = copy.copy(R); q.margin = m; rs.append((f'read again, margin {m}', q))
-        report(R.D, rs); sys.exit(0)
-    report(R.D, [('list, ranked again (free)', from_list), ('read again', R)])
-    s = [x['sec'] for x in R.cache.values()]; print(f'  seconds per re-read: mean {np.mean(s):.2f}, 90th percentile {np.percentile(s, 90):.2f}; {len(s)} re-reads')
+    for s in a.splits:
+        for beam in map(int, a.beams.split(',')):
+            R = Reader(s, load=not a.report, beam=beam); R.budget = a.budget - (time.time() - t0); mine = rules if beam == 10 else ['always']
+            try:
+                rs = []
+                for rule in mine:
+                    q = copy.copy(R); q.rule = rule
+                    if not a.report:
+                        for c in R.D.clips: simulate(c, q); R.r = q.r = q.r or R.r; R.rec = getattr(q, 'rec', None)
+                    rs.append((rule, q))
+                print(f'beam {beam}'); report(R.D, ([('list, ranked again (no model)', from_list)] if beam == 10 else []) + rs)
+                if a.order and beam == 10:
+                    for rule, q in rs:
+                        x = [y for y in (out_of_order(c, q) for c in R.D.clips) if y]; b, e = np.array(x, float).T; g = boot_ratio(b - e, np.ones(len(b)), scale=1.0)
+                        print(f'  second fix made first (an error still stands before it), {rule}: {len(x)} fixes, errors in the rest {int(b.sum())} -> {int(e.sum())}, {np.mean(b - e):+.2f} gone per fix [{g[0]:+.2f}, {g[1]:+.2f}]; added some {int((e > b).sum())}')
+            except TimeoutError: print('time is up; run again to go on'); sys.exit(3)
+            t = [x['sec'] for x in R.cache.values()]; o = [x['sec'] for x in R.olds.values()]
+            print(f'  seconds per re-read ({a.threads if not a.report else "as decoded:"} thread): median {np.median(t):.2f}, mean {np.mean(t):.2f}, 90th percentile {np.percentile(t, 90):.2f}, worst {max(t):.2f}; scoring what stands: mean {np.mean(o) if o else 0:.2f}', flush=True)
+    print('ALLDONE', flush=True)

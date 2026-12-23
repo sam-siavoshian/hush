@@ -15,7 +15,7 @@ class SentenceScorer:
     def __init__(self, rec):
         self.rec = rec
         self.eos = len(rec.token_list) - 1
-        self.lm = rec.beam_search.scorers['lm']
+        lm = rec.beam_search.scorers['lm']; self.lm = getattr(lm, 'lm', lm)   # without a personal language model on top
         self.second = rec.second_weight if rec.voting else 0.0
         c = rec.cfg
         d, k = 1.0 - c['ctc_weight'], c['ctc_weight']

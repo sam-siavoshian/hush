@@ -196,15 +196,16 @@ def test_word_slots_are_built_for_the_typed_sentence_or_not_at_all():
 def test_the_words_a_front_end_shows_and_a_fix_by_pointing():
     """The app window picks a word by pointing at it (Hush.word_view, Hush.word_fix); the keys of the preview
     window and this end in the same place (_apply_words)."""
-    h = app(); applied = []
+    import threading
+    h = app(); h.lock = threading.Lock(); applied = []
     h._apply_words = lambda target, typed=False: applied.append(typed)
     r = dict(cands=[(h._words(t), s) for t, s in LIST], text=h.format(TEXTS[0]))
     r['words'] = h._word_edit(r, r['text']); h.pending, h.last = None, r
     view = h.word_view(r)
     assert ' '.join(v['text'] for v in view) == r['text']               # capital letter and full stop as typed
-    assert view[1] == dict(slot=1, text='changed', flag=True, changed=False, alts=['change'])
+    assert view[1] == dict(slot=1, text='changed', flag=True, changed=False, reread=False, alts=['change'])
     assert h.word_fix(r, 1, 'change') and applied == [False]            # a guess: not a typed word
-    assert h.word_view(r)[1] == dict(slot=1, text='change', flag=True, changed=True, alts=['changed'])
+    assert h.word_view(r)[1] == dict(slot=1, text='change', flag=True, changed=True, reread=False, alts=['changed'])
     assert not h.word_fix(r, 1, 'change') and applied == [False]        # no change, nothing applied
     assert h.word_fix(r, 0, 'they  all') and applied == [False, True]   # typed text, spaces tidied
     assert r['words'].words()[:2] == ['they all', 'change'] and r['words'].sel is None

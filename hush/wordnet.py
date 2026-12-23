@@ -21,6 +21,7 @@ FLAG = 0.9        # a slot whose first-guess word holds less than this is flagge
 #                   261 fresh clips, eval/wc_flag.py, so the posterior alone stays)
 METHOD = 'pivot'
 MARGIN = 0.0      # a sentence read again after a fix (rest_after) must score this much better to replace what stands
+ONLY_DOUBTFUL = False   # ... and may differ from it only in words that were in doubt (only_doubtful)
 MAX_ALTS = 3      # other words offered per slot
 MIN_ALT = 0.0     # an alternative must hold at least this much to be offered
 
@@ -151,18 +152,41 @@ def flagged(slot, threshold=FLAG):
     return slot['p'] < threshold and bool(alternatives(slot))
 
 
-def rest_after(hyps, settled, old, banned=(), margin=0.0):
+def only_doubtful(slots, similar=True):
+    """A test for sentences: does it differ from what the slots show only where a word is in doubt? A new word may come
+    in at a flagged gap or next to a word in doubt that changes too."""
+    shown = [s for s in slots if s['cur']]; old = [s['cur'] for s in shown]
+    gaps, g = set(), 0
+    for s in slots:
+        if s['cur']: g += 1
+        elif s['flag']: gaps.add(g)
+
+    def ok(words):
+        al = align(old, words, similar=similar); moved = {i for i, j in al if i is not None and (j is None or old[i] != words[j])}
+        if any(not shown[i]['flag'] for i in moved): return False
+        g = 0
+        for i, j in al:
+            if i is not None: g = i + 1
+            elif g not in gaps and g not in moved and g - 1 not in moved: return False
+        return True
+    return ok
+
+
+def rest_after(hyps, settled, old, banned=(), old_score=None, margin=0.0, allowed=None):
     """What may follow words the user has settled (hush/refix.py): hyps [(words, score)] best first, whole sentences.
     Keeps those that begin with the settled words and do not go on with a word the user just took out (banned).
-    old, the rest as it stands, stays the first choice unless another one scores more than margin better.
+    The first choice is the best one that is allowed (a test, see only_doubtful) and scores more than margin better than
+    old, the rest as it stands; else old stays first. The others follow, best first: they are what the slots offer.
     Returns (word lists, scores); just old when nothing fits."""
-    n = len(settled)
+    n = len(settled); old = list(old)
     fit = [(list(w[n:]), s) for w, s in hyps if list(w[:n]) == list(settled) and not (len(w) > n and w[n] in banned)]
     if not fit:
-        return [list(old)], [0.0]
-    k = next((k for k, (w, _) in enumerate(fit) if w == list(old)), None)
-    if k and fit[0][1] - fit[k][1] <= margin:
-        fit = [(list(old), fit[0][1])] + fit[:k] + fit[k + 1:]
+        return [old], [0.0]
+    k = next((k for k, (w, _) in enumerate(fit) if w == old), None)
+    if k is None:
+        fit.append((old, old_score if old_score is not None else fit[-1][1])); k = len(fit) - 1
+    top = next((i for i, (w, s) in enumerate(fit) if s > fit[k][1] + margin and (allowed is None or allowed(w))), k)
+    fit = [fit[top]] + fit[:top] + fit[top + 1:]
     return [w for w, _ in fit], [s for _, s in fit]
 
 
@@ -189,21 +213,25 @@ class WordEdit:
         self.fixed = None   # the slot changed last
 
     def settled(self):
-        """After a fix: (the words up to it, the rest, words taken out right there), or None when there is nothing to
-        read again: no word stands there yet, or the user has already changed a later one, which must stay."""
+        """After a fix: (the words up to it, the rest, words taken out right there), or None when the rest must stay as
+        it is: the user has already chosen a later word (even if it is the first guess again)."""
         i = self.fixed
-        if i is None or any(s['cur'] != s['top'] for s in self.slots[i + 1:]):
+        if i is None or any(s.get('yours') or s['cur'] != s['top'] for s in self.slots[i + 1:]):
             return None
         words = ' '.join(s['cur'] for s in self.slots[:i + 1] if s['cur']).split()
         banned, k = set(), i
         while k >= 0 and not self.slots[k]['cur']:
             banned |= {self.slots[k]['top']} - {''}; k -= 1
-        return (words, [s['cur'] for s in self.slots[i + 1:] if s['cur']], banned) if words else None
+        return (words, [s['cur'] for s in self.slots[i + 1:] if s['cur']], banned)
 
     def set_rest(self, texts, scores):
         """New slots for everything after the last fix (rest_after). Returns whether the words changed."""
-        old = self.words(); at = self.slots[self.sel]['cur'] if self.sel is not None else None
-        self.slots[self.fixed + 1:] = _shown(texts, scores) if any(texts) else []
+        old = self.words(); k = self.fixed + 1; before = [s['cur'] for s in self.slots[k:] if s['cur']]
+        at = self.slots[self.sel]['cur'] if self.sel is not None else None
+        new = _shown(texts, scores) if any(texts) else []; filled = [s for s in new if s['cur']]; now = [s['cur'] for s in filled]
+        kept = {j for i, j in align(before, now) if i is not None and j is not None and before[i] == now[j]}
+        for j, s in enumerate(filled): s['reread'] = j not in kept      # for the screen: this word is new here
+        self.slots = self.slots[:k] + new        # a new list: another thread may be going through the old one
         if self.sel is not None and (self.sel >= len(self.slots) or self.slots[self.sel]['cur'] != at):
             self.sel = None   # the word under the cursor is another one now
         return self.words() != old
@@ -230,7 +258,7 @@ class WordEdit:
         old, s['cur'] = s['cur'], new
         if not self.words():   # a sentence keeps at least one word
             s['cur'] = old
-        if s['cur'] != old: self.fixed = self.sel
+        if s['cur'] != old: self.fixed = self.sel; s['yours'] = True; s.pop('reread', None)
         return s['cur'] != old
 
     def cycle(self):
@@ -251,16 +279,16 @@ class WordEdit:
             return False
         return self._put(self.slots[self.sel], ' '.join(text.split()))
 
-    def shown(self, emptied=False):
+    def shown(self, emptied=False, slots=None):
         """Indices of the slots a front end shows: every slot that holds a word, an empty one while it is flagged or
         selected, and (emptied=True, for a front end that selects by pointing) one whose word was taken out."""
-        return [i for i, s in enumerate(self.slots)
+        return [i for i, s in enumerate(self.slots if slots is None else slots)
                 if s['cur'] or s['flag'] or i == self.sel or (emptied and s['top'])]
 
-    def others(self, i):
+    def others(self, i, slots=None):
         """What slot i can be swapped for, best first: its other guesses and, after a change, the first guess again
         ('' = no word). Never what stands there now."""
-        s = self.slots[i]
+        s = (self.slots if slots is None else slots)[i]
         return [w for w in dict.fromkeys([s['top']] + s['alts']) if w != s['cur']]
 
     def spans(self):

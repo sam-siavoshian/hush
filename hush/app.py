@@ -123,6 +123,10 @@ class Typist:
                 self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
         self.type(text)
 
+    def reaches(self):
+        """Can the sentence typed last still be changed without a new key press of the user?"""
+        return True
+
     def replace_tail(self, old, new):
         """Change the text typed last from old to new and touch only what differs: the start they share stays, the
         rest is deleted and typed again (a key press can only delete from the end). Fixing one word of a sentence
@@ -149,6 +153,7 @@ class Reread:
 
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
+    choosing = 0.0   # until this time the user is choosing a word in the app window: nothing on the screen may change
     take = None      # the current take's TakeStream
     held = None      # training mode: the frames since a start that was refused (see step); [] once given up on
     typing = None    # the preview window: the letters typed so far for the selected word (e), None when not typing
@@ -483,7 +488,8 @@ class Hush:
         target = self._word_target()
         if target is None or target['words'].sel is None:
             return self.say('Select a word first: Tab, or , and .', 3)
-        if target['words'].cycle():
+        with self.lock: changed = target['words'].cycle()
+        if changed:
             self._apply_words(target)
         else:
             self.say('No other guess for this word: e types it', 3)
@@ -495,7 +501,8 @@ class Hush:
             self.typing = None
         elif k in (13, 10):
             typed, self.typing = self.typing, None
-            if target['words'].put(typed):
+            with self.lock: changed = target['words'].put(typed)
+            if changed:
                 self._apply_words(target, typed=True)
         elif k in (8, 127):
             self.typing = self.typing[:-1]
@@ -508,39 +515,41 @@ class Hush:
             return self.say('Select a word first: Tab, or , and .', 3)
         self.typing = ''
 
-    def word_fix(self, target, slot, text):
+    def word_fix(self, target, slot, text, was=None):
         """Put text in one slot of a result's words: for a front end where a word is picked by pointing at it (the
         app window) instead of with Tab and x. One of the slot's guesses is a guess; anything else was typed, as
-        with e. Returns whether the sentence changed."""
+        with e. was: the word the user saw there; the change is refused if another stands there now (the rest was just
+        read again). Returns whether the sentence changed."""
         if target is None or target is not self._word_target():
             return False
         we = target['words']
-        if not 0 <= slot < len(we.slots):
-            return False
         text = ' '.join(str(text).split())
-        typed = text not in [we.slots[slot]['top']] + we.slots[slot]['alts']
-        we.sel = slot
-        changed = we.put(text)
-        we.sel = None
+        with self.lock:
+            if not 0 <= slot < len(we.slots) or (was is not None and was != next((w['text'] for w in self.word_view(target, True) if w['slot'] == slot), None)):
+                return False
+            typed = text not in [we.slots[slot]['top']] + we.slots[slot]['alts']
+            we.sel = slot
+            changed = we.put(text)
+            we.sel = None
         if changed:
             self._apply_words(target, typed=typed)
         return changed and target.get('words') is not None
 
     def word_view(self, target, emptied=False):
-        """A result's words as a front end shows them, in reading order: [dict(slot, text, flag, changed, alts)].
+        """A result's words as a front end shows them, in reading order: [dict(slot, text, flag, changed, reread, alts)].
         text is the word as the sentence has it (capital letter on the first, the full stop on the last, '_' for an
-        empty slot), changed whether it is no longer the first guess, alts what it can be swapped for, best first
+        empty slot), changed whether it is no longer the first guess, reread whether Hush put it there after a fix before it, alts what it can be swapped for, best first
         ('' = no word)."""
-        we = target['words']; idx = we.shown(emptied)
-        filled = [i for i in idx if we.slots[i]['cur']]
+        we = target['words']; slots = we.slots; idx = we.shown(emptied, slots)
+        filled = [i for i in idx if slots[i]['cur']]
         end = target['text'][-1:] if target['text'][-1:] in '.?!' else ''
         out = []
         for i in idx:
-            word = we.slots[i]['cur'] or '_'
+            word = slots[i]['cur'] or '_'
             if filled and i == filled[0]: word = word[:1].upper() + word[1:]
             if filled and i == filled[-1]: word += end
-            s = we.slots[i]
-            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i)))
+            s = slots[i]
+            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], reread=bool(s.get('reread')), alts=we.others(i, slots)))
         return out
 
     def _apply_words(self, target, typed=False, reread=True):
@@ -567,19 +576,29 @@ class Hush:
         worker. Dropped when the user has gone on meanwhile: another fix, another sentence, a new take."""
         from hush.adapt import normalize_text
         we = target.get('words'); part = we.settled() if we is not None else None
-        busy = lambda: self.recording or self.typing is not None or target is not self._word_target() or target.get('words') is not we
-        if part is None or busy(): return
+        busy = lambda: (self.recording or self.typing is not None or time.time() < self.choosing or target is not self._word_target()
+                        or target.get('words') is not we or (target is not self.pending and not self.typist.reaches()))
+        if part is None or busy(): return False
         before = we.words(); words, rest, banned = part
         head, rest, banned = (normalize_text(' '.join(ws)).split() for ws in (words, rest, banned))
-        hyps = self.rec.read_on(target['enc'], head, wordnet.DEPTH)
-        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, wordnet.MARGIN)
+        hyps, now = self.rec.read_on(target['enc'], head, rest, wordnet.DEPTH)
+        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, now, wordnet.MARGIN, self._may_change(we))
         n = len(self._words(' '.join(head)))   # back to words as they are typed: write the whole sentence, drop the settled part
         texts = [self._words(' '.join(head + t))[n:] for t in texts]
         with self.lock:
             changed = not busy() and we.words() == before and we.set_rest(texts, scores)
         if changed:
             self._apply_words(target, reread=False)
-            self.say('Read the rest again after your fix', 2.5)
+            new = [s['cur'] for s in we.slots if s.get('reread')]
+            self.say(f"Your fix also changed: {', '.join(new[:4])}{' ...' if len(new) > 4 else ''}" if new else 'Your fix also took a word out', 4)
+        return changed
+
+    @staticmethod
+    def _may_change(we):
+        """Which new endings may be put on the screen without being asked for (wordnet.only_doubtful); None: any."""
+        if not wordnet.ONLY_DOUBTFUL: return None
+        from hush.adapt import normalize_text
+        return wordnet.only_doubtful([dict(s, cur=normalize_text(s['cur'])) for s in we.slots[we.fixed + 1:]])
 
     def _learn_from_words(self, target):
         if not self.a.learn: return

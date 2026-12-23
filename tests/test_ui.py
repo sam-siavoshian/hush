@@ -225,6 +225,29 @@ def test_a_word_fix_of_a_copied_sentence_is_copied(typed):
     assert typed.message['text'] == 'Copied. Paste it over the old sentence.'
 
 
+def test_the_rest_is_read_again_after_a_fix_in_the_window(typed):
+    """--reread: the window shows, says and copies what changed; words you chose and words you are looking at stay."""
+    import queue
+    app = typed.app; app.jobs = queue.Queue(); app.typing = None; r = app.last; r['enc'] = 'enc'
+    app.rec.read_on = lambda enc, words, rest, nbest: ([(dict(text=' '.join(words + 'THE ECONOMICS OF THE BAD GUY'.split()), score=-1.0))], -9.0)
+    sid = r['ui_id']; slot = {w['text']: w['slot'] for w in typed.state()['history'][0]['words']}
+    fix = lambda slot, text, was: request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot, text=text, was=was))[0]
+    typed.window_focused = True
+    assert fix(slot['changed'], 'change', 'changed') == 200
+    request(typed, 'POST', '/api/history/choosing', dict(on=True)); assert not app._read_rest(r)          # a menu is open
+    request(typed, 'POST', '/api/history/choosing', dict(on=False)); typed.window_focused = False
+    assert not app._read_rest(r)                                      # copied and perhaps pasted elsewhere by now: no keys go there
+    typed.window_focused = True; assert app._read_rest(r)
+    h = typed.state()['history'][0]
+    assert h['text'] == 'We change the economics of the bad guy.' and typed.clips['text'].strip() == h['text']
+    assert [w['text'] for w in h['words'] if w['reread']] == ['of', 'guy.'] and 'of, guy' in typed.message['text'] and 'Copied again' in typed.message['text']
+    assert ''.join(typed.screen.log) == 'We changed the economics for the bad guys. '                      # nothing typed but the first sentence
+    at = {w['text']: w['slot'] for w in h['words']}
+    assert fix(at['of'], 'off', 'for') == 409                         # the word you saw is gone: refused, not put in the wrong place
+    assert fix(at['guy.'], 'guys', 'guy.') == 200 and fix(at['guy.'], 'guy', 'guys.') == 200
+    assert fix(at['We'], 'They', 'We') == 200 and not app._read_rest(r)    # you chose a later word, though it is the first guess again
+
+
 def test_word_fixes_are_refused_cleanly(typed):
     sid = typed.history[-1]['id']
     assert request(typed, 'POST', '/api/history/word', dict(id='nope', slot=1, text='x'))[0] == 409

@@ -339,7 +339,7 @@ class FastBeamSearch:
                 own = s
             if type(s) in (CTCPrefixScorer, OwnInputCTC):
                 out[k] = ('ctc', s, own)
-            elif isinstance(s, VocabularyBias):
+            elif isinstance(s, VocabularyBias) or getattr(s, 'never_adds', False):   # hush/refix.py: rules a sentence must keep
                 out[k] = ('bias', s, None)
             else:
                 net = network(s.dec if type(s) is OwnInputDecoder else s.lm if type(s) is FusedLM else s)
@@ -400,7 +400,8 @@ class FastBeamSearch:
                 ctcs[k] = CTC(obj.ctc.log_softmax(mem.unsqueeze(0))[0], eos)
             else:
                 biases[k] = obj
-        prune = prune and nbest and not plms and not biases
+        prune = prune and nbest and not plms and all(getattr(b, 'never_adds', False) for b in biases.values())
+        rules = [k for k, b in biases.items() if getattr(b, 'never_adds', False)]
         names = [k for k in (*bs.full_scorers, *bs.part_scorers) if k in used]
         tree = Tree()
         ys = np.full((1, 1), bs.sos); score = np.zeros(1); past = {k: np.zeros(1) for k in names}
@@ -416,7 +417,7 @@ class FastBeamSearch:
             for k in plms: full[k] = plms[k].fuse(full[k], Y)
             for k in biases: full[k], states[k] = biases[k].batch_score(Y, states[k], x)
             total = sum(w[k] * v for k, v in full.items())
-            ids = torch.topk(total if bs.pre_beam_score_key == 'full' else full[bs.pre_beam_score_key], bs.pre_beam_size, -1)[1]
+            ids = torch.topk(total if bs.pre_beam_score_key == 'full' else full[bs.pre_beam_score_key], min(bs.pre_beam_size, bs.n_vocab), -1)[1]
             cand = torch.cat([ids, torch.full((n, 1), eos)], 1)      # the end of the sentence has its own column
             part = {k: v.gather(1, cand).double().numpy() for k, v in full.items()}
             ids, cand = ids.numpy(), cand.numpy()
@@ -424,6 +425,7 @@ class FastBeamSearch:
                 part[k] = np.concatenate(c.score(rows, ids), 1)
             total = score[:, None] + sum(w[k] * part[k] for k in names)
             total[:, :-1][ids == eos] = -np.inf
+            for k in rules: total[part[k] <= IMPOSSIBLE / 2] = -np.inf     # a broken rule: not even a finished sentence
             flat = total.reshape(-1)
             top = np.argpartition(-flat, beam - 1)[:beam] if len(flat) > beam else np.arange(len(flat))
             top = top[np.argsort(-flat[top], kind='stable')]
