@@ -16,8 +16,15 @@ def grid_clips(spk):
     return [(k, z[k], text(k.split('_')[0])) for k in z.files]
 
 
+def cohort_module():
+    """eval/cohort.py of the branch r6/cohort: from this checkout once merged, else from a worktree at $HUSH_COHORT_CODE."""
+    import importlib.util
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); f = next(p for p in (f'{d}/eval/cohort.py' for d in (here, os.environ.get('HUSH_COHORT_CODE', '/home/user/cohort_wt'))) if os.path.exists(p))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_file_location('cohort', f)); m.__spec__.loader.exec_module(m); return m
+
+
 def cohort_clips(spk):
-    from eval import cohort
+    cohort = cohort_module()
     return [(k, c, t, p) for p in cohort.SPLITS for k, c, t in cohort.load(spk, p)]
 
 
@@ -31,7 +38,7 @@ def main(kind, which, shard='0/1', threads=1, ft=0):
     rec = Recognizer(beam=1, second_model=SECOND_MODEL); tok = Tokenizer(rec.token_list); clips = dict(grid=grid_clips, cohort=cohort_clips)[kind]
     dst = f'{OUT}/{kind}' + (f'_ft{ft}' if ft else ''); os.makedirs(dst, exist_ok=True)
     if kind == 'cohort' and which in ('all', 'tune', 'test', 'background'):
-        from eval import cohort; which = ','.join(cohort.speakers(which))
+        which = ','.join(cohort_module().speakers(which))
     if which == 'all': which = ','.join(sorted((os.path.basename(f)[:-4] for f in glob.glob('/home/user/data/lombardgrid/crops/s*.npz') if 'tmp' not in f), key=lambda s: int(s[1:])))
     i, n = map(int, shard.split('/'))
     for spk in which.split(',')[i::n]:

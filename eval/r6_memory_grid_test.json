@@ -1,0 +1,67 @@
+{
+ "affout": {
+  "aff": {
+   "lam": 1,
+   "scale": 0.1,
+   "dim": 64
+  },
+  "out": {
+   "lam": 1,
+   "scale": 10,
+   "dim": 256
+  }
+ },
+ "affout_other": {
+  "aff": {
+   "lam": 1,
+   "scale": 0.1,
+   "dim": 64
+  },
+  "out": {
+   "lam": 1,
+   "scale": 10,
+   "dim": 256
+  },
+  "src": "other"
+ },
+ "knn": {
+  "h": {
+   "k": 16,
+   "temp": 0.05,
+   "lam": 0.6,
+   "gate": -9,
+   "width": 0.05,
+   "dim": 0
+  },
+  "e": {
+   "k": 8,
+   "temp": 0.02,
+   "lam": 0.5,
+   "gate": -9,
+   "width": 0.05,
+   "dim": 0
+  }
+ },
+ "knn_other": {
+  "h": {
+   "k": 16,
+   "temp": 0.05,
+   "lam": 0.6,
+   "gate": -9,
+   "width": 0.05,
+   "dim": 0
+  },
+  "e": {
+   "k": 8,
+   "temp": 0.02,
+   "lam": 0.5,
+   "gate": -9,
+   "width": 0.05,
+   "dim": 0
+  },
+  "src": "other"
+ },
+ "words": {
+  "bias": true
+ }
+}

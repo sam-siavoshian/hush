@@ -14,7 +14,7 @@ from hush.memory import Ridge, output_residual, encoder_gradient
 class Lab:
     def __init__(self, kind, bg, beam=20):
         from hush.recognizer import _quantize
-        self.kind, self.bg, self.w = kind, bg, {}
+        self.kind, self.bg, self.w, self.spk = kind, bg, {}, None
         self.rec = recognizer(quantize=False, beam=beam); self.full = []
         for m in self.rec.models():
             m.encoder = torch.nn.Identity(); gc.collect()
@@ -24,11 +24,12 @@ class Lab:
         self.rec.quantize = True; self.rec.set_vocabulary([]); self.words = []
 
     def white(self, part, j, dim):
+        bg = [s for s in self.bg if s != self.spk]
         if not dim: return None, None   # the states as they are
-        k = (part, j, dim)
+        k = (part, j, dim, *bg)
         if k not in self.w:
-            f = f'{DATA}/{self.kind}_white_{part}{j}_{dim}_{"-".join(self.bg)}.pt'
-            if not os.path.exists(f): torch.save(whitening(self.kind, self.bg, part, j, dim), f + str(os.getpid())); os.replace(f + str(os.getpid()), f)
+            f = f'{DATA}/{self.kind}_white_{part}{j}_{dim}_{"-".join(bg)}.pt'
+            if not os.path.exists(f): torch.save(whitening(self.kind, bg, part, j, dim), f + str(os.getpid())); os.replace(f + str(os.getpid()), f)
             self.w[k] = torch.load(f)
         return self.w[k]
 
@@ -73,14 +74,14 @@ def out_dim(lin): return lin.weight.shape[0]
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('spk'); ap.add_argument('configs'); ap.add_argument('--bg', required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('spk'); ap.add_argument('configs'); ap.add_argument('--bg', required=True, help='background speakers for the whitening; the speaker being tested is always left out')
     ap.add_argument('--n', default='50'); ap.add_argument('--out', required=True); ap.add_argument('--shard', default='0/1'); ap.add_argument('--tests', type=int, default=999)
     a = ap.parse_args(); torch.set_num_threads(1)
     C = json.load(open(a.configs)); spk = a.spk.split(','); i, n = map(int, a.shard.split('/'))
     done = {(r['spk'], r['config'], r['n'], r['clip']) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
     lab = Lab(a.kind, a.bg.split(','))
     for s in spk[i::n]:
-        d = load(a.kind, s); pool, test = split(d); test = test[:a.tests]
+        lab.spk = s; d = load(a.kind, s); pool, test = split(d); test = test[:a.tests]
         jobs = [('base', 0, {})] + [(name, int(m), c) for name, c in C.items() for m in a.n.split(',')]
         for name, m, c in jobs:
             todo = [k for k in test if (s, name, m, k) not in done]
