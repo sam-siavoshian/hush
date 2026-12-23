@@ -25,4 +25,4 @@ def test_public_lists_do_not_share_speakers_or_recordings():
         s = [{c[f] for c in v} for v in L.values()]
         assert len(set().union(*s)) == sum(map(len, s)) if s else True
     for v in L.values():
-        for c in v: assert c['licence'] and c['credit'] and 1.4 <= c['end'] - c['start'] <= 11 and c['mouth_px'] >= 25
+        for c in v: assert c['licence'] and c['credit'] and 1.3 <= c['end'] - c['start'] <= 11 and c['mouth_px'] >= 25

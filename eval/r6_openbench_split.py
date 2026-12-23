@@ -21,6 +21,7 @@ ap.add_argument('--share', default='', help='e.g. 1,0,0: only for the first smal
 if a.share: SHARE = dict(zip(SHARE, map(float, a.share.split(','))))
 src = {s['key']: s for s in json.load(open(a.sources))}; lips = jload(f'{B}/lips.json', {})
 C, drop = [], collections.Counter()
+PUBLISHED = {json.loads(l)['id'] for f in ('dev', 'report') if os.path.exists(f'{LISTS}/{f}.jsonl') for l in open(f'{LISTS}/{f}.jsonl')}
 for f in sorted(glob.glob(f'{B}/clip/*.json')):
     c = jload(f)
     if c['rec'] not in src: drop['source withdrawn'] += 1
@@ -78,7 +79,9 @@ for u in U:
         for c in cs: priv['name'].setdefault(c['id'], k)
         f0 = float(np.median([lips[c['id']]['pitch'] for c in cs]))
         cs = [c for c in cs if len(o) == 0 or priv['split'][c['rec']] == sp]
-        if len(cs) > PER_SPEAKER: cs = [cs[i] for i in np.linspace(0, len(cs) - 1, PER_SPEAKER).astype(int)]
+        if len(cs) > PER_SPEAKER:   # published clips first, then spread over the recordings
+            old_ids = [c for c in cs if c['id'] in PUBLISHED][:PER_SPEAKER]; new = [c for c in cs if c['id'] not in PUBLISHED]; m = min(PER_SPEAKER - len(old_ids), len(new))
+            cs = old_ids + ([new[i] for i in np.linspace(0, len(new) - 1, m).astype(int)] if m else [])
         for c in cs:
             s = src[c['rec']]
             out[sp].append(dict(id=c['id'], split=sp, speaker=k, text=normalize(c['text']), written=c['text'], context=c.get('context', ''), start=c['start'], end=c['end'],
