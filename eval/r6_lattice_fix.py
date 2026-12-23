@@ -97,8 +97,8 @@ def simulate(c, reread, sentence_keys=True):
 
 class Reader:
     """Reads the rest again with the models; cached on disk."""
-    def __init__(self, split, load=True, budget=1e9):
-        self.path = f'{OUT}/fix_beam_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.t0 = time.time(); self.budget = budget; self.r = None; self.load = load; self.margin = 0.0
+    def __init__(self, split, load=True, budget=1e9, beam=20):
+        self.beam = beam; self.path = f'{OUT}/fix_beam{beam if beam != 20 else ""}_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.t0 = time.time(); self.budget = budget; self.r = None; self.load = load; self.margin = 0.0
         if os.path.exists(self.path):
             for l in open(self.path):
                 x = json.loads(l); self.cache[x['i'], x['p']] = x
@@ -111,7 +111,7 @@ class Reader:
             if self.r is None:
                 from eval.mbr_lib import load_decoders
                 from hush.refix import PrefixReader
-                self.rec, _ = load_decoders(20); self.r = PrefixReader(self.rec)
+                self.rec, _ = load_decoders(self.beam); self.r = PrefixReader(self.rec, self.beam)
             t = time.time(); h = self.r.read(self.D.enc(c['i']), self.D.encode(k[1]))
             x = dict(i=c['i'], p=k[1], sec=round(time.time() - t, 3), hyps=[(q['text'], round(q['score'], 3)) for q in h]); self.cache[k] = x
             with open(self.path, 'a') as f: f.write(json.dumps(x) + '\n')
@@ -121,6 +121,20 @@ class Reader:
 
 def from_list(c, settled, old, banned):
     return rest_after(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
+
+
+def out_of_order(c, reread):
+    """The user makes the SECOND fix of the plan first, so an error still stands before it and the words taken as settled
+    are not all right. Returns (errors in the rest before, after) or None."""
+    ref = c['ref'].split(); texts = [h['text'].split() for h in c['hyps']]; sl = slots_of(texts, [h['score'] for h in c['hyps']])
+    if texts[0] == ref: return None
+    left, acts = plan(sl, ref)
+    if left or len(acts) < 2: return None
+    si, _, act, j = acts[1]
+    settled = [s['top'] for s in sl[:si] if s['top']] + act.split(); old = [s['top'] for s in sl[si + 1:] if s['top']]; rest = ref[j:]
+    if not settled or not rest: return None
+    new = reread(c, settled, old, {sl[si]['top']} if not act else set())[0][0]
+    return errs(old, rest), errs(new, rest)
 
 
 def report(D, readers):
@@ -139,9 +153,14 @@ def report(D, readers):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true'); ap.add_argument('--margins', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true'); ap.add_argument('--margins', action='store_true'); ap.add_argument('--order', action='store_true', help='only the fixes made out of order'); ap.add_argument('--beam', type=int, default=20)
     ap.add_argument('--threads', type=int, default=3); ap.add_argument('--budget', type=float, default=2400); ap.add_argument('--limit', type=int, default=999)
-    a = ap.parse_args(); R = Reader(a.split, load=not a.report, budget=a.budget)
+    a = ap.parse_args(); R = Reader(a.split, load=not a.report, budget=a.budget, beam=a.beam)
+    if a.order:
+        import torch; torch.set_num_threads(a.threads)
+        x = [y for y in (out_of_order(c, R) for c in R.D.clips) if y]; b, e = np.array(x, float).T; g = boot_ratio(b - e, np.ones(len(b)), scale=1.0)
+        print(f'split {a.split}, second fix made first (an error still stands before it): {len(x)} fixes, errors in the rest {int(b.sum())} -> {int(e.sum())}, {np.mean(b - e):+.2f} gone per fix [{g[0]:+.2f}, {g[1]:+.2f}]; removed some {int((e < b).sum())}, added some {int((e > b).sum())}\nALLDONE-ORDER')
+        sys.exit(0)
     if not a.report:
         import torch; torch.set_num_threads(a.threads)
         try:

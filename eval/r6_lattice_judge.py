@@ -28,7 +28,7 @@ def features(c, dur):
     W, F = c['W'], c['F']; n = len(c['texts']); s = lambda k: np.array([v.sum() for v in W[k]]); f = {}
     two = lambda k: s(k + '1') + s(k + '2')
     f['words'] = np.array([len(t.split()) for t in c['texts']], float); f['pieces'] = c['npieces']
-    f['lm'] = s('lm'); f['ctc'] = F['c1'] + F['c2']; f['dec1-dec2'] = s('d1') - s('d2')
+    f['lm'] = s('lm'); f['ctc'] = F['c1'] + F['c2']; f['dec1-dec2'] = s('d1') - s('d2'); f['both decoders (control)'] = s('d1') + s('d2')
     f['lower decoder per word'] = np.array([np.minimum(x, y).sum() for x, y in zip(W['d1'], W['d2'])])
     f['disagreement per word'] = -np.array([np.abs(x - y).sum() for x, y in zip(W['d1'], W['d2'])])
     f['worst word (decoders)'] = np.array([(x + y).min() for x, y in zip(W['d1'], W['d2'])])
