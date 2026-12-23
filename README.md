@@ -643,6 +643,9 @@ within 0.00001 (`eval/r6_speed_lrs3.py`; one thread, two models, beam 20, search
 
 8-bit answers can differ by a word because its rounding depends on which guesses are computed together. Not timed on a Mac yet.
 
+It also holds up on a busy computer. With four other programs on the four cores, ESPnet's search had not finished one 2.9 s
+sentence after a minute, while ours took 1.1-1.4 s a sentence (6 s for the first, when it chooses how to use the cores).
+
 The two encoders add about 0.3 s per sentence on this CPU (on Apple Silicon they run on the GPU). A smaller beam
 cost accuracy, so the beam stays at 20. Training always uses full precision.
 

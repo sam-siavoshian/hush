@@ -70,3 +70,22 @@ def test_ctc_matches_espnet():
         rr, psi, f0, f1, idmap = st            # as CTCPrefixScorer.select_state does
         state = (torch.stack([rr[:, :, a, idmap[a, t]] for a, t in zip(r, tok)], 2),
                  torch.stack([psi[a, t].expand(V) for a, t in zip(r, tok)]), f0, f1)
+
+
+def test_a_crawling_shared_way_is_given_up_at_once(monkeypatch):
+    """With busy cores, threads that share a product crawl: the choice must not cost the first sentence."""
+    from hush import beam
+    import types
+    f = beam.FastBeamSearch.__new__(beam.FastBeamSearch)
+    calls = []
+    net = types.SimpleNamespace(out=torch.nn.Linear(1, 1), start=lambda x: None, stop=lambda: None, step=lambda *a: None)
+    f.parts = dict(a=('net', net, None), b=('net', net, None)); f.bs = types.SimpleNamespace(beam_size=2)
+    clock = [0.0]
+    monkeypatch.setattr(beam.time, 'perf_counter', lambda: clock[0])
+    def with_(parallel, job, shared):
+        def run(jobs): calls.append(parallel); clock[0] += 0.01 if parallel else shared
+        return job(run)
+    for shared, want, n in ((1.0, True, 1), (0.008, True, 15), (0.005, False, 15)):
+        monkeypatch.setattr(beam, '_MEASURED', {}); calls.clear()
+        f._with = lambda p, job, s=shared: with_(p, job, s)
+        assert f._measure(None) is want and calls.count(False) == n

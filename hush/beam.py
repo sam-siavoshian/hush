@@ -348,15 +348,17 @@ class FastBeamSearch:
             torch.set_num_threads(before)
 
     def _measure(self, x):
-        """Is it clearly faster here to run the networks side by side? Times steps of a full beam both ways, taking
-        turns, on the first sentence; once per process and kind of arithmetic. It has to win by a fifth: whole sentences
-        also have steps with few hypotheses, where it does worse, and a near tie would be decided by noise."""
+        """Run the networks side by side, one thread each, or one after another with all threads? Side by side, unless the
+        other way is a third faster on steps of a full beam (measured once per process and kind of arithmetic, on the first
+        sentence). The bar is high because threads that share one product wait for each other: where other programs keep
+        the cores busy, a step can take a hundred times as long that way, and one thread each hardly suffers. The
+        measurement itself gives up on the shared way at the first step that shows this."""
         nets = [v[1] for v in self.parts.values() if v[0] == 'net']
         key = (type(nets[0].out).__module__, len(nets), torch.get_num_threads())
         if key not in _MEASURED:
             n = self.bs.beam_size; tok = torch.ones(n, dtype=torch.long)
 
-            def steps(run):
+            def steps(run, limit=math.inf):
                 took = []
                 for net in nets: net.start(x)
                 for i in range(5):
@@ -364,12 +366,17 @@ class FastBeamSearch:
                     t = time.perf_counter()
                     run([partial(net.step, tok, i, see, None) for net in nets])
                     took.append(time.perf_counter() - t)
+                    if took[-1] > limit: break
                 for net in nets: net.stop()
-                return took[1:]
-            took = {True: [], False: []}
-            for side in (True, False) * 3:
-                took[side] += self._with(side, steps)
-            _MEASURED[key] = bool(np.median(took[True]) < 0.8 * np.median(took[False]))
+                return took[1:] or took
+            took, slow = {True: [], False: []}, False
+            for _ in range(3):
+                took[True] += self._with(True, steps)
+                limit = 4 * float(np.median(took[True]))
+                took[False] += self._with(False, lambda run: steps(run, limit))
+                slow = took[False][-1] > limit
+                if slow: break
+            _MEASURED[key] = slow or bool(np.median(took[True]) < 1.5 * np.median(took[False]))
         return _MEASURED[key]
 
     def _search(self, x, nbest, prune, run):
