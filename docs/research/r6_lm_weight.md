@@ -44,7 +44,10 @@ It was the second look at this question on the report part: r6/corrector had tri
 - **Depth limit of the search**: same best sentence in 31 of 31 clips. Joining two takes (r6/activity, not merged): its rule holds.
 - **`--repeats`** was not rechecked. Its detector scores without the language model, but on candidate lists that change a little.
 - **Rare words** without a list: +2.1 (-1.2 to +6.5) on the report part, -3.4 (-7.1 to -0.2) on dev. Neither harm nor benefit is shown.
-- **Personal training**: TRAINED
+- **Personal training** (r6/memory: four people speaking aloud in good video, trained on 20 clips each, one seed, 200 test sentences): trained
+  models 11.6 -> 11.1 (-0.5, -1.3 to +0.4 over sentences), untrained 13.1 -> 12.2. No clear harm; two of the four trained models get one word
+  more wrong. Four people can show a harm, not prove a gain. Training itself gains less than before, 1.0 point instead of 1.5, because the
+  untrained models improve more. Not tested: silent mouthing, and training on webcam video.
 
 Scripts: `eval/r6_lm_weight.py`, `eval/r6_lm_weight_words.py`; benchmark numbers are on branch r6/openbench. The SoniSpeech scripts keep 0.3,
 so that their arms stay comparable with the first run.
