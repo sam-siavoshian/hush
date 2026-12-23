@@ -30,6 +30,22 @@ pictures per second 0.70 (0.44 to 1.00), shaking crop 1.39 (1.08 to 2.05), rare 
 speech and accent remain and cannot be separated with this data. On webcams alone WER falls from 71% in the blurriest quarter to 37% in the sharpest. Clips like
 a desk set-up (face 200 pixels or wider, at least 20 new pictures a second), webcams only: 55% (44 to 68).
 
+### Does a crop that follows the tracker frame by frame cost words? No (dev, 273 clips, both models)
+
+Plan fixed before decoding (79ab476): app against `mean13` and against `steady`; `mean5` and `poly13` secondary. All arms were cut again from the saved
+clips. The picture moves by 0.81 crop pixels per frame through head motion and 0.70 through tracker jitter.
+
+| Crop centre | Movement left in the picture | WER | Change (95% over speakers) | steadiest half | shakiest half |
+|---|---|---|---|---|---|
+| **app: from each frame** | 0.57 | 40.6 | | 32.4 | 49.3 |
+| mean13: averaged over 13 frames | 0.89 | 42.4 | +1.8 (+0.1 to +3.7) | +0.6 (-1.3 to +2.6) | +3.1 (+0.1 to +6.4) |
+| steady: r6/diagnose, 965567d | 0.21 | 40.7 | +0.1 (-1.4 to +1.6) | -0.2 (-2.1 to +1.8) | +0.3 (-1.9 to +2.5) |
+| mean5: averaged over 5 frames | 0.75 | 42.5 | +1.9 (+0.8 to +3.3) | +1.3 (-0.1 to +2.9) | +2.6 (+0.5 to +4.8) |
+
+Averaging the centre lets the head move inside the crop, which hurts. `steady` removes most of the movement and gains nothing: the shakiest fifth, for which it was made,
+reads -2.0 (-7.3 to +1.2), the fourth fifth +4.2 (+1.1 to +8.1). Shaking goes with errors (odds 1.39 per standard deviation) but taking it out of the
+picture does not bring the words back, so it is more likely a sign of bad video than the cause. No arm goes to report.
+
 ### Corrections and errors made on the way
 
 - Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the
