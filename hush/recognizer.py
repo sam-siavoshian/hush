@@ -10,6 +10,8 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 
 class Recognizer:
+    fast_search = True  # hush/beam.py; False: espnet's beam search
+    _fast = None
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
@@ -215,13 +217,24 @@ class Recognizer:
             enc, _ = model.encoder(x.cpu().unsqueeze(0), None)
         return enc.squeeze(0).to(self.device)
 
+    def _search(self, enc, nbest):
+        """Beam search with hush/beam.py (same answer, less work) where it knows every scorer, else espnet's."""
+        bs = self.beam_search
+        if self.fast_search and self.device == 'cpu':
+            from hush.beam import FastBeamSearch
+            if self._fast is None or self._fast[0] is not bs or self._fast[1] != list(bs.scorers.values()):
+                self._fast = (bs, list(bs.scorers.values()), FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
+            if self._fast[2] is not None:
+                return self._fast[2](enc, nbest)
+        return bs(enc)
+
     @torch.no_grad()
     def decode(self, enc, nbest=10):
         if isinstance(enc, tuple):
             if self.voting:
                 self._set_second(enc[1])
             enc = enc[0]
-        hyps = self.beam_search(enc)
+        hyps = self._search(enc, nbest)
         seen, out = set(), []
         for h in hyps:
             text = self.tokens_to_text(h.yseq.tolist())
