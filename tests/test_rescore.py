@@ -92,3 +92,52 @@ def test_builder_never_ends_below_the_beam():
     B = Builder(sc, starts, None, lambda w: ''.join(UNITS[t] for t in w).strip('▁'), rounds=3, per_round=20)
     B.start([h['toks'] for h in hyps]); first = max(e['total'] for e in B.pool.values()); out = B.run()
     assert out[0]['total'] >= first and len({e['text'] for e in out}) == len(out)
+
+
+# ---------- after a word fix (hush/wordnet.py, hush/app.py) ----------
+def test_the_rest_after_a_fix():
+    from hush.wordnet import rest_after
+    H = [('A B C'.split(), -1.0), ('A B D'.split(), -2.0), ('A X'.split(), -3.0)]
+    assert rest_after(H, ['A'], ['X']) == ([['B', 'C'], ['B', 'D'], ['X']], [-1.0, -2.0, -3.0])
+    assert rest_after(H, ['A'], ['X'], margin=5)[0] == [['X'], ['B', 'C'], ['B', 'D']]      # not clearly better: it stays
+    assert rest_after(H, ['A'], ['X'], margin=1)[0][0] == ['B', 'C']
+    assert rest_after(H, ['A'], ['Q'], banned={'B'})[0] == [['X']]                         # the user just took B out
+    assert rest_after(H, ['Z'], ['Q', 'R']) == ([['Q', 'R']], [0.0])
+
+
+def test_word_edit_says_what_is_settled():
+    from hush.wordnet import WordEdit
+    texts = ['we are right there', 'we are right and there', 'we were right there']; we = WordEdit(texts, [-1.0, -1.5, -2.0])
+    assert we.settled() is None
+    i = next(i for i, s in enumerate(we.slots) if s['cur'] == 'right'); we.sel = i; we.put('wrong')
+    assert we.settled() == (['we', 'are', 'wrong'], ['there'], set())
+    we.sel = i; we.put('')
+    assert we.settled() == (['we', 'are'], ['there'], {'right'})
+    assert we.set_rest([['and', 'there'], ['there']], [-1.0, -2.0]) and we.words() == ['we', 'are', 'and', 'there']
+    we.sel = 0; we.put('they')
+    assert we.settled() is None                                                             # a later word is the user's own: it stays
+
+
+def test_the_app_reads_the_rest_again():
+    import queue, threading
+    from hush.app import Hush, Reread
+    h = Hush.__new__(Hush); h.forms = {}; h.lock = threading.Lock(); h.jobs = queue.Queue(); h.recording = False; h.typing = None
+    h.a = argparse.Namespace(learn=False, reread=True); said = []; h.say = lambda m, s=0: said.append(m); h._fix_history = lambda t: None
+    typed = []; h.typist = argparse.Namespace(replace_tail=lambda old, new: typed.append(new)); h.pending = None
+    texts = ['WE KNOW WE ARE RIGHT THERE', 'WE KNOW WE ARE BRIGHT THERE']
+    r = dict(cands=[(h._words(t), -float(k)) for k, t in enumerate(texts)], text=h.format(texts[0]), alts=[], enc='enc'); r['words'] = h._word_edit(r, r['text']); h.last = r
+    asked = []
+
+    class Rec:
+        def read_on(self, enc, words, nbest):
+            asked.append((enc, words)); return [dict(text='WE KNOW WE ARE RIGHT AND THEY ARE WRONG', score=-1.0), dict(text='WE KNOW WE ARE RIGHT AND THERE', score=-2.0)]
+    h.rec = Rec()
+    i = len(r['words'].slots) - 1
+    assert h.word_fix(r, i, 'and') and r['text'] == 'We know we are right and.'
+    job = h.jobs.get_nowait(); assert isinstance(job, Reread)
+    h._read_rest(job.target)
+    assert asked == [('enc', 'WE KNOW WE ARE RIGHT AND'.split())] and r['text'] == 'We know we are right and they are wrong.' == typed[-1].strip()
+    assert h.jobs.empty()                                                                    # reading again asks for nothing more
+    h.word_fix(r, 0, 'they'); h.recording = True; h._read_rest(r); assert len(asked) == 1     # a new take is being mouthed: leave it
+    h.recording = False; h.last = None; h._read_rest(r); assert len(asked) == 1               # another sentence came
+    h.last = r; r['enc'] = None; h.word_fix(r, 0, 'we'); assert h.jobs.qsize() == 1           # nothing to read from: only the fix above asked

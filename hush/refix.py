@@ -36,6 +36,7 @@ class PrefixReader:
     def __init__(self, rec):
         from espnet.nets.batch_beam_search import BatchBeamSearch
         self.rec, bs = rec, rec.beam_search
+        self.source = bs
         self.forced = _Forced([t.startswith('▁') for t in rec.token_list], bs.eos)
         self.bs = BatchBeamSearch(beam_size=bs.beam_size, vocab_size=bs.n_vocab, weights=dict(bs.weights, forced=1.0),
                                   scorers=dict(bs.scorers, forced=self.forced), sos=bs.sos, eos=bs.eos,

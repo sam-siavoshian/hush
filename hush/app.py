@@ -142,6 +142,11 @@ class Typist:
 CONTEXT_GAP_S = 600  # a pause this long (seconds) between sentences ends their use as context
 
 
+class Reread:
+    """A job for the worker: read the rest of this sentence again (its words up to the last fix are settled)."""
+    def __init__(self, target): self.target = target
+
+
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     take = None      # the current take's TakeStream
@@ -319,6 +324,8 @@ class Hush:
         while True:
             frames = self.jobs.get()
             try:
+                if isinstance(frames, Reread):
+                    self._read_rest(frames.target); continue
                 self._process(frames)
             except Exception as e:
                 import traceback; traceback.print_exc(); self.status = 'ready'; self.say(f'error: {e}')
@@ -352,8 +359,12 @@ class Hush:
         def read(s, e):
             f = stream.features(s, e) if stream is not None else None
             return self.rec(crops[s:e], nbest=max(10, wordnet.DEPTH), tta=self.a.tta, **({'features': f} if f is not None else {}))
-        nbests = [read(s, e) for s, e in bounds if e - s >= 10]
-        nbests = [nb for nb in nbests if nb and nb[0]['text']]
+        nbests, encs = [], []
+        for s, e in bounds:
+            if e - s < 10: continue
+            nb = read(s, e)
+            if nb and nb[0]['text']: nbests.append(nb); encs.append(getattr(self.rec, 'last_enc', None))
+        self.take_enc = encs[0] if len(nbests) == 1 else None
         if not nbests:
             return None
         if len(nbests) == 1:
@@ -398,6 +409,7 @@ class Hush:
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
+        result['enc'] = self.take_enc if getattr(self.a, 'reread', False) else None   # to read the rest again after a word fix
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
@@ -531,7 +543,7 @@ class Hush:
             out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i)))
         return out
 
-    def _apply_words(self, target, typed=False):
+    def _apply_words(self, target, typed=False, reread=True):
         """The words of a result were changed: retype what differs, fix the context, keep the clip for training."""
         new = self._sentence(target['words'].words())
         with self.lock:
@@ -547,6 +559,27 @@ class Hush:
             target['edited'] = True; target['typed_word'] = target.get('typed_word', False) or typed
         if not pending:   # an unsure sentence is saved when Enter types it (accept_pending)
             self._learn_from_words(target)
+        if target.get('enc') is not None and reread:
+            self.jobs.put(Reread(target))
+
+    def _read_rest(self, target):
+        """After a word fix: read the words after it again, knowing the ones before it (hush/refix.py). Runs in the
+        worker. Dropped when the user has gone on meanwhile: another fix, another sentence, a new take."""
+        from hush.adapt import normalize_text
+        we = target.get('words'); part = we.settled() if we is not None else None
+        busy = lambda: self.recording or self.typing is not None or target is not self._word_target() or target.get('words') is not we
+        if part is None or busy(): return
+        before = we.words(); words, rest, banned = part
+        head, rest, banned = (normalize_text(' '.join(ws)).split() for ws in (words, rest, banned))
+        hyps = self.rec.read_on(target['enc'], head, wordnet.DEPTH)
+        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, wordnet.MARGIN)
+        n = len(self._words(' '.join(head)))   # back to words as they are typed: write the whole sentence, drop the settled part
+        texts = [self._words(' '.join(head + t))[n:] for t in texts]
+        with self.lock:
+            changed = not busy() and we.words() == before and we.set_rest(texts, scores)
+        if changed:
+            self._apply_words(target, reread=False)
+            self.say('Read the rest again after your fix', 2.5)
 
     def _learn_from_words(self, target):
         if not self.a.learn: return
@@ -886,6 +919,8 @@ def parse_args(argv=None):
     ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
     ap.add_argument('--no-stream', action='store_true',
                     help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
+    ap.add_argument('--reread', action='store_true',
+                    help='after you fix a word, read the rest of the sentence again knowing it (see hush/refix.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')

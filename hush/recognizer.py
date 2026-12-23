@@ -232,7 +232,23 @@ class Recognizer:
         return out
 
     def __call__(self, crops, nbest=10, tta=False, features=None):
-        return self.decode(self.encode(crops, tta, features), nbest)
+        self.last_enc = self.encode(crops, tta, features)   # kept so the rest can be read again after a word fix (hush/refix.py)
+        return self.decode(self.last_enc, nbest)
+
+    @torch.no_grad()
+    def read_on(self, enc, words, nbest=40):
+        """The n-best list of a sentence whose first words are settled (hush/refix.py). enc: last_enc of that sentence.
+        Empty when a settled word cannot be written in the model's word pieces."""
+        from hush.adapt import normalize_text, Tokenizer
+        from hush.refix import PrefixReader
+        if getattr(self, '_reader', None) is None or self._reader.source is not self.beam_search:   # new vocabulary, new search
+            self._reader = PrefixReader(self)
+        if getattr(self, '_tok', None) is None:
+            self._tok = Tokenizer(self.token_list)
+        text = normalize_text(' '.join(words)); toks = [int(t) for t in self._tok(text)]
+        if not toks or self.tokens_to_text([0] + toks) != text:
+            return []
+        return self._reader.read(enc, toks, nbest)
 
 
 def _check(model, sd):

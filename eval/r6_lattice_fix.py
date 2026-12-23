@@ -10,14 +10,15 @@ Search results are cached by (clip, settled words), so the report costs nothing 
     lane.sh long .venv/bin/python eval/r6_lattice_fix.py --split A          # decode what is missing, then print
     .venv/bin/python eval/r6_lattice_fix.py --split A --report              # no model
 """
-import sys, os, json, time, argparse
+import sys, os, copy, json, time, argparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from hush import wordnet
+from hush.wordnet import rest_after
 from eval.wc_lib import shown_slots, boot_diff, boot_ratio, chars
 from eval.r6_lattice_lib import OUT, Data, errs
 
-BIG = 10**6; TOUCH = 1
+BIG = 10**6; TOUCH = 1; MARGINS = (0.0, 0.5, 1.0, 2.0, 4.0)
 
 
 def plan(slots, ref):
@@ -67,12 +68,6 @@ def slots_of(texts, scores):
     return shown_slots(wordnet.build(texts, scores), wordnet.FLAG)
 
 
-def after(hyps, settled, old, banned):
-    """What follows the settled words in each sentence that begins with them; the rest as it stood if there is none."""
-    n = len(settled); T = [(w[n:], s) for w, s in hyps if w[:n] == settled and not (w[n:n + 1] and w[n] in banned)]
-    return ([w for w, _ in T], [s for _, s in T]) if T else ([old], [0.0])
-
-
 def simulate(c, reread, sentence_keys=True):
     """reread(settled words) -> ([word lists that follow them], scores) best first, or None: static.
     Returns keys, fixes and per fix (errors in the rest before reading again, after)."""
@@ -103,7 +98,7 @@ def simulate(c, reread, sentence_keys=True):
 class Reader:
     """Reads the rest again with the models; cached on disk."""
     def __init__(self, split, load=True, budget=1e9):
-        self.path = f'{OUT}/fix_beam_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.t0 = time.time(); self.budget = budget; self.r = None; self.load = load
+        self.path = f'{OUT}/fix_beam_{split}.jsonl'; self.D = Data(split, enc=load); self.cache = {}; self.t0 = time.time(); self.budget = budget; self.r = None; self.load = load; self.margin = 0.0
         if os.path.exists(self.path):
             for l in open(self.path):
                 x = json.loads(l); self.cache[x['i'], x['p']] = x
@@ -121,11 +116,11 @@ class Reader:
             x = dict(i=c['i'], p=k[1], sec=round(time.time() - t, 3), hyps=[(q['text'], round(q['score'], 3)) for q in h]); self.cache[k] = x
             with open(self.path, 'a') as f: f.write(json.dumps(x) + '\n')
         x = self.cache[k]
-        return after(((t.split(), s) for t, s in x['hyps']), settled, old, banned)
+        return rest_after(((t.split(), s) for t, s in x['hyps']), settled, old, banned, self.margin)
 
 
 def from_list(c, settled, old, banned):
-    return after(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
+    return rest_after(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
 
 
 def report(D, readers):
@@ -144,17 +139,23 @@ def report(D, readers):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true'); ap.add_argument('--margins', action='store_true')
     ap.add_argument('--threads', type=int, default=3); ap.add_argument('--budget', type=float, default=2400); ap.add_argument('--limit', type=int, default=999)
     a = ap.parse_args(); R = Reader(a.split, load=not a.report, budget=a.budget)
     if not a.report:
         import torch; torch.set_num_threads(a.threads)
         try:
-            for n, c in enumerate(R.D.clips[:a.limit]):
+            for m in MARGINS if a.margins else (0.0,):
+              R.margin = m
+              for c in R.D.clips[:a.limit]:
                 x = simulate(c, R)
                 if x[2]: print(c['i'], x, flush=True)
         except TimeoutError: print('time is up; run again to go on'); sys.exit(3)
-        print('ALLDONE', flush=True)
+        R.margin = 0.0; print('ALLDONE' + ('-MARGINS' if a.margins else ''), flush=True)
     R.D.clips = R.D.clips[:a.limit]
+    if a.margins:
+        rs = []
+        for m in MARGINS: q = copy.copy(R); q.margin = m; rs.append((f'read again, margin {m}', q))
+        report(R.D, rs); sys.exit(0)
     report(R.D, [('list, ranked again (free)', from_list), ('read again', R)])
     s = [x['sec'] for x in R.cache.values()]; print(f'  seconds per re-read: mean {np.mean(s):.2f}, 90th percentile {np.percentile(s, 90):.2f}; {len(s)} re-reads')

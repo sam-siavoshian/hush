@@ -20,6 +20,7 @@ FLAG = 0.9        # a slot whose first-guess word holds less than this is flagge
 #                   (with the sentence confidence added it finds wrong words better but saved no simulated keys on
 #                   261 fresh clips, eval/wc_flag.py, so the posterior alone stays)
 METHOD = 'pivot'
+MARGIN = 0.0      # a sentence read again after a fix (rest_after) must score this much better to replace what stands
 MAX_ALTS = 3      # other words offered per slot
 MIN_ALT = 0.0     # an alternative must hold at least this much to be offered
 
@@ -150,6 +151,31 @@ def flagged(slot, threshold=FLAG):
     return slot['p'] < threshold and bool(alternatives(slot))
 
 
+def rest_after(hyps, settled, old, banned=(), margin=0.0):
+    """What may follow words the user has settled (hush/refix.py): hyps [(words, score)] best first, whole sentences.
+    Keeps those that begin with the settled words and do not go on with a word the user just took out (banned).
+    old, the rest as it stands, stays the first choice unless another one scores more than margin better.
+    Returns (word lists, scores); just old when nothing fits."""
+    n = len(settled)
+    fit = [(list(w[n:]), s) for w, s in hyps if list(w[:n]) == list(settled) and not (len(w) > n and w[n] in banned)]
+    if not fit:
+        return [list(old)], [0.0]
+    k = next((k for k, (w, _) in enumerate(fit) if w == list(old)), None)
+    if k and fit[0][1] - fit[k][1] <= margin:
+        fit = [(list(old), fit[0][1])] + fit[:k] + fit[k + 1:]
+    return [w for w, _ in fit], [s for _, s in fit]
+
+
+def _shown(texts, scores, **kw):
+    """The slots of an n-best list that a front end shows, ready to be edited."""
+    out = []
+    for s in build(texts, scores, **kw):
+        f = flagged(s)
+        if s['top'] or f:
+            out.append(dict(top=s['top'], alts=alternatives(s), flag=f, cur=s['top']))
+    return out
+
+
 class WordEdit:
     """One result's words as the preview window shows and edits them (hush/app.py).
 
@@ -158,12 +184,29 @@ class WordEdit:
     cur (what stands there now: a word, '' or typed text). sel: the selected slot's index, or None."""
 
     def __init__(self, texts, scores, **kw):
-        self.slots = []
-        for s in build(texts, scores, **kw):
-            f = flagged(s)
-            if s['top'] or f:
-                self.slots.append(dict(top=s['top'], alts=alternatives(s), flag=f, cur=s['top']))
+        self.slots = _shown(texts, scores, **kw)
         self.sel = None
+        self.fixed = None   # the slot changed last
+
+    def settled(self):
+        """After a fix: (the words up to it, the rest, words taken out right there), or None when there is nothing to
+        read again: no word stands there yet, or the user has already changed a later one, which must stay."""
+        i = self.fixed
+        if i is None or any(s['cur'] != s['top'] for s in self.slots[i + 1:]):
+            return None
+        words = ' '.join(s['cur'] for s in self.slots[:i + 1] if s['cur']).split()
+        banned, k = set(), i
+        while k >= 0 and not self.slots[k]['cur']:
+            banned |= {self.slots[k]['top']} - {''}; k -= 1
+        return (words, [s['cur'] for s in self.slots[i + 1:] if s['cur']], banned) if words else None
+
+    def set_rest(self, texts, scores):
+        """New slots for everything after the last fix (rest_after). Returns whether the words changed."""
+        old = self.words(); at = self.slots[self.sel]['cur'] if self.sel is not None else None
+        self.slots[self.fixed + 1:] = _shown(texts, scores) if any(texts) else []
+        if self.sel is not None and (self.sel >= len(self.slots) or self.slots[self.sel]['cur'] != at):
+            self.sel = None   # the word under the cursor is another one now
+        return self.words() != old
 
     def words(self):
         return [s['cur'] for s in self.slots if s['cur']]
@@ -187,6 +230,7 @@ class WordEdit:
         old, s['cur'] = s['cur'], new
         if not self.words():   # a sentence keeps at least one word
             s['cur'] = old
+        if s['cur'] != old: self.fixed = self.sel
         return s['cur'] != old
 
     def cycle(self):
