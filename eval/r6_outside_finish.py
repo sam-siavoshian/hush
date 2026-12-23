@@ -241,7 +241,8 @@ ALSO = ['aa4a4d120875', '7be36348ef79', '7bbc0ea35ab8']
 
 
 def publish():
-    """The public list: talk, times, text, licence. No names, no pictures. And the talks whose published speakers are not in the set."""
+    """The public list: talk, times, licence. No names, no pictures, no spoken sentences (they stay in build/texts.json on this machine; the
+    list has a hash to check them, and `text` and `third` of eval/r6_openbench_build.py make them again). And the talks whose published speakers are not in the set."""
     from eval.r6_outside_sources import words
     from eval.openbench import code
     P = jload(f'{B}/private_set.json'); T = {t['key']: t for t in jload(f'{B}/private_talks.json')}; K = jload(f'{B}/checks.json'); G = jload(f'{B}/groups.json'); R = []
@@ -249,15 +250,15 @@ def publish():
     for n, k in enumerate(first, 1):
         for i in P[k]:
             c = jload(f'{B}/clip/{i}.json'); t = T[c['rec']]; o, l, a = LICENCE[t['source']]
-            R.append(dict(id=i, speaker=f'out{n:02d}', organiser=o, event=t['source'], date=t['date'], talk=c['rec'], media=t['media'], page=t['page'], start=c['start'], end=c['end'], text=normalize(c['text']), written=c['text'],
+            R.append(dict(id=i, speaker=f'out{n:02d}', organiser=o, event=t['source'], date=t['date'], talk=c['rec'], media=t['media'], page=t['page'], start=c['start'], end=c['end'], words=len(normalize(c['text']).split()), text_hash=code(normalize(c['text'])),
                           licence=l, licence_stated_at=a, mouth_px=c['mouth_px'], fps=c['fps'], live_fps=c['live_fps'], yaw=c['yaw']))
-    R.sort(key=lambda c: c['id']); open('eval/outside.jsonl', 'w').write(''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R))
+    jdump(f'{B}/texts.json', {i: normalize(jload(f'{B}/clip/{i}.json')['text']) for k in P for i in P[k]}); R.sort(key=lambda c: c['id']); open('eval/outside.jsonl', 'w').write(''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R))
     seen = {i.rsplit('-', 1)[0] for k in P for i in G[k]}; who = {words(n) for r in seen for n in T[r]['names']}; big = {s['key'] for s in jload(f'{B}/sources.json')}
     free = [t for t in T.values() if t['key'] not in seen and not any(words(n) in who or code(words(n)) in ALSO for n in t['names'])]
     with open('eval/outside_unused.txt', 'w') as f:
         f.write('# Talks of the same three events that the outside test set does not use and whose published speakers are not in it (nor in FOSDEM 2021/2022).\n# "large": a face of 200 px or more was seen. Moderators and people asking questions are not published and can still be in the set: compare faces before training.\n')
         f.write(''.join(f"{t['key']} {'large' if t['key'] in big else 'small'} {t['media']}\n" for t in sorted(free, key=lambda t: t['key'])))
-    for o in sorted({c['organiser'] for c in R}): r = [c for c in R if c['organiser'] == o]; print(o, len({c['speaker'] for c in r}), 'speakers', len({c['talk'] for c in r}), 'talks', len(r), 'clips', sum(len(c['text'].split()) for c in r), 'words', round(sum(c['end'] - c['start'] for c in r) / 60, 1), 'min')
+    for o in sorted({c['organiser'] for c in R}): r = [c for c in R if c['organiser'] == o]; print(o, len({c['speaker'] for c in r}), 'speakers', len({c['talk'] for c in r}), 'talks', len(r), 'clips', sum(c['words'] for c in r), 'words', round(sum(c['end'] - c['start'] for c in r) / 60, 1), 'min')
     print(len({c['speaker'] for c in R}), 'speakers', len(R), 'clips; unused talks', len(free), 'with a large face', sum(t['key'] in big for t in free))
 
 

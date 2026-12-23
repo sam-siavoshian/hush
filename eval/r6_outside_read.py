@@ -15,6 +15,11 @@ LIST = f'{ROOT}/eval/outside.jsonl'
 clips = lambda: [json.loads(l) for l in open(LIST)]
 
 
+def texts():
+    """The sentences are not published. They lie in build/texts.json on the machine that made the set; hashes in the list tell whether they are the same."""
+    T = json.load(open(f'{ob.DATA}/build/texts.json')); assert all(ob.code(T[c['id']]) == c['text_hash'] for c in clips()), 'not the texts of the frozen list'; return T
+
+
 def fetch():
     from multiprocessing import get_context
     ob.same_video = lambda *a: True   # the list has no thumbnails, on purpose
@@ -35,8 +40,8 @@ def read(out, dev=0):
 
 
 def score(*runs):
-    H = [{x['id']: x['nbest'][0]['text'] if x['nbest'] else '' for x in map(json.loads, open(p))} for p in runs]; R = []
-    for c in clips(): R.append(dict(c, words=len(c['text'].split()), **{f'e{k}': ob.edits(c['text'], ob.normalize(h[c['id']])) for k, h in enumerate(H)}))
+    H = [{x['id']: x['nbest'][0]['text'] if x['nbest'] else '' for x in map(json.loads, open(p))} for p in runs]; R, T = [], texts()
+    for c in clips(): R.append(dict(c, **{f'e{k}': ob.edits(T[c['id']], ob.normalize(h[c['id']])) for k, h in enumerate(H)}))
     rate = lambda k: lambda rows: 100 * sum(r[f'e{k}'] for r in rows) / sum(r['words'] for r in rows)
     diff = lambda rows: rate(1)(rows) - rate(0)(rows); parts = [('all', R)] + [(o, [r for r in R if r['organiser'] == o]) for o in sorted({r['organiser'] for r in R})]
     for name, rows in parts:
