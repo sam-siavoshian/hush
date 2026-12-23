@@ -36,7 +36,9 @@ def job(x):
     from r6_silent_eval import clip
     from hush.trainer import word_errors
     from hush.prompts import key
-    n, t = x; enc = rec.encode(clip(n)); enc = enc if isinstance(enc, tuple) else (enc,); r = key(t); out = []
+    n, t = x; f = f'{a.save}/{n}.json'
+    if os.path.exists(f): return json.load(open(f))
+    enc = rec.encode(clip(n)); enc = enc if isinstance(enc, tuple) else (enc,); r = key(t); out = []
     for g, c, l in a.G:
         bs = rec.beam_search; d = [Guided(m.decoder, g, o) for m, o in zip(rec.models(), others)]
         names = ['decoder', 'decoder2'][:len(d)]; k = len(d)
@@ -45,6 +47,7 @@ def job(x):
             bs.scorers[nm] = s; bs.full_scorers[nm] = s; bs.weights[nm] = (1 - c) / k; bs.weights['ctc' + '2' * i] = c / k
         bs.weights['lm'] = l; h = rec.decode(enc if k > 1 else enc[0], 10); y = key(h[0]['text']) if h else ''
         out.append(dict(n=n, ref=r, hyp=y, err=word_errors(r, y), words=len(r.split()), oracle=min([word_errors(r, key(q['text'])) for q in h] or [len(r.split())])))
+    json.dump(out, open(f + '.p', 'w')); os.replace(f + '.p', f)   # a run that dies goes on where it was
     return out
 
 
@@ -52,6 +55,7 @@ if __name__ == '__main__':
     from r6_silent_eval import items, OUT
     ap = argparse.ArgumentParser(); ap.add_argument('--part', default='dev'); ap.add_argument('--grid', default='0,0.1,0.3;0.5,0.1,0.3;1,0.1,0.3;0.5,0.1,0;0,0.1,0;0.5,0.3,0.3'); ap.add_argument('--beam', type=int, default=10)
     ap.add_argument('--two', action='store_true'); ap.add_argument('--other', type=int, default=2000); ap.add_argument('--procs', type=int, default=4); a = ap.parse_args(); a.G = [tuple(map(float, g.split(','))) for g in a.grid.split(';')]
+    a.save = f'{OUT}/guided_{a.part}_{"two" if a.two else "one"}_b{a.beam}_o{a.other}_{a.grid.replace(";", "_")}'; os.makedirs(a.save, exist_ok=True)
     with mp.Pool(a.procs, init, (a, max(1, 4 // a.procs))) as p: R = p.map(job, items(a.part), chunksize=1)
     json.dump(R, open(f'{OUT}/guided_{a.part}_{"two" if a.two else "one"}.json', 'w')); w = np.array([r[0]['words'] for r in R]); rng = np.random.default_rng(0); I = rng.integers(0, len(R), (4000, len(R)))
     e0 = np.array([r[0]['err'] for r in R])
