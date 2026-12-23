@@ -41,7 +41,7 @@ if __name__ == '__main__':
         for w in (a.interp or [1.0]):
             base.lm.load_state_dict(interp_state(orig, ft, w))
             for k in sets:
-                lp = base.logprob(sets[k]); d = (ref[k] - lp) / nw[k].mean()  # per-word change, positive = better
+                lp = base.logprob(sets[k]); d = (lp - ref[k]) / nw[k].mean()  # gain in log-prob per word, positive = better
                 lo, hi = boot(d)
                 print(f'{os.path.basename(c)} w={w} {k:9s} nats/word {-lp.sum() / nw[k].sum():.3f}  '
                       f'gain {d.mean():+.3f} [{lo:+.3f}, {hi:+.3f}]', flush=True)

@@ -16,7 +16,7 @@ def clips(source):
     kind, *rest = source.split(':')
     if kind == 'openbench':
         from eval import openbench as ob
-        return ob.load(rest[0]) if hasattr(ob, 'load') else ob.clips(rest[0])
+        return [(c['id'], c['crops'], c['text'], c.get('context') or '', c.get('speaker')) for c in ob.load(rest[0])]
     if kind == 'cohort':
         from eval import cohort
         out = []
@@ -40,7 +40,7 @@ def main():
     if a.limit: items = items[:a.limit]
     with open(a.out + '.jsonl', 'a') as f, torch.no_grad():
         for it in items:
-            name, crops, text = it[:3]; ctx = it[3] if len(it) > 3 else ''
+            name, crops, text = it[:3]; ctx = it[3] if len(it) > 3 else ''; spk = it[4] if len(it) > 4 else None
             if name in done: continue
             t0 = time.time()
             e1, e2 = rec.encode(crops)
@@ -51,7 +51,7 @@ def main():
             sc = score_all(rec, [h['toks'] for h in hs], e1, e2) if hs else []
             for h, s in zip(hs, sc): h['tf'] = s
             torch.save(dict(e1=e1.half(), e2=e2.half()), f'{a.out}_enc/{name}.pt')
-            f.write(json.dumps(dict(name=name, ref=text, context=ctx, frames=int(e1.shape[0]), hyps=hs,
+            f.write(json.dumps(dict(name=name, ref=text, context=ctx, speaker=spk, frames=int(e1.shape[0]), hyps=hs,
                                     sec=dict(enc=round(t1 - t0, 3), beam=round(t2 - t1, 3)))) + '\n'); f.flush()
             print(name, round(t2 - t0, 2), '|', text, '|', hs[0]['text'] if hs else '', flush=True)
 

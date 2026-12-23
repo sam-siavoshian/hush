@@ -31,18 +31,31 @@ def pick(part, n, seed=0):
     return out
 
 
+RANGES = dict(noise=(0.08, 0.45), diff_a=(0.5, 1.5), dele=(0.02, 0.10), ins=(0.01, 0.06), burst=(0.0, 0.3),
+              c_same=(0.6, 2.0), lm_w=(0.3, 1.0), word_bonus=(0.0, 2.0))
+
+
+def random_params(rng):
+    """Channel settings drawn over a wide range (domain randomisation): the corrector should not depend on one guess."""
+    p = {k: rng.uniform(*v) for k, v in RANGES.items()}
+    c = p.pop('c_same')
+    p['c_sim'] = (0.0, c, c + 1.4, c + 2.8, c + 4.8)
+    return p
+
+
 def work(args):
     rows, params, seed = args
     from eval.r6_corrector_channel import build_lexicon, Params, nbest_for
-    lex = build_lexicon(); P = Params(**params); rng = random.Random(seed); out = []
+    lex = build_lexicon(); rng = random.Random(seed); out = []
     for r in rows:
-        nb = nbest_for(r['truth'], lex, P, rng, beam_lm=None, nbest=20)
-        if nb: out.append(dict(r, nbest=nb))
+        pr = random_params(rng) if params == 'random' else params
+        nb = nbest_for(r['truth'], lex, Params(**pr), rng, beam_lm=None, nbest=20)
+        if nb: out.append(dict(r, nbest=nb, params=pr if params == 'random' else None))
     return out
 
 
 def stage1(a):
-    params = json.load(open(a.params)) if a.params and os.path.exists(a.params) else {}
+    params = 'random' if a.params == 'random' else json.load(open(a.params)) if a.params and os.path.exists(a.params) else {}
     rows = pick(a.part, a.n, a.seed)
     done = set()
     if os.path.exists(a.out):

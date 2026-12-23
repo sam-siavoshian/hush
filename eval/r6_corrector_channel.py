@@ -106,6 +106,13 @@ class Lexicon:
                     idx[k].append((uni[w], w, ph))
         self.idx = {k: [(w, ph) for _, w, ph in sorted(v, reverse=True)[:max_per_key]] for k, v in idx.items()}
         self._lp = {}
+        self._ulp = {}
+
+    def ulp(self, w):
+        c = self.__dict__.setdefault('_ulp', {})
+        r = c.get(w)
+        if r is None: r = c[w] = self.lp_uni(w)
+        return r
 
     def lp_uni(self, w):
         return math.log((self.uni.get(w, 0) + 0.5) / (self.N + 0.5 * len(self.uni)))
@@ -179,7 +186,7 @@ def edit_cost(a, b, P):
     return prev[m]
 
 
-def decode(obs, lex, P, beam=48, nbest=20, max_span=14, per_span=12):
+def decode(obs, lex, P, beam=20, nbest=20, max_span=14, per_span=8):
     """N-best word sequences for an observed phoneme list: [(words, vis_cost, bigram_lp)]."""
     N = len(obs)
     if N == 0: return []
@@ -196,7 +203,7 @@ def decode(obs, lex, P, beam=48, nbest=20, max_span=14, per_span=12):
                     if abs(len(ph) - (j - i)) > 2: continue
                     cand[w] = edit_cost(ph, obs[i:j], P)
             if cand:
-                best = sorted(cand.items(), key=lambda x: x[1] - 0.3 * lex.lp_uni(x[0]))[:per_span]
+                best = sorted(cand.items(), key=lambda x: x[1] - 0.3 * lex.ulp(x[0]))[:per_span]
                 edges[i] += [(j, w, c) for w, c in best]
     # beam search over positions; a hypothesis is (score, vis, lm, words)
     hyps = [[] for _ in range(N + 1)]
@@ -238,9 +245,8 @@ def nbest_for(text, lex, P, rng, beam_lm=None, nbest=10, two=True):
     d = rng.gammavariate(P.diff_a, 1.0 / P.diff_a)
     obs = [observe(wp, P, rng, d) for _ in range(2 if two else 1)]
     cands = {}
-    for o in obs:
-        for t, vc, lm in decode(o, lex, P, nbest=max(20, nbest)):
-            cands.setdefault(t, lm)
+    for t, vc, lm in decode(obs[0], lex, P, nbest=max(20, nbest)):  # search with the first model's view;
+        cands.setdefault(t, lm)                                    # the second only scores (cheaper)
     if not cands: return None
     texts = list(cands)
     vis = []
