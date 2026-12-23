@@ -81,3 +81,11 @@ nothing: webcam x6.2 (3.4 to 10.1);
 foreign: webcam x6.5 (3.8 to 10.7); foreign x0.90 (0.78 to 1.74)
 foreign, loss: webcam x6.1 (3.6 to 10.1); foreign x0.89 (0.73 to 1.37), loss x1.33 (1.10 to 1.62)
 foreign, loss, work, detail, bits, own, shake: webcam x4.2 (2.3 to 7.7); foreign x0.93 (0.74 to 2.04), loss x1.16 (0.87 to 1.37), work x0.67 (0.41 to 0.83), detail x0.88 (0.56 to 1.18), bits x1.14 (0.84 to 1.70), own x1.41 (1.09 to 2.14), shake x1.57 (1.15 to 2.11)
+
+== pilot: hush.adapt recipe, 86 NASA clips x 3, both models, 32-bit reading (eval/r6_webcam_train.py table)
+desk webcams  trained on none      WER  53.9   against clean:  -6.5 (-10.1 to -2.5)
+desk webcams  trained on clean     WER  60.4   against none:  +6.5 (+2.5 to +10.1)
+desk webcams  trained on degraded  WER  57.2   against none:  +3.3 (-0.1 to +6.3)   against clean:  -3.2 (-6.4 to +0.3)
+CREMA-D       trained on none      WER   8.4   against clean:  +0.3 (-1.3 to +1.8)
+CREMA-D       trained on clean     WER   8.2   against none:  -0.3 (-1.8 to +1.3)
+CREMA-D       trained on degraded  WER   8.4   against none:  +0.0 (-1.0 to +1.3)   against clean:  +0.3 (+0.0 to +0.8)
