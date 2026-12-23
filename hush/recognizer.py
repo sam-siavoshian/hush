@@ -18,10 +18,11 @@ class Recognizer:
     encoders_together = True  # both encoders at once, on half of the cores each
     _fast = _enc_threads = None
     weights_version = 0
+    auto_lm = False
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
-                 beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
+                 beam=40, ctc_weight=0.1, lm_weight=None, penalty=0.0, device='cpu', adapter_path=None,
                  vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
@@ -55,6 +56,7 @@ class Recognizer:
             m.to(self.device).eval()
             if device == 'mps':
                 m.encoder.to('mps')
+        self.auto_lm = lm_weight is None   # then set_vocabulary chooses it
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
         self.quantize = quantize and self.device == 'cpu'
         if fast:  # same results, ~2x faster decoding (hush/fast.py)
@@ -91,6 +93,10 @@ class Recognizer:
     def set_vocabulary(self, words, weight=1.0):
         """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
         c = self.cfg
+        if self.auto_lm:
+            # How much the search's language model counts. Where the lips are hard to see, a strong one writes fluent words that
+            # were not said (docs/research/r6_lm_weight.md). 0.15 was tested with two models; one alone did worse with it.
+            c['lm_weight'] = 0.15 if self.voting else 0.3
         self._words, self._weight = words, weight
         if self.voting:
             from hush.ensemble import build_beam_search

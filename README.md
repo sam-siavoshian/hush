@@ -515,12 +515,18 @@ Measured on 200 fresh hard LRS3 sentences (clips 300-499, `eval/decode_sweep2.py
 
 | Setting | Word error rate |
 |---|---|
-| **Hush default (CTC 0.1, LM 0.3, no length bonus)** | **24.3%** |
+| **CTC 0.1, LM 0.3, no length bonus** (the default with one model) | **24.3%** |
 | + mirror-image averaging (`--tta`) | 24.8% |
 | LM weight 0.5 / 0.15 | 24.9% / 25.6% |
 | CTC weight 0.3 | 25.0% |
 | Length bonus 1.0 | 25.0% |
 | Shifted-crop averaging (100 other clips) | no gain |
+
+These are one model's numbers. With two models voting, the default, the language model counts half as much (LM 0.15), because
+a strong one writes fluent words that were not said when the lips are hard to see. Measured on clips that had no part in
+choosing 0.15: conference talks recorded on webcams 61.2% -> 57.8% of words wrong, studio video 9.7% -> 9.7%, together
+-2.2 points (95% interval -3.6 to -0.8); TED talks 22.3% -> 21.9%, not a proven difference. Details:
+`docs/research/r6_lm_weight.md`.
 
 Mirror averaging looked helpful on a first 40 clips (29.1% → 26.7%) but not on 300 more, so it is now off.
 On the CREMA-D clips beam 20 matches beam 40 (9.35% both) at 1.5 s instead of 2.2 s per sentence.
