@@ -49,7 +49,7 @@ def clips(corpus, spk, which, n=None):
 _REC = None
 
 
-def recognizer(beam=10):
+def recognizer(beam=int(os.environ.get('R6_BEAM', 10)), lm=float(os.environ.get('R6_LM', 0.3))):
     """Both models and the app's joint beam search (full precision, so that the decoder passes gradients)."""
     global _REC
     if _REC is None:
@@ -57,7 +57,7 @@ def recognizer(beam=10):
         from selfadapt_lib import _mmap_load
         _mmap_load()  # frozen weights stay file-backed and shared between processes
         from hush.ensemble import SECOND_MODEL
-        _REC = Recognizer(beam=beam, second_model=SECOND_MODEL)
+        _REC = Recognizer(beam=beam, lm_weight=lm, second_model=SECOND_MODEL)
         assert _REC.voting
         for m in _REC.models():
             for p in m.parameters():
@@ -74,7 +74,7 @@ def fast_reader(rec):
     if _FAST is None:
         from hush.recognizer import Recognizer
         from hush.ensemble import SECOND_MODEL
-        _FAST = Recognizer(beam=rec.cfg['beam'], second_model=SECOND_MODEL, quantize=True)
+        _FAST = Recognizer(beam=rec.cfg['beam'], lm_weight=rec.cfg['lm_weight'], second_model=SECOND_MODEL, quantize=True)
         for a, b in zip(_FAST.models(), rec.models()):
             a.encoder, a.ctc = b.encoder, b.ctc
         _FAST.set_vocabulary([])  # the beam search must hold the shared CTC layers

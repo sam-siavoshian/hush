@@ -53,3 +53,12 @@ def test_jump_finds_a_lost_mouth():
     assert jump(lm) < 0.2
     lm[20:] += 200
     assert jump(lm) > 1
+
+
+def test_heldout_check_simulation():
+    import numpy as np
+    from r6_objective_check import simulate
+    words = np.full(30, 10.0); err = np.stack([np.full(30, 3.0), np.full(30, 1.0), np.full(30, 2.0)])   # full is always best
+    r = simulate(err, words, err / 10, 6, draws=20)
+    assert r['by_errors'][0] == r['by_loss'][0] == r['best'][0] == r['full_or_original'][0] == 10
+    assert r['original'][0] == 30 and r['halfway'][2] == 0
