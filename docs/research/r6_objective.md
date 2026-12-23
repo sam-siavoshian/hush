@@ -101,7 +101,7 @@ all 20 clips 15.3%; suspect ones removed 14.9%; as many ordinary ones removed 15
 same. Not decided, and it does not explain S02's rising loss.
 
 S03 again with r6/cohort's repaired crops (list 098fac2bd890), today's recipe, seeds 0/1/2: 11.5 / 12.0 / 11.3%, against 11.6 / 11.5 / 11.6% with the
-faulty ones. Three faulty clips of 20 made no visible difference, so the results above stand.
+faulty ones. Halfway on the repaired crops: 11.4% against 11.6% for full, -0.2 [-1.5, +1.2]. Three faulty clips of 20 made no visible difference to today's recipe.
 
 ### Can a few held-back clips choose?
 
