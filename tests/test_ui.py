@@ -226,7 +226,7 @@ def test_a_word_fix_of_a_copied_sentence_is_copied(typed):
 
 
 def test_the_rest_is_read_again_after_a_fix_in_the_window(typed):
-    """--reread: the window offers the new sentences and guesses. What stands there changes only when you pick one."""
+    """The window offers the new sentences and guesses. What stands there changes only when you pick one."""
     import queue
     app = typed.app; app.jobs = queue.Queue(); app.typing = None; r = app.last; r['enc'] = 'enc'
     app.rec.read_on = lambda enc, words, rest, nbest: ([(dict(text=' '.join(words + 'THE ECONOMICS OF THE BAD GUY'.split()), score=-1.0))], -3.0)

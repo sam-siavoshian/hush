@@ -326,7 +326,9 @@ class Hush:
             frames = self.jobs.get()
             try:
                 if isinstance(frames, Reread):
-                    self._read_rest(frames.target); continue
+                    try: self._read_rest(frames.target)
+                    except Exception: import traceback; traceback.print_exc()      # the old guesses are still there
+                    continue
                 self._process(frames)
             except Exception as e:
                 import traceback; traceback.print_exc(); self.status = 'ready'; self.say(f'error: {e}')
@@ -410,7 +412,7 @@ class Hush:
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
-        result['enc'] = self.take_enc if getattr(self.a, 'reread', False) else None   # to read the rest again after a word fix
+        result['enc'] = self.take_enc if getattr(self.a, 'reread', True) else None   # to read the rest again after a word fix
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
@@ -927,8 +929,8 @@ def parse_args(argv=None):
     ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
     ap.add_argument('--no-stream', action='store_true',
                     help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
-    ap.add_argument('--reread', action='store_true',
-                    help='after you fix a word, read the rest of the sentence again and offer new guesses for it (see hush/refix.py)')
+    ap.add_argument('--no-reread', dest='reread', action='store_false',
+                    help='after you fix a word, keep the old guesses for the words after it (default: read the rest again and offer new ones, see hush/refix.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')
