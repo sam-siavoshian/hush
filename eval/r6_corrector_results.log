@@ -186,3 +186,21 @@ constant 0.0: first 37.46  new 38.21
   NEW constant 0.0   webcam            104 clips  WER  47.34 | vs 0.15: +0.08 [-1.96,+2.30] | vs 0.0: +0.00 [+0.00,+0.00]
   NEW constant 0.0   studio or field    39 clips  WER  13.69 | vs 0.15: +1.45 [-0.42,+3.53] | vs 0.0: +0.00 [+0.00,+0.00]
 share of new clips given the lower weight: 0.34
+
+## No LM with a word bonus (tuned here: 143 new-speaker dev clips), and true no-LM time (LM removed from the search)
+devnew_w0.3.jsonl                             WER  40.57 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 31.23 rare  17.6% 0/0 sec 8.17
+new_nolm_b0.0.jsonl                           WER  38.21 change  -2.36 [-5.18,+0.44] spk [-6.64,+1.31] fluent-wrong 29.38 rare  23.5% 42/33 sec 3.14
+new_nolm_b0.5.jsonl                           WER  39.67 change  -0.90 [-3.80,+2.05] spk [-5.21,+2.82] fluent-wrong 31.01 rare  23.5% 38/43 sec 3.87
+new_nolm_b1.0.jsonl                           WER  41.81 change  +1.24 [-1.86,+4.51] spk [-2.93,+6.09] fluent-wrong 34.21 rare  20.6% 31/50 sec 4.95
+143 clips of dev new
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+new_nolm_b0.0.jsonl          all                143   1777  38.21  25.83   5.68   6.70    1.010   3.14
+new_nolm_b0.0.jsonl          webcam             104   1295  47.34  31.97   7.03   8.34    1.013   3.19
+new_nolm_b0.0.jsonl          studio or field     39    482  13.69   9.34   2.07   2.28    1.002   3.02
+new_nolm_b0.5.jsonl          all                143   1777  39.67  26.34   5.12   8.22    1.031   3.87
+new_nolm_b0.5.jsonl          webcam             104   1295  48.96  32.43   6.33  10.19    1.039   4.15
+new_nolm_b0.5.jsonl          studio or field     39    482  14.73   9.96   1.87   2.90    1.010   3.12
+new_nolm_b1.0.jsonl          all                143   1777  41.81  27.63   3.77  10.41    1.066   4.95
+new_nolm_b1.0.jsonl          webcam             104   1295  51.74  34.21   4.63  12.90    1.083   4.85
+new_nolm_b1.0.jsonl          studio or field     39    482  15.15   9.96   1.45   3.73    1.023   5.23
+# sec = beam seconds per sentence, 4 threads, this Xeon; runs were sequential but not all on an idle machine

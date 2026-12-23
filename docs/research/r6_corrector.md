@@ -254,3 +254,27 @@ python -m pytest tests/test_r6_corrector.py
   sentences that were not said; without it, open-benchmark report WER fell 42.8% → 39.2% (webcam clips 61.6% → 55.4%,
   studio clips 9.6% → 10.4%). Not yet a default: LRS3 must be checked, and a difficulty-dependent weight is the
   likely right form."
+
+## Follow-ups asked by the coordinator (dev, 143 clips of speakers added later)
+
+| LM in the beam | WER | change vs 0.3 | 95% (sentences) | webcam | studio | output/ref length | beam s/sentence |
+|---|---|---|---|---|---|---|---|
+| 0.3 (app) | 40.57 | | | 51.5 | 11.2 | 1.019 | |
+| 0.15 | 37.76 | -2.81 | -5.22 to -0.58 | 47.3 | 12.2 | 1.016 | 5.2 |
+| 0.1 | 37.37 | -3.21 | -5.86 to -0.74 | 46.8 | 12.0 | 1.007 | 4.5 |
+| 0, LM removed from the search | 38.21 | -2.36 | -5.18 to +0.44 | 47.3 | 13.7 | 1.010 | 3.1 |
+| 0 + word bonus 0.5 (tuned here) | 39.67 | -0.90 | -3.80 to +2.05 | 49.0 | 14.7 | 1.031 | 3.9 |
+| 0 + word bonus 1.0 (tuned here) | 41.81 | +1.24 | -1.86 to +4.51 | 51.7 | 15.2 | 1.066 | 5.0 |
+
+- A lower weight does not just write less: deletions stay level or fall; substitutions and insertions fall.
+- A word bonus in place of the LM only adds insertions.
+- At weight 0 the LM must be taken out of the search to save time: ESPnet drops weight-0 scorers only when the search is
+  built, so changing the weight afterwards (as this study first did) still computes the LM. Times above are from runs that
+  did not all have the machine to themselves.
+- 0.1-0.15 keeps the webcam gain and costs little on studio video; with the coordinator's LRS3 B table (0.3 22.12%,
+  0.15 21.72, 0.1 -0.27, 0.0 +0.54, none significant) that is the safe region, and 0 is not.
+- **Clip-dependent weight** (`eval/r6_corrector_clipconf.py`, `eval/r6_corrector_adaptive.py`): one threshold on mean
+  CTC entropy or greedy CTC confidence of the clip (known before the search), choosing between 0.3/0, 0.15/0 or 0.3/0.15;
+  114 rules on the first 130 dev clips, the best ("entropy > 0.337: 0, else 0.15") checked once on the new speakers:
+  37.65% against constant 0.15's 37.76% (-0.11, -1.45 to +1.39; webcam -0.23, studio +0.21). Entropy predicts a clip's
+  WER (r = 0.72) but not what dropping the LM gains on it (r = 0.06). Closed: no better than constant 0.15.
