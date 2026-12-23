@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, torch
 import r6_objective_lib as L
 
+SUSPECT = ('R010', 'R013', 'S03_R017_0018450', 'S03_R017_0050693', 'S03_R017_0054577')
 VARIANTS = {
     'none': None,
     'base': {},                                                  # today's recipe
@@ -26,7 +27,8 @@ VARIANTS = {
     'blend25': dict(blend=0.25), 'blend50': dict(blend=0.5), 'blend75': dict(blend=0.75),   # no training: part of the way from the original to 'base'
     # 'base' without training clips that may teach the wrong thing: recordings whose sound and picture may be apart (R010, R013) and
     # clips whose crop leaves the mouth (eval/r6_objective_crops.py). S02: 17 clips, S03: 15; the others lose none.
-    'clean': dict(skip=('R010', 'R013', 'S03_R017_0018450', 'S03_R017_0050693', 'S03_R017_0054577')),
+    'clean': dict(skip=SUSPECT),
+    'fewer': dict(skip=SUSPECT, swap=True),                     # control: keeps those, drops as many other clips (drawn by seed)
     **{f'sel_{m}': dict(select=m) for m in ('rand', 'words', 'vis', 'hard', 'easy', 'lossy')},  # which 20 clips (eval/r6_objective_select.py)
 }
 
@@ -63,9 +65,11 @@ def job(corpus, spk, var, n, seed, save=True):
             for m, o, s in zip(rec.models(), orig, load_states(path(corpus, spk, 'base', n, seed, 'pt'))):
                 L.put(m, {k: o[k] + cfg['blend'] * (v - o[k]) for k, v in s.items()})
         elif cfg is not None:
-            cfg = dict(cfg); how = cfg.pop('select', None); skip = cfg.pop('skip', ())
+            cfg = dict(cfg); how = cfg.pop('select', None); skip = cfg.pop('skip', ()); swap = cfg.pop('swap', False)
             train = L.clips(corpus, spk, 'pool', None if how else n)
-            train = [c for c in train if not any(x in c[0] for x in skip)]
+            out_ = {c[0] for c in train if any(x in c[0] for x in skip)}
+            if swap: out_ = set(np.random.default_rng(500 + seed).choice([c[0] for c in train if c[0] not in out_], len(out_), replace=False))
+            train = [c for c in train if c[0] not in out_]; r['trained_on'] = [c[0] for c in train]
             if how:
                 from r6_objective_select import choose
                 tok = L.A.Tokenizer(rec.token_list)
