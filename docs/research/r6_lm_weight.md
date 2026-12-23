@@ -22,6 +22,9 @@ rule were then fixed: change the default if the open benchmark's report part sho
 
 It was the second look at this question on the report part: r6/corrector had tried weight 0 there first. That result did not enter the decision.
 
+Later, 4 clips left the report part because the spoken words name a person. Recomputed from the same readings on 185 clips and 41 speakers:
+42.7 -> 40.6, -2.1 (-3.6 to -0.7); pooled -2.16 (-3.27 to -1.08). The decision stands.
+
 ## Other values
 
 | | 0.3 | 0.15 | 0.1 | 0 |
@@ -49,7 +52,7 @@ It was the second look at this question on the report part: r6/corrector had tri
   more wrong. Four people can show a harm, not prove a gain. Training itself probably gains less than before (1.0 point instead of 1.5;
   difference +0.5, -0.7 to +1.6 over sentences), because the untrained models improve more. Not tested: silent mouthing, and training on webcam video.
 
-Scripts: `eval/r6_lm_weight.py`, `eval/r6_lm_weight_words.py`; benchmark numbers are on branch r6/openbench. The SoniSpeech scripts keep 0.3,
+Scripts: `eval/r6_lm_weight.py`, `eval/r6_lm_weight_words.py`; benchmark numbers are in `eval/openbench/report_log.md` and `r6_openbench.md`. The SoniSpeech scripts keep 0.3,
 so that their arms stay comparable with the first run.
 
 **Older numbers.** Everything measured with two models before 2026-12-23 13:00 UTC used 0.3. The eval scripts take the app's default, so to
