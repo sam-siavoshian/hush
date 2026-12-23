@@ -73,7 +73,7 @@ if __name__ == '__main__':
         from multiprocessing import get_context
         with get_context('spawn').Pool(4) as p: p.map(crop, C, chunksize=4)
     elif sys.argv[1] == 'decode':
-        for w in WAYS: decode('dev', 'both', f'{DATA}/runs/smooth_{w}.jsonl', [dict(c, crops=np.load(f'{D}/{c["id"]}.{w}.npy')) for c in C])
+        for w in sys.argv[2:] or WAYS: decode('dev', 'both', f'{DATA}/runs/smooth_{w}.jsonl', [dict(c, crops=np.load(f'{D}/{c["id"]}.{w}.npy')) for c in C])
     else:
         S = {c['id']: json.load(open(f'{D}/{c["id"]}.json')) for c in C}; R = {w: read_run(f'{DATA}/runs/smooth_{w}.jsonl') for w in WAYS}
         print('Movement per frame in crop pixels, mean over clips:', {k: round(float(np.mean([s[k] for s in S.values()])), 2) for k in ('head', 'jitter')}, '; left in the picture:', {w: round(float(np.mean([s[w] for s in S.values()])), 2) for w in WAYS})
