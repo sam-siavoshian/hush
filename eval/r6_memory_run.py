@@ -44,17 +44,19 @@ class Lab:
         if words != self.words: self.rec.set_vocabulary(words); self.words = words
         for j, (m, (dec, ctc)) in enumerate(zip(self.full, self.outs), 1):
             H, E = [r[f'h{j}'] for r in clips], [r[f'e{j}'] for r in clips]; A = [r[f'a{j}'] for r in clips]; Y = [r['y'] for r in clips]
+            if 'sgd' in c: self.aff[j - 1] = descend(m, E, Y, *self.white('e', j, c['sgd']['dim']), **{k: v for k, v in c['sgd'].items() if k != 'dim'})
             if 'aff' in c:
                 q = c['aff']; R = Ridge(*self.white('e', j, q['dim']), 768, q['lam'])
-                for e, y in zip(E, Y): R.update(e, encoder_gradient(m, e, y[:-1].tolist())[0])
+                for r, e, y in zip(clips, E, Y): R.update(e, r['g'][j - 1].float() if r.get('g') else encoder_gradient(m, e, y[:-1].tolist())[0])
                 # step size: the correction is `scale` times the size of the encoder output, on average over what was stored
                 X = torch.cat(E); R.scale = q['scale'] * float(X.norm(dim=1).mean() / R(X).norm(dim=1).mean().clamp_min(1e-9))
+                R.scale *= len(clips) / (len(clips) + q.get('n0', 0))   # n0: smaller steps while few sentences are known
                 self.aff[j - 1] = R
                 if 'h' in c or 'e' in c or 'out' in c or 'ctc' in c:
                     E = [e + R(e) for e in E]; S = [states(m, e, y[:-1].tolist()) for e, y in zip(E, Y)]; H, A = [s[0] for s in S], [s[2] for s in S]
             for key, out, X, V, lin in (('out', dec, H, Y, m.decoder.output_layer), ('ctc', ctc, E, A, m.ctc.ctc_lo)):
                 if key in c:
-                    q = c[key]; R = Ridge(*self.white('h' if key == 'out' else 'e', j, q['dim']), out_dim(lin), q['lam'], q['scale'])
+                    q = c[key]; R = Ridge(*self.white('h' if key == 'out' else 'e', j, q['dim']), out_dim(lin), q['lam'], q['scale'] * len(clips) / (len(clips) + q.get('n0', 0)))
                     with torch.no_grad():
                         for x, v in zip(X, V): R.update(x, output_residual(torch.log_softmax(lin(x), -1), v))
                     out.add = R
@@ -68,6 +70,20 @@ class Lab:
     def read(self, r, nbest=1):
         e = tuple(x + R(x) if R is not None else x for x, R in zip((r['e1'], r['e2']), self.aff))
         return self.rec.decode(e, nbest=nbest)
+
+
+def descend(m, E, Y, mean, proj, lr=1e-3, epochs=3):
+    """Not closed form: the same affine correction trained by a few passes of gradient descent on the kept encoder outputs.
+    Shows how much any correction after the encoder can learn."""
+    from hush.memory import encoder_gradient
+    W = torch.zeros(proj.shape[1] + 1, 768, requires_grad=True); opt = torch.optim.Adam([W], lr=lr); rng = np.random.default_rng(0)
+    f = lambda e: torch.cat([(e - mean) @ proj, torch.ones(len(e), 1)], -1)
+    steps = epochs * len(E); sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda t: 1 - t / steps)
+    for _ in range(epochs):
+        for i in rng.permutation(len(E)):
+            x = f(E[i]); g = -encoder_gradient(m, E[i] + (x @ W).detach(), Y[i][:-1].tolist())[0]
+            W.grad = x.T @ g / len(Y[i]); opt.step(); sched.step()
+    W = W.detach(); return lambda e: f(e) @ W
 
 
 def out_dim(lin): return lin.weight.shape[0]
