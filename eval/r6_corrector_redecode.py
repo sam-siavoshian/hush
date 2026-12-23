@@ -16,6 +16,8 @@ def main():
     ap.add_argument('--lm', default=''); ap.add_argument('--w', type=float, default=0.3); ap.add_argument('--mix', type=float, default=1.0,
                     help='weight-space interpolation: shipped*(1-mix) + fine-tuned*mix')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--bonus', type=float, default=0.0, help='length bonus per word piece (ESPnet penalty)')
+    ap.add_argument('--part', default='', help="openbench dev only: 'new' = speakers added after the first 130 clips")
     ap.add_argument('--lrs3', type=int, default=-1, help='coordinator machine: LRS3 split offset (0=A, 300=B) from the '
                     'cached encoder outputs of eval/mbr_nbest.py instead of --run')
     a = ap.parse_args(); torch.set_num_threads(a.threads)
@@ -35,12 +37,18 @@ def main():
         _quantize(lm)
         bs.scorers['lm'] = lm; bs.full_scorers['lm'] = lm
     bs.weights['lm'] = a.w
+    bs.weights['length_bonus'] = a.bonus
     if a.lrs3 >= 0:
         refs = [json.loads(l)['ref'].strip() for l in open(f'/home/user/data/usr/nbest_prod_{a.lrs3}_200.jsonl')]
         cache = torch.load(f'/home/user/data/enc2_cache_{a.lrs3}_200.pt', mmap=True)
         rows = [dict(name=f'lrs3_{a.lrs3 + k}', ref=r, e=(cache['e1'][k], cache['e2'][k])) for k, r in enumerate(refs)]
     else:
         rows = [json.loads(l) for l in open(a.run + '.jsonl')]
+    if a.part:
+        from eval.openbench import meta, only
+        m = {c['id']: c for c in meta('dev')}
+        keep = {r['id'] for r in only([dict(id=i, speaker=c['speaker']) for i, c in m.items()], a.part)}
+        rows = [r for r in rows if r['name'] in keep]
     if a.limit: rows = rows[:a.limit]
     done = {json.loads(l)['id'] for l in open(a.out)} if os.path.exists(a.out) else set()
     with open(a.out, 'a') as f, torch.no_grad():
