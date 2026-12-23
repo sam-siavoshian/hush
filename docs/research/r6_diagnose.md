@@ -1,7 +1,7 @@
 # Where Hush's errors are lost, and how low they could go
 
 Scripts: `eval/r6_diagnose_*.py`. Numbers: `eval/r6_diagnose_results.log`. Code: `hush/roi.py`, `hush/stream.py`
-(`--steady-crop`, off by default).
+(`--steady-crop`, off by default, on branch r6/diagnose only; not merged).
 
 Clips: the 661 LRS3 test clips on the coordinator's machine, 5,018 words, 205 talks. The app's default reading (two
 models, beam 20) gets **24.0%** of words wrong (95%: 21.6 to 26.5). Rows 0-199, 300-499 and the 261 others get 23.9%,
@@ -9,9 +9,9 @@ models, beam 20) gets **24.0%** of words wrong (95%: 21.6 to 26.5). Rows 0-199, 
 
 ## Summary
 
-1. **Jumps of the crop hurt; undoing them is not proven to help.** Giving steady clips the jumps of shaky ones doubles their errors
-   (20.0 -> 39.1%). Steadying every clip changes the 461 reporting clips from 24.2 to 23.1% (-1.15, -2.86 to +0.42), which could be
-   chance. `--steady-crop` stays off. Webcam video has to decide.
+1. **Jumps of the crop hurt when we put them in; taking out the natural ones does not win the words back.** Steady clips given the jumps of
+   shaky ones go from 20.0 to 39.1%. Steadying every clip gives -1.15 (-2.86 to +0.42) on the 461 reporting clips of LRS3 and +0.1
+   (-1.4 to +1.6) on 273 webcam clips (r6/openbench). Today's crop stays; `--steady-crop` was not merged.
 2. **Today's errors are reading errors, not a search problem.** In 355 of 370 wrong sentences the model scores the wrong text above the
    truth. A perfect search would win at most 1.1 points.
 3. **Most wrong text does not look like the truth on the lips.** Exact look-alikes are 0.5 to 2.2% of the errors. This does not
@@ -137,19 +137,33 @@ score almost the same over all 661 clips, 24.01 and 23.95%, but differ by 0.5 po
 - The wrong-direction control shows that the direction matters: moving pictures about does not help by itself.
 - No harm shows on the steady clips, but up to 1.2 points of harm there cannot be excluded.
 - The gain sits in the shaky clips. That is what one would expect if the correction works, but the "shakiest fifth" (over 2.1 px) was picked after
-  looking at all rows, not on rows 0-199. It is a guess to test on new video, with that threshold fixed now.
+  looking at all rows, not on rows 0-199. It needed a test on other video (below).
 - Tried: this setting; an earlier version without the 20-crop limit; one gate. A 6-crop reach, which would cut the look-ahead to 12 ticks, was
   started and stopped after 8 clips for lack of memory. Its accuracy is unknown.
 
-**Another way, not tried: train against the jumps.** `hush.adapt.augment` moves a whole clip by one fixed shift, so personal training never
-shows the model a jump. Proposal for r6/objective: in half of the training clips, move each frame along the fast part of a path measured on real webcam
-crops (not on LRS3), or a random path of the same size. Judge it on two things at once: clips with jumps put in, where there is the most to win, and
-untouched clips, where it must do no harm. The earlier augmentation study found no arm that beat the recipe, so the odds for 20 clips are modest.
-Its advantage: no look-ahead and no extra wait.
+### On webcam video
 
-**Evidence that would settle it for the app:** webcam video, where the crop can be cut again from the camera frame. Compare the
-same takes with and without `--steady-crop`; report WER, the shake before and after, and how often the mouth is outside the
-crop; include people who move and turn. LRS3 cannot answer this, because what lies outside its crops is lost.
+Measured by r6/openbench with the function above, cutting from the camera frame; plan fixed beforehand; 273 development clips, 59 speakers, both
+models. The numbers are as reported by the coordinator; I did not run them.
+
+| | change in WER (95%) |
+|---|---|
+| all clips, 40.6% with today's crop | +0.1 (-1.4 to +1.6) |
+| shakiest half | +0.3 (-1.9 to +2.5) |
+| shakiest fifth | -2.0 (-7.3 to +1.2) |
+| next fifth | +4.2 (+1.1 to +8.1) |
+| landmark centre averaged over 13 frames instead | +1.8 (+0.1 to +3.7) |
+| landmark centre averaged over 5 frames instead | +1.9 (+0.8 to +3.3) |
+
+The movement left in the picture falls from 0.57 to 0.21 pixels a frame, so the function does steady the picture. The words do not come back. **This closes
+the idea**, and today's crop is better than both plain averages.
+
+How this fits with the jumps we put in: those were large (3.9 pixels a frame), while webcam crops move by 0.57 on average, about
+like LRS3's steady clips (0.68), if r6/openbench measured it the same way. Large jumps do harm, but webcam crops seem to have few of them. Natural shake seems to mark bad video (turned heads, a mouth out of the picture) more than it causes the errors.
+That last sentence is an interpretation, not a test. The LRS3 gain on the shakiest fifth remains, but it was picked afterwards and did not repeat clearly here.
+
+Training against the jumps (random crop jumps in `hush.adapt.augment`, which today moves a whole clip by one fixed shift) was considered. With so little jumping
+in webcam crops there is little to win, so I do not recommend it for the app now. It could matter for video with a poor face tracker.
 
 ## 4. The floor from look-alikes
 
@@ -211,7 +225,7 @@ The ceiling is what an idea could win if it worked perfectly. "Measured" is what
 | new candidates, checked by lips, language model and earlier text (truth handed over) | 365 to 580 | 24.0 -> 16.7%; 12.4% with weights chosen in hindsight | earlier text on today's first 10: 24.0 -> 21.6%, 20.9% in hindsight |
 | the same, but only choosing among today's first 10 | 422 | 15.6% | the same numbers as above |
 | a third reader (ViSpeR or BRAVEn) in the list, perfect choice | 616 to 674 | 11.7 to 10.6% | -2.3 with ViSpeR (non-commercial), -1.3 with BRAVEn |
-| crops: the shakiest fifth read like the other clips | about 275 | 18.5% | see section 3 |
+| crops: LRS3's shakiest fifth read like the other clips | about 275 | 18.5% | steadying: -1.15 on LRS3 (not proven), **+0.1 on webcam video**: closed |
 | personal training: every talk above the middle one read like the middle one | about 215 | -4.3 points | on MEAD 52.2 -> 43.9% with 20 clips, 39.3% with 150 voice-labelled ones (ROUND6.md) |
 | second take | not measurable here, no repeats in LRS3 | | on MEAD 57.0 -> 49.1% (-13.1 to -2.8); 49.1 against 52.2% for simply taking the surer of the two (r6_retake.md) |
 | a perfect search | 55 | 22.9% | beam 60 instead of 20: 317 -> 311 on 99 clips |
@@ -229,11 +243,16 @@ How to read it:
 
 ## Limits
 
-- LRS3 is speech aloud on a stage, not silent mouthing at a laptop. Nothing here was measured on a webcam.
-- Crops only: mouth size and head angle could not be measured, only sharpness and left-right asymmetry as stand-ins.
+- LRS3 is speech aloud on a stage, not silent mouthing at a laptop. Only the steady-crop test was run on webcam video.
+- LRS3 comes as crops only: mouth size and head angle could not be measured, only sharpness and left-right asymmetry as stand-ins.
 - "Ceiling" means the truth was handed over. Real candidates bring strong wrong sentences with them.
 - One look at the data led to the next, so sections 3 and 5 are exploratory. The steady-crop setting was fixed before the reporting rows were read
   with it, but an earlier version had already been run on the shakiest fifth of all rows, so those rows are not blind.
+
+## A test that depends on machine load
+
+`tests/test_stream.py::test_a_take_restarted_at_the_30_second_limit_is_followed` fails now and then on a busy machine, with and without the
+steady-crop code (5 of 8 runs on the code before it): it expects the background thread to have made a crop by then.
 
 ## Reproduce
 

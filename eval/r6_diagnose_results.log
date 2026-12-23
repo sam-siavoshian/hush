@@ -330,3 +330,13 @@ FLOOR: words wrong when the lip classes are seen perfectly (Qwen2.5-0.5B), split
   mid_fresh      40 clips  406 words    4.4% (2.0 to 7.4)   model prefers another sentence   3.2% (8 sentences)   search missed the truth   1.2% (3)
   coarse_ctx1    40 clips  324 words    9.3% (4.3 to 15.9)   model prefers another sentence   6.5% (9 sentences)   search missed the truth   2.8% (4)
   coarse_fresh   40 clips  406 words   44.1% (32.9 to 55.4)   model prefers another sentence  14.5% (12 sentences)   search missed the truth  29.6% (19)
+
+=== steady crops on webcam video (r6/openbench, as reported by the coordinator; not run on this branch) ===
+273 development clips, 59 speakers, both models, plan fixed beforehand; WER with today's crop 40.6%
+  steady, every clip      +0.1 (-1.4 to +1.6)
+  shakiest half           +0.3 (-1.9 to +2.5)
+  shakiest fifth          -2.0 (-7.3 to +1.2)
+  next fifth              +4.2 (+1.1 to +8.1)
+  centre mean of 13       +1.8 (+0.1 to +3.7)
+  centre mean of 5        +1.9 (+0.8 to +3.3)
+  movement left, px a frame: today 0.57, steady 0.21
