@@ -644,7 +644,10 @@ within 0.00001 (`eval/r6_speed_lrs3.py`; one thread, two models, beam 20, search
 8-bit answers can differ by a word because its rounding depends on which guesses are computed together. Not timed on a Mac yet.
 
 It also holds up on a busy computer. With four other programs on the four cores, ESPnet's search had not finished one 2.9 s
-sentence after a minute, while ours took 1.1-1.4 s a sentence (6 s for the first, when it chooses how to use the cores).
+sentence after two minutes, while ours took 1.0-1.6 s a sentence (4 s for the first). That matters in the app, where the camera
+always keeps a core busy. The app itself, fed 11 clips at camera speed on a 4-core cloud machine, from letting go of the key to
+the text: 11.2 s → **2.6 s** on average, 20.0 s → 4.1 s at worst, with the two encoders side by side as well
+(`eval/r6_speed_wait.py`, `docs/research/r6_speed.md`; an earlier version of this search, 8-bit).
 
 The two encoders add about 0.3 s per sentence on this CPU (on Apple Silicon they run on the GPU). A smaller beam
 cost accuracy, so the beam stays at 20. Training always uses full precision.

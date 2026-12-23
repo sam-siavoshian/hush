@@ -8,7 +8,7 @@ from espnet.nets.pytorch_backend.ctc import CTC as EspnetCTC
 from espnet.nets.pytorch_backend.lm.transformer import TransformerLM
 from espnet.nets.pytorch_backend.transformer.decoder import Decoder
 from espnet.nets.scorers.ctc import CTCPrefixScorer
-from hush.beam import CTC, FastBeamSearch
+from hush.beam import CTC, FastBeamSearch, Pace
 from hush.ensemble import OwnInputCTC, OwnInputDecoder
 
 V, D = 40, 32
@@ -37,7 +37,7 @@ def setup(seed, beam=6, two=True, key='full', sharp=3.0):
 def test_same_hypotheses_and_scores(seed, two, key):
     bs, x = setup(seed, two=two, key=key)
     ref = bs(x)
-    for prune, parallel in ((False, False), (True, False), (True, True)):
+    for prune, parallel in ((False, False), (True, False), (True, True), (True, None)):
         n = 5
         out = FastBeamSearch(bs)(x, nbest=n, prune=prune, parallel=parallel)
         m = n if prune else len(ref)
@@ -72,20 +72,17 @@ def test_ctc_matches_espnet():
                  torch.stack([psi[a, t].expand(V) for a, t in zip(r, tok)]), f0, f1)
 
 
-def test_a_crawling_shared_way_is_given_up_at_once(monkeypatch):
-    """With busy cores, threads that share a product crawl: the choice must not cost the first sentence."""
-    from hush import beam
-    import types
-    f = beam.FastBeamSearch.__new__(beam.FastBeamSearch)
-    calls = []
-    net = types.SimpleNamespace(out=torch.nn.Linear(1, 1), start=lambda x: None, stop=lambda: None, step=lambda *a: None)
-    f.parts = dict(a=('net', net, None), b=('net', net, None)); f.bs = types.SimpleNamespace(beam_size=2)
-    clock = [0.0]
-    monkeypatch.setattr(beam.time, 'perf_counter', lambda: clock[0])
-    def with_(parallel, job, shared):
-        def run(jobs): calls.append(parallel); clock[0] += 0.01 if parallel else shared
-        return job(run)
-    for shared, want, n in ((1.0, True, 1), (0.008, True, 15), (0.005, False, 15)):
-        monkeypatch.setattr(beam, '_MEASURED', {}); calls.clear()
-        f._with = lambda p, job, s=shared: with_(p, job, s)
-        assert f._measure(None) is want and calls.count(False) == n
+def test_pace_finds_the_faster_way_and_notices_a_change():
+    p = Pace(); picked = []
+    for i in range(140):
+        side = p.side_by_side(); picked.append(side)
+        p.note(side, (0.01 if side else 0.03) if i < 60 else (0.03 if side else 0.01), 10)
+    assert sum(picked[10:60]) >= 44 and sum(picked[100:]) <= 4
+
+
+def test_pace_hardly_ever_tries_a_way_that_crawls():
+    p = Pace(); shared = 0
+    for i in range(1000):
+        side = p.side_by_side(); shared += not side
+        p.note(side, 0.02 if side else 3.0, 10)
+    assert shared == 1

@@ -283,8 +283,39 @@ class Threads:
             return f()
 
 
-PARALLEL = None     # networks side by side? None: measure on this machine (FastBeamSearch._measure)
-_MEASURED = {}      # (kind of arithmetic, number of networks, threads) -> bool
+PARALLEL = None     # networks side by side? True, False, or None: whichever is faster right now (class Pace)
+
+
+class Pace:
+    """Which of two ways to run a step is faster, measured on the real steps of real sentences. A check at start-up
+    gets this wrong: on an idle 4-core machine splitting every product over the cores wins by a fifth, but in the app
+    the camera thread keeps one core busy, every split product waits for that core, and running the networks side by
+    side is more than twice as fast. Both ways give the same numbers, so they can take turns: a few steps each at first,
+    then a step now and then goes to the slower way, to notice when the load changes: one in TRY if it is about as fast,
+    one in 10 TRY if it takes ten times as long, so trying never costs more than about 1/TRY of the time. (With other
+    programs on every core, a split step took 3 s instead of 0.02.)"""
+    TRY, KEEP, HOPELESS = 24, 0.8, 5
+
+    def __init__(self):
+        self.cost, self.count = {True: 0.0, False: 0.0}, {True: 0, False: 0}
+        self.since = 0                             # steps since the slower way was tried
+
+    def side_by_side(self):
+        a, b = self.cost[True], self.cost[False]
+        if min(self.count.values()) < 4 and not (self.count[False] and self.count[True] > 1 and b > self.HOPELESS * a):
+            return self.count[True] <= self.count[False] + 1
+        best = a < b; self.since += 1
+        if self.since < self.TRY * max(a, b) / max(min(a, b), 1e-12):
+            return best
+        self.since = 0
+        return not best
+
+    def note(self, side, seconds, size):
+        """A step of this size (its time is proportional to it) took so long."""
+        c = seconds / size
+        n = self.count[side] = self.count[side] + 1
+        if n > 2: c = self.KEEP * self.cost[side] + (1 - self.KEEP) * min(c, 3 * self.cost[side])
+        self.cost[side] = c                        # the second step replaces the first, which starts the threads
 
 
 class FastBeamSearch:
@@ -325,59 +356,34 @@ class FastBeamSearch:
         self.bs, self.token_list = bs, token_list
         self.parts = self._parts(bs)
         self.stats = {}
-        self.threads = None
+        self.threads, self.pace = None, Pace()
 
     @torch.no_grad()
     def __call__(self, x, nbest=None, prune=True, parallel=None):
+        """The finished hypotheses for encoder output x, best first."""
+        before = torch.get_num_threads()
         nets = sum(v[0] == 'net' for v in self.parts.values())
         parallel = PARALLEL if parallel is None else parallel
-        if parallel is None:
-            parallel = nets > 1 and torch.get_num_threads() > 1 and self._measure(x)
-        return self._with(parallel and nets > 1, lambda run: self._search(x, nbest, prune, run))
+        if nets < 2 or before < 2:
+            parallel = False
+        if parallel is not False and self.threads is None:
+            self.threads = Threads(nets - 1)
 
-    def _with(self, parallel, job):
-        if not parallel:
-            return job(lambda jobs: [f() for f in jobs])
-        if self.threads is None:
-            self.threads = Threads(sum(v[0] == 'net' for v in self.parts.values()) - 1)
-        before = torch.get_num_threads()
-        torch.set_num_threads(self.threads.threads)
-        try:
-            return job(self.threads.run)
-        finally:
-            torch.set_num_threads(before)
-
-    def _measure(self, x):
-        """Run the networks side by side, one thread each, or one after another with all threads? Side by side, unless the
-        other way is a third faster on steps of a full beam (measured once per process and kind of arithmetic, on the first
-        sentence). The bar is high because threads that share one product wait for each other: where other programs keep
-        the cores busy, a step can take a hundred times as long that way, and one thread each hardly suffers. The
-        measurement itself gives up on the shared way at the first step that shows this."""
-        nets = [v[1] for v in self.parts.values() if v[0] == 'net']
-        key = (type(nets[0].out).__module__, len(nets), torch.get_num_threads())
-        if key not in _MEASURED:
-            n = self.bs.beam_size; tok = torch.ones(n, dtype=torch.long)
-
-            def steps(run, limit=math.inf):
-                took = []
-                for net in nets: net.start(x)
-                for i in range(5):
-                    see = torch.zeros(n, n * (i + 1)).masked_fill_(~torch.eye(n, dtype=torch.bool).repeat(1, i + 1), -math.inf)
-                    t = time.perf_counter()
-                    run([partial(net.step, tok, i, see, None) for net in nets])
-                    took.append(time.perf_counter() - t)
-                    if took[-1] > limit: break
-                for net in nets: net.stop()
-                return took[1:] or took
-            took, slow = {True: [], False: []}, False
-            for _ in range(3):
-                took[True] += self._with(True, steps)
-                limit = 4 * float(np.median(took[True]))
-                took[False] += self._with(False, lambda run: steps(run, limit))
-                slow = took[False][-1] > limit
-                if slow: break
-            _MEASURED[key] = slow or bool(np.median(took[True]) < 1.5 * np.median(took[False]))
-        return _MEASURED[key]
+        def run(jobs, n):
+            side = self.pace.side_by_side() if parallel is None else parallel
+            t = time.perf_counter()
+            if side:
+                out = self.threads.run(jobs)
+            else:
+                if parallel is not False: torch.set_num_threads(before)
+                out = [f() for f in jobs]
+                if parallel is not False: torch.set_num_threads(self.threads.threads)
+            self.pace.note(side, time.perf_counter() - t, 10 + n)   # a step costs about 10 hypotheses more than it scores
+            return out
+        if parallel is False: return self._search(x, nbest, prune, run)
+        torch.set_num_threads(self.threads.threads)       # also between the networks: small products, not worth sharing
+        try: return self._search(x, nbest, prune, run)
+        finally: torch.set_num_threads(before)
 
     def _search(self, x, nbest, prune, run):
         bs, w = self.bs, self.bs.weights
@@ -404,7 +410,7 @@ class FastBeamSearch:
             n = len(ys); evaluated += n; rows = np.arange(n)
             see, keep = tree.grow(torch.from_numpy(parents))
             Y = torch.from_numpy(ys)
-            full = dict(zip(nets, run([partial(net.step, Y[:, -1], i, see, keep) for net in nets.values()])))
+            full = dict(zip(nets, run([partial(net.step, Y[:, -1], i, see, keep) for net in nets.values()], n)))
             for k in plms: full[k] = plms[k].fuse(full[k], Y)
             for k in biases: full[k], states[k] = biases[k].batch_score(Y, states[k], x)
             total = sum(w[k] * v for k, v in full.items())
@@ -449,7 +455,7 @@ class FastBeamSearch:
             for k in states: states[k] = [states[k][a] for a in parents]
         for net in nets.values():
             net.stop()
-        self.stats = dict(steps=i + 1, evaluated=evaluated)
+        self.stats = dict(steps=i + 1, evaluated=evaluated, side_by_side=self.pace.cost[True] < self.pace.cost[False])
         return sorted(ended, key=lambda h: -h.score)
 
     def text(self, ys):

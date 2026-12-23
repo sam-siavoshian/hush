@@ -1,5 +1,6 @@
 """Auto-AVSR VSR model wrapper that returns an n-best list with per-scorer scores."""
 import os, json, argparse
+from functools import partial
 import numpy as np
 import torch
 from espnet.nets.pytorch_backend.e2e_asr_transformer import E2E
@@ -11,7 +12,8 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 class Recognizer:
     fast_search = True  # hush/beam.py; False: espnet's beam search
-    _fast = None
+    encoders_together = True  # both encoders at once, on half of the cores each
+    _fast = _enc_threads = None
     weights_version = 0
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
@@ -191,10 +193,25 @@ class Recognizer:
             a, b = self.encode(crops, features=features), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
             return tuple(0.5 * (x + y) for x, y in zip(a, b)) if isinstance(a, tuple) else 0.5 * (a + b)
         x = self.normalize(crops)
-        enc = self._run_encoder(self.model, x, features)
         if not self.voting:
-            return enc
-        return enc, self._run_encoder(self.model2, x, features)
+            return self._run_encoder(self.model, x, features)
+        both = [partial(self._run_encoder, m, x, features) for m in (self.model, self.model2)]
+        cores = torch.get_num_threads()
+        plain = all(next(m.encoder.parameters()).device.type == 'cpu' and (self.accel is None or self.accel.backend(m.encoder) is None)
+                    for m in self.models())
+        if cores < 2 or not plain or not self.encoders_together:
+            return tuple(f() for f in both)
+        # Side by side on half of the cores each: as fast as one after the other on an idle machine, a third faster in
+        # the app, where the camera thread keeps a core busy. Always the same way, not whichever is faster now: the
+        # number of threads changes the last digits (5e-7), and 8-bit decoders turn that into other near-ties.
+        if self._enc_threads is None or self._enc_threads.threads != cores // 2:
+            from hush.beam import Threads
+            self._enc_threads = Threads(1, cores // 2)
+        torch.set_num_threads(cores // 2)
+        try:
+            return tuple(self._enc_threads.run(both))
+        finally:
+            torch.set_num_threads(cores)
 
     def _run_encoder(self, model, x, features=None):
         if self.accel is not None:
