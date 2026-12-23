@@ -107,7 +107,7 @@ def main():
             except ValueError: pass                          # the last line of a run that was stopped
     for f in glob.glob(f'{home}/*.info.json'): info[os.path.basename(f)[:-10]] = json.load(open(f))
     two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
-    rec = Recognizer(device='cpu', beam=20, second_model=two, quantize=False)      # training needs the decoders in full precision
+    rec = Recognizer(device='cpu', beam=20, lm_weight=0.3, second_model=two, quantize=False)   # full precision for training; 0.3 as in the first runs, to stay comparable
     if two is None: print('One model only: ./setup_hush.sh gets the second')
     test = [r for s in (*have, ALOUD) for r in S.get(s, [])]; array = lambda r: np.load(f'{clips}/{r["file"]}')
 

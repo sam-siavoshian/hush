@@ -18,10 +18,11 @@ class Recognizer:
     encoders_together = True  # both encoders at once, on half of the cores each
     _fast = _enc_threads = None
     weights_version = 0
+    auto_lm = False
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
-                 beam=40, ctc_weight=0.1, lm_weight=0.3, penalty=0.0, device='cpu', adapter_path=None,
+                 beam=40, ctc_weight=0.1, lm_weight=None, penalty=0.0, device='cpu', adapter_path=None,
                  vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
@@ -55,6 +56,7 @@ class Recognizer:
             m.to(self.device).eval()
             if device == 'mps':
                 m.encoder.to('mps')
+        self.auto_lm = lm_weight is None   # then set_vocabulary chooses it
         self.cfg = dict(beam=beam, ctc_weight=ctc_weight, lm_weight=lm_weight, penalty=penalty)
         self.quantize = quantize and self.device == 'cpu'
         if fast:  # same results, ~2x faster decoding (hush/fast.py)
@@ -91,6 +93,10 @@ class Recognizer:
     def set_vocabulary(self, words, weight=1.0):
         """(Re)build the beam search, favoring the given words/phrases (see hush/bias.py). Empty list: no bias."""
         c = self.cfg
+        if self.auto_lm:
+            # How much the search's language model counts. Where the lips are hard to see, a strong one writes fluent words that
+            # were not said (docs/research/r6_lm_weight.md). 0.15 was tested with two models; one alone did worse with it.
+            c['lm_weight'] = 0.15 if self.voting else 0.3
         self._words, self._weight = words, weight
         if self.voting:
             from hush.ensemble import build_beam_search
@@ -261,17 +267,23 @@ class Recognizer:
             enc, _ = model.encoder(x.cpu().unsqueeze(0), None)
         return enc.squeeze(0).to(self.device)
 
+    def fast_engine(self):
+        """hush/beam.py set up for the current beam search, or None where it does not know every scorer."""
+        bs = self.beam_search
+        if not (self.fast_search and self.device == 'cpu'):
+            return None
+        from hush.beam import FastBeamSearch
+        if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
+            self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
+        return self._fast[2]
+
     def _search(self, enc, nbest):
         """Beam search with hush/beam.py (same answer, less work) where it knows every scorer, else espnet's."""
-        bs = self.beam_search
-        if self.fast_search and self.device == 'cpu':
-            from hush.beam import FastBeamSearch
-            if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
-                self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
-            if self._fast[2] is not None:
-                if self.depth is not None: self._fast[2].depth = self.depth
-                return self._fast[2](enc, nbest)
-        return bs(enc)
+        fast = self.fast_engine()
+        if fast is None:
+            return self.beam_search(enc)
+        if self.depth is not None: fast.depth = self.depth
+        return fast(enc, nbest)
 
     @torch.no_grad()
     def decode(self, enc, nbest=10):
@@ -315,8 +327,26 @@ class Recognizer:
         return ', '.join(out + [f'{torch.get_num_threads()} threads, {8 if self.quantize else 32}-bit'])
 
     def __call__(self, crops, nbest=10, tta=False, features=None):
-        return self.decode(self.encode(crops, tta, features), nbest)
+        self.last_enc = self.encode(crops, tta, features)   # kept so the rest can be read again after a word fix (hush/refix.py)
+        return self.decode(self.last_enc, nbest)
 
+    @torch.no_grad()
+    def read_on(self, enc, words, rest=(), nbest=40):
+        """The n-best list of a sentence whose first words are settled (hush/refix.py), and the score of the sentence
+        as it stands (words + rest). enc: last_enc of that sentence. ([], None) when a settled word cannot be written
+        in the model's word pieces."""
+        from hush.adapt import normalize_text, Tokenizer
+        from hush.refix import PrefixReader
+        if getattr(self, '_tok', None) is None:
+            self._tok = Tokenizer(self.token_list)
+        text, whole = normalize_text(' '.join(words)), normalize_text(' '.join([*words, *rest]))
+        toks = [int(t) for t in self._tok(text)]
+        if self.tokens_to_text([0] + toks) != text:
+            return [], None
+        reader = PrefixReader(self)       # borrows everything: nothing to keep in step with vocabulary and adapters
+        hyps = reader.read(enc, toks, nbest)
+        now = next((h['score'] for h in hyps if h['text'] == whole), None)      # read again: no need to score it apart
+        return hyps, reader.score(enc, [int(t) for t in self._tok(whole)]) if now is None else now
 
 def _check(model, sd):
     own = model.state_dict()

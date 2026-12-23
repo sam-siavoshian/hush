@@ -100,6 +100,10 @@ Same model, same weights. The bugs that were fixed:
 - **Checks that tell you what went wrong** instead of typing garbage: face lost during the take, head turned
   away, face too dark, too far from the camera, take too short. Typing waits until you let go of the
   talk key, so Alt is never held while text is typed.
+- **Stays with your face during a sentence.** A round, shiny object or a poster can look like a larger face to the tracker, and
+  Hush used to switch to it. If it still loses your mouth for a moment, training asks for the sentence again, and dictation types
+  the text with a warning but never trains on that take. It cannot notice an object that it follows from the first moment
+  to the last. Details: `docs/research/r6_face_jump.md`.
 - **Training on your lips** (`python -m hush.train`). The model learned from people speaking out loud on
   TED, and your silent mouthing, lips and accent look different. Training mode shows a sentence, you mouth
   it, and it moves on by itself. Press `t` and Hush trains in the background, checks the result, and switches
@@ -335,6 +339,15 @@ Not measured: silent mouthing. The test clips are voiced like the training clips
 camera" half of personalization; whether voiced practice carries over to silent mouthing is the open question it
 is built to answer. The microphone path has also not been run on a real microphone yet.
 
+What we know about that so far (`docs/research/r6_silent.md`; ten people whispering in Mandarin, a small reader on Hush's encoder, so
+only a stand-in): clip for clip, voiceless clips are worth more than voiced ones. Voiced clips helped on top of 20 voiceless ones (-2.4
+points) and added nothing on top of 60. So record silent sentences first, at least 20 and better 60; voice clips fill in until then.
+
+**Where do your own errors come from?** `python -m hush.train --study causes` records 16 sentences four ways: aloud, silently, silently at
+talking pace, silently with big clear lips (about 9 minutes by estimate; can be stopped early). `python -m hush.study` then says how much is
+lost to face and camera, to silence, to pace and to the size of the movements, and what to do. The clips stay on your computer and are never
+trained on. Nobody has recorded it yet.
+
 ## Use
 
 ```bash
@@ -356,11 +369,26 @@ result (it stays until you do; typed after a newer sentence, it lands after that
 To fix one word: `Tab` selects the next word Hush doubts (underlined in orange), `,` and `.` select the word
 to the left or right, `x` swaps it for the next other guess, `e` lets you type it (Enter keeps it, Esc cancels).
 Only the text from that word on is retyped, and the fixed sentence is saved as training data, like `1`-`3` and `t`.
+After a fix, Hush reads the rest of the sentence again, now knowing the words up to it, and offers new guesses for the
+words after it, usually within a second or so. It never changes those words by itself. Measured with a simulated user on
+200 LRS3 sentences the settings were not chosen on: 13% fewer key presses to put the sentences right (95% interval 6 to 22;
+`docs/research/r6_lattice.md`). `--no-reread` turns it off.
+
+**Say it again** (`--repeats`, off by default, new): when you mouth the last sentence again within a minute, Hush notices, keeps
+the reading it is surer of and offers the other one as the first alternative. On six MEAD actors (300 sentences, never trained
+on): 51.7% -> 48.2% of words wrong (-3.5, 95% interval -6.2 to -0.7), and 76.4% -> 70.1% where Hush was unsure the first time.
+Typed text is replaced only if Hush can see that it still stands right before the cursor (macOS; it reads the text before the
+cursor for that, and keeps nothing). That part has not been tried on a real Mac yet; where it cannot see the text, it only
+offers. On the same actors it noticed 220 of 300 repeats and took a different sentence for a repeat in 1 of 900 cases. Details:
+`docs/research/r6_retake.md`.
 
 Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
   when you are too far. Dim light costs accuracy (darkened test clips: 6.1% → 8.5% of words wrong),
   and brightening the image in software did not win it back, so add light rather than rely on Hush.
+- 30 frames a second is enough; 60 brings nothing (+0.4 points of words wrong, -0.2 to +1.0, 59 speakers). What hurts is a picture
+  that freezes (0.2 s once a second: +8.8 points) or a slow camera (15 frames a second: +3.0, 10: +15.5). Hush warns you then: add
+  light, and close other programs that use the camera or the processor. Details: `docs/research/r6_frames.md`.
 - Mouth clearly, with full lip movement, as if talking to someone across a room. Tiny mumbles
   are close to unreadable for any lip-reader.
 - One sentence per key press. Very short clips (one or two words) are the hardest. Full sentences
@@ -383,6 +411,21 @@ Tips that matter a lot for accuracy:
 - The benchmarks here use people speaking aloud. Silent mouthing is much harder: in the only direct comparison we have (one person,
   100 sentences both ways) it doubled the words wrong, from 35% to 70%. Whether training on your own lips closes
   that gap is what we are measuring now (`eval/sonispeech_train.py`).
+
+### Licences: what the models allow
+
+Hush's own code is MIT, but the lip-reading models it downloads are not part of it, and their terms are unclear (checked
+on 2026-12-23; not legal advice):
+
+- **First model** (LRS3_V_WER19.1) and its language model come from the authors of
+  [Visual_Speech_Recognition_for_Multiple_Languages](https://github.com/mpc001/Visual_Speech_Recognition_for_Multiple_Languages#license).
+  That page says its code "can only be used for comparative or benchmarking purposes" and only "for non-commercial
+  purposes". It does not name the model files.
+- **Second model** comes from the authors of [auto_avsr](https://github.com/mpc001/auto_avsr#license). Their code is
+  Apache 2.0; the models "may have their own licenses or terms and conditions derived from the dataset used for training".
+- Hush downloads all three files from copies on Hugging Face whose pages name no licence.
+
+So treat Hush as something for personal, non-commercial use. Ask the models' authors before you sell it or build it into a product.
 
 ## Does an LLM "fix-up" step help?
 
@@ -479,12 +522,18 @@ Measured on 200 fresh hard LRS3 sentences (clips 300-499, `eval/decode_sweep2.py
 
 | Setting | Word error rate |
 |---|---|
-| **Hush default (CTC 0.1, LM 0.3, no length bonus)** | **24.3%** |
+| **CTC 0.1, LM 0.3, no length bonus** (the default with one model) | **24.3%** |
 | + mirror-image averaging (`--tta`) | 24.8% |
 | LM weight 0.5 / 0.15 | 24.9% / 25.6% |
 | CTC weight 0.3 | 25.0% |
 | Length bonus 1.0 | 25.0% |
 | Shifted-crop averaging (100 other clips) | no gain |
+
+These are one model's numbers. With two models voting, the default, the language model counts half as much (LM 0.15), because
+a strong one writes fluent words that were not said when the lips are hard to see. Measured on clips that had no part in
+choosing 0.15: conference talks recorded on webcams 61.2% -> 57.8% of words wrong, studio video 9.7% -> 9.7%, together
+-2.2 points (95% interval -3.6 to -0.8); TED talks 22.3% -> 21.9%, not a proven difference. Details:
+`docs/research/r6_lm_weight.md`.
 
 Mirror averaging looked helpful on a first 40 clips (29.1% → 26.7%) but not on 300 more, so it is now off.
 On the CREMA-D clips beam 20 matches beam 40 (9.35% both) at 1.5 s instead of 2.2 s per sentence.

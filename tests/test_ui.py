@@ -225,6 +225,48 @@ def test_a_word_fix_of_a_copied_sentence_is_copied(typed):
     assert typed.message['text'] == 'Copied. Paste it over the old sentence.'
 
 
+def test_the_rest_is_read_again_after_a_fix_in_the_window(typed):
+    """The window offers the new sentences and guesses. What stands there changes only when you pick one."""
+    import queue
+    app = typed.app; app.jobs = queue.Queue(); app.typing = None; r = app.last; r['enc'] = 'enc'
+    app.rec.read_on = lambda enc, words, rest, nbest: ([(dict(text=' '.join(words + 'THE ECONOMICS OF THE BAD GUY'.split()), score=-1.0))], -3.0)
+    sid = r['ui_id']; slot = {w['text']: w['slot'] for w in typed.state()['history'][0]['words']}
+    fix = lambda slot, text, was: request(typed, 'POST', '/api/history/word', dict(id=sid, slot=slot, text=text, was=was))[0]
+    typed.window_focused = True; before = list(typed.screen.log)
+    assert fix(slot['changed'], 'change', 'changed') == 200 and not typed.state()['history'][0]['again']
+    request(typed, 'POST', '/api/history/choosing', dict(on=True)); assert not app._read_rest(r)          # a menu is open: it stays as it is
+    request(typed, 'POST', '/api/history/choosing', dict(on=False)); clip = typed.clips['text']; assert app._read_rest(r)
+    h = typed.state()['history'][0]
+    assert h['text'] == 'We change the economics for the bad guys.' and typed.clips['text'] == clip and typed.screen.log == before     # nothing moved
+    assert h['again'] and h['alts'] == ['We change the economics of the bad guy.']
+    at = {w['text']: w['slot'] for w in h['words']}
+    assert next(w for w in h['words'] if w['text'] == 'for')['alts'] == ['of']
+    assert fix(at['for'], 'of', 'from') == 409                        # not the word you saw: refused, not put in the wrong place
+    request(typed, 'POST', '/api/history/choosing', dict(on=True, at=2)); request(typed, 'POST', '/api/history/choosing', dict(on=False, at=1))
+    assert not app._read_rest(r)                                      # "closed" was sent first and came last: still open
+    assert fix(at['for'], 'of', 'for') == 200 and app._read_rest(r)
+    at = {w['text']: w['slot'] for w in typed.state()['history'][0]['words']}
+    assert fix(at['guys.'], 'guy', 'guys.') == 200 and fix(at['guys.'], 'guys', 'guy.') == 200
+    assert fix(at['We'], 'They', 'We') == 200 and not app._read_rest(r)    # you chose a later word, though it is the first guess again
+
+
+def test_a_repeated_sentence_stays_one_line_in_the_history(typed, monkeypatch):
+    """--repeats (hush.app.Hush._settle_repeat): the surer reading, with the other one offered under it."""
+    from hush import cursor
+    monkeypatch.setattr(cursor, 'text_before_cursor', lambda *a: typed.screen.text)
+    old = typed.app.last; new = dict(text='We chained the economics.', alts=[], conf=-0.1, crops=None, words=None, at=1.0)
+    typed.app._settle_repeat(old, new)
+    h = typed.state()['history']
+    assert len(h) == 1 and h[0]['text'] == new['text'] and h[0]['alts'][0] == old['text'] and typed.screen.text == new['text'] + ' '
+    assert typed.results[h[0]['id']] is new                                   # a fix from the page now teaches with this clip
+    # Hush's own window in front: what was typed cannot be reached, so it stays and the new reading is offered
+    monkeypatch.setattr(cursor, 'text_before_cursor', lambda *a: '')
+    third = dict(new, text='We change the economics.', alts=[], conf=-0.05)
+    typed.app._settle_repeat(new, third)
+    h = typed.state()['history']
+    assert len(h) == 1 and h[0]['text'] == new['text'] and h[0]['alts'][0] == third['text'] and typed.screen.text == new['text'] + ' '
+
+
 def test_word_fixes_are_refused_cleanly(typed):
     sid = typed.history[-1]['id']
     assert request(typed, 'POST', '/api/history/word', dict(id='nope', slot=1, text='x'))[0] == 409
