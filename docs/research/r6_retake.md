@@ -13,8 +13,8 @@ Study: `eval/r6_retake_*.py`. All tables made here: `eval/r6_retake_results.log`
 - **A first look at MEAD had promised more**: -7.9 on 90 groups against -3.5 on all 300.
 - The second take is new information, not more computing: the same take read twice gains nothing.
 - **On short sentences it saves no time** against fixing the word: 4.5 to 6.3 s against 1.1 s on CREMA-D.
-- **Hush can notice a repeat by itself**, from the lips and not from the text: 71 to 97% found, 1 false alarm in 2,698 pairs of
-  different sentences. This is what the app patch uses, off by default.
+- **Hush can notice a repeat by itself**, from the lips and not from the text: on MEAD, with a
+  threshold set on the other two sets, it finds 73% of repeats with 1 false alarm in 900 pairs of different sentences. This is what the app patch uses, off by default.
 
 Not claimed: anything about silent speech. No data set used here has the same person mouthing a sentence silently twice.
 
@@ -135,6 +135,11 @@ Lombard Grid is the hard case: all sentences look alike and 78% of words are mis
 model). The app's threshold is strict: it finds 97% of repeats on CREMA-D and 71% on Lombard Grid, with 0 false alarms in
 1,803 and 1 in 895 (both parts together, so partly the data it was set on).
 
+**The test on MEAD** (the coordinator's run; six people, 300 repeats, 900 pairs of different sentences; the threshold was fixed
+before): 220 of 300 found (73%), **1 false alarm in 900** (0.1%; 95% interval 0.003% to 0.6%). A looser threshold (-2.71), for
+information only: 252 found (84%), 4 false. The other sentences were drawn by chance, except that one in three is the one
+sharing the most words in the same places. Sentences changed by one word on purpose are still not covered.
+
 ### What if Hush replaced the typed sentence by itself?
 
 An estimate (`eval/r6_retake_auto.py`), made before the patch below, for pooled readings and without its safeguards. Assumed: people repeat a sentence when it was read wrong. Without the feature they delete the old sentence and fix the
@@ -184,7 +189,6 @@ sentences said again with one word changed on purpose.
 ## Limits
 
 - **Not measured: a second take after personal training.** `eval/r6_retake_mead.py --adapter c150` is ready and was not run.
-- **The repeat detector has not been tested on MEAD yet**, so its false alarms on ordinary sentences are not known.
 - Everything here is spoken aloud. Two silent takes share whatever silence does to the lips, so the gain may be smaller.
   `eval/r6_retake_soni.py` gives an upper bound from SoniSpeech, no more. What would settle it: one person mouthing 30 to
   50 sentences twice.
