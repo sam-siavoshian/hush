@@ -314,11 +314,14 @@ nobody reads the numbers of one half on their own, and the two files of wrong wo
 
 Rows two and three are compared with Hush as shipped, the last three with trained Hush. Trained rows are means of two seeds.
 
-1. **Confirmed: training FLARE too helps.** -5.0 points, better for all eight (by 1.5 to 9.5 points). Each seed alone says the same.
+1. **Confirmed: training FLARE too helps.** -5.0 points, better for all eight (by 1.5 to 9.5 points). The two seeds agree in direction, not in size: -3.1 (-5.1 to -1.1) and
+   -6.9 (-9.4 to -4.5).
 2. **FLARE as shipped helps here too,** as much as expected, but unevenly: most of the gain comes from two people (W12 -15, W05 -8). Four changed by about a point or less.
 3. **The safety rule stays.** An untrained FLARE beside a trained Hush was worse for seven of eight.
 
 - Not one of the three questions, but worth knowing: trained FLARE alone reads almost as well as the vote (30.2 against 29.7%; -0.5, -1.8 to +0.6). After training, most of the gain is FLARE's.
+  **It is no reason to drop the vote.** On the people used for choices, counted from the runs stored earlier, trained FLARE alone is worse than the vote: W01 to W04 33.5 against 31.5% (+2.0, +0.6 to
+  +3.5), the NASA four 11.5 against 9.8% (+1.7, +0.5 to +3.1). So a faster app with FLARE alone after training was not pursued, and its time was not measured.
 - What this does not show: how much of the training gain is left on another day (one recording per person), silent mouthing, a Mac. Eight people are still few.
 
 ## The licence question in ten lines

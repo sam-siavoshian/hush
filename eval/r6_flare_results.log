@@ -945,3 +945,9 @@ MEAN of 2 seeds: Hush trained                                   31.0  against hu
 MEAN of 2 seeds: FLARE enc- trained                             28.1  against hush0 -15.3 (-23.0 to -6.7; -18.8 to -12.0)  against Hush trained -2.9 (-6.5 to +0.4; -5.2 to -0.7)  | 41 14 14 56 24 35 16 25
 MEAN of 2 seeds: PRIMARY, both trained (enc-)                   26.2  against hush0 -17.2 (-24.1 to -9.3; -20.4 to -14.1)  against Hush trained -4.8 (-7.0 to -2.3; -6.7 to -3.0)  | 37 14 12 52 22 27 15 27
 MEAN of 2 seeds: PRIMARY, only Hush trained                     33.5  against hush0 -9.9 (-15.9 to -3.2; -12.8 to -7.3)  against Hush trained +2.5 (+1.1 to +4.2; +0.5 to +4.4)  | 44 24 15 59 26 36 26 35
+
+## Loader for the sealed part, checked on all 258 dev clips, 2026-12-23 (32-bit, code add63a0, the app's 16-bit weights file against the 32-bit one)
+wrong words, r6_flare_outside.py read / r6_flare_sealed.py: today 1295 / 1295, primary 1172 / 1172, secondary 1121 / 1121; another count on 0 of 258 clips in each
+
+## Trained FLARE alone against the vote, both trained, mean of 2 seeds; from stored runs, no new reading (2026-12-23)
+W01-W04, LM 0.15: 33.5 / 31.5, alone +2.0 (+0.6 to +3.5 over people; +0.4 to +3.8 over sentences). NASA four, LM 0.3: 11.5 / 9.8, alone +1.7 (+0.5 to +3.1; +0.6 to +2.9)
