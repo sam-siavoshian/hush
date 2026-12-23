@@ -48,7 +48,7 @@ One reading per method, fixed beforehand. Nobody else reads it without asking th
 |---|---|---|---|---|
 | 2026-12-23 | `main`, both models, weight 0.15, 32-bit | a2cc2e5 | r6/speed | 51.9% (42.2 to 61.5) |
 | to come, once | r6/opentrain's recipe | | r6/opentrain | |
-| to come, once | FLARE, PRIMARY and SECONDARY | | r6/flare | |
+| to come, once | FLARE, PRIMARY and SECONDARY | 8a30efe (r6/flare) | r6/flare | |
 
 Before a reading on another machine: `python eval/r6_outside_read.py crops` must say that the mouth crops are the same as here.
 
@@ -106,6 +106,8 @@ Simple loudness against mouth opening did not work (0.15 for the right sound, 0.
 - Small: 26 speakers, all speaking aloud, at two software communities' events. Sentences on which recognizers disagree (rarer words) are missing.
 - The check above lets through about 1 in 10 wrong pairs, so a listener may have slipped in; every clip was also looked at.
 - For some speakers the picture runs 0.2 to 0.28 s ahead of the sound, so a first word may be cut short.
+- **Not checked:** whether these speakers are in the large public sets that models were first trained on. By r6/flare's account FLARE was fitted on VoxCeleb2 and
+  AVSpeech, among others, and the file name of Hush's second model names the same two. Both come largely from YouTube, so a speaker of this set could be in them.
 - r6/openbench had processed 20 of the talks for another purpose earlier; nothing of that was used or trained on.
 - `eval/outside_unused.txt` lists talks of the same events that are not in the set. They stay out of training too.
 
