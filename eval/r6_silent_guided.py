@@ -3,14 +3,14 @@ person (no text needed); what it says there is prior, not lips:  log p = log sof
 SSR7000 (silent). dev = 25 clips for choosing, report = the other 103.
   python eval/r6_silent_guided.py --part dev --grid "0,0.1,0.3;0.5,0.1,0.3;..."   (g, CTC weight, LM weight; one model, beam 10)
   python eval/r6_silent_guided.py --part report --two --beam 20 --grid ...        (as the app: two models, beam 20)"""
-import sys, os, json, argparse; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, json, copy, argparse; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, torch, multiprocessing as mp
 from espnet.nets.scorer_interface import BatchScorerInterface
 
 
 class Guided(BatchScorerInterface):
     """Attention decoder with guidance. x: its own encoder output (None: the beam's); other: encoder output of another clip."""
-    def __init__(self, dec, g, other): self.dec, self.g, self.other, self.x = dec, g, other, None
+    def __init__(self, dec, g, other, dec0=None): self.dec, self.g, self.other, self.x, self.dec0 = dec, g, other, None, dec0 or dec
     def _x(self, x): return x if self.x is None else self.x
     def init_state(self, x): return None
     def batch_init_state(self, x): return None
@@ -19,17 +19,18 @@ class Guided(BatchScorerInterface):
         n = len(ys); a, b = ([None] * n, [None] * n) if states[0] is None else zip(*states)
         x = xs if self.x is None else self.x[None].expand(n, -1, -1); p, sa = self.dec.batch_score(ys, list(a), x)
         if not self.g: return p, [(q, None) for q in sa]
-        q, sb = self.dec.batch_score(ys, list(b), self.other[None].expand(n, -1, -1))
+        q, sb = self.dec0.batch_score(ys, list(b), self.other[None].expand(n, -1, -1))
         return torch.log_softmax((1 + self.g) * p - self.g * q, -1), list(zip(sa, sb))
 
 
 def init(a_, nt):
-    global rec, a, others; a = a_; torch.set_num_threads(nt)
+    global rec, a, others, copies; a = a_; torch.set_num_threads(nt)
     from hush.recognizer import Recognizer
     from hush.ensemble import SECOND_MODEL
     from r6_silent_eval import clip
-    rec = Recognizer(device='cpu', beam=a.beam, second_model=SECOND_MODEL if a.two else None, quantize=True, fast=False)   # the cached source attention holds one input only
+    rec = Recognizer(device='cpu', beam=a.beam, second_model=SECOND_MODEL if a.two else None, quantize=True)
     e = rec.encode(clip(a.other)); others = e if isinstance(e, tuple) else (e,)
+    copies = [copy.deepcopy(m.decoder) for m in rec.models()]   # hush/fast.py caches one video per decoder: the other clip gets its own
 
 
 def job(x):
@@ -40,7 +41,7 @@ def job(x):
     if os.path.exists(f): return json.load(open(f))
     enc = rec.encode(clip(n)); enc = enc if isinstance(enc, tuple) else (enc,); r = key(t); out = []
     for g, c, l in a.G:
-        bs = rec.beam_search; d = [Guided(m.decoder, g, o) for m, o in zip(rec.models(), others)]
+        bs = rec.beam_search; d = [Guided(m.decoder, g, o, z) for m, o, z in zip(rec.models(), others, copies)]
         names = ['decoder', 'decoder2'][:len(d)]; k = len(d)
         for i, (nm, s) in enumerate(zip(names, d)):
             if i: s.x = enc[1]
