@@ -58,6 +58,19 @@ Webcams 49.9 to 49.1 (-0.7, -2.0 to +0.4), studio 13.2 to 10.8 (-2.4, -4.5 to -0
 report: the two disagree, so no harm to rare words is shown, and no benefit either. Part of dev's sentences were used to choose 0.15; on the speakers added later the change is
 -1.1 (-3.2 to +1.2).
 
+### CTC weight: stays at 0.1
+
+Dev, 265 clips, both models, language-model weight 0.15, 32-bit. Exactly these values, given beforehand; condition: studio must not lose.
+
+| CTC weight | All | Webcam | Studio | Later speakers |
+|---|---|---|---|---|
+| **0.1 (the app)** | 38.5 | 49.9 | 13.2 | 37.4 |
+| 0.2 | 37.7, -0.8 (-2.0 to +0.4) | -1.5 (-3.2 to 0.0) | **+0.9 (+0.1 to +1.9)** | -1.1 (-3.1 to +0.5) |
+| 0.3 | 38.0, -0.5 (-2.1 to +0.9) | -1.3 (-3.5 to +0.7) | **+1.2 (+0.1 to +2.7)** | -0.1 (-1.7 to +1.4) |
+| 0.5 | 38.1, -0.4 (-2.6 to +1.5) | -1.3 (-4.2 to +1.3) | +1.6 (-0.2 to +3.9) | -0.8 (-3.3 to +1.4) |
+
+A heavier CTC may help on webcams (no interval clears zero) and costs words on clear video. No value goes to report.
+
 ### Does a crop that follows the tracker frame by frame cost words? No (dev, 273 clips, both models)
 
 Plan fixed before decoding (79ab476): app against `mean13` and against `steady`; `mean5` and `poly13` secondary. All arms were cut again from the saved
