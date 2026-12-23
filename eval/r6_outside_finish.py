@@ -81,4 +81,63 @@ def check():
     jdump(f'{B}/checks.json', K); print(len(K), 'clips measured')
 
 
-if __name__ == '__main__': dict(calibrate=calibrate, check=check)[sys.argv[1]]()
+def unit(x): m = np.mean(x, 0); return m / np.linalg.norm(m)
+
+
+def group():
+    """Clips that pass the checks, grouped by person. Returns {person: [clip]}, why others were left out, and one line per person."""
+    from hush.quality import MAX_JUMP
+    from scipy.cluster.hierarchy import linkage, fcluster
+    K = jload(f'{B}/checks.json'); line = jload(f'{B}/talks_line.json'); drop = collections.Counter(); C = []
+    for f in sorted(glob.glob(f'{B}/clip/*.json')):
+        c = jload(f)
+        if c['id'] not in K: drop['did not pass the cutting step, or face under 200 pixels'] += 1
+        elif K[c['id']]['jump'] > MAX_JUMP: drop['the crop jumps'] += 1
+        else: C.append(dict(c, **K[c['id']]))
+    lab = fcluster(linkage(np.array([c['emb'] for c in C]), 'average', metric='cosine'), 1 - SAME_FACE, 'distance'); by = collections.defaultdict(list)
+    for l, c in zip(lab, C): by[int(l)].append(c)
+    for k in list(by):   # the voice of a face = the largest group of clips with one voice
+        cs = by[k]; V = np.array([c['voice'] for c in cs]); G = V @ V.T >= SAME_VOICE; own = G[G.sum(1).argmax()]; m = unit(V[own]); keep = [c for c, v in zip(cs, V) if v @ m >= SAME_VOICE]
+        drop['another voice than this face usually has'] += len(cs) - len(keep); by[k] = keep
+    again = True
+    while again:   # one person sharp here and blurred there: same voice, and the faces do not contradict it
+        A = {k: (unit([c['voice'] for c in v]), unit([c['emb'] for c in v])) for k, v in by.items()}
+        P = sorted(((float(A[i][0] @ A[j][0]), i, j) for i in A for j in A if i < j and A[i][0] @ A[j][0] >= .65 and A[i][1] @ A[j][1] >= .3), reverse=True); again = bool(P)
+        if P: by[P[0][1]] += by.pop(P[0][2])
+    D = [json.loads(l) for l in open(f'{LISTS}/dev.jsonl')]; E = {c['speaker']: [] for c in D}; dev = jload(f'{B}/dev_faces.json', {})
+    for c in D:
+        if c['id'] in dev: E[c['speaker']].append(dev[c['id']])
+    E = {k: unit(v) for k, v in E.items() if v}; A = {k: (unit([c['voice'] for c in v]), unit([c['emb'] for c in v])) for k, v in by.items()}; note = {}
+    for k in list(by):
+        t = float(np.mean([c['talks'] for c in by[k]])); near = max((float(A[k][1] @ e), s) for s, e in E.items())
+        # somebody else's face with the same voice: at least one of the two is a listener
+        twin = max(((float(A[k][0] @ A[j][0]), j) for j in A if j != k and A[k][1] @ A[j][1] < .3), default=(0, None))
+        note[k] = dict(talks=round(t, 2), dev=round(near[0], 2), same_voice=round(twin[0], 2), twin=twin[1], clips=len(by[k]), recs=sorted({c['rec'] for c in by[k]}))
+        why = 'known from the benchmark' if near[0] >= KNOWN else 'the mouth does not follow the sound (listener)' if t < line else None
+        if why: drop[why] += len(by[k]); note[k]['out'] = why; by.pop(k)
+    return by, drop, note
+
+
+def dev_faces():
+    """Face vectors of the benchmark's dev clips (this machine only)."""
+    import cv2
+    from hush.landmarks import FaceLandmarks68
+    D = [json.loads(l) for l in open(f'{LISTS}/dev.jsonl')]; out = {}; fl = FaceLandmarks68(video_mode=False)
+    for c in D:
+        p = f'{DEV}/{c["id"]}.mp4'
+        if not os.path.exists(p): continue
+        v = cv2.VideoCapture(p); n = int(v.get(7)); X = []
+        for i in np.linspace(0, n - 1, 5).astype(int):
+            v.set(1, i); ok, f = v.read(); l = fl.track(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))[0] if ok else None
+            if l is not None: X.append(embed(f, l))
+        if X: out[c['id']] = unit(X).tolist()
+    jdump(f'{B}/dev_faces.json', out); print(len(out), 'of', len(D), 'dev clips')
+
+
+def choose():
+    by, drop, note = group()
+    for k, n in sorted(note.items(), key=lambda x: x[1]['recs']): print(k, n)
+    print(dict(drop)); print(len(by), 'people', sum(map(len, by.values())), 'clips;', sum(len(v) >= 2 for v in by.values()), 'with 2 or more,', sum(len(v) >= 4 for v in by.values()), 'with 4 or more')
+
+
+if __name__ == '__main__': dict(calibrate=calibrate, check=check, dev_faces=dev_faces, choose=choose)[sys.argv[1]]()
