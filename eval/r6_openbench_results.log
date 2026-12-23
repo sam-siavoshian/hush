@@ -242,3 +242,74 @@ later speakers only: 143 clips, 36 speakers   lm030 39.1  lm030_context 37.6  lm
 32-bit: 2 against 4 threads: 0 of 60 texts differ; 4 threads twice: 0 of 60 texts differ
 8-bit against 32-bit, 4 threads: 14 of 60 texts differ
 
+
+=== Correction 2: all tables recomputed from stored runs, 2026-12-23 13:51 UTC ===
+
+report: 185 clips, 41 speakers. WER in percent (95% interval over speakers)
+                                            main                second                  both          both_context
+all                                   44.6 (33 to  58)       43.5 (31 to  57)       43.0 (31 to  57)       41.8 (29 to  56)     
+kind: studio or field                 13.4 ( 8 to  18)       11.2 ( 7 to  15)        9.4 ( 5 to  14)        9.1 ( 6 to  12)     
+kind: webcam                          62.4 (50 to  76)       61.9 (49 to  76)       62.3 (48 to  77)       60.5 (46 to  75)     
+voice: higher pitch                   23.9 ( 9 to  44)       22.8 ( 9 to  41)       22.5 ( 7 to  43)       20.5 ( 6 to  41)     
+voice: lower pitch                    51.0 (38 to  66)       49.9 (36 to  66)       49.4 (35 to  66)       48.5 (34 to  65)     
+with a rare word                      51.0 (35 to  74)       48.2 (33 to  70)       51.0 (34 to  76)       49.2 (32 to  74)     
+without a rare word                   42.8 (31 to  56)       42.2 (29 to  56)       40.9 (28 to  55)       39.9 (27 to  54)     
+text settled by a third recognizer    48.3 (31 to  73)       45.1 (27 to  69)       45.5 (27 to  71)       45.1 (28 to  70)     
+text agreed by the first two          44.1 (32 to  57)       43.2 (31 to  57)       42.7 (30 to  56)       41.4 (28 to  55)     
+mouth 40-60 px                        17.2 (10 to  27)       21.9 ( 9 to  36)       18.1 ( 9 to  30)       16.0 ( 8 to  28)     
+mouth 60-90 px                        46.8 (30 to  65)       44.7 (28 to  64)       42.7 (25 to  62)       42.1 (24 to  61)     
+mouth 90- px                          54.8 (41 to  69)       52.8 (35 to  70)       57.9 (40 to  75)       55.8 (37 to  73)     
+  change main -> second: all -1.1 (-3.8 to +1.8); studio -2.2 (-3.5 to +0.1); webcam -0.5 (-4.9 to +3.7)
+  change main -> both: all -1.5 (-3.7 to +0.7); studio -4.0 (-5.8 to -2.0); webcam -0.1 (-3.0 to +3.2)
+  change both -> both_context: all -1.2 (-2.4 to -0.2); studio -0.2 (-1.7 to +1.4); webcam -1.8 (-3.6 to -0.5)
+
+dev: 265 clips, 58 speakers. WER in percent (95% interval over speakers)
+                                            main                second                  both          both_context
+all                                   44.3 (36 to  54)       42.6 (34 to  53)       41.1 (32 to  52)       39.6 (31 to  50)     
+kind: studio or field                 18.0 (13 to  25)       17.5 (12 to  25)       14.4 (10 to  21)       11.9 ( 8 to  17)     
+kind: webcam                          56.1 (47 to  67)       53.9 (45 to  64)       53.0 (44 to  64)       52.1 (42 to  63)     
+voice: higher pitch                   38.8 (25 to  56)       37.6 (23 to  57)       35.2 (21 to  54)       32.4 (18 to  51)     
+voice: lower pitch                    47.7 (37 to  58)       45.9 (37 to  55)       44.8 (34 to  56)       44.2 (33 to  55)     
+with a rare word                      52.9 (40 to  67)       52.9 (41 to  66)       54.1 (39 to  71)       53.0 (38 to  69)     
+without a rare word                   42.2 (33 to  52)       40.2 (32 to  50)       38.0 (29 to  48)       36.4 (27 to  47)     
+text settled by a third recognizer    43.0 (30 to  60)       39.9 (27 to  55)       42.3 (27 to  62)       43.3 (28 to  62)     
+text agreed by the first two          44.4 (35 to  55)       42.9 (34 to  53)       41.0 (31 to  52)       39.3 (29 to  50)     
+mouth 40-60 px                        38.6 (20 to  55)       35.4 (19 to  46)       33.5 (15 to  46)       33.3 (16 to  44)     
+mouth 60-90 px                        38.6 (25 to  55)       36.7 (23 to  52)       35.7 (21 to  54)       33.5 (19 to  52)     
+mouth 90- px                          55.1 (44 to  65)       54.6 (44 to  66)       52.3 (40 to  64)       51.3 (39 to  63)     
+  change main -> second: all -1.6 (-4.1 to +0.9); studio -0.5 (-3.6 to +2.7); webcam -2.1 (-5.6 to +1.5)
+  change main -> both: all -3.2 (-5.4 to -0.8); studio -3.5 (-5.6 to -1.3); webcam -3.0 (-6.0 to +0.2)
+  change both -> both_context: all -1.5 (-2.3 to -0.7); studio -2.6 (-4.7 to -1.1); webcam -1.0 (-1.9 to -0.1)
+MEAD       6 speakers  2280 words  -1.50 (-3.00 to -0.33)
+speed38    8 speakers   389 words  -2.83 (-5.52 to -0.25)
+report    41 speakers  2379 words  -2.14 (-3.62 to -0.72)
+pooled   mean of the three  -2.16 (-3.27 to -1.08)
+rule: report down: True; pooled interval below zero: True -> change the default: True
+group                                speakers  clips  words     WER  95% interval      change  95% interval
+all                                        41    185   2379   40.6%  28.8 to 54.4       -2.1  -3.6 to -0.7
+kind: studio or field                      15     61    866    9.8%   5.8 to 14.5       +0.0  -0.8 to +0.7
+kind: webcam                               26    124   1513   58.2%  45.0 to 73.1       -3.4  -5.2 to -1.3
+voice: higher pitch                        14     43    565   21.9%   8.2 to 41.2       -0.4  -2.6 to +3.0
+voice: lower pitch                         27    142   1814   46.4%  33.1 to 62.6       -2.7  -4.5 to -1.1
+with a rare word                           18     35    502   50.0%  33.6 to 75.1       +2.6  -0.7 to +7.4
+without a rare word                        40    150   1877   38.1%  26.0 to 51.4       -3.4  -5.1 to -1.6
+
+all: 265 clips, 58 speakers   lm030 40.2  lm030_context 39.0  lm015 38.5  lm015_context 37.3
+   0.15 against 0.3, no context           -1.7 (-3.2 to -0.0)
+   context at 0.15                        -1.2 (-2.3 to -0.3)
+   context at 0.3                         -1.2 (-2.2 to -0.4)
+   0.15 against 0.3, both with context    -1.7 (-3.0 to -0.3)
+
+webcam: 183 clips, 35 speakers   lm030 51.8  lm030_context 51.2  lm015 49.9  lm015_context 49.1
+   0.15 against 0.3, no context           -2.0 (-4.1 to +0.2)
+   context at 0.15                        -0.7 (-2.0 to +0.4)
+   context at 0.3                         -0.6 (-1.8 to +0.4)
+   0.15 against 0.3, both with context    -2.1 (-3.9 to -0.1)
+
+studio: 82 clips, 23 speakers   lm030 14.3  lm030_context 11.7  lm015 13.2  lm015_context 10.8
+   0.15 against 0.3, no context           -1.1 (-2.5 to +0.5)
+   context at 0.15                        -2.4 (-4.5 to -0.8)
+   context at 0.3                         -2.6 (-4.2 to -1.3)
+   0.15 against 0.3, both with context    -0.9 (-2.0 to +0.4)
+
+with a rare word: 44 clips, 26 speakers   lm030 52.7  lm030_context 50.9  lm015 49.0  lm015_context 47.1

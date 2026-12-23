@@ -2,7 +2,7 @@
 
 Question: how good is Hush on data that anyone may use and check? LRS3 is no longer distributed, and Hush was tuned on parts of it.
 
-Frozen 2026-12-23, corrected once (below): dev 273 sentences by 59 speakers, report 189 by 42, sealed 222 by 43. Together 684 sentences, 144 speakers, 55 minutes.
+Frozen 2026-12-23, corrected twice (below): dev 265 sentences by 58 speakers, report 185 by 41, sealed 222 by 43. Together 672 sentences, 142 speakers, 55 minutes.
 
 ## Results
 
@@ -11,17 +11,17 @@ resampling speakers:
 
 | | Main model | Second model | Both voting (the app) | Both, `--context`, true text before |
 |---|---|---|---|---|
-| **report** | 44.5 | 43.2 | **42.8 (30 to 56)** | 41.6 (29 to 55) |
-| NASA studio, field, calls (16 speakers) | 13.4 | 11.1 | 9.3 (5 to 13) | 9.0 (6 to 12) |
-| FOSDEM webcams (26 speakers) | 62.2 | 61.5 | 61.8 (48 to 76) | 60.0 (46 to 75) |
-| **dev** | 44.4 | 42.4 | **40.8 (32 to 51)** | 39.4 (30 to 50) |
-| NASA (dev) | 17.9 | 17.4 | 14.4 (10 to 21) | 12.0 (8 to 17) |
-| FOSDEM (dev) | 56.4 | 53.7 | 52.8 (44 to 64) | 51.8 (43 to 63) |
+| **report** | 44.6 | 43.5 | **43.0 (31 to 57)** | 41.8 (29 to 56) |
+| NASA studio, field, calls (15 speakers) | 13.4 | 11.2 | 9.4 (5 to 14) | 9.1 (6 to 12) |
+| FOSDEM webcams (26 speakers) | 62.4 | 61.9 | 62.3 (48 to 77) | 60.5 (46 to 75) |
+| **dev** | 44.3 | 42.6 | **41.1 (32 to 52)** | 39.6 (31 to 50) |
+| NASA (dev) | 18.0 | 17.5 | 14.4 (10 to 21) | 11.9 (8 to 17) |
+| FOSDEM (dev) | 56.1 | 53.9 | 53.0 (44 to 64) | 52.1 (42 to 63) |
 
-- **The average describes nobody.** On report the median speaker is at 22%, a quarter are under 9%, a quarter over 66%. Quote studio and webcam apart.
-- Two models against one: -1.7 points on report (-3.8 to +0.5), -3.6 on dev (-5.8 to -1.2). Clear on studio video in both parts (-4.1 and -3.5); on webcams -0.4 in report (-3.4 to +2.8) and -3.6 in dev (-6.9 to -0.3).
-- `--context` with the true text: -1.2 on report (-2.3 to -0.2), -1.4 on dev (-2.3 to -0.6). It is about half of what was measured on TED talks (-1.9 to -2.6), and it does carry over to other people and topics.
-- The main model alone is Auto-AVSR's 19.1% model. 44.5% here fits its published fall outside LRS3 (38.6% on WildVSR, 45.5% on MV2LRS3).
+- **The average describes nobody.** On report the median speaker is at 24%, a quarter are under 10%, a quarter over 67%. Quote studio and webcam apart.
+- Two models against one: -1.5 points on report (-3.7 to +0.7), -3.2 on dev (-5.4 to -0.8). Clear on studio video in both parts (-4.0 and -3.5); on webcams not settled: -0.1 in report (-3.0 to +3.2), -3.0 in dev (-6.0 to +0.2).
+- `--context` with the true text: -1.2 on report (-2.4 to -0.2), -1.5 on dev (-2.3 to -0.7). It is about half of what was measured on TED talks (-1.9 to -2.6), and it does carry over to other people and topics.
+- The main model alone is Auto-AVSR's 19.1% model. 44.6% here fits its published fall outside LRS3 (38.6% on WildVSR, 45.5% on MV2LRS3).
 
 ### Why webcams are harder (dev, no causal claim)
 
@@ -37,24 +37,24 @@ Value fixed by r6/speed, pooling and rule fixed in `r6_openbench_pool_plan.md` b
 
 | Set | Speakers | Change (95% over speakers) |
 |---|---|---|
-| report | 42 | **-2.2 (-3.6 to -0.8)**: 42.6 to 40.4 |
-| report, webcams / studio | 26 / 16 | -3.4 (-5.2 to -1.4) / 0.0 (-0.8 to +0.7) |
+| report | 41 | **-2.1 (-3.6 to -0.7)**: 42.7 to 40.6 |
+| report, webcams / studio | 26 / 15 | -3.4 (-5.2 to -1.3) / 0.0 (-0.8 to +0.7) |
 | MEAD (coordinator) | 6 | -1.5 (-3.0 to -0.3) |
 | r6/speed's 38 dev clips, without speakers it tuned on | 8 | -2.8 (-5.5 to -0.3) |
-| **mean of the three sets** | | **-2.17 (-3.27 to -1.09)** |
+| **mean of the three sets** | | **-2.16 (-3.27 to -1.08)** |
 
-Both conditions for changing the app's default are met. Sentences with a rare word do not gain (+2.1, -1.2 to +6.5), those without do (-3.4, -5.1 to -1.7). Caveats: r6/corrector had looked at weight 0 on
+Both conditions for changing the app's default are met. Sentences with a rare word do not gain (+2.6, -0.7 to +7.4), those without do (-3.4, -5.1 to -1.6). Caveats: r6/corrector had looked at weight 0 on
 report before this (-3.64), so this is a second look at the question; MEAD enters with changes rounded to whole points per speaker; 8 speakers of
 `speed38` are dev speakers; everybody speaks aloud. Whether 0 is better than 0.15 must not be decided on report.
 
-`--context` with the true text keeps its gain at the new weight, with its own weights unchanged (dev, 273 clips, both models, 32-bit):
+`--context` with the true text keeps its gain at the new weight, with its own weights unchanged (dev, 265 clips, both models, 32-bit):
 
 | | No context | True text before | Change from context |
 |---|---|---|---|
-| weight 0.3 | 40.0 | 38.8 | -1.2 (-2.1 to -0.4) |
-| weight 0.15 | 38.4 | **37.1** | -1.2 (-2.3 to -0.3) |
+| weight 0.3 | 40.2 | 39.0 | -1.2 (-2.2 to -0.4) |
+| weight 0.15 | 38.5 | **37.3** | -1.2 (-2.3 to -0.3) |
 
-Webcams 49.8 to 49.1 (-0.7, -2.0 to +0.4), studio 13.1 to 10.8 (-2.3, -4.5 to -0.8), both at 0.15. Sentences with a rare word gain from 0.15 on dev (-3.4, -7.1 to -0.2; 47 clips), against +2.1 (-1.2 to +6.5; 37 clips) on
+Webcams 49.9 to 49.1 (-0.7, -2.0 to +0.4), studio 13.2 to 10.8 (-2.4, -4.5 to -0.8), both at 0.15. Sentences with a rare word gain from 0.15 on dev (-3.4, -7.1 to -0.2; 47 clips), against +2.1 (-1.2 to +6.5; 37 clips) on
 report: the two disagree, so no harm to rare words is shown, and no benefit either. Part of dev's sentences were used to choose 0.15; on the speakers added later the change is
 -1.1 (-3.2 to +1.2).
 
@@ -99,6 +99,9 @@ the weight and context tests: 32-bit). For a user it does not matter: neither an
 
 - Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the
   highest baseline WER, so it is a correction after a look; the rule itself uses neither WER nor a lip model and is the same for all parts. WER before and after: dev 41.3 to 40.8, report 44.1 to 42.8.
+- Correction 2 (`eval/r6_openbench_correct2.py`): 12 clips out (8 dev, 4 report) because their spoken words name a living person; names in the context fields are masked. Chosen by
+  reading the references, not by WER. All tables above were recomputed from the stored runs, nothing was decoded again; no conclusion changed. The crop, factor, picture-lag, reference
+  and repetition tests are given as they were run, on the 273 dev clips before this correction. The sealed list keeps 6 such clips, because its hash must hold; it is published only after use.
 - Picture and sound: tested by loudness against lip movement; nothing was changed (`eval/r6_openbench_lag.py` tells why). Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks. It costs nothing measurable: with the pictures taken 0.12 s later, 187 dev webcam clips read 53.8 instead of 53.2 (+0.6, -1.4 to +3.0).
 - Before the freeze: grouping by faces alone had made ten people with blurred pictures one speaker; seven pairs of recordings shared a shortened name and are left out.
 
@@ -182,7 +185,7 @@ the objections come from the scripts, the logs and the papers.
 
 ### Sign with a condition
 
-7. **Two models voting (24.7% → 23.1% on 400 clips).** Holds on both halves, and on this benchmark for clear video (-4.1 and -3.5 points). On webcams it is not settled (-0.4 on report, -3.6 on dev). Say so, and give intervals. The second model's
+7. **Two models voting (24.7% → 23.1% on 400 clips).** Holds on both halves, and on this benchmark for clear video (-4.0 and -3.5 points). On webcams it is not settled (-0.1 on report, -3.0 on dev). Say so, and give intervals. The second model's
    training list (LRS2, LRS3, VoxCeleb2, AVSpeech) is fine for LRS3 test, but nobody has checked whether these YouTube sets
    contain the same talks from other uploads.
 8. **`--context`: 20.8% → 18.9%.** Cross-validated by talk, with an interval; good practice. Three conditions. (a) The README says the re-ranker may

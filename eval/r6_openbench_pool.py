@@ -16,7 +16,7 @@ def change(x): x = np.asarray(x, float); return 100 * (x[:, 2] - x[:, 1]).sum() 
 
 def main():
     a, b = (read_run(f'{DATA}/runs/report_{k}_32bit.jsonl') for k in ('lm030', 'lm015')); e = {r['id']: r['err'] for r in b}; R = collections.defaultdict(lambda: [0, 0, 0])
-    assert len(a) == len(b) == 189, (len(a), len(b))
+    assert len(a) == len(b) and len(a) >= 185, (len(a), len(b))
     for r in a: s = R[r['speaker']]; s[0] += r['words']; s[1] += r['err']; s[2] += e[r['id']]
     S = dict(MEAD=list(MEAD.values()), speed38=list(SPEED.values()), report=list(R.values())); g = np.random.default_rng(0); B = {}
     for k, v in S.items():

@@ -14,8 +14,8 @@ Rules
 
 | Arm | Branch, commit | Settings | Confirmed on report |
 |---|---|---|---|
-| 1. Hush as it was before this round | r6/openbench runner | both models, `lm_weight=0.3` | 42.6% (32-bit) |
-| 2. Hush now | main, 4701166 | both models, `lm_weight=0.15` | 40.4%, -2.2 (-3.6 to -0.8) |
+| 1. Hush as it was before this round | r6/openbench runner | both models, `lm_weight=0.3` | 42.7% (32-bit, 185 clips) |
+| 2. Hush now | main, 4701166 | both models, `lm_weight=0.15` | 40.6%, -2.1 (-3.6 to -0.7) |
 | 3. FLARE at 0.15 | waits for r6/flare's final commit | | |
 
 Not open yet: the coordinator sends all commits and settings together. The comparison is always against arm 1.

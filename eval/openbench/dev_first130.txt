@@ -51,7 +51,6 @@ fosdem21-introtothepowerdevroom-047931
 fosdem21-introtothepowerdevroom-048313
 fosdem21-introtothepowerdevroom-048649
 fosdem21-introtothepowerdevroom-059673
-fosdem21-introtothepowerdevroom-059913
 fosdem21-javascript-welcome-001608
 fosdem21-javascript-welcome-002804
 fosdem21-lo-pdfsignatures-071397
@@ -82,7 +81,6 @@ fosdem21-sca-update-qna-014611
 fosdem21-tee-hls-113625
 fosdem21-tee-hls-114182
 fosdem21-tee-hls-123230
-nasa-0cce44ac-003640
 nasa-0cce44ac-004279
 nasa-0cce44ac-004680
 nasa-0cce44ac-005478
@@ -92,9 +90,7 @@ nasa-0cce44ac-010768
 nasa-0cce44ac-321724
 nasa-0cce44ac-321912
 nasa-0cce44ac-322474
-nasa-0cce44ac-327025
 nasa-14237fc3-013404
-nasa-14237fc3-013570
 nasa-14237fc3-150473
 nasa-14237fc3-152045
 nasa-14237fc3-156202
@@ -113,7 +109,6 @@ nasa-9ef40caf-002682
 nasa-9ef40caf-002910
 nasa-9ef40caf-003422
 nasa-9ef40caf-004246
-nasa-9ef40caf-287396
 nasa-9ef40caf-287653
 nasa-c566139d-000269
 nasa-c566139d-000789
