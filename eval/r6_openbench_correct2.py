@@ -27,9 +27,11 @@ if __name__ == '__main__':
         for c in K:
             for k in ('context', 'written'):
                 m = re.sub(LEAD, lambda q: q.group(1) + ('[name]' if q.group(2).lower() in N else q.group(2)), c[k])
+                m = re.sub(r"\b([A-Z][a-z\u00c0-\u017f]{2,})((?: [A-Z][a-z\u00c0-\u017f]+)?)(?='s\b|\b)", lambda q: '[name]' if q.group(1).lower() in N else q.group(0), m)   # known first names anywhere, with a surname
+                m = re.sub(r"\[name\] [A-Z][a-z]+(?='s|[,.?!])", '[name]', m)
                 if m != c[k]:
                     n += 1
-                    if dry: print(s, k, '|', '; '.join(q.group(0) for q in re.finditer(LEAD, c[k]) if q.group(2).lower() in N))
+                    if dry: print(s, k, '|', '; '.join(set(re.findall(r"[A-Z][a-z\u00c0-\u017f]+(?: [A-Z][a-z]+)?", c[k])) - set(re.findall(r"[A-Z][a-z\u00c0-\u017f]+(?: [A-Z][a-z]+)?", m))))
                     c[k] = m
         print(f'{s}: {len(C)} -> {len(K)} clips, {len({c["speaker"] for c in C})} -> {len({c["speaker"] for c in K})} speakers; {n} fields masked')
         if not dry:
