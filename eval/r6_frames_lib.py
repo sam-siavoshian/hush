@@ -1,0 +1,109 @@
+"""Shared by the r6_frames scripts: 25 fps streams cut out of ~60 fps crops, encoder cache, a beam search in which any
+number of (model, stream) members vote, word errors and paired bootstrap intervals."""
+import argparse, json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
+import numpy as np
+D = '/home/user/data/fps'; RATE = 60000 / 1001
+_seg = {}
+
+
+def seg(name):
+    if name not in _seg:
+        if len(_seg) > 6: _seg.clear()
+        z = np.load(f'{D}/win/{name}.npz'); _seg[name] = {k: z[k] for k in ('full', 'app60', 'app30')}
+    return _seg[name]
+
+
+def pick(n, k0, k1, phase=0.0, stride=1, fps=25.0):
+    """Frame numbers of ticks (k + phase) / fps, k0 <= k < k1, nearest among every stride-th of n frames at RATE."""
+    ix = np.arange(0, n, stride); t = (np.arange(k0, k1) + phase) / fps
+    return ix[np.clip(np.floor(t * RATE / stride + .5).astype(int), 0, len(ix) - 1)]
+
+
+def stream(c, name):
+    """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
+    h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
+    r15:0 (camera of 15 fps, nearest frame); suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
+    s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
+    if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
+    elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
+    elif base[0] == 'r':
+        r, ph = base[1:].split(':'); t = (np.arange(c['k0'], c['k1']) + float(ph)) / 25; g = np.round(np.arange(0, n / RATE, 1 / float(r)) * RATE).astype(int); g = g[g < n]
+        i = g[np.abs(t[:, None] * RATE - g[None]).argmin(1)]; x = F[i]
+    for m in mod:
+        if m == 'b': x = ((F[i].astype(np.uint16) + F[np.maximum(i - 1, 0)] + 1) // 2).astype(np.uint8)
+        elif m[0] in 'xy': x = np.roll(x, int(m[1:]), axis=2 if m[0] == 'x' else 1)
+    return np.ascontiguousarray(x)
+
+
+def words_err(ref, hyp):
+    r, h = ref.split(), hyp.split(); d = np.arange(len(h) + 1)
+    for i, a in enumerate(r, 1):
+        p, d[0] = d[0], i
+        for j, b in enumerate(h, 1):
+            p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (a != b))
+    return int(d[-1])
+
+
+def join(t):
+    """the spelling fix the app applies"""
+    import re
+    return re.sub(r'\bTO (DAY|MORROW|NIGHT)\b', r'TO\1', t)
+
+
+def boot(ea, eb, n, spk=None, B=10000, seed=0):
+    """WER a - WER b in points, 95% interval; resamples speakers if given, else sentences"""
+    ea, eb, n = map(np.asarray, (ea, eb, n)); rng = np.random.default_rng(seed)
+    if spk is not None:
+        u, inv = np.unique(spk, return_inverse=True); ea, eb, n = (np.bincount(inv, v) for v in (ea, eb, n))
+    i = rng.integers(0, len(n), (B, len(n))); d = 100 * (ea[i] - eb[i]).sum(1) / n[i].sum(1)
+    return 100 * (ea - eb).sum() / n.sum(), *np.percentile(d, [2.5, 97.5])
+
+
+class Enc:
+    """Encoder outputs per (clip, stream, model), cached on disk in half precision."""
+    def __init__(self, rec): self.rec = rec; os.makedirs(f'{D}/enc', exist_ok=True)
+
+    def __call__(self, c, name, m):
+        import torch
+        f = f"{D}/enc/{c['seg']}_{c['k0']}_{c['k1']}_{name.replace('/', '+')}_{m}.npy"
+        if os.path.exists(f): return torch.from_numpy(np.load(f).astype(np.float32))
+        with torch.no_grad():
+            e = self.rec._run_encoder(self.rec.models()[m], self.rec.normalize(stream(c, name)))
+        np.save(f, e.numpy().astype(np.float16)); return torch.from_numpy(e.numpy().astype(np.float16).astype(np.float32))
+
+
+class Vote:
+    """Beam search over any members [(model number, weight)]; weights add up to 1 and share the app's decoder (0.9) and
+    CTC (0.1) weights as hush/ensemble.py does for two models."""
+    def __init__(self, rec, members):
+        from espnet.nets.batch_beam_search import BatchBeamSearch
+        from hush.ensemble import OwnInputDecoder, OwnInputCTC
+        from hush.fast import speed_up
+        b = rec.beam_search; w = {k: v for k, v in b.weights.items() if k not in ('decoder', 'ctc', 'decoder2', 'ctc2')}
+        sc = {k: v for k, v in b.scorers.items() if k in w}; self.own = []
+        import copy; used = set()
+        for i, (m, share) in enumerate(members):
+            M = rec.models()[m]; dec = M.decoder
+            if m in used:   # hush/fast.py keeps one clip's keys and values per decoder: a second stream gets its own copy
+                dec = copy.deepcopy(dec, {id(p): p for p in dec.parameters()})
+                for l in dec.decoders:   # copied bound methods still point at the original layer: bind them anew
+                    l.src_attn.__dict__.pop('forward', None); l.src_attn.__dict__.pop('_plain_forward', None)
+                speed_up(argparse.Namespace(decoder=dec))
+            used.add(m); d, c = OwnInputDecoder(dec), OwnInputCTC(M.ctc, M.eos); self.own.append((d, c))
+            sc[f'decoder{i or ""}'], w[f'decoder{i or ""}'] = d, .9 * share; sc[f'ctc{i or ""}'], w[f'ctc{i or ""}'] = c, .1 * share
+        self.rec = rec
+        self.bs = BatchBeamSearch(beam_size=b.beam_size, vocab_size=b.n_vocab, weights=w, scorers=sc, sos=b.sos, eos=b.eos, token_list=b.token_list, pre_beam_score_key='full').eval()
+
+    def __call__(self, encs):
+        import torch
+        with torch.no_grad():
+            for (d, c), e in zip(self.own, encs): d.x = e; c.x = e
+            h = self.bs(encs[0])
+        return [(self.rec.tokens_to_text(x.yseq.tolist()), float(x.score)) for x in h[:10]]
+
+
+def recognizer(beam=20):
+    from hush.recognizer import Recognizer
+    from hush.ensemble import SECOND_MODEL
+    r = Recognizer(beam=beam, second_model=SECOND_MODEL, quantize=True); assert r.voting; return r
