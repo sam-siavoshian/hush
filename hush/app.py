@@ -184,6 +184,10 @@ class Hush:
                 print(f'Using what you wrote before to pick between guesses ({lm_name})')
             except Exception as e:
                 print('Context re-ranking off:', e, '(it needs: pip install transformers)')
+        if self.rescorer and getattr(a, 'cursor_context', False):
+            from hush import cursor
+            print('Context: the text before your cursor' if cursor.available() else
+                  'Cannot read the text before the cursor here (macOS with Accessibility permission only): using what Hush typed')
         if a.ollama:
             from hush.llm import OllamaCorrector
             o = OllamaCorrector(a.ollama); self.ollama = o if o.available() else None
@@ -379,7 +383,7 @@ class Hush:
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
         if self.rescorer:
-            nbest = self.rescorer.rerank(nbest, self.context)
+            nbest = self.rescorer.rerank(nbest, self.rerank_context())
         conf = quality.confidence(nbest[0])
         text = self.format(nbest[0]['text'])
         if self.ollama:
@@ -405,7 +409,7 @@ class Hush:
             result['auto'] = autolearn.save(crops, text)
         self._type_result(result)
         if self.rescorer:  # read the new context now, while the next sentence is being mouthed
-            self.rescorer.prime(self.context)
+            self.rescorer.prime(self.rerank_context())
         self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
 
     def format(self, raw):
@@ -598,6 +602,14 @@ class Hush:
     @property
     def context(self):
         return ' '.join(self.history)
+
+    def rerank_context(self):
+        """What the re-ranker reads. With --cursor-context: the real text before the cursor, read now and kept
+        nowhere (hush/cursor.py); Hush's own history when that cannot be read."""
+        if getattr(self.a, 'cursor_context', False):
+            from hush import cursor
+            return cursor.context(self.context)
+        return self.context
 
     def _fix_history(self, text):
         """A correction of the last sentence: the context must hold what was meant, not what was misread."""
@@ -834,6 +846,9 @@ def parse_args(argv=None):
     ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not keep clips of your sentences or corrections as training data')
     ap.add_argument('--context', action='store_true',
                     help='use what you wrote before to pick between look-alike guesses (needs transformers; ~1 GB download once)')
+    ap.add_argument('--cursor-context', action='store_true',
+                    help='with --context (implied): read the text before your cursor in the app you type into (macOS), '
+                         'so hand-typed and hand-fixed text counts. Password fields are never read; nothing is stored')
     ap.add_argument('--rescorer', default='none', help=argparse.SUPPRESS)  # a different HF model for --context, e.g. Qwen/Qwen2.5-1.5B
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
     ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')
@@ -846,7 +861,9 @@ def parse_args(argv=None):
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')
     ap.add_argument('--video', default='', help='read from a video file instead of the camera (testing / transcribing recordings)')
-    return ap.parse_args(argv)
+    a = ap.parse_args(argv)
+    a.context = a.context or a.cursor_context
+    return a
 
 
 def main(argv=None):

@@ -362,6 +362,10 @@ hypotheses.
 talk's text gives -1.5 points on 461 test clips (significant), but an unrelated talk's text gives +0.9 (also
 significant), and 300 recent words alone are not significant. `--context` uses the same text better.
 
+**Status (part 2, whose text).** `docs/research/cursor_context.md`: with Hush's own (simulated) output as the
+context, only -0.7 of the -2.6 gain is left; fixing the flagged words brings it to -1.7; another document's text
+makes it +2.4 worse. Hence `--cursor-context` (macOS, opt-in, not yet run on a Mac).
+
 ### H3. Normalise the rate and size of silent movements
 
 **Idea.** If silent speech is slower and its movements differ in size, part of the mode gap is a

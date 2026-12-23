@@ -292,6 +292,7 @@ python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, r
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
+python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
 python -m hush.train                # training mode: mouth the sentence on screen; t = train now (see below)
@@ -366,6 +367,30 @@ it. Caveats: TED talks stay on one topic more than chat or email do, and the LLM
 public transcripts in training, so real dictation may gain less. A bigger LLM (1.5B) or the top 50
 guesses each gave about 0.5-1 point more, at 3-5x the cost. Swapping in look-alike words (p/b/m and so
 on) did not help: 98% of the errors are whole-phrase rewrites, not single look-alike words.
+
+**Whose text is the context?** (`--cursor-context`, optional, macOS.) The numbers above gave the re-ranker
+the true text. In the app it gets the sentences Hush typed, mistakes included unless you fixed them with
+Hush's keys. On LRS3 clips 300-499 (`eval/cursorctx_*.py`, `docs/research/cursor_context.md`):
+
+| Context for the re-ranker (200 sentences) | Word error rate | Change (95% interval) |
+|---|---|---|
+| None | 22.1% | |
+| True text | 19.6% | -2.6 (-4.1 to -1.1) |
+| Hush's own output, simulated from real Hush errors | 21.4% | -0.7 (-2.2 to +0.8) |
+| The same, with the words Hush flagged put right | 20.5% | -1.7 (-3.3 to +0.1) |
+| Text from another talk (history left from another document) | 24.5% | **+2.4 worse** (+0.8 to +4.1) |
+
+True text beats own output by 1.8 points (interval 0.7 to 3.1); 261 other clips give the same picture. So
+`--cursor-context` reads up to 1000 characters before the cursor in the app you are typing into, through the
+macOS Accessibility permission Hush already has for typing. That text includes what you typed or fixed by
+hand and what was already in the document, and it is the right document. Password fields are never read, the
+text is not saved or logged, it is read only when a sentence has been mouthed and right after Hush types it,
+and when it cannot be read
+(other systems, some browser-based apps) Hush uses its own history as before. Two caveats: Hush's output for
+the earlier sentences was simulated, because LRS3 has no video of them, and this option was written on
+Linux and has not been run on a Mac yet. In a terminal it reads the scrollback, which can hold command output
+(it stays in memory and goes only to the local re-ranker). Mistakes you leave in the document still mislead it, so fix what
+Hush underlines.
 `--ollama` is still available for a local chat model. Also note: Chaplin's correction call with the current `qwen3:4b` (a reasoning model) spent
 600+ hidden reasoning tokens per sentence in our test, about 65 s on a 4-core CPU, before typing anything.
 
