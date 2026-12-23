@@ -1,0 +1,125 @@
+# Can Hush learn from a correction at once, without training?
+
+Status, 2026-12-23: **no gain on natural speech; nothing goes into the app.** One repeat is planned, on webcam speakers, with the settings frozen here.
+
+## Question
+
+Fine-tuning takes minutes. Could a corrected sentence help the very next one? And if something helps, is it the person's lips, or only the words?
+
+## Method
+
+Both models vote as in the app (beam 20, 8-bit). Three ways to learn from a sentence and its true text, none of which changes the encoder:
+
+- **Memory** (nearest neighbours). Store what the decoder and CTC saw and which piece came next; similar stored states vote while reading. Known for sound: kNN-CTC (arXiv 2312.13560), speaker-smoothed kNN (arXiv 2406.04791). We found no use of it for lip reading.
+- **Closed form.** Ridge regression, solved exactly: a small linear correction of the encoder output, then an addition to the output layers.
+- **The app's word list** (`hush/bias.py`), filled with the words of the learned sentences.
+
+Controls: the same method fed with **another person's** sentences (if that works as well, it did not learn lips), and memories without certain words. No test sentence is ever in a memory.
+
+| Data | What | Used for |
+|---|---|---|
+| Lombard Grid (CC BY 4.0, Zenodo 3736465) | six-word commands, 51 words, fixed grammar | settings on s8-s15, test on s16-s28 |
+| r6/cohort (NASA video, generally not under copyright in the US) | natural speech, aloud, 50 test clips per person | S02 S03 S04 S06 (its tuning speakers) |
+
+The cohort settings were chosen by loss per token on S02 S04 S06; S03 came later and chose nothing. The cohort's reporting speakers were not looked at: there was no effect to confirm.
+
+## Results
+
+Change in word error rate (WER) in points, 95% paired bootstrap intervals over sentences and over speakers.
+
+### Fixed commands (Grid, 13 held-out speakers, 182 sentences, untrained 72.7%)
+
+| After 50 sentences | WER | Change | Sentences | Speakers |
+|---|---|---|---|---|
+| Closed form, own | 21.7 | **-51.0** | -54.9 to -47.2 | -55.9 to -46.1 |
+| Closed form, another person's | 26.8 | -45.9 | -49.7 to -41.9 | -51.3 to -40.5 |
+| Memory, own | 60.3 | -12.4 | -15.2 to -9.7 | -15.0 to -9.8 |
+| Memory, another person's | 60.4 | -12.3 | -15.1 to -9.4 | -15.0 to -9.7 |
+| Word list | 64.5 | -8.2 | -10.8 to -5.9 | -10.1 to -6.4 |
+
+Closed form after 1, 5, 20, 30 sentences: +38.3 (harmful), -32.2, -47.4, -50.5.
+
+### Natural speech (cohort, 4 speakers, 200 sentences, untrained 13.1%)
+
+| | WER | Change | Sentences | Speakers |
+|---|---|---|---|---|
+| Closed form, 3 own sentences | 13.1 | 0.0 | -0.6 to +0.5 | -0.4 to +0.3 |
+| 5 | 13.0 | -0.1 | -0.8 to +0.6 | -0.6 to +0.4 |
+| 10 | 13.6 | +0.5 | -0.2 to +1.2 | -0.1 to +1.0 |
+| 20 | 13.0 | -0.1 | -0.8 to +0.6 | -0.9 to +0.5 |
+| 96 | 13.2 | 0.0 | -0.8 to +0.9 | -0.4 to +0.4 |
+| 20 / 96 of another person | 13.3 / 12.9 | +0.2 / -0.3 | -0.6 to +1.1 / -1.1 to +0.7 | -0.2 to +0.5 / -1.1 to +0.6 |
+| 20, with the settings that won on Grid | 14.5 | **+1.4** | +0.2 to +2.5 | +0.2 to +2.6 |
+| Word list, 20 | 14.0 | +0.9 | -0.2 to +2.2 | -1.3 to +3.1 |
+| **Today's fine-tuning, 20** (one seed) | 11.6 | **-1.5** | -2.6 to -0.4 | -2.0 to -0.6 |
+
+On top of fine-tuning (against fine-tuning alone): closed form +0.0 (-0.5 to +0.6) with 20 sentences, +0.1 (-0.5 to +0.9) with 96; another person's +0.1 and +0.7.
+
+The loss per token does fall, by 0.020 after 20 sentences and 0.041 after 96 (from 0.405), but another person's sentences give 0.011 and 0.032 of that, and it does not reach the words. The same correction trained by gradient descent instead is no better (-0.012 and -0.033).
+The memory was judged on natural speech by loss only: -0.004 and -0.008, another person's -0.003 and -0.006, and slightly worse on pieces it does not hold. It was not taken to beam search.
+
+Texts read by eye: 20 sentences change 44 of 200 texts, 19 better and 19 worse. Mostly swaps of small words; fluent, so the bad ones are hard to notice.
+
+### Cost
+
+Closed form: 0.4-0.5 s per sentence on one free core. Memory: 0-19 ms per sentence to store; a look-up is one matrix product (not timed on its own). Fine-tuning on 20 clips, both models: 8-11 minutes here on a busy 4-core machine; recomputing the stored states after it: 2.4 s per clip.
+
+## Lips or words?
+
+Mostly neither: on Grid it is the **format**.
+
+- Another person's sentences give 45.9 of the 51.0 points. The person's own add 5.1 (sentences 2.0 to 8.2, speakers 1.8 to 8.9). For the memory, own against other is -0.1 (-2.1 to +1.8).
+- With RED and WHITE kept out of all learned sentences, those two words are read right 45% of the time with the closed form (16% untrained, 88% when they are included). So it also helps words it never saw, by learning that these are commands. The memory gives 16%: no help at all for a word it does not hold (34% when it does).
+
+Natural speech has no such format to learn, the models already know its language, and the gain is gone. **Grid-like command data must not be used to judge personalisation**: here it promised -51 points for a setting that costs +1.4 on real sentences.
+
+## Side question: language-model weight 0.15 with a personal model
+
+Asked by the coordinator because r6/openbench wants to change the default from 0.3. Same sentences, one training seed, no other weight tried. **Four studio speakers can show a harm, not prove a gain.**
+
+| | 0.3 | 0.15 | Change | Sentences | Speakers |
+|---|---|---|---|---|---|
+| Untrained | 13.1 | 12.2 | -1.0 | -1.9 to 0.0 | -1.8 to -0.4 |
+| Fine-tuned | 11.6 | 11.1 | -0.5 | -1.3 to +0.4 | -1.3 to +0.2 |
+| Gain from training | -1.5 | -1.0 | +0.5 | -0.7 to +1.6 | +0.3 to +0.6 |
+
+| | S02 | S03 | S04 | S06 |
+|---|---|---|---|---|
+| Untrained | 18.8 → 18.2 | 12.9 → 10.7 | 8.1 → 7.6 | 12.1 → 11.7 |
+| Fine-tuned | 16.9 → 16.7 | 11.1 → 9.3 | 8.0 → 8.1 | 9.9 → 10.1 |
+
+No clear harm. With a trained model S04 and S06 are one word worse each (of 654 and 563). The gain from training is about half a point smaller for all four people, because the untrained model improves more; for S04 training is now three words worse than not training (53 against 50). The best row is still trained at 0.15.
+
+## Limits
+
+- Four people, all speaking aloud, in good studio-like video. Nothing here is about silent mouthing. An effect below about 1 point cannot be excluded.
+- S03's transcript times are uncertain for two of its recordings.
+- The curve stops at 96 sentences (no person has 200), one sentence was tested only on Grid, and fine-tuning was measured at 20 sentences and one seed only.
+- Tried: about 30 settings in beam search and 5,400 memory settings per part by loss on Grid's tuning speakers; about 35 settings by loss on the cohort, of which one went to beam search, plus the frozen Grid setting.
+- For a while the CTC side of the memory was silently off (the wrapper began in training mode). Found, fixed, covered by a test; the affected rows were thrown away and run again.
+
+## Next
+
+The language-model weight 0.15 is the app's default since 4701166 on main (`docs/research/r6_lm_weight.md` there). All other tables on this page were measured at 0.3, and the scripts keep 0.3 unless told otherwise.
+
+Once, when r6/cohort's webcam tuning speakers are out, read at 0.15 with a row at 0.3 beside it, nothing re-tuned:
+
+1. closed form alone and after fine-tuning, own against another person's sentences. If that is empty too, the question is closed;
+2. fine-tuned against untrained at 0.15, to see whether training again gains less than at 0.3.
+
+## How to reproduce
+
+`apt install libegl1 libgles2` (needed by the face tracker here). `eval/cohort.py` comes from r6/cohort (`$HUSH_COHORT_CODE` points to a checkout). Data lands in `/home/user/data`.
+
+    python eval/r6_memory_grid.py                                    # crops of Lombard Grid
+    python eval/r6_memory_cache.py grid all                          # encoder outputs
+    python eval/r6_memory_cache.py cohort tune                       # ... of the cohort
+    python eval/r6_memory_cache.py cohort tune 0/1 2 20              # ... after fine-tuning on 20 clips (needs about 6 GB)
+    B="--bg S02,S04,S06"; C="S02,S03,S04,S06"
+    python eval/r6_memory_run.py cohort $C eval/r6_memory_cohort_main.json $B --n 20,96 --out run.jsonl
+    python eval/r6_memory_run.py cohort_ft20 $C eval/r6_memory_cohort_main.json $B --n 20,96 --out ft.jsonl
+    python eval/r6_memory_report.py run.jsonl                        # tables; --ref closed_other compares own with other
+    # weight 0.15: both run commands again with --lm 0.15, then
+    python eval/r6_memory_lm.py run.jsonl ft.jsonl
+
+The method is in `eval/r6_memory_core.py` (tests: `tests/test_memory.py`), all numbers in `eval/r6_memory_results.log`.

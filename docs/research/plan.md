@@ -205,6 +205,13 @@ one word (Parakeet, Vertanen and Kristensson, IUI 2009 **[memory]**). MELDER stu
 for silent speech. Nobody has reported a text-entry rate for open-vocabulary silent dictation with
 correction.
 
+
+## Comparing two runs
+
+The app's 8-bit decoding gives different text with a different number of CPU threads: 8 of 60 webcam texts changed between 2 and 4 threads
+(32-bit: none), and two 8-bit runs on identical crops were 0.4 points of WER apart on 187 clips. So compare in 32-bit, or in 8-bit with the
+same thread count on both sides, and read nothing into less than half a point between 8-bit runs.
+
 ## 3. Hypotheses, ranked by expected gain × feasibility
 
 Conventions for every experiment below.
@@ -506,6 +513,13 @@ could find, so a negative result is still reportable in a sentence.
 - **Rebuilding the recogniser around phonemes plus an LLM (VALLR-style).** Needs hundreds of GPU-hours,
   the headline number is unreplicated and internally inconsistent, and Jain and Harte show LLM
   decoders move WER by 1-3 points.
+- **Reading 50/60 fps video with the present models** (+0.4 points, -0.2 to +1.0, 59 test speakers) **and filling camera freezes** by
+  blending, optical flow or leaving them out (+12 to +19 points against holding the last picture): `r6_frames.md`. Reopen the first only
+  with open 50/60 fps training video from many speakers.
+- **Learning from one correction at once, without training** (a memory of past sentences, or a correction solved in closed form):
+  0.0 points on natural speech after 3 to 96 sentences (four people aloud), against -1.5 for today's training on 20 clips
+  (`r6_memory.md`). On fixed commands it seems to win 51 points, but another person's sentences give 46 of them: it learns the
+  command format. Do not judge personal training on command data. One repeat on webcam speakers is still to come.
 - **A bigger general LLM re-ranking without context.** Already measured: no gain. The literature agrees.
 - **LoRA or prompts in place of the current fine-tuning, for accuracy.** Yeo et al.'s own table has
   full fine-tuning ahead. Worth it only for adapter size or for USR 2.0, where full fine-tuning is

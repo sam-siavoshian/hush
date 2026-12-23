@@ -382,6 +382,9 @@ Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
   when you are too far. Dim light costs accuracy (darkened test clips: 6.1% → 8.5% of words wrong),
   and brightening the image in software did not win it back, so add light rather than rely on Hush.
+- 30 frames a second is enough; 60 brings nothing (+0.4 points of words wrong, -0.2 to +1.0, 59 speakers). What hurts is a picture
+  that freezes (0.2 s once a second: +8.8 points) or a slow camera (15 frames a second: +3.0, 10: +15.5). Hush warns you then: add
+  light, and close other programs that use the camera or the processor. Details: `docs/research/r6_frames.md`.
 - Mouth clearly, with full lip movement, as if talking to someone across a room. Tiny mumbles
   are close to unreadable for any lip-reader.
 - One sentence per key press. Very short clips (one or two words) are the hardest. Full sentences
