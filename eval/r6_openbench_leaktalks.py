@@ -18,7 +18,7 @@ for pg,q in T.items():
     for g in set(c):
         m=[r for r,k in zip(q,c) if k==g]; v=V@unit(np.mean([r['voice'] for r in m],0)); fc=[r['face'] for r in m if 'face' in r]
         f=F@unit(np.mean(fc,0)) if fc else np.full(len(F),np.nan); i=int(v.argmax()); j=int(np.nanargmax(f)) if fc else i
-        o.append((round(float(v[i]),2),round(float(f[i]),2),round(float(f[j]),2),len(m),len(fc),pg.split('/event/')[1]))
+        o.append((round(float(v[i]),2),round(float(f[i]),2),round(float(f[j]),2),len(m),len(fc),pg.rstrip('/').split('/')[-1]))
 o.sort(reverse=True); print('voice, face of that speaker, best face, clips, with face, talk')
 for r in o[:16]:print(*r)
 print('best face:');[print(*r) for r in sorted(o,key=lambda r:-(r[2] if r[2]==r[2] else -1))[:10]]

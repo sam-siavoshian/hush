@@ -42,9 +42,9 @@ def one(s):
 
 
 def speakers():
-    """(part, speaker) -> (mean face, mean voice) of the benchmark's speakers, report and sealed."""
+    """(part, speaker) -> (mean face, mean voice) of the benchmark's speakers, report and sealed; other parts with LEAK_PARTS=dev."""
     X = {code(c['id']): c for c in map(jload, glob.glob(f'{B}/clip/*.json')) if 'emb' in c}; V = {code(k): v['voice'] for k, v in jload(f'{B}/lips.json').items()}; G = collections.defaultdict(list)
-    for s in ('report', 'sealed'):
+    for s in os.environ.get('LEAK_PARTS', 'report,sealed').split(','):
         for l in open(f'{B}/draft_{s}.jsonl'): c = json.loads(l); G[(s, c['speaker'])].append(c.get('was') or code(c['id']))
     return {k: (unit(np.mean([unit(X[i]['emb']) for i in v], 0)), unit(np.mean([V[i] for i in v], 0))) for k, v in G.items()}
 
