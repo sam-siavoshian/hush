@@ -209,8 +209,11 @@ FIXED = {'first guess': {}, 'shipped --context (Qwen 0.5B)': {}, 'Qwen 0.5B cont
          'T5 rewrite (lip-checked)': dict(w=0.2, tau=4), 'T5 all (n-best + slots + rewrite)': dict(w=0.3, tau=4)}
 
 
-def fixed_table(rows, title):
-    M = methods(); chosen = {n: (p, run_method(rows, M[n], p)) for n, p in FIXED.items()}
+REPORT = ('first guess', 'shipped --context (Qwen 0.5B)', 'T5 all (n-best + slots + rewrite)')  # one look each at report
+
+
+def fixed_table(rows, title, names=None):
+    M = methods(); chosen = {n: (p, run_method(rows, M[n], p)) for n, p in FIXED.items() if names is None or n in names}
     for name, kinds, k in (('oracle: best of n-best 10', ('nbest',), 10), ('oracle: best of n-best 40', ('nbest',), None),
                            ('oracle: n-best 40 + slots + rewrites', ('nbest', 'slots', 'rewrite'), None)):
         chosen[name] = ({}, oracle(rows, kinds, k))
@@ -228,11 +231,13 @@ if __name__ == '__main__':
         # only clips in the benchmark's current list (ids changed once), optionally the first-130 / new-speaker part
         from eval.openbench import meta, only
         m = {c['id']: c for c in meta(split)}
+        seen = set(); rows = [r for r in rows if not (r['name'] in seen or seen.add(r['name']))]  # first row per clip
         rows = [dict(r, id=r['name'], speaker=m[r['name']]['speaker']) for r in rows if r['name'] in m]
-        return only(rows, part)
-    dev = keep([json.loads(l) for l in open(a.dev)], 'dev', a.dev_part)
+        return only(rows, part) if split == 'dev' else rows
+    dev = keep([json.loads(l) for l in open(a.dev)], 'report' if 'rep' in os.path.basename(a.dev) else 'dev', a.dev_part)
     if a.fixed:
-        out = dict(fixed=fixed_table(dev, f'FIXED settings on {os.path.basename(a.dev)} {a.dev_part}'))
+        out = dict(fixed=fixed_table(dev, f'FIXED settings on {os.path.basename(a.dev)} {a.dev_part}',
+                                     REPORT if 'rep' in os.path.basename(a.dev) else None))
         if a.json: json.dump(out, open(a.json, 'w'), indent=1)
         sys.exit()
     ch = tune(dev)
