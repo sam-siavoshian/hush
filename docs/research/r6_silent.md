@@ -17,7 +17,10 @@ reduce its cost, without the user's private recordings? Code: `eval/r6_silent_*.
 5. **Personal silent clips do help**, slowly for this speaker: 113% → 102% with 20 clips → 91% with 64.
 6. **Nobody can be given a fixed correction.** Whispering changes pace and movement size by up to 50% for single speakers, in both
    directions; the average over ten speakers is close to no change.
-7. **The study now separates the causes** in one session of 64 short recordings, about 9 minutes by estimate.
+7. **Voiced clips help only while silent clips are few.** On ten whispering speakers, adding 100 voiced clips to 20 whispered ones cuts the
+   error by 2.4 points [1.4, 3.3]; with 60 whispered clips it adds nothing (+0.6 [-0.3, +1.4]). Markers, feature maps and time
+   warping do not beat plain mixing. Whispering itself costs that reader only 1.5 points [-1.3, +4.2], so it is a weak stand-in for silence.
+8. **The study now separates the causes** in one session of 64 short recordings, about 9 minutes by estimate.
 
 ## 1. Data
 
@@ -110,7 +113,61 @@ do. So the difference has to be learned per person, from that person's clips.
 
 ## 4. Voiced to whispered: the gap, and ways to use a new user's clips
 
-*Running; this section is filled in when the comparison is complete.*
+**Data and method.** Ten Mandarin speakers of the paired whisper database, each saying the same 100 phrases aloud and whispered. A small
+reader of lip units (lip class of the first consonant, plus the final) sits on the frozen sixth layer of Hush's encoder. It is trained on
+the *other* speakers' voiced clips, then on N voiced and M whispered clips of the new speaker, and tested on that speaker's
+phrases not used in any training (1,000 clips per mode in all). Score: wrong lip units in percent, not words. The training settings were fixed
+beforehand and not tuned. Intervals resample speakers, then phrases.
+
+**The gap from voiced to whispered is small: +1.5 points [-1.3, +4.2]** (42.9% voiced, 44.4% whispered, no calibration); single speakers -7 to +8.
+So whispering, with the face and camera held equal, does not reproduce SoniSpeech's 35-point gap. Three explanations cannot
+be told apart here: whispering still makes sound and is closer to speech than mouthing; the reader is weak, and a weak reader has
+less to lose; lip units hide what whole words show.
+
+Whispered phrases, change against no calibration (44.4%):
+
+| Trained on | M = 5 | M = 20 | M = 60 |
+|---|---|---|---|
+| M whispered | +0.3 [-1.0, +1.6] | -2.8 [-4.7, -1.1] | -6.7 [-9.1, -4.5] |
+| M whispered, as many training steps as the mix | not run | -4.1 [-6.6, -1.9] | **-9.3 [-12.0, -6.9]** |
+| 100 voiced (M unused) | -4.6 [-7.1, -2.3] | same | same |
+| 100 voiced, then M whispered | -2.6 [-5.3, -0.3] | -5.0 [-7.9, -2.6] | -8.2 [-10.7, -5.9] |
+| **100 voiced and M whispered, mixed** | -5.3 [-8.0, -2.9] | **-6.5 [-9.0, -4.2]** | -8.7 [-11.3, -6.3] |
+| voiced, then M whispered labelled from the voiced repeat | -2.2 [-5.1, +0.4] | -4.5 [-7.3, -2.0] | -7.2 [-10.1, -4.3] |
+| feature shift from M pairs, no text | -0.4 [-1.0, +0.1] | -0.6 [-1.2, -0.1] | not run |
+| linear feature map from M pairs, no text | +2.6 [+1.2, +3.9] | +0.9 [-0.3, +2.1] | not run |
+
+**Do voiced clips help?** Yes with few whispered clips, no with many. Given equal training steps, adding 100 voiced clips to the whispered
+ones changes the whispered error by:
+
+- 20 whispered clips: **-2.4 [-3.3, -1.4]**, better for 10 of 10 speakers;
+- 60 whispered clips: **+0.6 [-0.3, +1.4]**, better for 3 of 10. Voiced reading is still better with them (-2.4 [-3.4, -1.4]).
+
+Without the equal-steps control the second figure would have read -2.0 [-2.7, -1.2]: that was training length, not voiced clips.
+
+**How many whispered clips?** Five alone do nothing. From 20 to 60, with steps matched to the mix, the error falls a further 5.2 points [4.2, 6.1].
+The curve cannot be followed beyond that: there are 75 training phrases per speaker and fold, and clips 76 to 100 are single syllables.
+With an equal number of passes, 100 and 60 whispered clips in the mix give the same result (-0.0 [-0.8, +0.7]).
+
+**Clip for clip, whispered clips are worth more**: 75 against 75, the voiced ones leave 2.9 points more error on whispered speech [1.3, 4.7].
+
+**The cleverer methods.**
+
+- A mode marker does nothing measurable (-0.1 [-0.4, +0.2] against the plain mix, M = 20).
+- Time-warped targets from the voiced repeat hurt (+2.1 [+1.5, +2.8]).
+- Voiced first and a few whispered clips afterwards is worse than leaving those out at M = 5 (+2.0 [+1.1, +2.9]). At M = 20 and 60 it trails the
+  mix by 1.5 and 0.5 points, but it also had fewer training steps, so the order itself is not proven worse there.
+- Whispered clips labelled by the reader's own reading of the voiced repeat help at M = 60 (-2.6 [-3.6, -1.6] against voiced clips
+  alone), do nothing at 20 (+0.1) and hurt at 5 (+2.4). In Hush the text of a training sentence is known, so this is not needed.
+- A feature shift is nearly free and nearly useless; a linear map does not help from 20 pairs or fewer.
+
+**Tried in all:** ten arms at M = 20, and seven other combinations of N, M, passes and repeats, all reported here or in the log.
+Differences of about one point should not be trusted singly.
+
+**What to do for a user.** Record silent sentences: at least 20, better 60 or more. Below about 60, mix in the voiced clips the user
+already has, repeating the silent ones until both kinds weigh the same. Never fine-tune on a handful of silent clips last. No
+marker, map or warping. The full model on real silent speech (section 2) also gained steadily, 11 points of WER from 20 clips and 22 from
+64, but there no voiced clips exist to test the mix.
 
 ## 5. The study: `python -m hush.train --study causes`
 
@@ -148,7 +205,8 @@ worth changing.
 ## 6. Limits
 
 - SSR7000 is one speaker with a helmet camera and a probe under the chin, and has no voiced clips: silence, face and camera cannot be separated.
-- Whispering is not silence, and Mandarin is not English. Section 4 measures lip units, not words.
+- Whispering is not silence, and Mandarin is not English. Section 4 measures lip units, not words, with a small reader on frozen features; its advice
+  is untested on Hush's full model and on truly silent speech.
 - 128 labelled sentences give intervals of about ±7 points.
 - The TIMIT sentences may be known to the language model.
 - `sonispeech_pairs.py` and `sonispeech_match.py` have run only on a made-up cache here.
@@ -162,7 +220,9 @@ worth changing.
     python eval/r6_silent_guided.py --part report --two --beam 20 --grid "0,0.1,0.3;0,0.1,0;1,0.1,0"; python eval/r6_silent_lost.py
     # whisper set: Zenodo 17424107 into /home/user/data/avw
     python eval/r6_silent_crops.py; python eval/r6_silent_feats.py; python eval/r6_silent_kin.py
-    python eval/r6_silent_modes.py --m 20 --n 100 --out m20n100
+    python eval/r6_silent_modes.py --m 20 --n 100 --out m20n100          # also --m 5, 60, 100; --m 75 --n 75; --m 20 --n 20
+    python eval/r6_silent_modes.py --m 20 --n 100 --fe 120 --out m20long --arms base,W; python eval/r6_silent_modes.py --m 60 --n 100 --fe 44 --out m60long --arms base,W
+    python eval/r6_silent_contrast.py m20n100; python eval/r6_silent_contrast.py --cross m20n100:NW m20long:W m60n100:NW m60long:W
     python eval/r6_silent_cremad.py crops; python eval/r6_silent_cremad.py score; python eval/r6_silent_power.py
 
 ## 8. Proposed text for README and plan
