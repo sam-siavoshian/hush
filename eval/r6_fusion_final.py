@@ -7,14 +7,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from eval.r6_fusion_rep import *
 from eval.r6_fusion_gate import D
 split, suffix, thr, thr4 = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]); ARM = dict(b='true text before', c0="Hush's own text", x='another talk')
-cl = load(split); p2 = load_run(split, 'p_lm2'); runs = {a: load_run(split, a + suffix) for a in ARM}
+low = split.islower()       # small letters (b, c): the first search with the built-in language model at 0.15, as in the app since
+cl = load(split); p2 = {c['i']: None for c in cl} if low else load_run(split, 'p_lm2'); runs = {a: load_run(split, a + suffix) for a in ARM}
 ids = set(p2).intersection(*[set(r) for r in runs.values()]); cl = [c for c in cl if c['i'] in ids]
-w = words(cl); base = np.array([c['e'][0] for c in cl], float); ctl = run_errors(cl, p2)
+w = words(cl); base = np.array([c['e'][0] for c in cl], float); old = run_errors(cl, load_run(split.upper(), 'p_lm2')) if low else run_errors(cl, p2); ctl = base if low else old
+if low: before = {x['i']: x['nbest'][0]['text'] for s in split.upper() for x in map(json.loads, open(f'{R}/base_{s}.jsonl'))}; before = np.array([err(before[c['i']], c['ref']) for c in cl], float)
 def line(name, e, *more):
     r = row(name, e, base, w)
     print(r, '' if (e % 1).any() else f'| exact +{int(((e == 0) & (base > 0)).sum())} -{int(((e > 0) & (base == 0)).sum())}', *[f'| vs {n} {100 * (e - b).sum() / w.sum():+.2f} [{boot_diff(e, b, w)[0]:+.2f}, {boot_diff(e, b, w)[1]:+.2f}]' for n, b in more])
 print(f'split {split}: {len(cl)} clips ({sum("b" in c["lp"] for c in cl)} with text before them, the others keep the plain sentence), {int(w.sum())} words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken')
-line('plain search (built-in LM 0.3)', base); line('control: built-in LM 0.2, no LLM', ctl)
+line(f'plain search (built-in LM {0.15 if low else 0.3})', base); line('control: built-in LM 0.2, no LLM', old)
+if low: line('the first search until now (built-in LM 0.3)', before)
 if os.path.exists(f'{R}/run_{split}_p_lm0.jsonl'): line('control: no language model at all', run_errors(cl, load_run(split, 'p_lm0')))
 out = {}
 def pooled(a, fu, use, m=4, draws=200):
@@ -30,6 +33,7 @@ for a, nm in ARM.items():
     line('LLM in the search, always', fu, ('re-ranking', rr), ('control', ctl)); g = np.where(use, fu, base); out[a] = g
     line('LLM in the search, gated', g, ('re-ranking', rr), ('control', ctl))
     pe, pu = pooled(a, fu, use); line(f'  gate with 4 earlier sentences (simulated), used {100 * pu:.0f}%', pe, ('re-ranking', rr))
+    print('   gated against re-ranking, sentence by sentence: better on', int((g < rr).sum()), 'worse on', int((g > rr).sum()), '; same sentence count', int((g == rr).sum()))
     again = np.where(use, run_errors(cl, runs[a], wc=1.0, wp=-0.7), base); line('  then its first 10 re-ranked (LLM weights 1.0, -0.7)', again)
     print('   best of its 10:', round(100 * np.where(use, [min([err(h['text'], c['ref']) for h in runs[a][c['i']]['nbest'][:10]] or [0]) for c in cl], [c['e'][:10].min() for c in cl]).sum() / w.sum(), 2), ' plain best of 10:', round(oracle(cl), 2))
 # has the LLM read the talks? the gain on the clips whose earlier text it finds least and most predictable
