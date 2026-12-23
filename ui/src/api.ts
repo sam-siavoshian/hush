@@ -23,6 +23,8 @@ export interface Word {
   flag: boolean;
   /** You changed it: it is no longer Hush's first guess. */
   changed: boolean;
+  /** Hush put it here after you fixed a word before it. */
+  reread: boolean;
   /** What it can be swapped for, best first; "" takes the word out. */
   alts: string[];
 }

@@ -121,6 +121,7 @@ function SentenceRow({ s, latest, onFix }: { s: Sentence; latest: boolean; onFix
 }
 
 function wordsLine(words: Word[]) {
+  if (words.some((w) => w.reread)) return "Your fix also changed the dotted words. Press a word to change it.";
   return words.some(doubted)
     ? "Hush isn’t sure about the underlined words. Press a word to change it."
     : "Press a word to change it.";
@@ -134,9 +135,12 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
   const row = useRef<HTMLSpanElement>(null);
   const firstStop = (words.find(doubted) ?? words[0])?.slot;
 
-  const fix = async (slot: number, text: string) => {
+  // While you are choosing or typing a word, the words stay as they are.
+  const choosing = (on: boolean) => void act("history/choosing", { on }).catch(() => undefined);
+  const fix = async (slot: number, text: string, seen: string) => {
     try {
-      await act("history/word", { id: s.id, slot, text });
+      // was: if Hush changed the words meanwhile, it refuses instead of changing the wrong one
+      await act("history/word", { id: s.id, slot, text, was: seen });
     } catch (e) {
       toastManager.add({ type: "error", title: (e as Error).message });
     }
@@ -169,12 +173,13 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
             onDone={(text) => {
               typingNext.current = null;
               setTyping(null);
-              if (text !== null) void fix(w.slot, text);
+              choosing(false);
+              if (text !== null) void fix(w.slot, text, w.text);
               focusWord(w.slot);
             }}
           />
         ) : (
-          <Menu key={w.slot}>
+          <Menu key={w.slot} onOpenChange={(open) => choosing(open || typingNext.current !== null)}>
             <MenuTrigger
               render={
                 <InlineButton
@@ -182,7 +187,13 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
                   data-word={w.slot}
                   tabIndex={doubted(w) || w.slot === firstStop ? 0 : -1}
                   aria-label={wordLabel(w)}
-                  className={doubted(w) ? "underline decoration-warning decoration-2" : undefined}
+                  className={
+                    doubted(w)
+                      ? "underline decoration-warning decoration-2"
+                      : w.reread
+                        ? "underline decoration-dotted decoration-2"
+                        : undefined
+                  }
                 />
               }
             >
@@ -195,7 +206,7 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
                   {w.alts.length ? (w.text === "_" ? "A word may be missing" : "Did you say") : "No other guess"}
                 </MenuGroupLabel>
                 {w.alts.map((alt) => (
-                  <MenuItem key={alt} onClick={() => void fix(w.slot, alt)}>
+                  <MenuItem key={alt} onClick={() => void fix(w.slot, alt, w.text)}>
                     {alt || (w.text === "_" ? "No word here" : "Remove this word")}
                   </MenuItem>
                 ))}
@@ -205,6 +216,7 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
                 onClick={() => {
                   typingNext.current = w.slot;
                   setTyping(w.slot);
+                  choosing(true);
                 }}
               >
                 <PencilIcon aria-hidden="true" />
@@ -220,7 +232,8 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
 
 function wordLabel(w: Word) {
   if (w.text === "_") return "A word may be missing here";
-  return doubted(w) ? `${w.text}, Hush isn’t sure` : undefined;
+  if (doubted(w)) return `${w.text}, Hush isn’t sure`;
+  return w.reread ? `${w.text}, changed after your fix` : undefined;
 }
 
 /** Underlined: Hush doubts its own guess here. A word you put there yourself is not in doubt. */
