@@ -108,3 +108,50 @@ def wrap(model):
         if not isinstance(getattr(owner, name), Output):
             setattr(owner, name, Output(getattr(owner, name)))
     return model.decoder.output_layer, model.ctc.ctc_lo
+
+
+# ---------------------------------------------------------------- closed form
+class Ridge:
+    """Ridge regression from features of h to a target, exact after every update (recursive least squares), so a new
+    sentence costs milliseconds and the old ones need not be kept. Features: whitened h plus a constant."""
+    def __init__(self, mean, proj, out, lam=30.0, scale=1.0):
+        self.mean, self.proj, self.scale = mean, proj, scale
+        d = proj.shape[1] + 1
+        self.P = torch.eye(d, dtype=torch.float64) / lam; self.W = torch.zeros(d, out)
+
+    def feat(self, h):
+        x = (h - self.mean) @ self.proj
+        return torch.cat([x, torch.ones_like(x[..., :1])], -1)
+
+    def update(self, h, target):
+        x = self.feat(h).double(); PX = self.P @ x.T
+        K = PX @ torch.linalg.inv(torch.eye(len(x), dtype=torch.float64) + x @ PX)
+        self.W += (K @ (target.double() - x @ self.W.double())).float(); self.P -= K @ PX.T
+
+    def __call__(self, h):
+        return self.scale * (self.feat(h) @ self.W)
+
+
+def output_residual(logp, y):
+    """What the model got wrong at each state: 1 for the true piece minus the model's probabilities."""
+    r = -logp.exp(); r[torch.arange(len(y)), y] += 1
+    return r
+
+
+def encoder_gradient(model, enc, ys, ctc_weight=0.1):
+    """How the encoder output of a clip should have differed for its true text to be more probable (minus the gradient
+    of the training loss), one vector per frame. One forward and backward pass of the decoder, not of the encoder."""
+    from espnet.nets.pytorch_backend.transformer.mask import subsequent_mask
+    with torch.enable_grad():
+        e = enc.detach().clone().requires_grad_(True)
+        y = torch.tensor([model.sos] + list(ys)); dec = model.decoder
+        x, m = dec.embed(y.unsqueeze(0)), subsequent_mask(len(y)).unsqueeze(0)
+        for layer in dec.decoders:
+            x = layer(x, m, e.unsqueeze(0), None)[0]
+        out = torch.tensor(list(ys) + [model.eos])
+        att = F.cross_entropy(_base(dec.output_layer)(dec.after_norm(x)[0]), out, reduction='sum')
+        lp = torch.log_softmax(_base(model.ctc.ctc_lo)(e), -1)
+        ctc = F.ctc_loss(lp.unsqueeze(1), out[:-1].unsqueeze(0), torch.tensor([len(e)]), torch.tensor([len(ys)]), reduction='sum', zero_infinity=True)
+        loss = (1 - ctc_weight) * att + ctc_weight * ctc
+        loss.backward()
+    return -e.grad, float(loss.detach())
