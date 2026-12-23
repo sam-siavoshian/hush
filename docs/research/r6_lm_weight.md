@@ -48,9 +48,9 @@ Later, 4 clips left the report part because the spoken words name a person. Reco
 - **`--repeats`** was not rechecked. Its detector scores without the language model, but on candidate lists that change a little.
 - **Rare words** without a list: +2.1 (-1.2 to +6.5) on the report part, -3.4 (-7.1 to -0.2) on dev. Neither harm nor benefit is shown.
 - **Personal training** (r6/memory: four people speaking aloud in good video, trained on 20 clips each, one seed, 200 test sentences): trained
-  models 11.6 -> 11.1 (-0.5, -1.3 to +0.4 over sentences), untrained 13.1 -> 12.2. No clear harm; two of the four trained models get one word
-  more wrong. Four people can show a harm, not prove a gain. Training itself probably gains less than before (1.0 point instead of 1.5;
-  difference +0.5, -0.7 to +1.6 over sentences), because the untrained models improve more. Not tested: silent mouthing, and training on webcam video.
+  models 11.6 -> 11.1. But that came from one person alone, S03, and 3 of S03's 20 training clips turned out to show an object instead of the
+  mouth. Without S03: 11.9 -> 11.9 (0.0, -1.0 to +1.0 over sentences). So no clear harm, and no gain either. Untrained models, same three
+  people: 13.2 -> 12.7. Not tested: silent mouthing, and training on webcam video.
 
 Scripts: `eval/r6_lm_weight.py`, `eval/r6_lm_weight_words.py`; benchmark numbers are in `eval/openbench/report_log.md` and `r6_openbench.md`. The SoniSpeech scripts keep 0.3,
 so that their arms stay comparable with the first run.
