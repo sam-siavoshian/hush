@@ -6,7 +6,14 @@ wider, 20 or more new pictures a second): **55%** (135 clips, 30 speakers), all 
 
 ## Short answer
 
-@@SHORT@@
+- **What the app's users can meet costs far less than the benchmark's webcam gap.** Damage a camera itself does took the same speakers from 14% to 19% in the light of a lit office, 22% in an
+  evening room, 26% in a dim one and 32% with only the screen for light. So the benchmark's 55% probably paints too dark a picture of the app: its clips are published
+  recordings of calls. It is not proven, because part of the gap has no known cause and could lie in the people, who would bring it to the app.
+- **Low bitrate and low light hurt; softness does not.** Both destroy small lip movements while single pictures still look fine. A very low-bitrate call published again costs 23 points, with
+  darkness 33. Strong blur costs 4.
+- **Not the cause:** harder sentences, accent, frozen pictures. Lips that move less explain a small part at most.
+- **How much of the 41 points is picture damage is not known**, because we could not measure how damaged the real webcam clips are. The means are there: known damage can produce 23 to 33 points.
+- **Training on 86 damaged studio clips did not help; 4.3 hours of real webcam video did** (-2.9 points, another branch). Collect real webcam video rather than imitate it.
 
 ## Method
 
@@ -31,7 +38,22 @@ FOSDEM's own files are H.264 at 0.5 to 2 Mbit/s (12 files looked at). What the c
 
 ## What a camera does
 
-@@CAMERA@@
+No call, no low bitrate. In the order of a real camera: long exposure, light and sensor noise, the camera's own noise removal.
+
+| Light (rough guess) and camera | Words wrong | Change |
+|---|---|---|
+| Long exposure alone | 15.0% | +0.9 (-1.0 to +3.2) |
+| A quarter of the pictures lost, good light | 17.6% | +3.5 (+1.1 to +5.7) |
+| Lit office, half exposure, noise removal | 19.0% | **+4.9 (+1.5 to +9.2)** |
+| Evening room, long exposure, noise removal | 22.4% | **+8.2 (+5.1 to +11.4)** |
+| The same without noise removal | 23.0% | +8.9 (+5.8 to +12.3) |
+| Dim room, long exposure, noise removal | 25.8% | **+11.6 (+7.6 to +15.6)** |
+| The same, and a quarter of the pictures lost | 29.8% | +15.7 (+12.0 to +19.8) |
+| Only the screen for light, long exposure, noise removal | 31.6% | **+17.5 (+10.5 to +24.4)** |
+| The darkest level, raw sensor noise, short exposure, no noise removal | 55.1% | +41.0 (+23.7 to +55.2); no face found in 13 of 86 clips |
+
+Light is what a user can change, and it matters more here than anything else about the camera. The noise left after our noise removal is larger than on the real webcam clips, so a camera with better processing may lose
+less, or smear more; both are possible.
 
 ## Call and camera together
 
@@ -73,7 +95,7 @@ speakers, other layers. The pilot shows that this small set does not do it, not 
 
 - How much damage the real webcam clips carry is not known. A score learned from the damaged clips to read it off real ones failed on kinds of damage it had not seen, so it was thrown away. The table says what damage *can* do.
 - One source of webcams (one conference, 2021) and one of studio video. "Webcam" and "FOSDEM" cannot be separated here.
-- Everything was chosen while looking at dev: 20 kinds of damage, none tested on other clips. The light levels and the noise removal are guesses, no camera was measured.
+- Everything was chosen while looking at dev: 21 kinds of damage, none tested on other clips. The light levels and the noise removal are guesses, no camera was measured.
 - Everybody speaks aloud.
 
 ## Reproduce
