@@ -34,9 +34,8 @@ def work(p):
         from hush.landmarks import FaceLandmarks68
         from hush.roi import mouth_crops, resample_to_25fps
         s = max(0.0, p['t'] + .5 - HALF); dur = 2 * HALF
-        wav = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{s:.3f}', '-t', str(dur), '-i', p['url'], '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, timeout=180).stdout
         P = subprocess.Popen(['ffmpeg', '-v', 'error', '-threads', '2', '-ss', f'{s:.3f}', '-t', str(dur), '-i', p['url'], '-an', '-fps_mode', 'passthrough', '-vf', f'scale={W}:{H}:flags=area',
-                              '-pix_fmt', 'bgr24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE, bufsize=W * H * 3)
+                              '-pix_fmt', 'bgr24', '-f', 'rawvideo', '-', '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-y', out + '.pcm'], stdout=subprocess.PIPE, bufsize=W * H * 3)
         fl = FaceLandmarks68(); gray, lms, n = [], [], 0; box = (0, 0, W, H); segs = []; cur0 = 0; prev = None
 
         def close(a, b):
@@ -72,7 +71,7 @@ def work(p):
                     (x0, y0), (x1, y1) = xy.min(0), xy.max(0); m = .5 * max(x1 - x0, y1 - y0)
                     box = tuple(int(v) for v in (max(0, x0 - m), max(0, y0 - m), min(W, x1 + m), min(H, y1 + m)))
             lms.append(xy); gray.append(g[box[1]:box[3], box[0]:box[2]].copy()); prev = None if xy is None else (xy, eye); n += 1
-        P.wait(); close(cur0, n); fl.close()
+        P.wait(); close(cur0, n); fl.close(); wav = open(out + '.pcm', 'rb').read(); os.remove(out + '.pcm')
         np.save(out + '.wav.npy', np.frombuffer(wav, np.int16))
         json.dump(dict(p, start=s, frames=n, segs=segs, audio=len(wav) / 32000), open(out + '.json', 'w'))
         return p['k'], [round((b - a) / RATE, 1) for a, b in segs]
