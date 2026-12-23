@@ -60,6 +60,7 @@ def write():
     for t in jload(f'{B}/private_talks.json'):
         p = P.get(t['key'])
         if not p or 'err' in p or p['fps'] < 24.9: continue
+        if any(len(words(n).split()) < 2 for n in t['names']): continue      # only a nickname is published: cannot be told apart from known people
         p['r'] = [(x, m if m >= 0.37 * FACE and n == 1 else 0, y, n) for x, m, y, n in p['r']]; w = windows(p, most=3)
         if w: S.append(dict(key=t['key'], source=t['source'], media=t['media'], page=t['page'], licence=t['licence'], date=t['date'], kind='webcam', windows=w, speakers=[code(words(n)) for n in t['names']]))
     jdump(f'{B}/sources.json', S); print(len(P), 'talks looked at,', sum('err' in p for p in P.values()), 'unreadable,', sum(p.get('fps', 99) < 24.9 for p in P.values()), 'under 25 fps;', len(S), 'with a large face:', {k: sum(s['source'] == k for s in S) for k in {s['source'] for s in S}}, '; people named', len({n for s in S for n in s['speakers']}))
