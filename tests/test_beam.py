@@ -78,3 +78,29 @@ def test_pace_finds_the_faster_way_and_notices_a_change():
         side = p.side_by_side(); picked.append(side)
         p.note(side, (0.01 if side else 0.03) if i < 60 else (0.03 if side else 0.01), 10)
     assert sum(picked[10:60]) >= 44 and sum(picked[100:]) <= 4
+
+
+@torch.no_grad()
+def test_a_scorer_with_weight_zero_is_left_out():
+    bs, x = setup(1); ref = bs(x); bs.weights['lm'] = 0.0
+    out = FastBeamSearch(bs)(x, nbest=5)
+    del bs.full_scorers['lm'], bs.scorers['lm']
+    ref = bs(x)
+    assert 'lm' not in out[0].scores
+    for a, b in list(zip(ref, out))[:5]: assert a.yseq.tolist() == b.yseq.tolist() and abs(float(a.score) - b.score) < 1e-3
+
+
+@torch.no_grad()
+def test_personal_language_model_and_unknown_scorers():
+    from hush.plm import attach
+    bs, x = setup(2)
+
+    class Favourite:                       # stands in for PersonalLM: changes the log-probabilities, sees the prefix
+        def fuse(self, logp, ys):
+            out = logp.clone(); out[:, 7] += 1.0 + 0.1 * (ys[:, -1] % 3); return out
+    attach(bs, Favourite())
+    ref, fast = bs(x), FastBeamSearch(bs)(x, nbest=5)
+    for a, b in list(zip(ref, fast))[:5]: assert a.yseq.tolist() == b.yseq.tolist() and abs(float(a.score) - b.score) < 1e-3
+    from espnet.nets.scorers.length_bonus import LengthBonus
+    bs.scorers['length_bonus'] = LengthBonus(V)
+    assert not FastBeamSearch.supports(bs)     # the caller then uses espnet's search
