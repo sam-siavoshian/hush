@@ -1,5 +1,5 @@
 # Talks of the same three events that the outside test set does not use and whose published speakers are not in it (nor in FOSDEM 2021/2022).
-# "large": a face of 200 px or more was seen. Moderators and people asking questions are not published and can still be in the set: compare faces before training.
+# "large": a face of 200 px or more was seen. Moderators and people asking questions are not published and can still be in the set. These events are kept for testing: do not train on them.
 dc20-101 small https://meetings-archive.debian.net/pub/debian-meetings/2020/DebConf20/56-free-as-in-sunshine.webm
 dc20-102 small https://meetings-archive.debian.net/pub/debian-meetings/2020/DebConf20/7-due-a-container-manager-for-building-things-that-arent-debianized-and-things-that-are.webm
 dc20-112 small https://meetings-archive.debian.net/pub/debian-meetings/2020/DebConf20/55-an-experience-creating-a-local-community-in-a-small-town.webm
