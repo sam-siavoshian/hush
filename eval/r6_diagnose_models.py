@@ -70,7 +70,7 @@ def calib(name, p, ok):
     print(f'  {name:34s} said {p.mean():.3f}, true {ok.mean():.3f}, mean gap {ece:.3f}, AUC {auc:.2f} | said:true(n) ' + ' '.join(s))
 
 
-col = collections.defaultdict(list); okp = []; wok = []; wp = collections.defaultdict(list)
+col = collections.defaultdict(list); grp = []; wok = []; wp = collections.defaultdict(list)
 for i in ALL:
     H = T[i]['H']; hyp, ref = T[i]['hyp'].split(), T[i]['ref'].split(); ok = [False] * len(hyp)
     for a, b in align(hyp, ref):
@@ -79,6 +79,7 @@ for i in ALL:
     for p in H['pieces']: w += p.startswith('▁') or w < 0; owner.append(w)
     if owner and owner[-1] + 1 != len(hyp): continue
     d1, d2, lm = (np.exp(H[k][:-1]) for k in ('decoder', 'decoder2', 'lm')); f = [T[i]['ctc_frame'], T[i]['ctc2_frame']]
+    grp += [talk[i]] * len(hyp)
     for k in range(len(hyp)):
         t = [x for x, o in enumerate(owner) if o == k]; wok.append(ok[k])
         wp['decoder 1'].append(np.prod(d1[t])); wp['decoder 2'].append(np.prod(d2[t])); wp['mean of both'].append(np.prod((d1[t] + d2[t]) / 2)); wp['language model'].append(np.prod(lm[t]))
@@ -91,7 +92,28 @@ for i in ALL:
         if s['top']: wp['app: slot posterior'].append(s['p'])
     cf = float(np.exp(np.mean([(a + b) / 2 for a, b in zip(H['decoder'], H['decoder2'])]))); wp['sentence confidence'] += [cf] * len(hyp)
 for k, p in wp.items(): calib(k, p, wok)
-steady = json.load(open(f'{D}/shake.json')); lim = np.quantile(list(steady.values()), .8)
+
+
+def auc(s, ok):
+    s, ok = np.asarray(s, float), np.asarray(ok, bool); o = np.argsort(np.argsort(s)) + 1; n1 = ok.sum(); return (o[ok].sum() - n1 * (n1 + 1) / 2) / (n1 * (~ok).sum())
+
+
+def combine(keys):
+    """Logistic regression on the logits of several signals; every talk is scored by weights fitted on the other talks."""
+    lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4))); X = np.column_stack([lg(np.array(wp[k])) for k in keys] + [np.ones(len(wok))]); y = np.array(wok, float); u = sorted(set(grp)); f = np.array([u.index(t) % 5 for t in grp]); out = np.zeros(len(y))
+    for k in range(5):
+        A, z, b = X[f != k], y[f != k], np.zeros(X.shape[1])
+        for _ in range(25): p = 1 / (1 + np.exp(-A @ b)); b += np.linalg.solve((A * (p * (1 - p))[:, None]).T @ A + 1e-3 * np.eye(len(b)), A.T @ (z - p))
+        out[f == k] = 1 / (1 + np.exp(-X[f == k] @ b))
+    return out
+
+
+print('\nWHICH WORDS ARE WRONG: signals together (fitted on other talks)')
+base = combine(['app: slot posterior', 'sentence confidence']); g = np.array(grp); u = sorted(set(grp)); ix = {t: np.flatnonzero(g == t) for t in u}; rng = np.random.default_rng(0); ok = np.array(wok)
+for ks in (['app: slot posterior', 'sentence confidence'], ['CTC (best frame of the word)', 'mean of both'], ['app: slot posterior', 'sentence confidence', 'CTC (best frame of the word)', 'mean of both']):
+    s = combine(ks); d = []
+    for _ in range(300): q = np.concatenate([ix[t] for t in rng.choice(u, len(u))]); d.append(auc(s[q], ok[q]) - auc(base[q], ok[q]))
+    calib(' + '.join(k.split(' (')[0] for k in ks), s, wok); print(f'      AUC against slot + sentence: {auc(s, ok) - auc(base, ok):+.3f} ({np.percentile(d, 2.5):+.3f} to {np.percentile(d, 97.5):+.3f})')
 print('\nHIGH CONFIDENCE, WRONG ANYWAY (both decoders above 0.9 for the word):', end=' ')
 p = np.minimum(wp['decoder 1'], wp['decoder 2']); w = ~np.array(wok); print(f'{(w & (p > .9)).sum()} of {w.sum()} wrong words; {((~w) & (p > .9)).sum()} of {(~w).sum()} right words')
 

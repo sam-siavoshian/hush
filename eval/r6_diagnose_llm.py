@@ -16,6 +16,9 @@ import numpy as np, torch
 from eval.r6_diagnose_lib import *
 from hush.llm import to_sentence_case
 
+FRESH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r6_diagnose_fresh.txt')
+
+
 class LM:
     def __init__(s, size):
         os.environ['HF_HUB_OFFLINE'] = '1'
@@ -83,17 +86,19 @@ def vocabulary(mp):
 
 def floor(lm, a):
     m = MAPS[a.map]; cls = sorted(set(m.values())); mp = {k: cls.index(v) for k, v in m.items()}; voc = vocabulary(mp); longest = max(map(len, voc))
-    tag = f'{a.model}_{a.map}_ctx{a.ctx}'; out = f'{D}/floor_{tag}.jsonl'; done = rows(out); T = rows(f'{D}/truth.jsonl')
+    tag = f'{a.model}_{a.map}_' + ('fresh' if a.fresh else f'ctx{a.ctx}'); out = f'{D}/floor_{tag}.jsonl'; done = rows(out); T = rows(f'{D}/truth.jsonl')
     ids = [i for i in np.random.default_rng(0).permutation(sorted(T)).tolist() if context(i)][:a.n]; cache = {}
     def tk(w, start): 
         if (w, start) not in cache:
             t = to_sentence_case(w) if start else (w.capitalize() if w == 'I' or w.startswith("I'") else w.lower()); t = "I'" + t[2:].lower() if w.startswith("I'") else t
             cache[w, start] = lm.tok((' ' if (a.ctx or not start) else '') + t, add_special_tokens=False)['input_ids']
         return cache[w, start]
+    if a.fresh:         # sentences no language model has read (eval/r6_diagnose_fresh.txt); no context
+        S = [l.strip().upper() for l in open(FRESH) if l.strip()]; T = {k: dict(ref=x) for k, x in enumerate(S)}; ids = sorted(T)
     with open(out, 'a') as f:
         for i in ids:
             if i in done: continue
-            t0 = time.time(); ref = T[i]['ref'].split(); s = ''.join(''.join(chr(97 + mp[x]) for x in phones(w)[0]) for w in ref); st = lm.read(context(i) if a.ctx else '')
+            t0 = time.time(); ref = T[i]['ref'].split(); s = ''.join(''.join(chr(97 + mp[x]) for x in phones(w)[0]) for w in ref); st = lm.read(context(i) if a.ctx and not a.fresh else '')
             stack = collections.defaultdict(dict); stack[0][()] = (0.0, [], 0.0, 0); best = None
             for p in range(len(s) + 1):
                 if p == 0: H = [((), [], 0.0)]; nx = st[1][None]
@@ -117,5 +122,5 @@ def floor(lm, a):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('job', choices=['score', 'floor']); ap.add_argument('--model', default='0.5B'); ap.add_argument('--map', default='mid'); ap.add_argument('--ctx', type=int, default=1)
-    ap.add_argument('--n', type=int, default=120); ap.add_argument('--beam', type=int, default=12); a = ap.parse_args(); torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1)))
+    ap.add_argument('--fresh', action='store_true'); ap.add_argument('--n', type=int, default=120); ap.add_argument('--beam', type=int, default=12); a = ap.parse_args(); a.ctx = 0 if a.fresh else a.ctx; torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1)))
     CTXS = json.load(open('/home/user/data/cursorctx/contexts.json')); (score if a.job == 'score' else floor)(LM(a.model), a)

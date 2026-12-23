@@ -43,7 +43,7 @@ for name in ('coarse', 'mid', 'fine'):
     for r in reg: by[len(r['b'])].append(r['b'])
     ch = collections.Counter()
     for r in reg:
-        q = by[len(r['b'])]; ch[bucket(look_distance(r['a'], q[rng.integers(len(q))], name == 'fine'))] += r['e']
+        q = by[len(r['b'])]; ch[bucket(look_distance(r['a'], q[rng.integers(len(q))], name))] += r['e']
     print('    if guesses were shuffled between places:', {k: f'{100 * ch[k] / E:.1f}%' for k in order})
 print('\nSOUND BY SOUND inside the wrong places (phonemes of truth and guess lined up)')
 c = collections.Counter(); ph = collections.Counter(); pool = []
