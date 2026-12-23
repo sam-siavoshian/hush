@@ -3,6 +3,7 @@
     python eval/r6_outside_read.py fetch                      # download and crop the clips (needs ffmpeg)
     python eval/r6_outside_read.py read RUN.jsonl             # both models, the app's settings, 32-bit
     python eval/r6_outside_read.py score RUN.jsonl [RUN2]     # words wrong, 95% interval over speakers, by organiser; two runs: the difference
+    python eval/r6_outside_read.py clips RUN.jsonl            # errors per clip, for a paired comparison between machines
 
 `read` takes --dev N to try the script on N benchmark dev clips instead.
 """
@@ -50,4 +51,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'fetch': fetch()
     elif a[0] == 'read': read(a[1], int(a[a.index('--dev') + 1]) if '--dev' in a else 0)
+    elif a[0] == 'clips':   # errors per clip: enough for a paired comparison between machines, without anybody's guesses
+        H = {x['id']: x['nbest'][0]['text'] if x['nbest'] else '' for x in map(json.loads, open(a[1]))}
+        print(json.dumps({c['id']: ob.edits(c['text'], ob.normalize(H[c['id']])) for c in clips()}))
     else: score(*a[1:])

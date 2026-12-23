@@ -23,6 +23,23 @@ check below. Both happened before any lip model read them.
 - With 1,170 words, **an interval of the change that includes zero means "not settled", not "no gain".**
 - No clip is dropped or changed after the first reading.
 
+## First reading: 51.9% of the words wrong
+
+`main` at a2cc2e5, read once on 2026-12-23, 32-bit, 4 processor cores.
+
+| | speakers | clips | words | words wrong | whole sentences right |
+|---|---|---|---|---|---|
+| all | 26 | 94 | 1,170 | **51.9%** (42.2 to 61.5) | 8 |
+| Debian | 19 | 68 | 805 | 52.7% (40.3 to 66.1) | 8 |
+| OpenStreetMap Foundation | 7 | 26 | 365 | 50.1% (37.7 to 61.3) | 0 |
+
+- The two organisers are alike; the difference is far inside the intervals.
+- It differs widely between people: the median speaker is at 58%, the best at 12%, four are above 90%.
+- FOSDEM webcams in the benchmark's report part stood at 62.3% (48 to 77) with language model weight 0.3; weight 0.15, used here, took 3.4 points off
+  there, so about 59%. Dev clips with a face of 200 pixels or more: 55% (44 to 68), at 0.3. This set only has such large faces, so that is the closer
+  comparison. No sign that Hush does worse outside FOSDEM; the intervals are far too wide to say it does better. (Benchmark numbers: 8-bit, other people, not paired.)
+- Errors per clip are in `eval/r6_outside_results.log`, for the paired comparison with r6/opentrain's recipe.
+
 ## Where it comes from
 
 The publisher itself states an open licence; every line of the list has the page that says so.
