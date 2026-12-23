@@ -63,6 +63,18 @@ Averaging the centre lets the head move inside the crop, which hurts. `steady` r
 reads -2.0 (-7.3 to +1.2), the fourth fifth +4.2 (+1.1 to +8.1). Shaking goes with errors (odds 1.39 per standard deviation) but taking it out of the
 picture does not bring the words back, so it is more likely a sign of bad video than the cause. No arm goes to report.
 
+### How good are the references?
+
+60 random clips from all three parts (792 words), heard again by a larger recognizer (Whisper large-v3, `eval/r6_openbench_verify.py`): 19 words differ in 11 clips, **2.4%, an upper limit**. By
+reading the differences:
+- 7 words are a neighbour's word at the edge of the clip ("... when we", "it would ..."). The reference is right for its sentence, but the word is partly on screen, so a model that reads it is marked wrong.
+- 5 are fillers or repetitions that one side leaves out ("you know", a doubled "the").
+- 5 are mishearings by the large recognizer ("I'm from Huawei" heard as "now from my way") or cannot be decided.
+- About 2 look like real errors in the reference; one is a product name ("VALK" for VOLK).
+
+So real errors inside the references are around 0.3% of words, and with edges and fillers about 2%: small against a WER of 40% on webcams, but worth remembering where WER is 9%.
+Nobody listened to the clips; this is machine against machine, read by the author.
+
 ### Corrections and errors made on the way
 
 - Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the

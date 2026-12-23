@@ -159,3 +159,27 @@ fifth 4 by shake            55 clips  app  40.0%   mean13 +4.9 (+0.3 to +9.9)   
 fifth 5 by shake (shakiest)  54 clips  app  67.7%   mean13 +0.0 (-5.8 to +5.0)   steady -2.0 (-7.3 to +1.2)   mean5 +2.7 (-2.1 to +6.1)   poly13 +0.0 (-4.6 to +3.4)
 mostly head motion         177 clips  app  36.0%   mean13 +2.3 (+0.7 to +4.0)   steady +0.4 (-1.2 to +2.2)   mean5 +2.0 (+0.6 to +3.6)   poly13 +0.9 (-0.4 to +2.3)
 mostly tracker jitter       96 clips  app  48.2%   mean13 +1.1 (-2.5 to +5.1)   steady -0.5 (-3.7 to +2.4)   mean5 +1.8 (-1.0 to +5.0)   poly13 +0.5 (-2.3 to +3.5)
+
+=== References against Whisper large-v3, 2026-12-23 11:48 UTC (sealed sentences left out of this listing) ===
+60 clips, 792 words, 19 words differ from Whisper large-v3 (2.4%), 11 clips with a difference
+fosdem21-tee-hls-114182 
+   ref   SO IT'S ON THE HLS 
+   large SO IT'S ON THE HLS WHEN WE
+nasa-0cce44ac-322474 
+   ref   AND ESPECIALLY WHEN YOU GO OUT TO FARTHER REACHES OF THE SOLAR SYSTEM YOU KNOW THE CELESTIAL BEACONS LIKE EVEN THE EARTH COULD ACT MORE LIKE A POINT SOURCE 
+   large AND ESPECIALLY WHEN YOU GO OUT TO FARTHER REACHES OF THE SOLAR SYSTEM THE CELESTIAL BEACONS LIKE EVEN THE EARTH COULD ACT MORE LIKE A POINT SOURCE
+fosdem21-fsr-vector-optimized-library-of-kernels-013627 
+   ref   SO NOW WHAT'S THE IDEA BEHIND VALK 
+   large SO NOW WHAT'S THE IDEA BEHIND WALLACH
+fosdem21-big-data-arm-001296 
+   ref   I'M FROM HUAWEI 
+   large NOW FROM MY WAY
+fosdem21-zig-macho-424348 
+   ref   AND OBVIOUSLY WE HAVE THOSE FOR A LOT MORE THINGS JUST TO BE SURE THAT THE TINY BITS ARE PROPERLY 
+   large AND OBVIOUSLY WE HAVE THOSE FOR A LOT MORE THINGS JUST TO BE SURE THAT YOU KNOW THE TINY BITS ARE PROPERLY
+fosdem21-ttddatascience-139081 
+   ref   WOULD BUILD THE DOCUMENT ON EVERY PULL REQUEST EVERY PUSH TO MASTER 
+   large IT WOULD BUILD THE DOCUMENT ON EVERY PULL REQUEST EVERY PUSH TO MASTER
+fosdem21-gfxprim-098074 
+   ref   IT'S NOT EASY TO BUILD A KEYBOARD THAT IS WORKING REASONABLY WELL 
+   large IT'S NOT EASY TO BUILD A KEYBOARD THAT IS WELL WORKING REASONABLY WELL
