@@ -3,9 +3,14 @@ frames but takes their centre from each single frame, so tracker jitter moves th
 source picture, read by both models. Settings fixed before the first decode (question from r6/diagnose):
 
   app      today's code
-  mean13   centre averaged over the same 13 frames as the shape   (the main comparison)
-  mean5    centre averaged over 5 frames
-  poly13   centre from a parabola fitted to 13 frames: follows real head motion, drops jitter
+  mean13   centre averaged over the same 13 frames as the shape                                (main comparison 1)
+  steady   hush.roi.mouth_crops(steady=True) of branch r6/diagnose, commit 965567d: measures how far the picture jumped between
+           crops and cuts each crop again, moved back against the fast part (Gaussian 0.4 s)   (main comparison 2)
+  mean5    (secondary) centre averaged over 5 frames
+  poly13   (secondary) centre from a parabola fitted to 13 frames: follows real head motion, drops jitter
+
+Two main comparisons and two secondary ones on the 130 dev clips frozen with this file. The steadiest half is reported apart: a
+useful setting must do no harm there.
 
   python eval/r6_openbench_smooth.py crop | decode | report
 """
@@ -13,7 +18,8 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from eval.openbench import DATA, meta, as_camera, cut, read_run, wer_table, wer, boot, decode
-WAYS = ('app', 'mean13', 'mean5', 'poly13')
+WAYS = ('app', 'mean13', 'steady', 'mean5', 'poly13')
+STEADY = '965567d'
 D = f'{DATA}/smooth'
 
 
@@ -25,6 +31,16 @@ def centre(c, way):
         m = min(h, i, T - 1 - i); w = c[i - m:i + m + 1]
         out[i] = np.array([np.polyval(np.polyfit(np.arange(-m, m + 1), w[:, k], 2), 0) for k in (0, 1)]) if way == 'poly13' and m >= 2 else w.mean(0)
     return out
+
+
+def steady_roi():
+    """hush/roi.py of r6/diagnose at the fixed commit, next to our own."""
+    import importlib.util, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); p = f'{D}/hush/roi_{STEADY}.py'
+    if not os.path.exists(p):
+        os.makedirs(f'{D}/hush', exist_ok=True); t = subprocess.run(['git', '-C', root, 'show', f'{STEADY}:hush/roi.py'], capture_output=True, check=True, text=True).stdout
+        t = t.replace("os.path.dirname(os.path.dirname(os.path.abspath(__file__)))", repr(root)); q = f'{p}.{os.getpid()}'; open(q, 'w').write(t); os.replace(q, p)
+    s = importlib.util.spec_from_file_location('roi_steady', p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 
 
 def shake(x):
@@ -45,7 +61,7 @@ def crop(c):
     px = np.linalg.norm(REF[36] - REF[45]) / np.median(np.linalg.norm(lm[:, 36] - lm[:, 45], axis=1))   # source pixels -> crop pixels
     st = dict(id=c['id'])
     for w in WAYS:
-        x = np.stack([crop_mouth(G[i], sm[i] + (centre(c0, w)[i] - c0[i])) for i in range(T)]); np.save(f'{D}/{c["id"]}.{w}.npy', x); st[w] = round(shake(x), 3)
+        x = steady_roi().mouth_crops(G, list(lm), steady=True) if w == 'steady' else np.stack([crop_mouth(G[i], sm[i] + (centre(c0, w)[i] - c0[i])) for i in range(T)]); np.save(f'{D}/{c["id"]}.{w}.npy', x); st[w] = round(shake(x), 3)
     p = centre(c0, 'poly13'); j = c0 - p
     st['jitter'] = round(float(np.linalg.norm(np.diff(j, axis=0), axis=1).mean() * px), 3); st['head'] = round(float(np.linalg.norm(np.diff(p, axis=0), axis=1).mean() * px), 3)
     json.dump(st, open(f'{D}/{c["id"]}.json', 'w'))
@@ -62,8 +78,9 @@ if __name__ == '__main__':
         S = {c['id']: json.load(open(f'{D}/{c["id"]}.json')) for c in C}; R = {w: read_run(f'{DATA}/runs/smooth_{w}.jsonl') for w in WAYS}
         print('Movement per frame in crop pixels, mean over clips:', {k: round(float(np.mean([s[k] for s in S.values()])), 2) for k in ('head', 'jitter')}, '; left in the picture:', {w: round(float(np.mean([s[w] for s in S.values()])), 2) for w in WAYS})
         by = sorted(C, key=lambda c: S[c['id']]['app']); n = len(by); part = {c['id']: min(4, 5 * i // n) for i, c in enumerate(by)}
+        calm = {c['id'] for c in by[:n // 2]}
         head = {c['id'] for c in C if S[c['id']]['head'] > S[c['id']]['jitter']}
-        for name, keep in [('all', lambda i: True)] + [(f'fifth {k + 1} by shake' + (' (steadiest)' if k == 0 else ' (shakiest)' if k == 4 else ''), lambda i, k=k: part[i] == k) for k in range(5)] + [('mostly head motion', lambda i: i in head), ('mostly tracker jitter', lambda i: i not in head)]:
+        for name, keep in [('all', lambda i: True), ('steadiest half', lambda i: i in calm), ('shakiest half', lambda i: i not in calm)] + [(f'fifth {k + 1} by shake' + (' (steadiest)' if k == 0 else ' (shakiest)' if k == 4 else ''), lambda i, k=k: part[i] == k) for k in range(5)] + [('mostly head motion', lambda i: i in head), ('mostly tracker jitter', lambda i: i not in head)]:
             b = [r for r in R['app'] if keep(r['id'])]
             if not b: continue
             print(f"{name:26s}{len(b):4d} clips  app {wer(b):5.1f}%", end='')
