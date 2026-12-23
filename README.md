@@ -122,8 +122,9 @@ Same model, same weights. The bugs that were fixed:
   four earlier sentences, no time limit); picking among 10 guesses (`--context`) gave 20.6% and 22.8%. For the first sentences of a
   text it is no better than picking. On 183 webcam clips of the open benchmark, also without the limit: 49.9% to 47.1% with the true text;
   with Hush's own the gain is not certain (-1.3, -2.9 to +0.3). Text from another talk did no harm in either test.
-  On our test machine these sentences took about 4 s in all, and the limit costs part of the gain: there `--context` is the better choice.
-  Not timed on a Mac, not tried on silent mouthing. Details: `docs/research/r6_fusion.md`.
+  On webcams picking among 10 guesses gave no certain gain (-0.6, -1.9 to +0.6), and cost 2.1 points (0.7 to 3.6) when the text came from another talk.
+  On our test machine these sentences took about 4 s in all, and the limit costs part of the gain. On clear video `--context` is the better choice there.
+  Not timed on a Mac, not tried on silent mouthing. Details: `docs/research/r6_fusion.md`, `docs/research/r6_fusion_webcam.md`.
 
 ### Personalization works
 
