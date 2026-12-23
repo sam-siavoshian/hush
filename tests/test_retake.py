@@ -74,6 +74,13 @@ def test_pooled_lists_mean_score_of_every_text():
     assert same[0]['text'] == A[0]['text'] and abs(same[0]['score'] - retake.score(rec, [A[0]['toks']], a)[0]) < 1e-3
 
 
+def test_alike_is_zero_for_the_same_take_and_lower_for_another():
+    rec = small_rec(); a, b = torch.randn(9, D), 4 * torch.randn(14, D); A, B = own_list(rec, a), own_list(rec, b)
+    assert abs(retake.alike(rec, (a, A), (a, A))) < 1e-6
+    assert retake.alike(rec, (a, A), (b, B)) == retake.alike(rec, (b, B), (a, A)) <= 0
+    assert retake.alike(rec, (a, []), (b, B)) == float('-inf')
+
+
 class FakeTypist:
     def __init__(self): self.text = ''
     def type(self, t): self.text += t
@@ -147,4 +154,14 @@ def test_takes_read_by_different_weights_are_not_combined():
     try:
         take(h); h.rec.version = 1; h.say_again(); take(h)
         assert not hasattr(h.rec, 'encs') and any('together' in m for m in h.said)
+    finally: app.quality.read_spans = spans
+
+
+@pytest.mark.parametrize('likeness, both', [(-0.5, True), (-5.0, False)])
+def test_auto_again_joins_only_a_repeat_of_the_waiting_sentence(likeness, both):
+    h = fake_app(-2.0, -0.2); spans = h._undo; h.a.auto_again = True
+    MP[0].setattr(retake, 'alike', lambda rec, a, b: likeness)
+    try:
+        take(h); take(h)
+        assert (h.typist.text == 'Both takes. ' and h.pending is None) if both else (h.typist.text == '' and h.pending['text'] == 'Guess 2.')
     finally: app.quality.read_spans = spans

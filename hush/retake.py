@@ -11,6 +11,7 @@ from hush.ensemble import OwnInputCTC, OwnInputDecoder
 
 LIP = ('decoder', 'ctc', 'decoder2', 'ctc2')  # the scorers of hush/ensemble.py that look at the video
 MAX_TAKES = 3  # the last ones; each adds about 1 s of reading
+SAME = -1.81   # alike() above this: a repeat. 1 false alarm in 2,698 pairs of different sentences; finds 71-97%
 SCALE = 1.0  # total weight of the lips against the language model, 1.0 = the same as for one take
 
 
@@ -139,6 +140,20 @@ def pool(rec, takes, nbest=10, top=20):
         h['score'] = total[t] + rest
         h['scores'] = {**{k: v for k, v in h['scores'].items() if k not in LIP}, 'decoder': dec[t]}  # for quality.confidence
     return sorted(out.values(), key=lambda h: -h['score'])[:nbest]
+
+
+def alike(rec, a, b):
+    """How likely are two takes, (encoder output, n-best list) each, the same sentence? How much worse each take's lips
+    explain the other take's readings than their own best one, per word piece; the worse of the two directions. 0 = no
+    worse. Comparing the texts instead fails when both are misread (eval/r6_retake_same.py)."""
+    out = []
+    for (enc, own), (_, other) in ((a, b), (b, a)):
+        own, other = [h for h in own if h.get('toks')][:1], [h for h in other if h.get('toks')][:10]
+        if not own or not other:
+            return float('-inf')
+        s = score(rec, [h['toks'] for h in own + other], enc)
+        out.append(min(0.0, max(s[1:]) - s[0]) / len(own[0]['toks']))
+    return min(out)
 
 
 class _InContext:

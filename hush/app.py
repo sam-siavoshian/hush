@@ -393,6 +393,8 @@ class Hush:
         nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
         takes = [(*self._enc, nbest[:20])] if nbest and self._enc is not None else []
         again = getattr(frames, 'again', None)
+        if again is None and getattr(self.a, 'auto_again', False):
+            again = self._repeat_of_unsure(takes)
         if again is not None and nbest:
             both = self._read_together(again, takes)
             if both is None:
@@ -452,6 +454,15 @@ class Hush:
         if not target.get('takes'):
             self.say('This sentence was too long to combine with a second take', 3); return
         self.again = target; self.say('Mouth the same sentence again', 6)
+
+    def _repeat_of_unsure(self, new):
+        """--auto-again: the unsure sentence still waiting, if the new take says the same sentence. Else None."""
+        from hush import retake
+        target = self.pending
+        old = (target.get('takes') or [])[-1:] if target else []
+        if not old or not new or old[0][0] != new[0][0]:
+            return None
+        return target if retake.alike(self.rec, old[0][1:], new[0][1:]) > retake.SAME else None
 
     def _read_together(self, target, new):
         """-> (n-best list, takes) for target's takes and the new one, or None if they do not go together.
@@ -921,6 +932,8 @@ def parse_args(argv=None):
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
+    ap.add_argument('--auto-again', action='store_true',
+                    help='while an unsure sentence waits, notice when you mouth it again and read both takes together (no key needed)')
     ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not keep clips of your sentences or corrections as training data')
     ap.add_argument('--context', action='store_true',
                     help='use what you wrote before to pick between look-alike guesses (needs transformers; ~1 GB download once)')
