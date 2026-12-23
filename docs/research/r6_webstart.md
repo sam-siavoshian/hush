@@ -19,6 +19,8 @@ user ends lower.
   at a webcam, so a small loss on studio video matters less to a trained user than this question.
 - **No overlap:** none of the four talks, and no other talk by the four speakers, may be in the training clips (by talk, by named speaker, and by
   face). If one is found, that person is left out of the main number, before reading.
+  By face, r6/opentrain leaves out every training person above 0.45 similarity to any face in the four talks (its general limit is 0.50; known repeats score
+  0.70 or more, and 1 in 100 pairs of different people reaches 0.42). The closest people left in the final set are recorded here before the run.
 - **Four arms:** (A) today's weights, untrained; (B) today's weights + personal training; (C) webcam weights, untrained; (D) webcam weights +
   personal training. A and B are finished runs of `r6_objective.md` and are not repeated, except as a machine check. C and D are new.
 - Personal training is today's recipe in every detail (`hush.adapt` defaults: front-end and normalisation layers, 5 passes, 1e-4). Seeds 0, 1, 2, paired
