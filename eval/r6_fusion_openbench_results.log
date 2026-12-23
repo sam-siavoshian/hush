@@ -1,0 +1,448 @@
+=== the published dev list (258 clips) ===
+258 of 258 clips decoded
+
+webcam: 183 clips, 35 speakers, 2328 words; plain 49.9% (40.4 to 61.5), exactly right 12
+  context true: there for 176 clips; gate uses it for 72 (41%)
+    pick    49.2%  -0.6 (-1.9 to +0.6)   better/worse 31/32   made right/broken 3/2
+    search  47.1%  -2.8 (-4.6 to -1.3)   better/worse 29/9   made right/broken 5/4
+    search against pick -2.1 (-3.7 to -0.7)
+    the gate's evidence per word (0.6 needed): quarter 0.07, median 0.44, three quarters 0.92
+    seconds, mean: used 14.5, not used 4.5, pick 6.4
+  context own: there for 180 clips; gate uses it for 102 (57%)
+    pick    50.6%  +0.7 (-0.9 to +2.3)   better/worse 26/38   made right/broken 2/2
+    search  48.6%  -1.3 (-2.9 to +0.3)   better/worse 24/23   made right/broken 2/2
+    search against pick -2.0 (-3.9 to -0.1)
+    the gate's evidence per word (0.6 needed): quarter 0.37, median 0.67, three quarters 0.99
+    seconds, mean: used 17.0, not used 4.2, pick 6.4
+  context other: there for 183 clips; gate uses it for 20 (11%)
+    pick    52.0%  +2.1 (+0.7 to +3.6)   better/worse 21/48   made right/broken 3/4
+    search  50.0%  +0.1 (-0.2 to +0.4)   better/worse 2/5   made right/broken 0/1
+    search against pick -2.1 (-3.4 to -0.7)
+    the gate's evidence per word (0.6 needed): quarter -0.42, median -0.10, three quarters 0.26
+    seconds, mean: used 12.8, not used 4.5, pick 6.5
+  context ownother: there for 183 clips; gate uses it for 43 (23%)
+    search  50.1%  +0.3 (-0.5 to +1.1)   better/worse 9/10   made right/broken 0/1
+    right own reading against wrong one -1.5 (-3.1 to +0.1)
+    the gate's evidence per word (0.6 needed): quarter 0.05, median 0.32, three quarters 0.58
+    seconds, mean: used 15.5, not used 4.2
+  gate use, true minus other: +28 points of the clips (+19 to +37)
+  gate use, own minus true: +16 points of the clips (+8 to +24)
+  gate use, own minus ownother: +32 points of the clips (+25 to +40)
+  gate use, ownother minus other: +13 points of the clips (+5 to +19)
+  seconds: encoders 2.8, plain search 2.9
+
+studio: 75 clips, 20 speakers, 992 words; plain 13.5% (9.1 to 20.3), exactly right 23
+  context true: there for 73 clips; gate uses it for 47 (64%)
+    pick    11.1%  -2.4 (-4.6 to -0.8)   better/worse 21/8   made right/broken 9/2
+    search  11.4%  -2.1 (-3.3 to -1.0)   better/worse 15/1   made right/broken 7/1
+    search against pick +0.3 (-1.1 to +2.2)
+    the gate's evidence per word (0.6 needed): quarter 0.42, median 0.97, three quarters 1.44
+    seconds, mean: used 13.9, not used 4.7, pick 6.6
+  context own: there for 72 clips; gate uses it for 45 (62%)
+    pick    13.0%  -0.5 (-1.9 to +0.8)   better/worse 11/10   made right/broken 6/3
+    search  11.7%  -1.8 (-3.3 to -0.4)   better/worse 15/6   made right/broken 7/1
+    search against pick -1.3 (-3.1 to +0.4)
+    the gate's evidence per word (0.6 needed): quarter 0.36, median 0.79, three quarters 1.29
+    seconds, mean: used 14.6, not used 4.2, pick 6.5
+  context other: there for 75 clips; gate uses it for 3 (4%)
+    pick    14.6%  +1.1 (-0.9 to +2.9)   better/worse 7/20   made right/broken 2/7
+    search  13.5%  +0.0 (+0.0 to +0.0)   better/worse 0/0   made right/broken 0/0
+    search against pick -1.1 (-2.9 to +0.9)
+    the gate's evidence per word (0.6 needed): quarter -0.65, median -0.29, three quarters 0.13
+    seconds, mean: used 13.7, not used 4.6, pick 6.5
+  context ownother: there for 75 clips; gate uses it for 8 (11%)
+    search  13.1%  -0.4 (-1.9 to +0.4)   better/worse 2/2   made right/broken 0/0
+    right own reading against wrong one -1.4 (-2.8 to +0.0)
+    the gate's evidence per word (0.6 needed): quarter -0.24, median 0.04, three quarters 0.37
+    seconds, mean: used 15.9, not used 4.2
+  gate use, true minus other: +59 points of the clips (+51 to +69)
+  gate use, own minus true: -3 points of the clips (-16 to +9)
+  gate use, own minus ownother: +49 points of the clips (+38 to +61)
+  gate use, ownother minus other: +7 points of the clips (+0 to +13)
+  seconds: encoders 2.9, plain search 3.0
+
+all: 258 clips, 55 speakers, 3320 words; plain 39.0% (29.8 to 49.0), exactly right 35
+  context true: there for 249 clips; gate uses it for 119 (48%)
+    pick    37.8%  -1.2 (-2.2 to -0.1)   better/worse 52/40   made right/broken 12/4
+    search  36.4%  -2.6 (-4.0 to -1.5)   better/worse 44/10   made right/broken 12/5
+    search against pick -1.4 (-2.8 to -0.3)
+    the gate's evidence per word (0.6 needed): quarter 0.12, median 0.58, three quarters 1.06
+    seconds, mean: used 14.2, not used 4.5, pick 6.4
+  context own: there for 252 clips; gate uses it for 147 (58%)
+    pick    39.3%  +0.3 (-0.9 to +1.6)   better/worse 37/48   made right/broken 8/5
+    search  37.6%  -1.4 (-2.7 to -0.2)   better/worse 39/29   made right/broken 9/3
+    search against pick -1.8 (-3.3 to -0.3)
+    the gate's evidence per word (0.6 needed): quarter 0.37, median 0.69, three quarters 1.06
+    seconds, mean: used 16.2, not used 4.2, pick 6.4
+  context other: there for 258 clips; gate uses it for 23 (9%)
+    pick    40.8%  +1.8 (+0.5 to +3.1)   better/worse 28/68   made right/broken 5/11
+    search  39.1%  +0.1 (-0.1 to +0.3)   better/worse 2/5   made right/broken 0/1
+    search against pick -1.8 (-2.9 to -0.5)
+    the gate's evidence per word (0.6 needed): quarter -0.50, median -0.15, three quarters 0.22
+    seconds, mean: used 12.9, not used 4.5, pick 6.5
+  context ownother: there for 258 clips; gate uses it for 51 (20%)
+    search  39.1%  +0.1 (-0.6 to +0.7)   better/worse 11/12   made right/broken 0/1
+    right own reading against wrong one -1.5 (-2.7 to -0.2)
+    the gate's evidence per word (0.6 needed): quarter -0.05, median 0.26, three quarters 0.53
+    seconds, mean: used 15.6, not used 4.2
+  gate use, true minus other: +37 points of the clips (+30 to +45)
+  gate use, own minus true: +11 points of the clips (+4 to +17)
+  gate use, own minus ownother: +37 points of the clips (+31 to +44)
+  gate use, ownother minus other: +11 points of the clips (+5 to +16)
+  seconds: encoders 2.8, plain search 3.0
+
+by how wrong the plain sentence is (all clips): share where the gate uses the context
+  0-0% wrong (35 clips): true 27/33, own 25/35, other 3/35, ownother 3/35
+  over 0-34% wrong (101 clips): true 61/96, own 63/97, other 5/101, ownother 11/101
+  over 34-67% wrong (60 clips): true 21/59, own 32/58, other 9/60, ownother 21/60
+  over 67-100% wrong (62 clips): true 10/61, own 27/62, other 6/62, ownother 16/62
+  webcam: chance that the true context shows more evidence than a wrong true text: 0.75
+  webcam: chance that the own context shows more evidence than a wrong own reading: 0.71
+  webcam, own reading: median 106 words from 8 pieces, under 20 words in 5 of 183, face in view 93%, about 66% of its words wrong (against the last 100 true ones; the ends do not line up exactly)
+  studio: chance that the true context shows more evidence than a wrong true text: 0.90
+  studio: chance that the own context shows more evidence than a wrong own reading: 0.82
+  studio, own reading: median 69 words from 5 pieces, under 20 words in 7 of 75, face in view 69%, about 44% of its words wrong (against the last 100 true ones; the ends do not line up exactly)
+
+per clip: id, words, words wrong: plain; then for the contexts true, own, other (and ownother, search only): pick, search (* = the gate used the context)
+fosdem21-0ad-088856 10 5 5,3* 5,3* 5,5 5,5
+fosdem21-0ad-096605 14 1 1,1 2,1* 1,1 1,1*
+fosdem21-0ad-102242 7 3 3,3* 3,3* 4,3* 3,3
+fosdem21-0ad-109242 15 2 0,0* 0,0* 2,2 2,2
+fosdem21-25-languages-in-25-days-082231 9 0 0,0* 0,0 0,0 0,0
+fosdem21-25-languages-in-25-days-086101 10 1 0,1* 1,1* 0,1 1,1
+fosdem21-25-languages-in-25-days-103240 16 5 5,5 12,5* 12,5 5,8*
+fosdem21-25-languages-in-25-days-103808 15 7 8,7 7,7* 7,7 7,7
+fosdem21-25-languages-in-25-days-104244 14 11 11,11 11,11 11,11 11,11
+fosdem21-25-languages-in-25-days-112939 14 1 2,1 2,1 2,1 1,1
+fosdem21-cadquery-133383 10 10 10,10 10,10 10,10 10,10
+fosdem21-cloud-shaken-fist-100315 12 6 6,6 6,6 6,6 6,6
+fosdem21-cloud-shaken-fist-100602 25 6 8,6 6,6 8,6 6,6
+fosdem21-combining-progressive-delivery-with-gitops-and-c-010992 11 3 4,3* 4,3 4,3 3,3
+fosdem21-combining-progressive-delivery-with-gitops-and-c-011436 22 6 2,6 2,1* 3,6 6,6
+fosdem21-combining-progressive-delivery-with-gitops-and-c-012212 24 8 8,4* 8,8 8,8 8,8
+fosdem21-combining-progressive-delivery-with-gitops-and-c-013112 22 10 10,10 10,10 10,10 10,10
+fosdem21-combining-progressive-delivery-with-gitops-and-c-013715 23 3 5,7* 5,3* 5,3 3,3
+fosdem21-combining-progressive-delivery-with-gitops-and-c-014739 4 2 2,2 4,2 2,2 2,4*
+fosdem21-combining-progressive-delivery-with-gitops-and-c-014940 9 0 0,0* 0,0* 1,0 0,0
+fosdem21-combining-progressive-delivery-with-gitops-and-c-015156 15 12 13,12 12,12 12,12 12,12
+fosdem21-combining-progressive-delivery-with-gitops-and-c-016371 12 6 6,6 6,6 6,6 6,6
+fosdem21-combining-progressive-delivery-with-gitops-and-c-017113 13 2 1,1* 4,4* 2,2 2,2
+fosdem21-combining-progressive-delivery-with-gitops-and-c-017545 15 5 8,5* 8,5* 8,5 5,5
+fosdem21-combining-progressive-delivery-with-gitops-and-c-018204 9 1 1,1* 1,1* 1,1 1,1
+fosdem21-community-devroom-oss-more-than-licence-187634 22 8 8,8 8,8 8,8 8,8
+fosdem21-community-devroom-oss-more-than-licence-200003 7 6 6,2* 6,7* 6,6* 6,6*
+fosdem21-community-devroom-oss-more-than-licence-235688 6 4 4,4 4,4* 2,2* 4,4*
+fosdem21-community-devroom-oss-more-than-licence-236540 28 15 16,15 17,16* 16,15 15,15
+fosdem21-community-devroom-oss-more-than-licence-237208 12 9 9,9 9,10* 9,9 9,9
+fosdem21-community-devroom-oss-more-than-licence-248918 23 9 7,3* 7,9 10,9 9,9
+fosdem21-community-devroom-oss-more-than-licence-249717 6 6 6,6 6,6 6,6 6,6
+fosdem21-community-devroom-oss-more-than-licence-251336 24 17 17,6* 12,8* 12,17 17,17
+fosdem21-community-devroom-oss-more-than-licence-252085 15 5 2,5 3,1* 3,5 5,5
+fosdem21-community-devroom-oss-more-than-licence-263583 12 15 15,15 15,15 15,15 15,15
+fosdem21-community-devroom-oss-more-than-licence-264344 10 9 9,9 7,5* 9,9 9,8*
+fosdem21-embedded-linux-license-compliance-141195 15 2 3,2* 3,2 4,2 2,2
+fosdem21-embedded-linux-license-compliance-146605 8 11 11,11 11,11 11,11 11,11
+fosdem21-emu101-008341 8 4 4,4 4,4 4,4 4,4*
+fosdem21-emu101-012373 23 6 6,6 6,6* 6,6 6,6
+fosdem21-emu101-013645 8 4 5,0* 5,1* 5,4 4,5*
+fosdem21-emu101-013946 16 7 7,4* 7,8* 7,7 7,7
+fosdem21-emu101-260760 7 2 3,2 3,2 2,2 2,2
+fosdem21-emu101-335832 24 6 6,6* 6,6 6,6 6,6
+fosdem21-emu101-345255 7 0 0,1* 0,1* 0,0 0,0
+fosdem21-etebase-101709 35 3 3,3 6,3 6,3 3,3
+fosdem21-etebase-102941 17 11 9,11 9,11 9,11 11,11
+fosdem21-etebase-105590 15 4 1,4 5,4 1,4 4,4
+fosdem21-etebase-106173 15 3 3,1* 3,1* 3,3 3,3
+fosdem21-etebase-109621 25 3 2,3* 2,3* 2,3 3,3
+fosdem21-etebase-111063 8 3 3,3* 3,3* 3,3* 3,3*
+fosdem21-etebase-111274 18 4 4,3* 4,4 4,4 4,4
+fosdem21-fluence-backend-287542 18 1 1,1* 3,1 1,1 1,1
+fosdem21-foss-for-historians-001853 13 1 1,1 1,1* 3,1 1,1
+fosdem21-foss-for-historians-012417 20 11 13,11 11,13* 13,11 11,11
+fosdem21-foss-for-historians-013253 5 11 11,11 11,11* 11,11 11,8*
+fosdem21-foss-for-historians-013564 20 11 10,4* 10,12* 10,11 11,11
+fosdem21-foss-for-historians-039225 13 4 4,2* 3,3* 5,4 4,3*
+fosdem21-foss-for-historians-050722 10 6 6,6 6,6* 6,6* 6,6*
+fosdem21-foss-for-historians-051516 21 10 8,10 8,10 10,10 10,10
+fosdem21-foss-for-historians-052041 12 14 14,14 16,13* 16,14 14,14
+fosdem21-foss-for-historians-061132 9 5 5,5 5,5 5,5 5,5
+fosdem21-foss-for-historians-061528 24 17 17,17 17,17 19,17 17,17
+fosdem21-foss-for-historians-062348 10 4 4,9* 4,9* 4,4 4,5*
+fosdem21-foss-for-historians-074171 20 5 5,5 6,5 6,5 5,5
+fosdem21-freeswitch-132391 6 3 3,3 3,3 3,3 3,3
+fosdem21-freeswitch-134028 14 4 4,4 4,4 4,4 4,4
+fosdem21-gfxprim-070034 18 14 14,14 14,14 14,14 14,14
+fosdem21-gfxprim-098074 12 13 12,13 13,13 12,13 13,13
+fosdem21-hatchet-145847 17 13 13,10* 13,15* 13,13* 13,15*
+fosdem21-hatchet-150595 18 3 3,3 3,2* 3,3* 3,3
+fosdem21-hatchet-151080 10 5 5,5 5,2* 5,5* 5,5
+fosdem21-hatchet-151283 18 8 3,8 3,8 6,8 8,8
+fosdem21-hatchet-151876 11 5 3,5 3,5 5,5 5,5
+fosdem21-hatchet-155244 6 6 5,0* 5,3* 5,6 6,6*
+fosdem21-hatchet-155359 25 9 9,9 9,9 9,9 9,9
+fosdem21-holochain-what-is-it-234062 5 0 0,0* 0,0* 0,0 0,0*
+fosdem21-holochain-what-is-it-236914 18 17 17,17 17,17 17,17 17,17
+fosdem21-holochain-what-is-it-237461 9 9 9,9 9,9* 9,9 9,9
+fosdem21-holochain-what-is-it-237818 14 14 14,14 14,14 14,14 14,14
+fosdem21-holochain-what-is-it-241378 20 7 5,3* 6,6* 7,7 7,7
+fosdem21-introtothepowerdevroom-002560 10 3 3,3* 3,3* 3,3 3,3*
+fosdem21-introtothepowerdevroom-002915 16 5 7,5 5,5 7,5 5,5
+fosdem21-introtothepowerdevroom-011410 14 7 7,5* 7,8* 7,7 7,7
+fosdem21-introtothepowerdevroom-011980 10 3 3,3* 3,3* 4,3 3,3
+fosdem21-introtothepowerdevroom-012618 19 7 7,6* 7,7* 7,7 7,7
+fosdem21-introtothepowerdevroom-017069 10 4 4,4* 4,4* 4,5* 4,4*
+fosdem21-introtothepowerdevroom-030138 11 0 1,1* 1,1* 1,0 0,1*
+fosdem21-introtothepowerdevroom-047931 12 3 3,3 3,3 3,3 3,3
+fosdem21-introtothepowerdevroom-048313 4 4 4,4* 4,4* 4,4* 4,4
+fosdem21-introtothepowerdevroom-048649 11 3 3,3 3,3* 5,3 3,5*
+fosdem21-introtothepowerdevroom-059673 7 0 0,1* 0,0* 0,1* 0,0
+fosdem21-javascript-welcome-001608 20 5 5,5 5,5 5,5 5,5
+fosdem21-javascript-welcome-002804 11 5 6,5 5,5* 6,5 5,5*
+fosdem21-lo-pdfsignatures-071397 13 5 6,3* 4,5* 5,5 5,5
+fosdem21-mariadb-buildbot-the-journey-of-a-reinvention-102810 6 2 2,2 2,2 2,2 2,2
+fosdem21-nextcloudhub-001453 8 4 4,4 4,5* 2,4 4,3*
+fosdem21-nextcloudhub-001790 4 3 1,3 1,3* 3,3* 3,3*
+fosdem21-nextcloudhub-004494 16 7 7,7 7,7 7,7 7,7
+fosdem21-nextcloudhub-005029 24 10 11,10 11,10 11,10 10,10
+fosdem21-nextcloudhub-008924 16 4 3,2* 4,4 4,4 4,4
+fosdem21-nextcloudhub-009484 3 0 0,0* 0,0* 2,0 0,0
+fosdem21-nextcloudhub-131660 4 3 3,3* 3,3* 3,3* 3,2*
+fosdem21-nextcloudhub-135715 8 3 4,3 3,3 3,3 3,3
+fosdem21-ngspice-098964 7 4 4,4 4,4 4,4* 4,4
+fosdem21-ngspice-100861 4 4 4,4 5,4 4,4 4,4
+fosdem21-ngspice-101615 14 5 5,3* 5,5* 3,5 5,5*
+fosdem21-ngspice-102049 6 4 4,4* 4,4* 4,4 4,4
+fosdem21-ngspice-102320 16 1 1,1* 1,1* 1,1 1,1*
+fosdem21-ngspice-103512 8 6 7,6 7,7* 7,6 6,6*
+fosdem21-ngspice-104008 7 0 0,0* 0,0* 0,0 0,0
+fosdem21-ngspice-105552 5 3 3,3 3,3 3,3 3,3
+fosdem21-osgeolive-129486 5 6 6,6 6,6* 6,6 6,6
+fosdem21-osgeolive-129709 7 9 9,9 9,9 9,9 9,9
+fosdem21-osgeolive-130741 19 29 29,29 34,29 34,29 29,29
+fosdem21-osgeolive-131573 6 8 8,8 8,8 8,8 8,8
+fosdem21-osgeolive-133205 13 12 10,12 10,12 10,12 12,12
+fosdem21-osgeolive-134762 8 7 7,7* 8,8* 7,7 7,7
+fosdem21-osgeolive-135001 5 4 4,3* 6,4* 7,4 4,3*
+fosdem21-osgeolive-135997 11 15 15,15 15,15 15,15 15,15
+fosdem21-osgeolive-138021 8 14 13,14 13,14 14,14 14,14
+fosdem21-porting-fwupd-to-the-bsd-102086 10 9 9,9 9,9* 10,9 9,9
+fosdem21-porting-fwupd-to-the-bsd-104835 11 11 11,11 11,11 13,11 11,11
+fosdem21-porting-fwupd-to-the-bsd-105246 12 17 17,17 17,17 17,17 17,17
+fosdem21-porting-fwupd-to-the-bsd-105963 13 21 20,21 20,21 21,21 21,21
+fosdem21-porting-fwupd-to-the-bsd-106686 10 18 18,18 18,18 18,18 18,18
+fosdem21-porting-fwupd-to-the-bsd-112411 7 11 11,11 11,11 11,11 11,11
+fosdem21-porting-fwupd-to-the-bsd-138761 14 12 12,12 13,12 13,12 12,12
+fosdem21-porting-fwupd-to-the-bsd-147860 8 8 8,8 9,8 9,8 8,8
+fosdem21-postgresql-and-the-sql-standard-131818 17 1 3,1* 3,1* 1,1 1,1
+fosdem21-postgresql-and-the-sql-standard-135939 10 0 0,0 0,0* 0,0 0,0
+fosdem21-postgresql-and-the-sql-standard-136208 18 1 1,1 1,2* 1,1 1,1
+fosdem21-postgresql-and-the-sql-standard-148168 15 3 1,1* 4,1* 4,3 3,3
+fosdem21-postgresql-and-the-sql-standard-158096 8 1 1,1 0,0* 0,1 1,1
+fosdem21-postgresql-and-the-sql-standard-170056 20 5 6,5 5,2* 5,5 5,5
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-137651 6 4 1,4* 4,4* 4,4 4,2*
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-138637 16 15 15,15 15,15* 15,15 15,15
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-140827 11 2 1,1* 3,4* 2,2 2,2
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-141830 5 4 4,4 4,4 4,4 4,4
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-142179 11 14 12,14 14,14 14,14 14,14
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-142739 8 0 0,0* 3,0 0,0 0,0
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-155670 8 8 8,8 8,7* 8,8 8,8*
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-159590 4 3 3,3 6,2* 3,3 3,2*
+fosdem21-postgresql-postgresql-partitioning-work-in-progr-161187 6 4 4,4 4,4* 4,4 4,4*
+fosdem21-publicwebsitexwiki-003940 11 3 2,0* 2,1* 2,4* 3,3
+fosdem21-python-reloading-173512 4 4 4,4 4,4* 4,4 4,4*
+fosdem21-python-reloading-174032 19 13 13,13 13,13 13,13 13,13
+fosdem21-qtproprietaryrelicensing-002213 14 4 4,4 4,4 4,4 4,4
+fosdem21-qtproprietaryrelicensing-004087 21 1 1,1* 1,1* 0,1 1,1*
+fosdem21-qtproprietaryrelicensing-004867 9 2 2,2* 2,2* 5,2 2,2
+fosdem21-retro-zx-adv-001597 24 9 9,9 9,9 9,9 9,9
+fosdem21-retro-zx-adv-003309 32 12 8,12 13,6* 12,12 12,10*
+fosdem21-retro-zx-adv-004106 12 0 1,1* 0,0 1,0 0,0
+fosdem21-retro-zx-adv-005066 10 1 1,1 1,2* 6,1 1,1
+fosdem21-retro-zx-adv-126811 6 2 2,2* 2,2 2,2 2,2
+fosdem21-retro-zx-adv-133387 9 5 7,5* 7,5* 7,5 5,5*
+fosdem21-sca-update-qna-013076 18 21 21,21 21,15* 21,21 21,21
+fosdem21-sca-update-qna-013915 21 26 26,26 26,26 25,26 26,26
+fosdem21-sca-update-qna-014611 7 1 0,0* 1,7* 3,1 1,1
+fosdem21-tee-hls-113625 12 7 8,7 7,7 8,7 7,7
+fosdem21-tee-hls-114182 5 3 3,3 3,3* 3,3* 3,3
+fosdem21-tee-hls-123230 19 2 6,6* 2,2* 4,2 2,2
+fosdem21-the-road-to-interoperability-in-cicd-111028 12 5 5,3* 5,5 5,5 5,5
+fosdem21-the-road-to-interoperability-in-cicd-111505 13 5 6,5 5,5* 6,5 5,5*
+fosdem21-the-road-to-interoperability-in-cicd-112518 11 3 3,3* 3,3* 3,3 3,3
+fosdem21-ttddatascience-138476 14 1 2,2* 1,1* 2,2* 1,1
+fosdem21-ttddatascience-139081 12 1 1,1* 1,1* 4,1 1,1
+fosdem21-ttddatascience-150404 11 4 5,4 4,4 5,4 4,4
+fosdem21-ttddatascience-157102 14 0 0,0* 0,0* 0,0* 0,0
+fosdem21-youthmappers-150480 10 4 5,4 4,4 5,4 4,4
+fosdem21-youthmappers-150908 8 8 8,8 8,8* 8,8 8,8*
+fosdem21-youthmappers-189982 3 4 4,4 5,4 4,4 4,4
+fosdem21-youthmappers-190177 11 18 18,18 18,13* 18,18 18,18
+fosdem21-zig-macho-319255 7 5 6,5* 6,6* 5,6* 5,6*
+fosdem21-zig-macho-321056 5 2 2,4* 2,3* 4,2 2,2*
+fosdem21-zig-macho-324860 12 17 17,17 17,17 17,17 17,17
+fosdem21-zig-macho-423226 14 9 9,6* 10,12* 9,9 9,11*
+fosdem21-zig-macho-424168 5 3 4,3 5,3 5,3 3,3
+fosdem21-zig-macho-424348 20 14 12,14 13,14* 12,14 14,14
+fosdem21-zig-macho-425301 16 6 6,6 5,5* 6,5* 6,6*
+fosdem21-zig-macho-425756 13 3 5,2* 4,5* 3,3 3,7*
+fosdem21-zig-macho-429357 26 15 14,15 11,15 15,15 15,15
+fosdem21-zig-macho-430146 4 3 1,3 1,3 1,3 3,3
+nasa-08385631-003821 24 2 3,2* 3,3* 1,2 2,2
+nasa-08385631-011485 13 1 1,1* 1,0* 1,1 1,1
+nasa-08385631-012000 20 1 0,1* 1,1 1,1 1,1
+nasa-08385631-012504 19 1 1,1 1,1 2,1 1,1
+nasa-0cce44ac-004279 10 3 4,3* 3,3* 4,3* 3,4*
+nasa-0cce44ac-004680 14 2 2,1* 2,1* 2,2 2,2
+nasa-0cce44ac-005478 17 3 0,0* 1,0* 5,3 3,3
+nasa-0cce44ac-006920 11 2 1,2 2,2 2,2 2,2
+nasa-0cce44ac-010496 9 0 0,0* 1,0 0,0 0,0
+nasa-0cce44ac-010768 9 1 0,0* 0,0* 0,1 1,1
+nasa-0cce44ac-321724 6 0 0,0* 0,0* 0,0* 0,0*
+nasa-0cce44ac-321912 18 5 3,3* 3,3* 5,5 5,5
+nasa-0cce44ac-322474 29 3 3,3* 3,4* 3,3 3,3
+nasa-14237fc3-013404 7 0 0,0 0,0 0,0 0,0
+nasa-14237fc3-150473 17 3 5,3 5,3 5,3 3,3
+nasa-14237fc3-152045 8 1 1,1* 1,2* 1,1 1,1
+nasa-14237fc3-156202 7 5 1,5 5,5 5,5 5,5
+nasa-14237fc3-156441 18 5 5,4* 5,4* 5,5 5,5
+nasa-25efa545-034057 9 0 0,0* 0,0* 0,0 0,0
+nasa-25efa545-034830 5 3 3,3 3,3* 3,3 3,3*
+nasa-4f0c95c6-005573 19 7 5,7 5,7 5,7 7,7*
+nasa-4f0c95c6-007781 13 0 0,0* 0,0* 1,0 0,0
+nasa-4f0c95c6-008220 11 1 0,0* 2,1 3,1 1,1
+nasa-5d160c27-007868 18 5 5,3* 5,5 5,5 5,5
+nasa-5d160c27-008381 11 6 6,6* 6,6 6,6 6,6
+nasa-5d160c27-008701 9 8 8,8 8,8 8,8 8,8
+nasa-5d160c27-009499 13 4 4,3* 4,5* 4,4* 4,4
+nasa-7b4821eb-008312 14 0 0,0* 0,0* 1,0 0,0
+nasa-7b4821eb-029337 9 0 0,0 0,0* 1,0 0,0
+nasa-7b4821eb-034701 7 1 0,1* 0,1* 1,1 1,1
+nasa-7b4821eb-038518 18 3 3,3* 0,3 2,3 3,3
+nasa-952075d5-112043 13 0 0,0* 0,0 0,0 0,0
+nasa-99a41dbf-014690 21 0 0,0* 0,0* 0,0 0,0
+nasa-99a41dbf-015226 10 1 1,1 1,1 1,1 1,1
+nasa-99a41dbf-156668 9 7 2,7 7,3* 2,7 7,2*
+nasa-99a41dbf-160836 7 1 0,0* 1,2* 2,1 1,1
+nasa-9ef40caf-001645 7 1 1,1 1,1 2,1 1,1
+nasa-9ef40caf-002006 16 2 1,2* 2,2 2,2 2,2
+nasa-9ef40caf-002910 13 2 3,2 2,1* 2,2 2,2
+nasa-9ef40caf-003422 6 0 0,0* 0,0* 0,0 0,0
+nasa-9ef40caf-004246 5 0 0,0* 0,0* 0,0 0,0
+nasa-9ef40caf-287653 11 1 1,1 2,1 1,1 1,1
+nasa-acf4f0c7-001974 13 3 1,3* 3,3 3,3 3,3
+nasa-acf4f0c7-002593 7 0 0,0* 0,0* 0,0 0,0
+nasa-acf4f0c7-002876 11 1 1,1* 2,1* 2,1 1,1
+nasa-acf4f0c7-003316 19 3 2,2* 3,3* 3,3 3,3
+nasa-acf4f0c7-004027 13 2 2,2* 2,2* 2,2 2,2
+nasa-acf4f0c7-008693 18 4 3,1* 4,1* 4,4 4,4
+nasa-acf4f0c7-012890 15 3 2,3 3,1* 4,3 3,3
+nasa-c566139d-000269 16 1 1,1 1,1 1,1 1,1
+nasa-c566139d-000789 22 2 3,2 3,2 0,2 2,2
+nasa-c566139d-001589 15 0 0,0* 0,0* 0,0 0,0
+nasa-c566139d-005055 18 0 0,0 0,0 0,0 0,0
+nasa-c566139d-013654 15 0 0,0* 0,0 0,0 0,0
+nasa-c566139d-021506 6 2 1,1* 1,2* 2,2 2,2
+nasa-c566139d-024354 15 0 0,0 0,0* 0,0 0,0
+nasa-c566139d-025012 25 1 0,1 1,1 1,1 1,1
+nasa-c566139d-025795 12 0 0,0* 0,0* 0,0 0,0
+nasa-c566139d-031460 14 0 0,0* 0,0* 1,0 0,0
+nasa-c566139d-031947 15 2 2,0* 2,1* 2,2 2,1*
+nasa-d8133339-015228 11 1 1,1* 1,1* 1,1 1,1
+nasa-da357e3c-001249 19 0 0,0 0,0 0,0 0,0
+nasa-e5cf5d67-005664 7 0 0,0 0,0* 0,0 0,0
+nasa-e5cf5d67-007876 6 1 0,0* 0,0* 1,1 1,1
+nasa-e5cf5d67-008064 21 1 1,1* 1,1* 2,1 1,1
+nasa-e5cf5d67-008656 12 0 0,0* 0,0* 2,0 0,0
+nasa-e5cf5d67-008977 14 4 4,4 4,4 4,4 4,4
+nasa-e5cf5d67-009276 9 1 1,1 1,1 2,1 1,1
+nasa-e5cf5d67-009480 5 1 0,1 0,0* 2,1 1,1*
+nasa-e5cf5d67-010120 18 0 1,1* 1,1* 1,0 0,0
+nasa-e5cf5d67-010769 14 1 1,1 1,0* 1,1 1,1
+nasa-e5cf5d67-011421 19 0 1,0 1,0 1,0 0,0
+nasa-eb8dcf6a-000247 23 4 3,4 3,4 3,4 4,4
+nasa-eb8dcf6a-004189 11 1 1,0* 0,0* 1,1 1,1
+nasa-eb8dcf6a-008765 4 4 5,4* 5,4 5,4 4,5*
+
+=== the list the run was made on, 7 more clips (265 clips) ===
+265 of 265 clips decoded
+
+webcam: 183 clips, 35 speakers, 2328 words; plain 49.9% (40.4 to 61.5), exactly right 12
+  context true: there for 176 clips; gate uses it for 72 (41%)
+    pick    49.2%  -0.6 (-1.9 to +0.6)   better/worse 31/32   made right/broken 3/2
+    search  47.1%  -2.8 (-4.6 to -1.3)   better/worse 29/9   made right/broken 5/4
+    search against pick -2.1 (-3.7 to -0.7)
+    the gate's evidence per word (0.6 needed): quarter 0.07, median 0.44, three quarters 0.92
+    seconds, mean: used 14.5, not used 4.5, pick 6.4
+  context own: there for 180 clips; gate uses it for 102 (57%)
+    pick    50.6%  +0.7 (-0.9 to +2.3)   better/worse 26/38   made right/broken 2/2
+    search  48.6%  -1.3 (-2.9 to +0.3)   better/worse 24/23   made right/broken 2/2
+    search against pick -2.0 (-3.9 to -0.1)
+    the gate's evidence per word (0.6 needed): quarter 0.37, median 0.67, three quarters 0.99
+    seconds, mean: used 17.0, not used 4.2, pick 6.4
+  context other: there for 183 clips; gate uses it for 20 (11%)
+    pick    52.0%  +2.1 (+0.7 to +3.6)   better/worse 21/48   made right/broken 3/4
+    search  50.0%  +0.1 (-0.2 to +0.4)   better/worse 2/5   made right/broken 0/1
+    search against pick -2.1 (-3.4 to -0.7)
+    the gate's evidence per word (0.6 needed): quarter -0.42, median -0.10, three quarters 0.26
+    seconds, mean: used 12.8, not used 4.5, pick 6.5
+  gate use, true minus other: +28 points of the clips (+19 to +37)
+  gate use, own minus true: +16 points of the clips (+8 to +24)
+  seconds: encoders 2.8, plain search 2.9
+
+studio: 82 clips, 23 speakers, 1045 words; plain 13.2% (9.0 to 19.3), exactly right 27
+  context true: there for 79 clips; gate uses it for 52 (66%)
+    pick    10.7%  -2.5 (-4.5 to -0.9)   better/worse 23/8   made right/broken 10/2
+    search  10.8%  -2.4 (-3.6 to -1.4)   better/worse 18/1   made right/broken 10/1
+    search against pick +0.1 (-1.3 to +1.9)
+    the gate's evidence per word (0.6 needed): quarter 0.45, median 1.00, three quarters 1.47
+    seconds, mean: used 13.6, not used 4.6, pick 6.5
+  context own: there for 78 clips; gate uses it for 49 (63%)
+    pick    12.6%  -0.6 (-1.9 to +0.6)   better/worse 12/10   made right/broken 6/3
+    search  11.5%  -1.7 (-3.1 to -0.4)   better/worse 15/6   made right/broken 7/1
+    search against pick -1.1 (-2.8 to +0.6)
+    the gate's evidence per word (0.6 needed): quarter 0.38, median 0.79, three quarters 1.32
+    seconds, mean: used 14.1, not used 4.6, pick 6.4
+  context other: there for 82 clips; gate uses it for 4 (5%)
+    pick    14.3%  +1.1 (-0.8 to +2.8)   better/worse 8/21   made right/broken 2/8
+    search  13.2%  +0.0 (+0.0 to +0.0)   better/worse 0/0   made right/broken 0/0
+    search against pick -1.1 (-2.8 to +0.8)
+    the gate's evidence per word (0.6 needed): quarter -0.69, median -0.31, three quarters 0.11
+    seconds, mean: used 12.9, not used 4.6, pick 6.4
+  gate use, true minus other: +59 points of the clips (+50 to +69)
+  gate use, own minus true: -4 points of the clips (-16 to +7)
+  seconds: encoders 2.9, plain search 2.9
+
+all: 265 clips, 58 speakers, 3373 words; plain 38.5% (29.6 to 49.1), exactly right 39
+  context true: there for 255 clips; gate uses it for 124 (49%)
+    pick    37.3%  -1.2 (-2.2 to -0.2)   better/worse 54/40   made right/broken 13/4
+    search  35.8%  -2.7 (-4.0 to -1.6)   better/worse 47/10   made right/broken 15/5
+    search against pick -1.5 (-2.7 to -0.4)
+    the gate's evidence per word (0.6 needed): quarter 0.13, median 0.59, three quarters 1.12
+    seconds, mean: used 14.1, not used 4.5, pick 6.4
+  context own: there for 258 clips; gate uses it for 151 (59%)
+    pick    38.8%  +0.3 (-0.8 to +1.5)   better/worse 38/48   made right/broken 8/5
+    search  37.1%  -1.4 (-2.6 to -0.3)   better/worse 39/29   made right/broken 9/3
+    search against pick -1.7 (-3.1 to -0.3)
+    the gate's evidence per word (0.6 needed): quarter 0.37, median 0.70, three quarters 1.07
+    seconds, mean: used 16.0, not used 4.3, pick 6.4
+  context other: there for 265 clips; gate uses it for 24 (9%)
+    pick    40.3%  +1.8 (+0.6 to +3.0)   better/worse 29/69   made right/broken 5/12
+    search  38.6%  +0.1 (-0.1 to +0.3)   better/worse 2/5   made right/broken 0/1
+    search against pick -1.7 (-2.9 to -0.6)
+    the gate's evidence per word (0.6 needed): quarter -0.51, median -0.16, three quarters 0.21
+    seconds, mean: used 12.8, not used 4.5, pick 6.4
+  gate use, true minus other: +38 points of the clips (+30 to +46)
+  gate use, own minus true: +10 points of the clips (+3 to +17)
+  seconds: encoders 2.8, plain search 2.9
+
+by how wrong the plain sentence is (all clips): share where the gate uses the context
+  0-0% wrong (39 clips): true 29/36, own 27/38, other 4/39
+  over 0-34% wrong (104 clips): true 64/99, own 65/100, other 5/104
+  over 34-67% wrong (60 clips): true 21/59, own 32/58, other 9/60
+  over 67-100% wrong (62 clips): true 10/61, own 27/62, other 6/62
+  webcam: chance that the true context shows more evidence than a wrong true text: 0.75
+  webcam: chance that the own context shows more evidence than a wrong true text: 0.85
+  webcam, own reading: median 106 words from 8 pieces, under 20 words in 5 of 183, face in view 93%, about 66% of its words wrong (against the last 100 true ones; the ends do not line up exactly)
+  studio: chance that the true context shows more evidence than a wrong true text: 0.91
+  studio: chance that the own context shows more evidence than a wrong true text: 0.90
+  studio, own reading: median 67 words from 5 pieces, under 20 words in 9 of 82, face in view 67%, about 45% of its words wrong (against the last 100 true ones; the ends do not line up exactly)

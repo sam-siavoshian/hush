@@ -14,7 +14,7 @@ Contexts, all fixed before the first result:
   ownother Hush's own reading of the video before a clip of another speaker in another recording. Added AFTER the results of the three
           above were seen, as a control: does the gate recognise a fitting text, or only one that sounds like Hush? (step `control`)
 Arms: plain; pick (--context, picks among 10); search (--context-search with its gate, each sentence on its own).
-The words before the clips are not published (openbench.contexts()); without $OPENBENCH_DATA/context_dev.json only `own` can be run.
+The words before the clips are not published (openbench.contexts()); without $OPENBENCH_DATA/context_dev.json only the own reading can be made (`read`).
 The run was made on the list of 265 clips; 7 were taken out for privacy while it ran. `show` counts the 258 left and, if the
 old list is there (dev_before_3f8de92.jsonl), all 265 too.
 A clip without the context keeps the plain sentence and counts. 32-bit throughout; language-model weight 0.15; depth 8 as in the app.
@@ -187,6 +187,9 @@ def table(C, lines, each):
             if G: say('    the gate\'s evidence per word (0.6 needed): quarter %.2f, median %.2f, three quarters %.2f' % tuple(np.percentile(G, [25, 50, 75])))
             u = [r[k, 'sec'] for r in H if r[k, 'used']]; n = [r[k, 'sec'] for r in H if not r[k, 'used']]
             say(f"    seconds, mean: used {np.mean(u or [0]):.1f}, not used {np.mean(n or [0]):.1f}" + ('' if k == 'ownother' else f", pick {np.mean([r[k, 'psec'] for r in H]):.1f}"))
+        for x, y in (('true', 'other'), ('own', 'true')) + ((('own', 'ownother'), ('ownother', 'other')) if full else ()):
+            q = lambda v: 100 * (sum(r[x, 'used'] for r in v) - sum(r[y, 'used'] for r in v)) / len(v); lo, hi = boot(S, q)
+            say(f'  gate use, {x} minus {y}: {q(S):+.0f} points of the clips ({lo:+.0f} to {hi:+.0f})')
         say(f"  seconds: encoders {np.mean([r['enc'] for r in S]):.1f}, plain search {np.mean([r['sec'] for r in S]):.1f}")
     # does the gate still tell a fitting context from a wrong one when the first guess is bad?
     say('\nby how wrong the plain sentence is (all clips): share where the gate uses the context')
