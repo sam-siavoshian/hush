@@ -37,7 +37,13 @@ def main():
         _quantize(lm)
         bs.scorers['lm'] = lm; bs.full_scorers['lm'] = lm
     bs.weights['lm'] = a.w
+    if a.w == 0:  # no LM at all: take it out of the search, so its cost is saved too (output is the same as weight 0)
+        for d in (bs.scorers, bs.full_scorers):
+            d.pop('lm', None)
     bs.weights['length_bonus'] = a.bonus
+    if a.bonus:  # ESPnet drops weight-0 scorers when the search is built: register the bonus again
+        from espnet.nets.scorers.length_bonus import LengthBonus
+        lb = LengthBonus(len(rec.token_list)); bs.scorers['length_bonus'] = lb; bs.full_scorers['length_bonus'] = lb
     if a.lrs3 >= 0:
         refs = [json.loads(l)['ref'].strip() for l in open(f'/home/user/data/usr/nbest_prod_{a.lrs3}_200.jsonl')]
         cache = torch.load(f'/home/user/data/enc2_cache_{a.lrs3}_200.pt', mmap=True)
