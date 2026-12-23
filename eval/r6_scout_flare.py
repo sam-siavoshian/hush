@@ -224,13 +224,13 @@ class Flare(nn.Module):
             lp, past = self._dec(seqs[:, -1:], t, mem, past); lp = lp[:, -1]
             lp[:, [BOS, PAD, UNK]] = -math.inf
             if t == 0: lp[:, EOS] = -math.inf
+            if t == enc.shape[1]: lp[:, :EOS] = lp[:, EOS + 1:] = -math.inf   # at the length limit only the end mark is left
             top, idx = (sc[:, None] + lp).flatten().topk(2 * beam); keep = []
             for r, (s, i) in enumerate(zip(top.tolist(), idx.tolist())):
                 if i % lp.shape[1] != EOS: keep.append(r)
-                elif r < beam: done.append((s / (t + 1) ** lenpen, s, seqs[i // lp.shape[1], 1:].tolist()))
+                elif r < beam and s > -math.inf: done.append((s / (t + 1) ** lenpen, s, seqs[i // lp.shape[1], 1:].tolist()))
                 if len(keep) == beam: break
             if len(done) >= beam: break
             src, tok = idx[keep] // lp.shape[1], idx[keep] % lp.shape[1]
             seqs, sc = torch.cat((seqs[src], tok[:, None]), 1), top[keep]; past = [(k[src], v[src]) for k, v in past]
-        done = done or [(s / seqs.shape[1], s, q[1:]) for s, q in zip(sc.tolist(), seqs.tolist())]
         return [(self.text(q), s, len(q) + 1) for _, s, q in sorted(done, reverse=True)[:beam]]
