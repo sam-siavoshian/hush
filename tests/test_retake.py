@@ -2,6 +2,7 @@
 import os, sys, threading, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
+import pytest
 import torch
 from espnet.nets.batch_beam_search import BatchBeamSearch
 from espnet.nets.pytorch_backend.ctc import CTC
@@ -49,11 +50,43 @@ def test_scoring_a_text_agrees_with_the_search():
         assert abs(retake.score(rec, [toks, toks[:1]], e)[0] - h['score']) < 1e-3
 
 
+def own_list(rec, e):
+    """What Recognizer.decode returns for one take."""
+    out = []
+    with torch.no_grad():
+        for h in rec.beam_search(e):
+            t = rec.tokens_to_text(h.yseq.tolist())
+            if t not in [x['text'] for x in out]:
+                out.append(dict(text=t, score=float(h.score), scores={k: float(v) for k, v in h.scores.items()}, ntok=len(h.yseq) - 2,
+                                toks=[i for i in h.yseq[1:].tolist() if i != V - 1]))
+    return out
+
+
+def test_pooled_lists_mean_score_of_every_text():
+    rec = small_rec(); a, b = torch.randn(9, D), torch.randn(14, D); A, B = own_list(rec, a), own_list(rec, b)
+    got = retake.pool(rec, [(a, A), (b, B)], nbest=50)
+    assert {h['text'] for h in got} == {h['text'] for h in A[:20] + B[:20] if h['toks']}
+    for h in got:
+        want = 0.5 * (retake.score(rec, [h['toks']], a)[0] + retake.score(rec, [h['toks']], b)[0])
+        assert abs(h['score'] - want) < 1e-3
+    assert [h['score'] for h in got] == sorted((h['score'] for h in got), reverse=True)
+    same = retake.pool(rec, [(a, A), (a, A)])
+    assert same[0]['text'] == A[0]['text'] and abs(same[0]['score'] - retake.score(rec, [A[0]['toks']], a)[0]) < 1e-3
+
+
 class FakeTypist:
     def __init__(self): self.text = ''
     def type(self, t): self.text += t
     def replace_tail(self, old, new):
         assert self.text.endswith(old); self.text = self.text[:len(self.text) - len(old)] + new
+
+
+MP = [None]
+
+
+@pytest.fixture(autouse=True)
+def _patches(monkeypatch):
+    MP[0] = monkeypatch
 
 
 def fake_app(conf_first, conf_both):
@@ -68,8 +101,9 @@ def fake_app(conf_first, conf_both):
         def hyps(self, text, conf): return [dict(text=t, score=-i, scores=dict(decoder=conf * 4), ntok=3) for i, t in enumerate((text, 'SOMETHING ELSE'))]
         def __call__(self, crops, nbest=10, tta=False, **kw):
             self.n += 1; self.last_enc = (self.version, f'take{self.n}'); return self.hyps(f'GUESS {self.n}', conf_first)
-        def decode_takes(self, encs, nbest=10): self.encs = encs; return self.hyps('BOTH TAKES', conf_both)
     h.rec = Rec(); h._crops = lambda frames: (np.zeros((40, 96, 96), np.uint8), [None] * 40)
+    def pool(rec, takes, nbest): rec.encs = [e for e, _ in takes]; return rec.hyps('BOTH TAKES', conf_both)
+    MP[0].setattr(retake, 'pool', pool)
     app.quality.read_spans, h._undo = (lambda lms: [(0, len(lms))]), app.quality.read_spans
     return h
 

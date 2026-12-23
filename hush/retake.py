@@ -72,9 +72,9 @@ def decode(rec, encs, nbest=10, take_weights=None, scale=SCALE, search=None):
 
 # ---------- repeating only a phrase: the words left and right of it are kept as they stand ----------
 @torch.no_grad()
-def score(rec, toks, enc, lm=False):
+def score(rec, toks, enc, lm=False, decoder=False):
     """Teacher-forced score of whole texts (lists of token ids) given one take: the lips' share of the beam's score;
-    with lm=True also a list of language-model log-probabilities."""
+    with lm=True also a list of language-model log-probabilities; with decoder=True the attention decoders' mean."""
     import torch.nn.functional as F
     from espnet.nets.pytorch_backend.transformer.mask import subsequent_mask
     enc = enc if isinstance(enc, tuple) else (enc,)
@@ -86,20 +86,59 @@ def score(rec, toks, enc, lm=False):
         valid[i, :len(t) + 1] = 1
     mask, a = subsequent_mask(L).unsqueeze(0), rec.cfg['ctc_weight']
     pick = lambda logits: (logits.log_softmax(-1).gather(-1, tgt.unsqueeze(-1)).squeeze(-1) * valid).sum(1)
-    total = torch.zeros(n)
+    total = torch.zeros(n); decs = []
     share = [1 - rec.second_weight, rec.second_weight] if rec.voting else [1.0]
     for m, e, w in zip(_models(rec), enc, share):
         dec = pick(m.decoder(inp, mask, e.unsqueeze(0).expand(n, *e.shape), None)[0])
         lp = m.ctc.log_softmax(e.unsqueeze(0)).transpose(0, 1).expand(-1, n, -1)
         loss = F.ctc_loss(lp, torch.tensor([x for t in toks for x in t], dtype=torch.long), torch.full((n,), lp.size(0)),
                           torch.tensor([len(t) for t in toks]), blank=0, reduction='none')
+        decs.append(dec)
         total += w * ((1 - a) * dec - a * loss.clamp(max=1e4))  # a text too long for the clip: a very low score
+    if decoder:
+        return total.tolist(), (sum(decs) / len(decs)).tolist()
     if not lm:
         return total.tolist()
     net = rec.beam_search.scorers['lm']
     net = getattr(net, 'lm', net)
     h, _ = net.encoder(net.embed(inp), mask.expand(n, L, L))
     return total.tolist(), pick(net.decoder(h)).tolist()
+
+
+@torch.no_grad()
+def pool(rec, takes, nbest=10, top=20):
+    """The app's way to read takes of one sentence together: every take has been read on its own already; each text in
+    any of their lists gets the mean of its scores over all takes (Liberman, Yuan and Stolcke, ICASSP 2013, for audio).
+    As good as one beam search over both takes (decode), and needs nothing from the search but its lists.
+    takes: [(encoder output, n-best list of Recognizer.decode)]. Returns an n-best list like Recognizer.decode()."""
+    n, w = len(takes), rec.beam_search.weights
+    lip = lambda h: sum(w[k] * h['scores'][k] for k in LIP if k in h['scores'])
+    texts = {}
+    for _, nb in takes:
+        for h in nb[:top]:
+            if h['text'] and h.get('toks'): texts.setdefault(h['text'], h)
+    if not texts:
+        return []
+    out = {t: dict(h, scores=dict(h['scores'])) for t, h in texts.items()}
+    total = dict.fromkeys(texts, 0.0)
+    dec = dict.fromkeys(texts, 0.0)
+    for enc, nb in takes:
+        # (a text as long as the take was cut off by the search, without the score of its end: scored again)
+        limit = len(enc[0] if isinstance(enc, tuple) else enc)
+        have = {h['text']: h for h in nb if h.get('toks') and texts.get(h['text'], {}).get('toks') == h['toks'] and len(h['toks']) < limit}
+        missing = [t for t in texts if t not in have]
+        if missing:
+            sc, d = score(rec, [texts[t]['toks'] for t in missing], enc, decoder=True)
+            for t, x, y in zip(missing, sc, d): total[t] += x / n; dec[t] += y / n
+        for t, h in have.items():
+            if t in total:
+                total[t] += lip(h) / n
+                s = h['scores']; dec[t] += (0.5 * (s['decoder'] + s['decoder2']) if 'decoder2' in s else s['decoder']) / n
+    for t, h in out.items():
+        rest = sum(w[k] * v for k, v in h['scores'].items() if k not in LIP and k in w)  # language model, vocabulary: once
+        h['score'] = total[t] + rest
+        h['scores'] = {**{k: v for k, v in h['scores'].items() if k not in LIP}, 'decoder': dec[t]}  # for quality.confidence
+    return sorted(out.values(), key=lambda h: -h['score'])[:nbest]
 
 
 class _InContext:

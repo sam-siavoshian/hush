@@ -391,14 +391,14 @@ class Hush:
         if self.train is not None:
             self.train.on_clip(crops); return
         nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
-        encs = [self._enc] if self._enc is not None else []
+        takes = [(*self._enc, nbest[:20])] if nbest and self._enc is not None else []
         again = getattr(frames, 'again', None)
         if again is not None and nbest:
-            both = self._read_together(again, encs)
+            both = self._read_together(again, takes)
             if both is None:
                 self.say('Could not read the two takes together (too long, or the model changed): this take alone was read', 5)
             else:
-                nbest, encs = both
+                nbest, takes = both
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
         if self.rescorer:
@@ -410,7 +410,7 @@ class Hush:
             except Exception as e: print('ollama error:', e)
         alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
-        result = dict(text=text, alts=alts, crops=crops, conf=conf, encs=encs)
+        result = dict(text=text, alts=alts, crops=crops, conf=conf, takes=takes)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
         took = time.time() - t0
@@ -449,18 +449,20 @@ class Hush:
         target = self.pending or self.last
         if target is None:
             return
-        if not target.get('encs'):
+        if not target.get('takes'):
             self.say('This sentence was too long to combine with a second take', 3); return
         self.again = target; self.say('Mouth the same sentence again', 6)
 
-    def _read_together(self, target, encs):
-        """-> (n-best list, encoder outputs) of target's takes and the new one, or None if they do not go together."""
-        from hush.retake import MAX_TAKES
-        encs = (target.get('encs') or []) + encs
-        if len(encs) <= len(target.get('encs') or []) or len(encs) < 2 or len({v for v, _ in encs}) != 1:
-            return None   # nothing new or nothing old to combine, or a personal model was loaded in between
-        encs = encs[-MAX_TAKES:]
-        return self.rec.decode_takes([e for _, e in encs], nbest=wordnet.DEPTH), encs
+    def _read_together(self, target, new):
+        """-> (n-best list, takes) for target's takes and the new one, or None if they do not go together.
+        A take: (version of the lip models' weights, encoder output, its own n-best list)."""
+        from hush import retake
+        old = target.get('takes') or []
+        takes = (old + new)[-retake.MAX_TAKES:]
+        if not old or not new or len({v for v, _, _ in takes}) != 1:
+            return None   # nothing to combine, or a personal model was loaded in between
+        nbest = retake.pool(self.rec, [(e, nb) for _, e, nb in takes], nbest=wordnet.DEPTH)
+        return (nbest, takes) if nbest else None
 
     def format(self, raw):
         """Model output (upper case, no punctuation) -> the text to type."""
