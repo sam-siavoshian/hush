@@ -6,18 +6,29 @@ person saying the same sentences aloud and silently in front of a laptop camera.
   uv run python eval/sonispeech.py ~/Downloads/SoniSpeech_05_of_09.zip          # the sessions recorded both ways
   uv run python eval/sonispeech.py ZIP [ZIP ...] --list                         # only show what is inside
   uv run python eval/sonispeech.py ZIP --sessions silent_train_074,voiced_eval_016    # chosen sessions
+  uv run python eval/sonispeech.py ZIP --prepare                                # only cut the clips a training test needs
   uv run python eval/sonispeech.py --clean                                      # delete everything it saved
 
 It reads the zip as it is (one session video at a time is unpacked to a temporary folder and deleted again), uses the
 original models without anybody's personal training, and sends nothing anywhere. Mouth crops and results are kept in
 ~/.cache/hush-sonispeech, so a run that was stopped goes on where it was. Never reads or writes ~/.hush.
 """
-import argparse, collections, glob, json, os, re, shutil, sys, tempfile, time, zipfile
+import argparse, collections, contextlib, json, os, re, shutil, sys, tempfile, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 
 OUT = os.path.expanduser('~/.cache/hush-sonispeech')
 PATH = re.compile(r'(?:^|/)SoniSpeech_(voiced|silent)_(train|eval)/session_(\d+)/(video\.mp4|transcript\.json)$')
+
+
+@contextlib.contextmanager
+def quiet():
+    """MediaPipe writes some twenty log lines for every face tracker, straight to the terminal: hold them back."""
+    sys.stderr.flush(); old, null = os.dup(2), os.open(os.devnull, os.O_WRONLY); os.dup2(null, 2)
+    try:
+        yield
+    finally:
+        os.dup2(old, 2); os.close(old); os.close(null)
 
 
 def sessions(zips):
@@ -38,6 +49,13 @@ def both_ways(S):
     """Names of the sessions whose number is there aloud and silently, evaluation sessions first, silent and aloud in turn."""
     return [f'{m}_{sp}_{n}' for sp in ('eval', 'train') for n in sorted({s['number'] for s in S.values() if s['split'] == sp})
             if f'silent_{sp}_{n}' in S and f'voiced_{sp}_{n}' in S for m in ('silent', 'voiced')]
+
+
+def training_set(S, aloud=6):
+    """Sessions a training test needs: all silent ones, and some spoken ones that no silent session repeats."""
+    repeated = {(s['split'], s['number']) for s in S.values() if s['mode'] == 'silent'}
+    spoken = [k for k, s in S.items() if s['mode'] == 'voiced' and s['split'] == 'train' and (s['split'], s['number']) not in repeated]
+    return [k for k, s in S.items() if s['mode'] == 'silent'] + spoken[:aloud]
 
 
 def utterances(s):
@@ -76,7 +94,8 @@ def crop_session(name, s):
             if ok and t < U[k][0]: continue
             if not ok or t >= U[k][1]:
                 finish(U[k], grays, lms, ts, black); k += 1
-                if fl: fl.close()
+                if fl:
+                    with quiet(): fl.close()
                 fl, grays, lms, ts, black = None, [], [], [], 0
                 if not ok or k == len(U) or t < U[k][0]: continue
             ok, f = cap.retrieve()
@@ -84,8 +103,10 @@ def crop_session(name, s):
             if f[::16, ::16].mean() < 3:                     # frames between sentences are blacked out
                 black += 1; continue
             if f.shape[0] > 720: f = cv2.resize(f, (round(f.shape[1] * 720 / f.shape[0]), 720), interpolation=cv2.INTER_AREA)
-            fl = fl or FaceLandmarks68(video_mode=True)      # a fresh tracker for every sentence
-            xy, _ = fl.track(cv2.cvtColor(f, cv2.COLOR_BGR2RGB), t * 1000)
+            rgb = cv2.cvtColor(f, cv2.COLOR_BGR2RGB)
+            if fl is None:                                   # a fresh tracker for every sentence
+                with quiet(): fl = FaceLandmarks68(video_mode=True); xy, _ = fl.track(rgb, t * 1000)
+            else: xy, _ = fl.track(rgb, t * 1000)
             grays.append(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)); lms.append(xy); ts.append(t)
         cap.release()
     print()
@@ -140,6 +161,7 @@ def report(R):
 def main():
     ap = argparse.ArgumentParser(description='Hush on real silent speech (SoniSpeech)')
     ap.add_argument('zips', nargs='*'); ap.add_argument('--list', action='store_true'); ap.add_argument('--sessions')
+    ap.add_argument('--prepare', action='store_true', help='cut the clips of all silent and six spoken sessions, read nothing')
     ap.add_argument('--clean', action='store_true'); ap.add_argument('--out'); a = ap.parse_args()
     global OUT
     if a.out: OUT = os.path.abspath(os.path.expanduser(a.out))
@@ -165,6 +187,11 @@ def main():
         todo = pairs or [next((k for k in S if k.startswith(m)), None) for m in ('silent_eval', 'silent', 'voiced_eval', 'voiced')]
         todo = list(dict.fromkeys(k for k in todo if k))
     os.makedirs(OUT, exist_ok=True)
+    if a.prepare:
+        todo = a.sessions.split(',') if a.sessions else training_set(S); n = 0
+        for i, name in enumerate(todo):
+            print(f'{i + 1} of {len(todo)}', end='\r'); recs = crop_session(name, S[name]); n += sum(r['file'] is not None for r in recs)
+        print(f'Ready: {n} sentences from {len(todo)} sessions in {OUT}'); return
     from hush.adapt import normalize_text
     from hush.trainer import word_errors
     done_file, done = f'{OUT}/results.jsonl', {}

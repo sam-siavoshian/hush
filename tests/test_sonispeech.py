@@ -16,3 +16,10 @@ def test_sessions_and_pairs(tmp_path):
     assert len(s) == 5 and s['silent_eval_013']['mode'] == 'silent' and s['silent_eval_013']['bytes'] == 10
     assert S.both_ways(s) == ['silent_eval_013', 'voiced_eval_013', 'silent_train_115', 'voiced_train_115']
     assert [u[3] for u in S.utterances(s['silent_eval_013'])] == ['One.', 'Two.']
+    assert S.training_set(s) == ['silent_eval_013', 'silent_train_115', 'voiced_train_004']
+
+
+def test_quiet_holds_back_native_output_only_inside(capfd):
+    with S.quiet(): os.write(2, b'noise')
+    os.write(2, b'kept')
+    assert capfd.readouterr().err == 'kept'
