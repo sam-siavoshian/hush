@@ -62,7 +62,7 @@ Nothing was changed because of this. If somebody wants to improve it, the place 
 - **Another talk**: the true words before a random clip of another speaker in another recording. The added control uses Hush's reading there, with at least 60 words.
 - A clip without earlier text keeps the plain sentence and counts (9 clips for the true words, 6 for the own reading).
 - Intervals: 2,000 resamples over speakers.
-- Check: on the old list, plain (38.5%) and `--context` with the true words (37.3%) are exactly the numbers measured there before (`r6_openbench.md`).
+- Check: plain (39.0%) and `--context` with the true words (37.8%) are exactly the numbers in `r6_openbench.md`, which come from a separate run.
 
 The run was made on 265 clips. Seven studio clips were taken out of the benchmark for privacy while it ran, and all tables here use the 258 left. On all 265 the results are the same within
 0.1 points for all clips together and 0.3 for studio (in the log). The added control was only run on the 258; its texts come from them too. For the third row, texts may also come from the seven.
