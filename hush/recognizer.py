@@ -284,7 +284,9 @@ class Recognizer:
         if self.tokens_to_text([0] + toks) != text:
             return [], None
         reader = PrefixReader(self)       # borrows everything: nothing to keep in step with vocabulary and adapters
-        return reader.read(enc, toks, nbest), reader.score(enc, [int(t) for t in self._tok(whole)])
+        hyps = reader.read(enc, toks, nbest)
+        now = next((h['score'] for h in hyps if h['text'] == whole), None)      # read again: no need to score it apart
+        return hyps, reader.score(enc, [int(t) for t in self._tok(whole)]) if now is None else now
 
 def _check(model, sd):
     own = model.state_dict()
