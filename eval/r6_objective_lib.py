@@ -36,7 +36,12 @@ def split(corpus, spk):
 
 
 def clips(corpus, spk, which, n=None):
-    """[(name, crops, text)] of the pool or test clips, in the frozen order."""
+    """[(name, crops, text)] of the pool or test clips, in the frozen order. corpus 'cohort': eval/cohort.py (branch
+    r6/cohort), pool = its 20 recorded clips, then its other training clips."""
+    if corpus == 'cohort':
+        from eval import cohort
+        want = [c['name'] for w in (('rec20', 'train') if which == 'pool' else ('test',)) for c in cohort.clips(spk, w)][:n]
+        return [(k, np.load(cohort.crop_path(k)), cohort.text(k)) for k in want]
     s = split(corpus, spk)
     return [(k, np.load(f'{DATA}/{corpus}/{spk}/{k}.npy'), s['text'][k]) for k in s[which][:n]]
 
@@ -58,6 +63,22 @@ def recognizer(beam=10):
             for p in m.parameters():
                 p.requires_grad = False
     return _REC
+
+
+_FAST = None
+
+
+def fast_reader(rec):
+    """The app's reader: same encoders and CTC layers as rec (so it follows training), 8-bit decoders and language model."""
+    global _FAST
+    if _FAST is None:
+        from hush.recognizer import Recognizer
+        from hush.ensemble import SECOND_MODEL
+        _FAST = Recognizer(beam=rec.cfg['beam'], second_model=SECOND_MODEL, quantize=True)
+        for a, b in zip(_FAST.models(), rec.models()):
+            a.encoder, a.ctc = b.encoder, b.ctc
+        _FAST.set_vocabulary([])  # the beam search must hold the shared CTC layers
+    return _FAST
 
 
 # ------------------------------------------------------------------ losses
@@ -104,7 +125,8 @@ def nbest(rec, crops, ref, tok, n=8):
     """n-best of the joint beam for a training clip plus the true text: token lists, word errors, and each scorer's
     weighted share: 'lm', and per model (0: main, 1: second) its half of attention and CTC."""
     ys = tok(ref); ref = A.normalize_text(ref)
-    out, seen = [], set()
+    out, seen, full = [], set(), rec
+    rec = fast_reader(full)
     for h in rec.beam_search(_enter(rec, crops)):
         t = [int(i) for i in h.yseq.tolist()[1:-1]]
         text = A.normalize_text(rec.tokens_to_text(h.yseq.tolist()))
@@ -119,7 +141,7 @@ def nbest(rec, crops, ref, tok, n=8):
     if not any(o['err'] == 0 for o in out):  # the true text must be in the list: score it as the beam would
         own = []
         x = A.to_input(crops)
-        for m in rec.models():
+        for m in full.models():
             e = encode(m, x); own.append(0.5 * float(hyp_scores(m, e, ctc_logp(m, e), [ys])[0]))
         lm = rec.beam_search.scorers['lm']
         st, tot, seq = None, 0.0, [rec.model.sos] + ys + [rec.model.eos]
@@ -273,7 +295,7 @@ def held_loss(model, test, tok):
 
 def decode_test(rec, test, n=1):
     """[(errors, words, hypothesis)] with both models voting, as in the app."""
-    out = []
+    out = []; rec = fast_reader(rec)
     for _, c, t in test:
         h = rec(c, nbest=n); h = A.normalize_text(h[0]['text']) if h else ''
         r = A.normalize_text(t); out.append((word_errors(r, h), len(r.split()), h))
