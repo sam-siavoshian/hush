@@ -23,7 +23,7 @@ import torch
 
 from hush.capture import Camera, VideoFileCamera
 from hush.landmarks import FaceLandmarks68
-from hush.roi import capture_fps, mouth_crops, resample_to_25fps
+from hush.roi import capture_fps, mouth_crops, resample_to_25fps, steady_fps
 from hush.recognizer import Recognizer
 from hush.segmenter import MouthActivity
 from hush.llm import to_sentence_case
@@ -336,6 +336,8 @@ class Hush:
         fps = capture_fps([f[0] for f in frames])
         if 0 < fps < 23.5:  # measured on MEAD: a camera at 20 fps instead of 30 added 4.7 points of word errors, 15 fps 7.8 (eval/roi_results.log)
             self.say(f'Only {fps:.0f} frames per second from the camera (25 needed) - add light on your face', 6)
+        elif 0 < (even := steady_fps([f[0] for f in frames], [f[1] for f in frames])) < 21:  # freezes and repeated pictures, which the median rate does not show
+            self.say(f'The camera picture stuttered (as bad as {even:.0f} frames per second) - close other apps that use the camera or the processor', 6)
         stream = getattr(frames, 'stream', None)  # the same crops, mostly made during the take (hush/stream.py)
         crops = (stream.mouth_crops if stream is not None else mouth_crops)([frames[i][1] for i in sel], lms)
         if crops is None:
