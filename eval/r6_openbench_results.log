@@ -183,3 +183,47 @@ fosdem21-ttddatascience-139081
 fosdem21-gfxprim-098074 
    ref   IT'S NOT EASY TO BUILD A KEYBOARD THAT IS WORKING REASONABLY WELL 
    large IT'S NOT EASY TO BUILD A KEYBOARD THAT IS WELL WORKING REASONABLY WELL
+
+=== --context (true text) at weight 0.15 and 0.3 on dev, both models, 32-bit. eval/r6_openbench_context015.py, 2026-12-23 12:43 UTC ===
+
+all: 273 clips, 59 speakers   lm030 40.0  lm030_context 38.8  lm015 38.4  lm015_context 37.1
+   0.15 against 0.3, no context           -1.7 (-3.2 to -0.2)
+   context at 0.15                        -1.2 (-2.3 to -0.3)
+   context at 0.3                         -1.2 (-2.1 to -0.4)
+   0.15 against 0.3, both with context    -1.7 (-3.0 to -0.5)
+
+webcam: 187 clips, 35 speakers   lm030 51.7  lm030_context 51.1  lm015 49.8  lm015_context 49.1
+   0.15 against 0.3, no context           -1.9 (-4.0 to +0.2)
+   context at 0.15                        -0.7 (-2.0 to +0.4)
+   context at 0.3                         -0.7 (-1.8 to +0.3)
+   0.15 against 0.3, both with context    -2.0 (-3.8 to -0.1)
+
+studio: 86 clips, 24 speakers   lm030 14.2  lm030_context 11.8  lm015 13.1  lm015_context 10.8
+   0.15 against 0.3, no context           -1.1 (-2.4 to +0.6)
+   context at 0.15                        -2.3 (-4.5 to -0.8)
+   context at 0.3                         -2.4 (-4.1 to -1.2)
+   0.15 against 0.3, both with context    -1.0 (-2.1 to +0.3)
+
+with a rare word: 47 clips, 27 speakers   lm030 52.7  lm030_context 50.9  lm015 49.3  lm015_context 47.4
+   0.15 against 0.3, no context           -3.4 (-7.1 to -0.2)
+   context at 0.15                        -1.8 (-4.6 to +0.5)
+   context at 0.3                         -1.8 (-5.0 to +0.3)
+   0.15 against 0.3, both with context    -3.4 (-6.5 to -0.3)
+
+without a rare word: 226 clips, 56 speakers   lm030 36.8  lm030_context 35.8  lm015 35.6  lm015_context 34.5
+   0.15 against 0.3, no context           -1.2 (-2.9 to +0.5)
+   context at 0.15                        -1.1 (-2.1 to -0.0)
+   context at 0.3                         -1.0 (-2.0 to -0.1)
+   0.15 against 0.3, both with context    -1.3 (-2.8 to +0.3)
+
+webcam, rare word: 34 clips, 18 speakers   lm030 65.9  lm030_context 64.5  lm015 61.5  lm015_context 59.5
+   0.15 against 0.3, no context           -4.4 (-9.1 to -0.4)
+   context at 0.15                        -2.0 (-4.9 to +0.6)
+   context at 0.3                         -1.4 (-3.9 to +0.8)
+   0.15 against 0.3, both with context    -5.0 (-9.1 to -1.4)
+
+later speakers only: 143 clips, 36 speakers   lm030 39.1  lm030_context 37.6  lm015 38.0  lm015_context 36.5
+   0.15 against 0.3, no context           -1.1 (-3.2 to +1.2)
+   context at 0.15                        -1.5 (-3.1 to +0.0)
+   context at 0.3                         -1.5 (-2.6 to -0.4)
+   0.15 against 0.3, both with context    -1.1 (-3.2 to +1.1)

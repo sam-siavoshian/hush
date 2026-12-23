@@ -46,6 +46,17 @@ Both conditions for changing the app's default are met. Sentences with a rare wo
 report before this (-3.64), so this is a second look at the question; MEAD enters with changes rounded to whole points per speaker; 8 speakers of
 `speed38` are dev speakers; everybody speaks aloud. Whether 0 is better than 0.15 must not be decided on report.
 
+`--context` with the true text keeps its gain at the new weight, with its own weights unchanged (dev, 273 clips, both models, 32-bit):
+
+| | No context | True text before | Change from context |
+|---|---|---|---|
+| weight 0.3 | 40.0 | 38.8 | -1.2 (-2.1 to -0.4) |
+| weight 0.15 | 38.4 | **37.1** | -1.2 (-2.3 to -0.3) |
+
+Webcams 49.8 to 49.1 (-0.7, -2.0 to +0.4), studio 13.1 to 10.8 (-2.3, -4.5 to -0.8), both at 0.15. Sentences with a rare word gain from 0.15 on dev (-3.4, -7.1 to -0.2; 47 clips), against +2.1 (-1.2 to +6.5; 37 clips) on
+report: the two disagree, so no harm to rare words is shown, and no benefit either. Part of dev's sentences were used to choose 0.15; on the speakers added later the change is
+-1.1 (-3.2 to +1.2).
+
 ### Does a crop that follows the tracker frame by frame cost words? No (dev, 273 clips, both models)
 
 Plan fixed before decoding (79ab476): app against `mean13` and against `steady`; `mean5` and `poly13` secondary. All arms were cut again from the saved
