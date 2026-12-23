@@ -34,16 +34,27 @@ def moved(v, arm, i):
 
 if not a.report:
     import torch
-    from hush.recognizer import Recognizer
-    from hush.ensemble import SECOND_MODEL
+    from eval.mbr_lib import load_decoders
+    from hush.recognizer import B
+    from hush.ensemble import SECOND_MODEL, map_keys
+    from espnet.nets.pytorch_backend.e2e_asr_transformer import E2E
+
+    def app_reader():
+        """The app's recogniser with every full-precision weight mapped from its file: under 2 GB instead of 3.3 GB."""
+        rec, _ = load_decoders(20)
+        for m, path, second in ((rec.model, f'{B}/models/LRS3_V_WER19.1/model.pth', False), (rec.model2, SECOND_MODEL, True)):
+            e = E2E(len(rec.token_list), rec.train_args).encoder
+            sd = torch.load(path, map_location='cpu', mmap=True, weights_only=True); sd = map_keys(sd) if second else sd
+            e.load_state_dict({k[8:]: v for k, v in sd.items() if k.startswith('encoder.')}, assign=True); m.encoder = e.eval()
+        return rec
     todo = [i for i in SPLITS[a.split] if (a.arm, i) not in have and (a.arm != 'wrong' or i in wild)]; t0 = time.time()
     if todo:
-        torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1))); rec = Recognizer(device='cpu', beam=20, second_model=SECOND_MODEL, quantize=True)
+        torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1))); rec = app_reader()
         with open(OUT, 'a') as f:
             for i in todo:
                 if time.time() - t0 > a.budget: break
                 w, m = moved(np.load(f'/home/user/data/roi/lrs3/{i}.npy'), a.arm, i); r = dict(arm=a.arm, i=i, hyp=rec(w, nbest=1)[0]['text'], off=round(m, 3), shake=round(float(np.abs(roi.steady_steps(w)[1:]).mean()), 3)); f.write(json.dumps(r) + '\n'); f.flush(); have[key(r)] = r
-        print(a.arm, a.split, 'left', sum((a.arm, i) not in have for i in todo), f'{time.time() - t0:.0f} s', flush=True)
+        print(a.arm, a.split, 'left', sum((a.arm, i) not in have for i in todo), f'peak {__import__("resource").getrusage(0).ru_maxrss / 1e6:.1f} GB {time.time() - t0:.0f} s', flush=True)
 E_ = {k: edits(r['hyp'].split(), T[k[1]].split()) for k, r in have.items()}; N = {i: len(T[i].split()) for i in T}; talk = {i: meta()[i]['talk'] for i in T}
 cached = {i: r['hyp'] for i, r in rows(f'{D}/truth.jsonl').items()}; EC = {i: edits(h.split(), T[i].split()) for i, h in cached.items()}
 
