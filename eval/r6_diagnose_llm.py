@@ -120,7 +120,17 @@ def floor(lm, a):
             f.write(json.dumps(r) + '\n'); f.flush(); print(tag, i, r['sec'], r['e'], r['n'], '|', r['ref'], '|', r['hyp'], flush=True)
 
 
+def report():
+    print('FLOOR: words wrong when the lip classes are seen perfectly (Qwen2.5-0.5B), split by whether the search missed a truth that scored higher')
+    for t in ('mid_ctx1', 'mid_ctx0', 'mid_fresh', 'coarse_ctx1', 'coarse_fresh'):
+        r = [json.loads(l) for l in open(f'{D}/floor_0.5B_{t}.jsonl')]; e = np.array([x['e'] for x in r]); n = np.array([x['n'] for x in r]); lo, hi = boot(e, n, [x['i'] if 'fresh' in t else meta()[x['i']]['talk'] for x in r])
+        s = np.array([x['e'] > 0 and x['lp_ref'] > x['lp_hyp'] for x in r]); p = lambda v: 100 * v.sum() / n.sum()
+        print(f"  {t:13s} {len(r):3d} clips {n.sum():4d} words  {p(e):5.1f}% ({lo:.1f} to {hi:.1f})   model prefers another sentence {p(e * ~s):5.1f}% ({(e * ~s > 0).sum()} sentences)   search missed the truth {p(e * s):5.1f}% ({s.sum()})")
+
+
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('job', choices=['score', 'floor']); ap.add_argument('--model', default='0.5B'); ap.add_argument('--map', default='mid'); ap.add_argument('--ctx', type=int, default=1)
-    ap.add_argument('--fresh', action='store_true'); ap.add_argument('--n', type=int, default=120); ap.add_argument('--beam', type=int, default=12); a = ap.parse_args(); a.ctx = 0 if a.fresh else a.ctx; torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1)))
+    ap = argparse.ArgumentParser(); ap.add_argument('job', choices=['score', 'floor', 'report']); ap.add_argument('--model', default='0.5B'); ap.add_argument('--map', default='mid'); ap.add_argument('--ctx', type=int, default=1)
+    ap.add_argument('--fresh', action='store_true'); ap.add_argument('--n', type=int, default=120); ap.add_argument('--beam', type=int, default=12); a = ap.parse_args()
+    if a.job == 'report': report(); sys.exit()
+    a.ctx = 0 if a.fresh else a.ctx; torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1)))
     CTXS = json.load(open('/home/user/data/cursorctx/contexts.json')); (score if a.job == 'score' else floor)(LM(a.model), a)

@@ -2,7 +2,7 @@
 
   plain    the crops as they are, through the same code and today's search
   steady   every clip moved back against its own fast motion (sigma 10, 20 crops each side, at most 30 px)
-  steady6  the same looking only 6 crops ahead and back; rows 0-199 only
+  steady6  the same looking only 6 crops ahead and back; stopped after 8 clips (memory), so it says nothing
   wrong    the shakiest fifth, moved by exactly the same amounts in a wrong direction (turned by 60-300 degrees, one angle a clip)
 
 The app would cut again from the camera frame; here only the 96x96 crop exists, so the picture is moved inside it and its
@@ -18,7 +18,7 @@ from eval.r6_diagnose_lib import *
 from eval.r6_diagnose_crops import shake
 from hush import roi
 
-ap = argparse.ArgumentParser(); ap.add_argument('--arm', default='steady'); ap.add_argument('--split', default='A'); ap.add_argument('--report', action='store_true'); ap.add_argument('--budget', type=float, default=660); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--arm', default='steady'); ap.add_argument('--split', default='A'); ap.add_argument('--jobs', default='', help='several in one turn, e.g. plain:BC,wrong:ABC'); ap.add_argument('--report', action='store_true'); ap.add_argument('--budget', type=float, default=660); a = ap.parse_args()
 OUT = f'{D}/steady.jsonl'; J = shake(); T = {i: r['ref'].strip() for i, r in nbest().items()}; key = lambda r: (r['arm'], r['i'])
 have = {key(r): r for r in map(json.loads, open(OUT))} if os.path.exists(OUT) else {}
 wild = set(sorted(J, key=lambda i: J[i])[4 * len(J) // 5:])
@@ -33,7 +33,9 @@ def moved(v, arm, i):
 
 
 if not a.report:
-    import torch
+    import ctypes, torch
+    libc = ctypes.CDLL('libc.so.6'); libc.mallopt(-3, 1 << 20)   # give large blocks back to the system at once: the short lane allows 3 GB
+    rss = lambda: int(open('/proc/self/statm').read().split()[1]) * 4096 / 1e9
     from eval.mbr_lib import load_decoders
     from hush.recognizer import B
     from hush.ensemble import SECOND_MODEL, map_keys
@@ -47,14 +49,16 @@ if not a.report:
             sd = torch.load(path, map_location='cpu', mmap=True, weights_only=True); sd = map_keys(sd) if second else sd
             e.load_state_dict({k[8:]: v for k, v in sd.items() if k.startswith('encoder.')}, assign=True); m.encoder = e.eval()
         return rec
-    todo = [i for i in SPLITS[a.split] if (a.arm, i) not in have and (a.arm != 'wrong' or i in wild)]; t0 = time.time()
+    jobs = [j.split(':') for j in a.jobs.split(',')] if a.jobs else [(a.arm, a.split)]
+    todo = [(arm, i) for arm, ss in jobs for s in ss for i in SPLITS[s] if (arm, i) not in have and (arm != 'wrong' or i in wild)]; t0 = time.time()
     if todo:
         torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 1))); rec = app_reader()
         with open(OUT, 'a') as f:
-            for i in todo:
-                if time.time() - t0 > a.budget: break
-                w, m = moved(np.load(f'/home/user/data/roi/lrs3/{i}.npy'), a.arm, i); r = dict(arm=a.arm, i=i, hyp=rec(w, nbest=1)[0]['text'], off=round(m, 3), shake=round(float(np.abs(roi.steady_steps(w)[1:]).mean()), 3)); f.write(json.dumps(r) + '\n'); f.flush(); have[key(r)] = r
-        print(a.arm, a.split, 'left', sum((a.arm, i) not in have for i in todo), f'peak {__import__("resource").getrusage(0).ru_maxrss / 1e6:.1f} GB {time.time() - t0:.0f} s', flush=True)
+            for arm, i in todo:
+                libc.malloc_trim(0)
+                if time.time() - t0 > a.budget or rss() > 2.8: break
+                w, m = moved(np.load(f'/home/user/data/roi/lrs3/{i}.npy'), arm, i); r = dict(arm=arm, i=i, hyp=rec(w, nbest=1)[0]['text'], off=round(m, 3), shake=round(float(np.abs(roi.steady_steps(w)[1:]).mean()), 3)); f.write(json.dumps(r) + '\n'); f.flush(); have[key(r)] = r
+        print(a.jobs or f'{a.arm} {a.split}', 'left', sum(k not in have for k in todo), f'peak {__import__("resource").getrusage(0).ru_maxrss / 1e6:.1f} GB, now {rss():.1f} GB {time.time() - t0:.0f} s', flush=True)
 E_ = {k: edits(r['hyp'].split(), T[k[1]].split()) for k, r in have.items()}; N = {i: len(T[i].split()) for i in T}; talk = {i: meta()[i]['talk'] for i in T}
 cached = {i: r['hyp'] for i, r in rows(f'{D}/truth.jsonl').items()}; EC = {i: edits(h.split(), T[i].split()) for i, h in cached.items()}
 
@@ -82,3 +86,8 @@ for nm, ids in (('rows 300-499', SPLITS['B']), ('the 261 others', SPLITS['C']), 
 print('BY SHAKE (all rows)'); o = sorted(T, key=lambda i: J[i])
 for k in range(5): line(f'steady, fifth {k + 1} by shake', o[k * len(o) // 5:(k + 1) * len(o) // 5], 'steady', base)
 line('WRONG direction, shakiest fifth', wild, 'wrong', base); line('right direction, the same clips', [i for i in wild if ('wrong', i) in have], 'steady', base)
+print('LOOKED AT AFTERWARDS (the shakiest fifth was picked on all rows, not on 0-199)')
+line('steady, shakiest fifth, reporting rows only', [i for i in BC if i in wild], 'steady', base); line('steady, the other clips, reporting rows only', [i for i in BC if i not in wild], 'steady', base)
+line('steady, the other four fifths, all rows', [i for i in T if i not in wild], 'steady', base); line('steady, every clip, all rows', list(T), 'steady', base)
+q = [i for i in wild if ('wrong', i) in have]
+if q: print('  median shake of these clips, px a frame: ' + ', '.join(f"{arm} {np.median([have[arm, i]['shake'] for i in q if (arm, i) in have]):.2f}" for arm in ('plain', 'steady', 'wrong')))
