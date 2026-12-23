@@ -225,6 +225,8 @@ def test_a_take_restarted_at_the_30_second_limit_is_followed(monkeypatch):
         if k == 3: h.start()
         h.step(k / 25, frame)
     assert h.jobs.qsize() == 1 and h.recording
+    t0 = time.time()  # the frames came faster than any camera's: a busy computer gets time to cut the first crop
+    while not h.streamer.take.crops and time.time() - t0 < 30: time.sleep(0.01)
     h.key_down = False; h.stop()
     first, second = h.jobs.get_nowait(), h.jobs.get_nowait()
     assert second.stream.items[0] is second[0]  # the new take's stream followed it

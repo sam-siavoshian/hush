@@ -373,6 +373,9 @@ makes it +2.4 worse. Hence `--cursor-context` (macOS, opt-in, not yet run on a M
 
 ### H3. Normalise the rate and size of silent movements
 
+**Closed (round 6).** Whispering changes pace and movement size by up to 50% for single speakers, in both directions; there is no common
+correction across ten speakers, and pace does not explain the gap (docs/research/r6_silent.md).
+
 **Idea.** If silent speech is slower and its movements differ in size, part of the mode gap is a
 simple, per-user, measurable distortion. Estimate one time-scale factor per user and resample silent
 clips by it before recognition (and during adaptation), so the fine-tuning does not have to learn it.

@@ -132,7 +132,8 @@ def train(model, data, epochs, lr, names, l2sp, strong, rng, log, val=None):
         p.requires_grad = n in names
     train_p = [params[n] for n in names]
     anchor = [p.detach().clone() for p in train_p]
-    opt = torch.optim.AdamW(train_p, lr=lr, weight_decay=0.0)
+    fused = all(p.device.type in ('cpu', 'cuda') for p in train_p)   # the same update in one pass over the weights
+    opt = torch.optim.AdamW(train_p, lr=lr, weight_decay=0.0, fused=fused)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=max(2, epochs * len(data)), pct_start=0.15)
     hist, t0 = [], time.time()
     for ep in range(epochs):
@@ -182,6 +183,25 @@ def is_heldout(name):
     """About 1 clip in 10 is never trained on and serves to check each new personal model. Fixed per clip, so a
     clip stays held out as more clips are added, and older models never saw it either."""
     return int(hashlib.md5(name.encode()).hexdigest(), 16) % 10 == 0
+
+
+MIN_HELD = 6  # the check runs once this many clips are held out
+
+
+def held_out(names):
+    """The recorded clips to keep back for the check (1 in 10, is_heldout). Empty = too few clips to check anything."""
+    held = {n for n in names if is_heldout(n)}
+    return held if len(held) >= MIN_HELD else set()
+
+
+def unseen_by_model(old):
+    """From the last training report: the clips that were kept back from the personal model now in use ([] = it was
+    trained on everything, so it can't be compared fairly), or None if only the 1 in 10 rule was used then."""
+    if old.get('heldout_rule') != HELDOUT_RULE:
+        return []
+    if 'model_held' in old:
+        return old['model_held']
+    return None if old.get('installed') and old.get('heldout') else []
 
 
 def word_error(rec, pairs):
@@ -278,6 +298,7 @@ def adapt_models(rec, pairs, device='cpu', first=None, **fit):
             rec.model = main; model.to('cpu')
         out[key] = {k: v.detach().cpu() for k, v in sd.items()}
     rec._set_voting(rec.model2 is not None)
+    rec._weights_changed()      # hush/beam.py keeps copies of decoder weights, which mode='all' trains
     return out
 
 
@@ -365,8 +386,12 @@ def main():
     if a.voice_data and os.path.isdir(a.voice_data):  # sentences said aloud (opt-in): trained on first, see hush/voice.py
         from hush import voice
         voice_named = voice.training_clips(a.voice_data)
-    held_n = sum(is_heldout(n) for n, _, _ in named)
-    if voice_named and (held_n < 6 if len(named) >= 10 else len(voice_named) >= voice.VOICE_MIN):
+    try:
+        old = json.load(open(report_path)) if os.path.exists(report_path) else {}
+    except Exception:
+        old = {}
+    names = held_out([n for n, _, _ in named])
+    if voice_named and (not names if len(named) >= 10 else len(voice_named) >= voice.VOICE_MIN):
         return voice.fit_with_voice(a, named, voice_named, report_path)  # no check on recorded clips yet: checked on voice clips
     if len(named) < 10:
         auto_named = load_pairs(a.auto_data, with_names=True) if a.auto_data and os.path.isdir(a.auto_data) else []
@@ -374,9 +399,9 @@ def main():
             raise SystemExit(f'Need at least 10 recorded clips (30+ recommended; run: python -m hush.train), or '
                              f'{AUTO_ONLY_MIN} clips kept from normal use (you have {len(auto_named)}).')
         return fit_from_use(a, named, auto_named, report_path)
-    held = [(c, t) for n, c, t in named if is_heldout(n)]
-    measure = len(held) >= 6
-    train_pairs = [(c, t) for n, c, t in named if not (measure and is_heldout(n))]
+    held = [(c, t) for n, c, t in named if n in names]
+    measure = bool(held)
+    train_pairs = [(c, t) for n, c, t in named if n not in names]
     auto = load_pairs(a.auto_data) if a.auto_data and os.path.isdir(a.auto_data) else []
     if auto and measure:
         print(f'+ {len(auto)} clips from normal use (labelled with what Hush read), trained on first', flush=True)
@@ -392,13 +417,12 @@ def main():
     report = dict(time=time.strftime('%Y-%m-%d %H:%M'), clips=len(named), trained_on=len(train_pairs) + len(auto),
                   heldout=len(held) if measure else 0, heldout_rule=HELDOUT_RULE, models=len(rec.models()),
                   from_use=len(auto) - len(voice_named), from_voice=len(voice_named))
-    cur_wer = None
+    cur_wer, unseen = None, unseen_by_model(old)
     if measure:
         print(f'checking on {len(held)} held-out clips (never trained on) ...', flush=True)
         report['original_wer'] = word_error(rec, held)
         try:
-            old = json.load(open(report_path)) if os.path.exists(report_path) else {}
-            if os.path.exists(a.out) and old.get('heldout_rule') == HELDOUT_RULE and old.get('installed') and old.get('heldout'):
+            if os.path.exists(a.out) and unseen != [] and all(is_heldout(n) or n in (unseen or ()) for n in names):
                 if rec.load_adapter(a.out):  # measured the way the app would use it
                     cur_wer = report['current_wer'] = word_error(rec, held)
                 rec.unload_adapter()
@@ -425,6 +449,10 @@ def main():
         install = a.force or report['new_wer'] <= best_before + 0.005
         print(f'  new model: {report["new_wer"]:.1%} of words wrong (original {report["original_wer"]:.1%})', flush=True)
     report['installed'] = install
+    if install or unseen is not None:  # which clips the model now in use has not seen, also after a rejected run
+        report['model_held'] = sorted(names) if install else unseen
+    else:
+        report['model_held'] = sorted(n for n in names if is_heldout(n))
     if install:
         tmp = a.out + '.tmp'
         torch.save(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
@@ -432,9 +460,13 @@ def main():
     else:
         print('NOT INSTALLED: the new model was not better on your held-out clips, so the previous one stays. '
               'Record more clips (or use --force).', flush=True)
-    if not measure:
-        print(f'(No before/after check yet: about 1 clip in 10 is set aside for it and it needs 6 of them; '
-              f'you have {len(held)}. Keep recording.)', flush=True)
+        if unseen == [] and os.path.exists(a.out):
+            print(f'(That previous personal model was never checked. To go back to the original model, delete {a.out})', flush=True)
+    if measure:
+        print('(The check covers only the days and the light you recorded in. Clips from other days make it stronger.)', flush=True)
+    else:
+        print(f'NOT CHECKED: nobody knows yet whether this model reads you better or worse. The check needs '
+              f'{MIN_HELD} clips set aside (about 1 in 10, so 60-80 recorded clips); you have {len(named)}.', flush=True)
     tmp = report_path + '.tmp'
     json.dump(report, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
 
