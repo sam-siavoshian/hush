@@ -319,6 +319,8 @@ class FastBeamSearch:
             return None
         return out
 
+    margin = math.inf   # drop hypotheses this much worse than the best one still running (inf: never, as espnet)
+
     def __init__(self, bs, token_list=None):
         self.bs, self.token_list = bs, token_list
         self.parts = self._parts(bs)
@@ -346,24 +348,28 @@ class FastBeamSearch:
             torch.set_num_threads(before)
 
     def _measure(self, x):
-        """Is it faster here to run the networks side by side? Times both on the first sentence's video, for the shapes
-        of a real step (as many hypotheses as the beam holds), once per process and kind of arithmetic."""
+        """Is it clearly faster here to run the networks side by side? Times steps of a full beam both ways, taking
+        turns, on the first sentence; once per process and kind of arithmetic. It has to win by a fifth: whole sentences
+        also have steps with few hypotheses, where it does worse, and a near tie would be decided by noise."""
         nets = [v[1] for v in self.parts.values() if v[0] == 'net']
         key = (type(nets[0].out).__module__, len(nets), torch.get_num_threads())
         if key not in _MEASURED:
             n = self.bs.beam_size; tok = torch.ones(n, dtype=torch.long)
 
             def steps(run):
-                best = math.inf
+                took = []
                 for net in nets: net.start(x)
-                for i in range(6):
+                for i in range(5):
                     see = torch.zeros(n, n * (i + 1)).masked_fill_(~torch.eye(n, dtype=torch.bool).repeat(1, i + 1), -math.inf)
                     t = time.perf_counter()
                     run([partial(net.step, tok, i, see, None) for net in nets])
-                    if i > 1: best = min(best, time.perf_counter() - t)
+                    took.append(time.perf_counter() - t)
                 for net in nets: net.stop()
-                return best
-            _MEASURED[key] = self._with(True, steps) < self._with(False, steps)
+                return took[1:]
+            took = {True: [], False: []}
+            for side in (True, False) * 3:
+                took[side] += self._with(side, steps)
+            _MEASURED[key] = bool(np.median(took[True]) < 0.8 * np.median(took[False]))
         return _MEASURED[key]
 
     def _search(self, x, nbest, prune, run):
@@ -406,6 +412,7 @@ class FastBeamSearch:
             flat = total.reshape(-1)
             top = np.argpartition(-flat, beam - 1)[:beam] if len(flat) > beam else np.arange(len(flat))
             top = top[np.argsort(-flat[top], kind='stable')]
+            top = top[flat[top] > -np.inf]
             r, col = top // total.shape[1], top % total.shape[1]
             tokens, gains = cand[r, col], {k: part[k][r, col] for k in names}
             score = flat[top]
@@ -426,6 +433,7 @@ class FastBeamSearch:
             if all(best_len.get(i - m, math.inf) - best < -10 for m in range(3)):
                 break
             live = np.nonzero(~done & (score > floor))[0]
+            if len(live): live = live[score[live] > score[live[0]] - self.margin]
             if not len(live):
                 break
             ys, score, parents = ys[live], score[live], r[live]

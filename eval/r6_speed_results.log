@@ -1,4 +1,4 @@
-== training step: 32-bit vs bf16 (eval/r6_speed_bf16.py); held-out loss, seconds (1013 shared the machine)
+== training step, 32-bit vs bf16 (autocast; tried and removed): 8 clips x 5 passes of a CREMA-D speaker, first model; loss on 4 other sentences, seconds (1013 shared the machine)
 1001: before 0.9834, 32-bit 1.4906 (35 s), bf16 1.6367 (32 s), 32-bit, other seed 1.2641 (36 s)
 1007: before 1.4438, 32-bit 1.5261 (51 s), bf16 1.5420 (40 s), 32-bit, other seed 1.4066 (51 s)
 1013: before 0.9125, 32-bit 0.6352 (85 s), bf16 0.6821 (164 s), 32-bit, other seed 0.5623 (214 s)
