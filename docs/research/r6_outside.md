@@ -40,6 +40,18 @@ check below. Both happened before any lip model read them.
   comparison. No sign that Hush does worse outside FOSDEM; the intervals are far too wide to say it does better. (Benchmark numbers: 8-bit, other people, not paired.)
 - Errors per clip are in `eval/r6_outside_results.log`, for the paired comparison with r6/opentrain's recipe.
 
+## Who has read it
+
+One reading per method, fixed beforehand. Nobody else reads it without asking the coordinator of round 6.
+
+| when | method | fixed in commit | by | result |
+|---|---|---|---|---|
+| 2026-12-23 | `main`, both models, weight 0.15, 32-bit | a2cc2e5 | r6/speed | 51.9% (42.2 to 61.5) |
+| to come, once | r6/opentrain's recipe | | r6/opentrain | |
+| to come, once | FLARE, PRIMARY and SECONDARY | | r6/flare | |
+
+Before a reading on another machine: `python eval/r6_outside_read.py crops` must say that the mouth crops are the same as here.
+
 ## Where it comes from
 
 The publisher itself states an open licence; every line of the list has the page that says so.
