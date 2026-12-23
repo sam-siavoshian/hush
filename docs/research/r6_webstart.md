@@ -13,6 +13,10 @@ user ends lower.
 - **People:** W01 to W04 (r6/cohort 45e853f, list a1bca289bb42): 20 recorded clips, 167 test clips.
 - **Start weights:** the version that r6/opentrain itself calls final, named here by commit and sha256 before any reading. One version only. If
   another one follows later, it is a new comparison and is reported as such.
+- **If no version passes r6/opentrain's own rule** (added 2026-12-23 20:07 UTC, decided by the coordinator, still before any reading): the comparison is run
+  once, on the frozen version with the lowest webcam error on r6/opentrain's *own* held-out clips and new clear set, not chosen by the look at the
+  benchmark's dev part. It is then labelled **exploratory**: it can justify further work, not a change of the app. Reason: a user always sits
+  at a webcam, so a small loss on studio video matters less to a trained user than this question.
 - **No overlap:** none of the four talks, and no other talk by the four speakers, may be in the training clips (by talk, by named speaker, and by
   face). If one is found, that person is left out of the main number, before reading.
 - **Four arms:** (A) today's weights, untrained; (B) today's weights + personal training; (C) webcam weights, untrained; (D) webcam weights +
