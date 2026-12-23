@@ -39,7 +39,7 @@ def stream(c, name):
     """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
     h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
     f.5 (made up: mean of the frames at 0 and 1); r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
-    camera that loses one frame in ten), jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
+    camera that loses one frame in ten), w30:.25 / d30:.25 / w30:z / d30:z (webcam that repeats or skips pictures), jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
     s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
     if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
     elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
@@ -52,6 +52,13 @@ def stream(c, name):
     elif base[0] == 'j':   # webcam with uneven gaps: every frame up to N ms late, one in ten lost; the true times are known
         rng = np.random.default_rng(c['k0']); tm = np.arange(n) / RATE; st = 1 if base[1] == 'p' else 2; ix = np.arange(0, n, st); ix = ix[rng.random(len(ix)) > .1]
         tm = tm[ix] + (rng.random(len(ix)) * float(base[2:]) / 1000 if '!' in mod else 0); i = ix[np.abs((np.arange(c['k0'], c['k1']) / 25)[:, None] - tm[None]).argmin(1)]; x = F[i]
+    elif base[0] in 'wd':   # 30 fps webcam that fails to bring a new picture: w repeats the old one under a new time, d brings nothing
+        q = base.split(':')[1]; g = np.arange(0, n, 2); rng = np.random.default_rng(c['k0'])
+        new = (np.arange(len(g)) + rng.integers(30)) % 30 >= 6 if q == 'z' else rng.random(len(g)) >= float(q)   # z: stuck for 0.2 s once a second
+        new[0] = True; t = np.arange(c['k0'], c['k1']) / 25 * RATE
+        if base[0] == 'd': k = g[new]; i = k[np.abs(t[:, None] - k[None]).argmin(1)]
+        else: last = np.maximum.accumulate(np.where(new, np.arange(len(g)), 0)); i = g[last[np.abs(t[:, None] - g[None]).argmin(1)]]
+        x = F[i]
     for m in mod:
         if m == 'b': x = ((F[i].astype(np.uint16) + F[np.maximum(i - 1, 0)] + 1) // 2).astype(np.uint8)
         elif m[0] in 'xy': x = np.roll(x, int(m[1:]), axis=2 if m[0] == 'x' else 1)
