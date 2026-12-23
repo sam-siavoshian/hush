@@ -3,3 +3,7 @@ ORDER clip timit-N is TIMIT sentence number N: 73 of 73 sentences tested (25 sx,
 SSR report (103 clips, 885 words) two models, beam 20, as in the app, true speed (60 fps frames), untrained: WER 111.4% [104.4, 119.0], best of 10 105.1%, exact 0, 1.47 words/s incl. idle ends
 SSR dev (25 clips) greedy CTC WER by playing speed 1.5/2.0/2.5/3.0/3.5: 97/97/99/97/98; loss per word piece 3.19/2.88/2.71/2.69/2.77 (2.0 = true speed)
 SSR dev mouth size 0.25/0.31/0.36/0.42 at 2.5: loss 2.77/2.71/2.71/2.86; contrast normalised 2.72; black border 2.66; idle ends trimmed 2.73
+SSR retrieval: each of 128 silent clips against 128 known texts, one model, untrained, loss minus the text's mean loss on other clips: right one first 99.2% (chance 0.8%); only texts with equal piece count 126/126 (chance 13%); raw loss 27.3%; prior from 1/2/5/20 other clips 93.9/96.7/98.4/99.1%
+SSR personal training, 2 folds, 128 clips, 1058 words, one model, beam 10: 0 clips 113.0 [107.4, 119.0]; 20 clips 102.4, change -10.7 [-15.9, -5.6]; 64 clips 91.4, change -21.6 [-28.1, -15.6]; words right 12.7/21.1/27.5%
+SSR untrained output: 0/103 empty, 8/103 with loops, 1031 words written for 885 said
+CREMA-D repeats (1066 takes, 16 people): see eval/r6_silent_power.py; loss vs WER across people r=0.93; 16 sentences: 80% power at 12-19 points by loss, 17-26 by WER
