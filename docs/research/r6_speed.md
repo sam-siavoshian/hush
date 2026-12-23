@@ -202,6 +202,8 @@ it waits for the others, and so keeps the thread it waits for off the core. Work
 - **Depth limit.** The app asks for 40 candidates (for fixing single words), which kept the search going after the best sentence was settled. It now stops following sentences more than 8 points
   below the best finished one. Everything within 8 points is provably unchanged (31 of 31 clips in 32-bit: same candidates, order and scores), and so were the words marked as doubtful.
   The other words offered differ in 16 of 31, in far candidates with 0.5% of the probability or less. 16% less search time in 32-bit, about 10% in 8-bit.
+  At language-model weight 0.15 (`eval/r6_speed_depth.py`, 31 clips, 32-bit): all candidates within 8 points and all best sentences the same, the doubted words in 30 of 31, all
+  other words offered in 21 of 31.
 - **8-bit conformers**, only where the start-up check picks 8-bit decoders (so not on the user's M4, which picks 32-bit). Per-channel weights, made as a copy: training and personal models use the original.
   Best text the same on 8 of the 12 clips. No more words wrong: see below.
 

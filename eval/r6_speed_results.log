@@ -225,3 +225,7 @@ spk017 2 25 8 10 no
 spk033 4 51 27 23 no
 spk028 4 48 7 4 no
 all 38 505 155 140
+
+== depth limit by language-model weight, 32-bit (eval/r6_speed_depth.py)
+language-model weight 0.15, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 30, all other words offered 21. Search 1.81 -> 1.65 s
+language-model weight 0.3, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 31, all other words offered 15. Search 1.88 -> 1.63 s
