@@ -14,7 +14,8 @@ def phase(name): return float(name.split('/')[0].split(':')[-1][0 if ':' in name
 
 
 def align(e, ph):
-    """encoder rows at ticks k + ph -> linear interpolation at ticks k"""
+    """rows at ticks k + ph (0 <= ph < 1, counted from the first stream) -> linear interpolation at ticks k"""
+    assert 0 <= ph < 1
     if ph == 0: return e
     prev = torch.cat([e[:1], e[:-1]]); return ph * prev + (1 - ph) * e
 
@@ -22,11 +23,11 @@ def align(e, ph):
 def members(enc, c, var):
     kind, st = var.split(':', 1); st = st.split('+')
     if kind == 'v': return [(m, 1 / (2 * len(st))) for s in st for m in (0, 1)], [enc(c, s, m) for s in st for m in (0, 1)]
-    if kind == 'g': return [(0, .5), (1, .5)], [enc.merged(c, st, m, lambda e, n: align(e, phase(n))) for m in (0, 1)]
+    if kind == 'g': return [(0, .5), (1, .5)], [enc.merged(c, st, m, lambda e, n: align(e, phase(n) - phase(st[0]))) for m in (0, 1)]
     if kind == 'i': return [(0, .5), (1, .5)], [(torch.stack([enc(c, s, m) for s in st], 1).flatten(0, 1), enc(c, st[0], m)) for m in (0, 1)]
     out = []
     for m in (0, 1):
-        E = [enc(c, s, m) if kind == 'n' else align(enc(c, s, m), phase(s)) for s in st]; out.append(torch.stack(E).mean(0))
+        E = [enc(c, s, m) if kind == 'n' else align(enc(c, s, m), phase(s) - phase(st[0])) for s in st]; out.append(torch.stack(E).mean(0))
     return [(0, .5), (1, .5)], out
 
 

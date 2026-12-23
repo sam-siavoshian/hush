@@ -38,11 +38,13 @@ def sharpest(F, i):
 def stream(c, name):
     """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
     h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
-    r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
+    f.5 (made up: mean of the frames at 0 and 1); r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
     camera that loses one frame in ten), jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
     s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
     if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
     elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
+    elif base[0] == 'f':   # made-up frame between two 25 fps frames half a tick away on either side: same computation, no new information
+        g = [F[pick(n, c['k0'], c['k1'], float(base[1:]) + o)].astype(np.uint16) for o in (-.5, .5)]; x = ((g[0] + g[1] + 1) // 2).astype(np.uint8)
     elif base[0] == 'r':
         r, ph = base[1:].split(':'); t = (np.arange(c['k0'], c['k1']) + float(ph)) / 25; g = np.round(np.arange(0, n / RATE, 1 / float(r)) * RATE).astype(int); g = g[g < n]
         i = g[np.abs(t[:, None] * RATE - g[None]).argmin(1)]; x = F[i]
