@@ -47,6 +47,25 @@ def clips(corpus, spk, which, n=None):
 
 
 _REC = None
+START = os.environ.get('R6_START', '')   # other starting weights: {'main': {name: tensor}, 'second': {...}} (eval/r6_opentrain_pack.py)
+
+
+def start_weights(rec, path):
+    """Put other starting weights into both models. Any problem stops the run: a start that was silently left out would be
+    read as a result."""
+    sd = torch.load(path, map_location='cpu', weights_only=True)
+    for m, part in zip(rec.models(), (sd['main'], sd['second'])):
+        p = dict(m.named_parameters()); bad = [k for k, v in part.items() if k not in p or p[k].shape != v.shape or not k.startswith('encoder.')]
+        if bad or not part or not all(bool(torch.isfinite(v).all()) for v in part.values()):
+            raise ValueError(f'{path}: cannot be used as a start, e.g. {bad[:3]}')
+        if all(torch.equal(p[k].detach().half(), v.half()) for k, v in part.items()):
+            raise ValueError(f'{path}: these are the original weights')
+        put(m, part)
+
+
+def start_hash():
+    import hashlib
+    return hashlib.sha256(open(START, 'rb').read()).hexdigest() if START else None
 
 
 def recognizer(beam=int(os.environ.get('R6_BEAM', 10)), lm=float(os.environ.get('R6_LM', 0.3))):
@@ -59,6 +78,8 @@ def recognizer(beam=int(os.environ.get('R6_BEAM', 10)), lm=float(os.environ.get(
         from hush.ensemble import SECOND_MODEL
         _REC = Recognizer(beam=beam, lm_weight=lm, second_model=SECOND_MODEL)
         assert _REC.voting
+        if START:
+            start_weights(_REC, START)
         for m in _REC.models():
             for p in m.parameters():
                 p.requires_grad = False

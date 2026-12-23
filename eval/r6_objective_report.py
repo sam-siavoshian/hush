@@ -33,7 +33,7 @@ if __name__ == '__main__':
     for vb in a.b.split(','):
         rows, line, sd, h, mins = {}, [], [], [], []
         for s in a.spk.split(','):
-            A_, B_ = load(a.corpus, s, a.a, a.n, None if a.a == 'none' else seeds), load(a.corpus, s, vb, a.n, None if vb == 'none' else seeds)
+            A_, B_ = load(a.corpus, s, a.a, a.n, None if a.a.endswith('none') else seeds), load(a.corpus, s, vb, a.n, None if vb.endswith('none') else seeds)
             if not A_ or not B_: continue
             (ea, w), (eb, _) = mean_rows(A_), mean_rows(B_); rows[s] = list(zip(ea, eb, w)); part = np.ones(len(w), bool)
             if a.same:

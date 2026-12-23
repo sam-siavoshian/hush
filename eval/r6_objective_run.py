@@ -10,6 +10,7 @@ import r6_objective_lib as L
 SUSPECT = ('R010', 'R013', 'S03_R017_0018450', 'S03_R017_0050693', 'S03_R017_0054577')
 VARIANTS = {
     'none': None,
+    's_none': None, 's_base': {},                                # the same two from other starting weights (R6_START)
     'base': {},                                                  # today's recipe
     'long': dict(epochs=12),                                     # today's recipe for as long as 'contrast' takes
     'frontend': dict(mode='frontend'), 'norms': dict(mode='norms'), 'conv3d': dict(mode='conv3d'), 'trunk': dict(mode='trunk'),
@@ -56,10 +57,11 @@ def score(rec, test):
 def job(corpus, spk, var, n, seed, save=True):
     out = path(corpus, spk, var, n, seed)
     if os.path.exists(out): return
+    if var.startswith('s_') != bool(L.START): raise SystemExit(f'{var}: R6_START must be set for s_ variants and only for them')
     rec = L.recognizer(); rec.unload_adapter()
     orig = [L.state(m, L.pick_names(m, 'frontend+low')) for m in rec.models()]
     test = L.clips(corpus, spk, 'test')
-    cfg = VARIANTS[var]; r = dict(corpus=corpus, spk=spk, var=var, n=n, seed=seed)
+    cfg = VARIANTS[var]; r = dict(corpus=corpus, spk=spk, var=var, n=n, seed=seed, start=L.start_hash())
     try:
         if cfg and 'blend' in cfg:   # needs the finished 'base' run of the same seed
             for m, o, s in zip(rec.models(), orig, load_states(path(corpus, spk, 'base', n, seed, 'pt'))):
@@ -108,5 +110,5 @@ if __name__ == '__main__':
     a = ap.parse_args(); torch.set_num_threads(a.threads)
     if a.parity: parity(); sys.exit()
     i, k = map(int, a.part.split('/'))
-    jobs = [(a.corpus, s, v, a.n, int(sd)) for v in a.variants.split(',') for sd in (a.seeds.split(',') if v != 'none' else ['0']) for s in a.spk.split(',')]
+    jobs = [(a.corpus, s, v, a.n, int(sd)) for v in a.variants.split(',') for sd in (a.seeds.split(',') if not v.endswith('none') else ['0']) for s in a.spk.split(',')]
     for j in jobs[i::k]: job(*j)

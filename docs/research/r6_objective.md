@@ -48,6 +48,8 @@ Three machines, one seed each; both others repeated 6 of our runs and gave the s
 - **By the rule: full is better on these people.** The interval lies wholly above zero. On the sure texts alone its lower end is at zero.
 - The interval for one person covers clips only. The rows "mean of the four people" were added afterwards; they were not part of the rule.
 - Spread between seeds: 1.6 points per person (full).
+- Full was read with 32-bit encoder weights, halfway from a 16-bit copy of them. Rounding alone changed 4 of 30 clips of W03 (59.6% -> 58.8%, one
+  run tested): noise, not a tilt, and small against the difference.
 - **The known tilt applies:** training and test clips share one recording. That flatters training as a whole and full over halfway, so this is
   the weaker of the two possible outcomes, as written in the rule. It is reason enough not to change the recipe, not proof that full is always best.
 - **Pattern, seen afterwards:** halfway is a little better for people whom training hardly helps (W04; S02 and S04) and clearly worse where it

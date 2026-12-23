@@ -62,3 +62,18 @@ def test_heldout_check_simulation():
     r = simulate(err, words, err / 10, 6, draws=20)
     assert r['by_errors'][0] == r['by_loss'][0] == r['best'][0] == r['full_or_original'][0] == 10
     assert r['original'][0] == 30 and r['halfway'][2] == 0
+
+
+def test_start_weights_refuse_a_wrong_file(tmp_path):
+    import pytest, torch
+    import r6_objective_lib as L
+
+    class Rec:
+        def __init__(self): self.m = [torch.nn.ModuleDict({'encoder': torch.nn.Linear(2, 2)}) for _ in range(2)]
+        def models(self): return self.m
+    r = Rec(); f = str(tmp_path / 's.pt'); new = {'encoder.weight': torch.full((2, 2), 3.0)}
+    torch.save(dict(main=new, second=new), f); L.start_weights(r, f)
+    assert all(bool((m['encoder'].weight == 3).all()) for m in r.m)
+    for bad in ({'encoder.nothing': torch.ones(2, 2)}, {'encoder.weight': torch.ones(3, 2)}, {'encoder.weight': torch.full((2, 2), float('nan'))}, {}, new):
+        torch.save(dict(main=bad, second=bad), f)
+        with pytest.raises(ValueError): L.start_weights(r, f)
