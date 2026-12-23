@@ -8,7 +8,7 @@ import sys, os, argparse, json, time, copy, types, gc
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import torch
 from r6_memory_lib import *
-from hush.memory import Ridge, output_residual, encoder_gradient
+from r6_memory_core import Ridge, output_residual, encoder_gradient
 
 
 class Lab:
@@ -76,7 +76,7 @@ class Lab:
 def descend(m, E, Y, mean, proj, lr=1e-3, epochs=3):
     """Not closed form: the same affine correction trained by a few passes of gradient descent on the kept encoder outputs.
     Shows how much any correction after the encoder can learn."""
-    from hush.memory import encoder_gradient
+    from r6_memory_core import encoder_gradient
     W = torch.zeros(proj.shape[1] + 1, 768, requires_grad=True); opt = torch.optim.Adam([W], lr=lr); rng = np.random.default_rng(0)
     f = lambda e: torch.cat([(e - mean) @ proj, torch.ones(len(e), 1)], -1)
     steps = epochs * len(E); sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda t: 1 - t / steps)

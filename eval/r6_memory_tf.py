@@ -12,7 +12,7 @@ from r6_memory_lib import *
 
 
 def grads(kind, spk, full, keys, d):
-    from hush.memory import encoder_gradient
+    from r6_memory_core import encoder_gradient
     f = f'{DATA}/{kind}_grad/{spk}.pt'; os.makedirs(os.path.dirname(f), exist_ok=True)
     g = torch.load(f) if os.path.exists(f) else {}; todo = [k for k in keys if k not in g]
     for k in todo: g[k] = [encoder_gradient(m, d[k][f'e{j}'], d[k]['y'][:-1].tolist())[0].half() for j, m in enumerate(full, 1)]
@@ -38,7 +38,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('spk'); ap.add_argument('configs'); ap.add_argument('--bg'); ap.add_argument('--n', default='70')
     ap.add_argument('--out', required=True); ap.add_argument('--shard', default='0/1'); ap.add_argument('--threads', type=int, default=2); a = ap.parse_args(); torch.set_num_threads(a.threads)
     from r6_memory_run import Lab
-    from hush.memory import states
+    from r6_memory_core import states
     C = json.load(open(a.configs)); spk = a.spk.split(','); i, n = map(int, a.shard.split('/')); lab = Lab(a.kind, (a.bg or a.spk).split(','), beam=1)
     done = {(r['spk'], r['config'], r['n']) for r in map(json.loads, open(a.out))} if os.path.exists(a.out) else set()
     for s in spk[i::n]:

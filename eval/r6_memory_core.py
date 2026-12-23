@@ -1,4 +1,4 @@
-"""Instant personal memory: learn from a corrected or confirmed sentence at once, without training.
+"""Instant personal memory (a study, not used by the app: see docs/research/r6_memory.md): learn from a corrected or confirmed sentence at once, without training.
 
 Three parts, all fed by one pass of the two models over a clip with its true text:
   * retrieval (kNN-LM / kNN-CTC): store (decoder state before the output layer -> next piece) and, per frame, (encoder

@@ -1,8 +1,8 @@
-"""The instant memory (hush/memory.py): alignment, mixing, look-up, and exactness of the recursive updates."""
+"""The instant memory (eval/r6_memory_core.py, a study: not in the app): alignment, mixing, look-up, and exactness of the recursive updates."""
 import itertools
 import torch
-from hush import memory
-from hush.memory import align, mix, Store, Ridge, Output
+from eval import r6_memory_core as memory
+from eval.r6_memory_core import align, mix, Store, Ridge, Output
 
 
 def test_align_is_the_best_path():

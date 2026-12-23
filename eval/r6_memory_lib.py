@@ -3,7 +3,7 @@ beam search from cached encoder outputs (the app's decoder: two models, beam 20,
 import os, sys, glob, hashlib
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, torch
-from hush.memory import Store, Output, wrap, states, mix
+from r6_memory_core import Store, Output, wrap, states, mix
 DATA = '/home/user/data/memory'
 
 

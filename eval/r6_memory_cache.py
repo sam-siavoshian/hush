@@ -5,7 +5,7 @@
 File (cohort: also part = test|rec20|train): {clip: dict(text, e1, e2 (T,768 half), h1, h2 (L+1,768 half), y (L+1), a1, a2 (T))}
 """
 import os, sys, time, glob
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import numpy as np, torch
 OUT = '/home/user/data/memory'
 
@@ -33,7 +33,7 @@ def main(kind, which, shard='0/1', threads=1, ft=0):
     from hush.recognizer import Recognizer
     from hush.ensemble import SECOND_MODEL
     from hush.adapt import Tokenizer, adapt_models
-    from hush.memory import states
+    from r6_memory_core import states
     from eval.r6_memory_lib import split
     rec = Recognizer(beam=1, second_model=SECOND_MODEL); tok = Tokenizer(rec.token_list); clips = dict(grid=grid_clips, cohort=cohort_clips)[kind]
     dst = f'{OUT}/{kind}' + (f'_ft{ft}' if ft else ''); os.makedirs(dst, exist_ok=True)
