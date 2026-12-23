@@ -1,0 +1,130 @@
+# r6 frames: every number behind docs/research/r6_frames.md. NASA 59.94 fps speech, two models, beam 20.
+
+## DEV, all variants against v:p0
+dev: 151 sentences, 1929 words, 36 speakers
+v:p0                         WER  20.1  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  12.5  dec 5.0s
+v:p.25                       WER  20.0  change  -0.1 [-1.2,+1.1] speakers [-1.1,+1.0]  better/worse 27/19  best of 10  13.1  dec 4.7s
+v:p.5                        WER  19.1  change  -1.0 [-2.2,+0.2] speakers [-2.4,+0.4]  better/worse 34/21  best of 10  12.1  dec 5.0s
+v:p.75                       WER  19.1  change  -1.0 [-2.2,+0.2] speakers [-2.0,+0.0]  better/worse 34/22  best of 10  12.0  dec 4.4s
+v:app60                      WER  20.1  change  +0.0 [-0.8,+0.9] speakers [-0.7,+0.9]  better/worse 12/7  best of 10  12.0  dec 5.1s
+v:app30                      WER  19.5  change  -0.6 [-1.8,+0.6] speakers [-1.9,+0.7]  better/worse 27/24  best of 10  12.4  dec 4.9s
+v:h0                         WER  19.3  change  -0.8 [-2.0,+0.3] speakers [-2.1,+0.4]  better/worse 30/23  best of 10  12.6  dec 5.1s
+v:s                          WER  20.9  change  +0.9 [-0.3,+2.2] speakers [-0.4,+2.3]  better/worse 27/29  best of 10  13.8  dec 5.4s
+v:p0/b                       WER  19.5  change  -0.5 [-1.6,+0.6] speakers [-1.6,+0.5]  better/worse 22/16  best of 10  12.3  dec 5.0s
+v:p0+p.5                     WER  19.5  change  -0.6 [-1.5,+0.4] speakers [-1.7,+0.5]  better/worse 23/11  best of 10  12.1  dec 8.3s
+v:p0+p0/x2                   WER  20.2  change  +0.1 [-0.5,+0.7] speakers [-0.7,+0.8]  better/worse 7/7  best of 10  12.4  dec 8.3s
+a:p0+p.5                     WER  19.7  change  -0.4 [-1.4,+0.7] speakers [-1.4,+0.7]  better/worse 27/18  best of 10  12.2  dec 5.4s
+a:p0+p0/x2                   WER  20.1  change  +0.0 [-0.7,+0.8] speakers [-0.8,+0.9]  better/worse 10/5  best of 10  12.9  dec 5.3s
+i:p0+p.5                     WER  19.7  change  -0.4 [-1.3,+0.6] speakers [-1.3,+0.6]  better/worse 18/10  best of 10  12.3  dec 7.3s
+i:p0+p0/x2                   WER  20.1  change  +0.0 [-0.5,+0.5] speakers [-0.4,+0.4]  better/worse 8/8  best of 10  12.6  dec 7.4s
+g:p0+p.5                     WER  19.0  change  -1.1 [-2.2,-0.1] speakers [-2.0,-0.2]  better/worse 25/17  best of 10  12.2  dec 5.7s
+g:p0+f.5                     WER  21.0  change  +0.9 [-0.3,+2.1] speakers [+0.2,+1.7]  better/worse 14/29  best of 10  13.4  dec 4.6s
+g:p.5+p1                     WER  19.6  change  -0.4 [-1.5,+0.6] speakers [-1.3,+0.5]  better/worse 23/19  best of 10  13.2  dec 4.3s
+g:p.5+f1                     WER  20.7  change  +0.6 [-0.7,+2.0] speakers [-0.7,+1.9]  better/worse 27/30  best of 10  13.8  dec 4.4s
+g:p0+p.25+p.5+p.75           WER  20.1  change  +0.1 [-1.2,+1.3] speakers [-1.0,+1.1]  better/worse 20/24  best of 10  12.8  dec 4.2s
+g:h0+h.5                     WER  20.5  change  +0.5 [-0.8,+1.7] speakers [-0.7,+1.7]  better/worse 24/30  best of 10  13.5  dec 4.1s
+v:jp15/!                     WER  20.7  change  +0.7 [-0.4,+1.8] speakers [-0.2,+1.6]  better/worse 22/29  best of 10  13.0  dec 4.3s
+v:jh15/!                     WER  20.1  change  +0.1 [-1.4,+1.5] speakers [-1.4,+1.6]  better/worse 34/32  best of 10  13.0  dec 4.2s
+
+## DEV, both phases pooled: real merge, made-up merge against single; real against made-up
+dev: 151 sentences, 1929 words, 36 speakers
+g:p0+p.5 g:p.5+p1 pooled 19.31 against v:p0 v:p.5 19.57: -0.26 [-0.97,+0.43] speakers [-0.94,+0.41]
+g:p0+f.5 g:p.5+f1 pooled 20.84 against v:p0 v:p.5 19.57: +1.27 [+0.40,+2.14] speakers [+0.61,+1.88]
+dev: 151 sentences, 1929 words, 36 speakers
+g:p0+p.5 g:p.5+p1 pooled 19.31 against g:p0+f.5 g:p.5+f1 20.84: -1.53 [-2.35,-0.77] speakers [-2.16,-0.88]
+
+## DEV, cameras
+dev: 151 sentences, 1929 words, 36 speakers; 60 fps source at 25 fps: 19.6% WER (mean of 2 phases)
+camera      median  mean  steady-equivalent fps   WER change [95% sentences] [95% speakers]
+h0           30.0   30.0     30.0             -0.3 [-1.2,+0.6] [-1.2,+0.5]
+r24:0        24.0   24.0     24.0             +0.1 [-1.1,+1.3] [-1.0,+1.0]
+r22.5:0      22.5   22.5     22.5             +1.2 [+0.1,+2.3] [+0.2,+2.1]
+r20:0        20.0   20.0     20.0             +2.2 [+0.8,+3.7] [+1.0,+3.5]
+r20:.5       20.0   20.0     20.0             +1.6 [+0.3,+3.1] [+0.6,+2.8]
+r17.5:0      17.5   17.5     17.5             +2.4 [+0.8,+4.0] [+0.6,+4.0]
+r15:0        15.0   15.0     15.0             +3.6 [+2.0,+5.4] [+2.1,+5.2]
+r12.5:0      12.5   12.5     12.5             +8.2 [+5.8,+10.8] [+5.5,+10.9]
+r10:0        10.0   10.0     10.0            +12.3 [+9.5,+15.4] [+8.8,+15.9]
+jp0          59.9   54.1     49.3             +1.2 [-0.0,+2.4] [+0.0,+2.4]
+jh0          30.0   27.0     24.6             +1.2 [-0.3,+2.9] [+0.0,+2.5]
+w30:.25      30.0   22.6     18.1             +3.6 [+1.9,+5.4] [+2.2,+4.8]
+d30:.25      30.0   22.6     18.1             +4.5 [+2.6,+6.7] [+2.7,+6.2]
+w30:z        30.0   24.1     12.6             +9.1 [+6.9,+11.6] [+6.5,+12.0]
+d30:z        30.0   24.1     12.6             +8.2 [+5.9,+10.7] [+5.4,+11.0]
+w30:.5       21.4   15.2     10.2            +13.2 [+10.6,+16.2] [+10.9,+15.5]
+d30:.5       21.4   15.2     10.2            +13.8 [+10.7,+17.2] [+10.8,+17.1]
+rank correlation of median fps with the change: -0.34; linear, of its inverse: +0.40
+rank correlation of mean fps with the change: -0.59; linear, of its inverse: +0.65
+rank correlation of steady-equivalent fps with the change: -0.95; linear, of its inverse: +0.95
+
+## DEV, by sound
+dev: % of reference words missed, change against v:p0 with 95% interval over sentences
+p b m                    393 words   13.7    13.5 (-0.3 [-1.6,+1.0])    13.0 (-0.8 [-2.6,+1.1])    15.0 (+1.3 [-0.8,+3.5])    15.8 (+2.0 [-0.5,+4.5])    25.2 (+11.5 [+7.5,+15.6])
+f v                      233 words    9.9     8.2 (-1.7 [-3.6,-0.4])     9.9 (+0.0 [-2.3,+2.4])    11.6 (+1.7 [-1.6,+5.2])    11.6 (+1.7 [-1.7,+5.1])    18.9 (+9.0 [+4.2,+14.0])
+w                        213 words    7.5     6.1 (-1.4 [-3.3,+0.0])     7.0 (-0.5 [-2.6,+1.5])     8.5 (+0.9 [-0.9,+3.0])     8.9 (+1.4 [-1.3,+4.3])    16.9 (+9.4 [+4.9,+14.4])
+sh ch j zh r             366 words   16.4    15.3 (-1.1 [-2.8,+0.6])    16.4 (+0.0 [-2.0,+2.1])    19.9 (+3.6 [+0.9,+6.4])    19.7 (+3.3 [+0.3,+6.4])    28.1 (+11.7 [+7.5,+16.2])
+none of these            941 words   12.8    13.1 (+0.3 [-0.9,+1.4])    13.2 (+0.4 [-1.0,+1.8])    14.7 (+1.9 [+0.1,+3.9])    17.0 (+4.3 [+2.3,+6.5])    24.2 (+11.5 [+8.3,+14.8])
+short function words     859 words    9.9     9.9 (+0.0 [-1.0,+1.0])     9.8 (-0.1 [-1.6,+1.3])    11.4 (+1.5 [+0.0,+3.2])    13.0 (+3.1 [+1.2,+5.4])    19.0 (+9.1 [+6.2,+12.1])
+content words           1052 words   16.0    15.2 (-0.8 [-2.0,+0.4])    15.9 (-0.1 [-1.5,+1.4])    18.1 (+2.1 [+0.4,+4.0])    19.2 (+3.2 [+1.5,+5.2])    28.5 (+12.5 [+9.8,+15.5])
+all                     1911 words   13.2    12.8 (-0.4 [-1.3,+0.4])    13.1 (-0.1 [-1.2,+1.0])    15.1 (+1.8 [+0.4,+3.4])    16.4 (+3.2 [+1.7,+4.9])    24.2 (+11.0 [+8.6,+13.5])
+
+## TEST, scored once (eval/r6_frames_test.sh); rank correlations recomputed with shared ranks for equal rates
+test: 326 sentences, 4121 words, 59 speakers
+v:p0                         WER  18.7  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  12.0  dec 4.3s
+v:p.5                        WER  18.5  change  -0.2 [-1.1,+0.8] speakers [-1.1,+0.7]  better/worse 47/48  best of 10  12.2  dec 4.2s
+g:p0+p.5                     WER  18.9  change  +0.2 [-0.7,+1.0] speakers [-0.5,+0.9]  better/worse 35/44  best of 10  12.0  dec 4.4s
+g:p.5+p1                     WER  19.1  change  +0.5 [-0.5,+1.5] speakers [-0.4,+1.4]  better/worse 44/52  best of 10  12.5  dec 4.1s
+v:h0                         WER  19.6  change  +1.0 [-0.1,+2.0] speakers [+0.0,+2.0]  better/worse 40/56  best of 10  12.2  dec 4.0s
+test: 326 sentences, 4121 words, 59 speakers
+g:p0+p.5 g:p.5+p1 pooled 19.00 against v:p0 v:p.5 18.58: +0.42 [-0.16,+1.02] speakers [-0.11,+0.91]
+test: 326 sentences, 4121 words, 59 speakers; 60 fps source at 25 fps: 18.6% WER (mean of 2 phases)
+camera      median  mean  steady-equivalent fps   WER change [95% sentences] [95% speakers]
+h0           30.0   30.0     30.0             +1.1 [+0.2,+1.9] [+0.2,+1.9]
+r22.5:0      22.5   22.5     22.5             +1.4 [+0.5,+2.3] [+0.5,+2.4]
+r20:0        20.0   20.0     20.0             +0.5 [-0.4,+1.4] [-0.4,+1.4]
+r15:0        15.0   15.0     15.0             +3.0 [+1.8,+4.2] [+1.8,+4.2]
+r12.5:0      12.5   12.5     12.5             +7.3 [+5.8,+8.9] [+6.0,+8.7]
+r10:0        10.0   10.0     10.0            +15.5 [+13.2,+17.8] [+13.2,+17.7]
+jh0          30.0   27.0     24.6             +1.5 [+0.6,+2.6] [+0.6,+2.4]
+w30:.25      30.0   22.5     17.8             +3.6 [+2.4,+4.8] [+2.5,+4.7]
+w30:z        30.0   24.2     12.7             +8.8 [+7.2,+10.6] [+7.0,+10.7]
+d30:.5       22.0   15.0      9.9            +15.3 [+13.0,+17.6] [+12.7,+17.8]
+rank correlation of median fps with the change: -0.33; linear, of its inverse: +0.51
+rank correlation of mean fps with the change: -0.56; linear, of its inverse: +0.71
+rank correlation of steady-equivalent fps with the change: -0.88; linear, of its inverse: +0.95
+
+## TEST, by sound
+test: % of reference words missed, change against v:p0 with 95% interval over sentences
+p b m                    812 words   10.7    11.5 (+0.7 [+0.0,+1.6])    11.7 (+1.0 [-0.2,+2.2])    10.7 (+0.0 [-1.1,+1.1])    14.5 (+3.8 [+1.8,+5.8])    22.9 (+12.2 [+9.6,+15.1])
+f v                      515 words   12.0    12.4 (+0.4 [-0.9,+1.8])    12.8 (+0.8 [-0.4,+2.1])    13.0 (+1.0 [-0.2,+2.3])    14.2 (+2.1 [+0.9,+3.6])    22.5 (+10.5 [+7.2,+14.0])
+w                        365 words    9.9     9.9 (+0.0 [-1.4,+1.4])    12.1 (+2.2 [+0.3,+4.5])    10.1 (+0.3 [-1.6,+2.5])    11.5 (+1.6 [+0.0,+3.4])    21.6 (+11.8 [+7.9,+16.1])
+sh ch j zh r             892 words   13.8    13.7 (-0.1 [-1.2,+0.9])    13.7 (-0.1 [-1.2,+1.0])    13.9 (+0.1 [-1.1,+1.3])    16.1 (+2.4 [+0.8,+4.0])    27.5 (+13.7 [+10.9,+16.7])
+none of these           2026 words   14.4    14.1 (-0.3 [-1.4,+0.6])    15.3 (+0.9 [-0.4,+2.2])    14.8 (+0.3 [-0.8,+1.5])    16.9 (+2.5 [+1.0,+4.1])    28.2 (+13.8 [+11.5,+16.2])
+short function words    1786 words   12.0    11.6 (-0.3 [-1.2,+0.5])    12.8 (+0.8 [-0.2,+1.9])    12.5 (+0.5 [-0.5,+1.6])    14.2 (+2.2 [+0.8,+3.7])    23.7 (+11.7 [+9.5,+14.0])
+content words           2302 words   14.2    14.5 (+0.2 [-0.6,+1.0])    15.0 (+0.8 [-0.2,+1.8])    14.3 (+0.0 [-0.9,+1.0])    17.0 (+2.8 [+1.5,+4.1])    28.5 (+14.2 [+12.2,+16.5])
+all                     4088 words   13.3    13.2 (-0.0 [-0.8,+0.7])    14.1 (+0.8 [-0.1,+1.7])    13.5 (+0.2 [-0.6,+1.1])    15.8 (+2.5 [+1.4,+3.7])    26.4 (+13.1 [+11.3,+15.1])
+
+## Pictures the app itself loses (eval/r6_frames_camera.py)
+{"load": 0, "way": "stream", "spaced": false, "takes": 6, "lost_pct": 0.2, "worst_take_lost": 1.2, "longest_run": 2, "steady": 29.8, "steady_worst": 28.9, "median_rule": 30.0, "stamp_late_ms": 0.6, "stamp_worst_ms": 6.0, "step_ms": 16.0, "step_p95": 20.6}
+{"load": 0, "way": "plain", "spaced": false, "takes": 6, "lost_pct": 0.1, "worst_take_lost": 0.6, "longest_run": 1, "steady": 29.9, "steady_worst": 29.6, "median_rule": 30.0, "stamp_late_ms": 0.7, "stamp_worst_ms": 75.0, "step_ms": 15.4, "step_p95": 20.2}
+{"load": 2, "way": "stream", "spaced": false, "takes": 6, "lost_pct": 0.0, "worst_take_lost": 0.0, "longest_run": 0, "steady": 30.0, "steady_worst": 30.0, "median_rule": 30.0, "stamp_late_ms": 0.7, "stamp_worst_ms": 11.0, "step_ms": 18.9, "step_p95": 29.3}
+{"load": 2, "way": "plain", "spaced": false, "takes": 6, "lost_pct": 0.3, "worst_take_lost": 1.8, "longest_run": 3, "steady": 29.7, "steady_worst": 28.0, "median_rule": 30.0, "stamp_late_ms": 0.7, "stamp_worst_ms": 10.0, "step_ms": 17.9, "step_p95": 27.4}
+{"load": 4, "way": "stream", "spaced": false, "takes": 6, "lost_pct": 1.6, "worst_take_lost": 6.6, "longest_run": 1, "steady": 29.1, "steady_worst": 26.5, "median_rule": 30.0, "stamp_late_ms": 0.6, "stamp_worst_ms": 16.0, "step_ms": 24.8, "step_p95": 37.4}
+{"load": 4, "way": "plain", "spaced": false, "takes": 6, "lost_pct": 0.4, "worst_take_lost": 1.2, "longest_run": 1, "steady": 29.8, "steady_worst": 29.3, "median_rule": 30.0, "stamp_late_ms": 0.6, "stamp_worst_ms": 13.0, "step_ms": 24.3, "step_p95": 34.2}
+
+## DEV, freeze repair (~true = the missed pictures put back, a check of the code)
+dev: 151 sentences, 1929 words, 36 speakers
+v:w30:z                      WER  28.7  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  20.4  dec 4.2s
+v:w30:z/~blend               WER  40.9  change +12.2 [+9.6,+14.9] speakers [+9.6,+14.9]  better/worse 18/95  best of 10  33.2  dec 5.2s
+v:w30:z/~flow                WER  42.6  change +13.8 [+11.0,+16.7] speakers [+10.9,+17.1]  better/worse 20/98  best of 10  34.4  dec 4.6s
+v:w30:z/~out                 WER  42.6  change +13.8 [+10.9,+16.8] speakers [+10.8,+16.9]  better/worse 25/97  best of 10  33.3  dec 4.0s
+v:w30:z/~true                WER  19.9  change  -8.8 [-11.1,-6.7] speakers [-11.5,-6.4]  better/worse 78/11  best of 10  12.9  dec 4.2s
+v:p0                         WER  20.1  change  -8.7 [-11.1,-6.4] speakers [-11.9,-5.7]  better/worse 78/16  best of 10  12.5  dec 5.0s
+dev: 151 sentences, 1929 words, 36 speakers
+v:w30:.5                     WER  32.8  change  +0.0 [+0.0,+0.0] speakers [+0.0,+0.0]  better/worse 0/0  best of 10  25.5  dec 4.2s
+v:w30:.5/~blend              WER  46.8  change +13.9 [+11.0,+17.0] speakers [+10.0,+17.6]  better/worse 22/92  best of 10  39.5  dec 4.6s
+v:w30:.5/~flow               WER  51.6  change +18.8 [+15.2,+22.5] speakers [+14.8,+22.3]  better/worse 19/102  best of 10  44.1  dec 4.8s
+v:w30:.5/~out                WER  49.6  change +16.8 [+13.8,+19.9] speakers [+14.1,+19.2]  better/worse 15/101  best of 10  41.6  dec 3.3s
+v:w30:.5/~true               WER  21.0  change -11.8 [-14.7,-9.2] speakers [-14.2,-9.4]  better/worse 91/12  best of 10  13.8  dec 4.0s
+v:p0                         WER  20.1  change -12.8 [-15.7,-10.1] speakers [-15.2,-10.3]  better/worse 97/10  best of 10  12.5  dec 5.0s
+grey levels off the true picture, in the changed ticks (every 6th sentence): freeze: hold 5.87 blend 4.08 flow 3.83; half repeated: hold 4.13 blend 2.93 flow 2.76

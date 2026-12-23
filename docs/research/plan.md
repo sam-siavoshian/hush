@@ -506,6 +506,9 @@ could find, so a negative result is still reportable in a sentence.
 - **Rebuilding the recogniser around phonemes plus an LLM (VALLR-style).** Needs hundreds of GPU-hours,
   the headline number is unreplicated and internally inconsistent, and Jain and Harte show LLM
   decoders move WER by 1-3 points.
+- **Reading 50/60 fps video with the present models** (+0.4 points, -0.2 to +1.0, 59 test speakers) **and filling camera freezes** by
+  blending, optical flow or leaving them out (+12 to +19 points against holding the last picture): `r6_frames.md`. Reopen the first only
+  with open 50/60 fps training video from many speakers.
 - **A bigger general LLM re-ranking without context.** Already measured: no gain. The literature agrees.
 - **LoRA or prompts in place of the current fine-tuning, for accuracy.** Yeo et al.'s own table has
   full fine-tuning ahead. Worth it only for adapter size or for USR 2.0, where full fine-tuning is
