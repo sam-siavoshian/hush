@@ -23,8 +23,6 @@ export interface Word {
   flag: boolean;
   /** You changed it: it is no longer Hush's first guess. */
   changed: boolean;
-  /** Hush put it here after you fixed a word before it. */
-  reread: boolean;
   /** What it can be swapped for, best first; "" takes the word out. */
   alts: string[];
 }
@@ -37,6 +35,8 @@ export interface Sentence {
   unsure: boolean;
   copied: boolean;
   fixed?: boolean;
+  /** alts were read again after a word was fixed: they are worth showing. */
+  again?: boolean;
   canTeach: boolean;
   /** Only on the last sentence typed: its words can be fixed one by one. */
   words?: Word[];

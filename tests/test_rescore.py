@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import pytest
 torch = pytest.importorskip('torch')
-from hush.lattice import regions, splice, to_words, LookAlikes, visemes, Builder
+from eval.r6_lattice_words import regions, splice, to_words, LookAlikes, visemes, Builder
 
 UNITS = ['<blank>', '▁A', '▁B', '▁C', 'D', 'E', '▁F', '<eos>']
 
@@ -98,26 +98,9 @@ def test_builder_never_ends_below_the_beam():
 def test_the_rest_after_a_fix():
     from hush.wordnet import rest_after
     H = [('A B C'.split(), -1.0), ('A B D'.split(), -2.0), ('A X'.split(), -3.0)]
-    assert rest_after(H, ['A'], ['X']) == ([['B', 'C'], ['B', 'D'], ['X']], [-1.0, -2.0, -3.0])
-    assert rest_after(H, ['A'], ['X'], margin=5)[0] == [['X'], ['B', 'C'], ['B', 'D']]      # not clearly better: it stays
-    assert rest_after(H, ['A'], ['X'], margin=1)[0][0] == ['B', 'C']
-    assert rest_after(H, ['A'], ['Q'], banned={'B'}, old_score=-9.0)[0] == [['X'], ['Q']]                         # the user just took B out
+    assert rest_after(H, ['A'], ['X']) == ([['X'], ['B', 'C'], ['B', 'D']], [-3.0, -1.0, -2.0])      # what stands stays first
+    assert rest_after(H, ['A'], ['Q'], banned={'B'}, old_score=-9.0) == ([['Q'], ['X']], [-9.0, -3.0])   # the user just took B out
     assert rest_after(H, ['Z'], ['Q', 'R']) == ([['Q', 'R']], [0.0])
-
-
-def test_only_words_in_doubt_may_change():
-    from hush.wordnet import only_doubtful, rest_after
-    w = lambda t, flag=False: dict(top=t, cur=t, alts=[], flag=flag)
-    slots = [w('A'), w('B', True), w('C'), dict(top='', cur='', alts=['X'], flag=True), w('D')]
-    ok = only_doubtful(slots)
-    assert ok('A B C D'.split()) and ok('A Q C D'.split()) and ok('A C D'.split()) and ok('A B C X D'.split())
-    assert not ok('Q B C D'.split()) and not ok('A B C'.split()) and not ok('X A B C D'.split()) and not ok('A Q C Z'.split())
-    assert ok('A Q R C D'.split())                                       # two words for one that was in doubt
-    H = [('S A Q C Z'.split(), -1.0), ('S A Q C D'.split(), -2.0), ('S A B C D'.split(), -3.0)]
-    T, S = rest_after(H, ['S'], 'A B C D'.split(), allowed=ok)
-    assert T == ['A Q C D'.split(), 'A Q C Z'.split(), 'A B C D'.split()] and S == [-2.0, -1.0, -3.0]
-    assert rest_after(H, ['S'], 'A B C D'.split(), margin=float('inf'))[0][0] == 'A B C D'.split()   # only offers
-    T, S = rest_after(H, ['S'], ['K'], old_score=-9.0); assert T[-1] == ['K'] and S[-1] == -9.0
 
 
 def test_word_edit_says_what_is_settled():
@@ -128,7 +111,9 @@ def test_word_edit_says_what_is_settled():
     assert we.settled() == (['we', 'are', 'wrong'], ['there'], set())
     we.sel = i; we.put('')
     assert we.settled() == (['we', 'are'], ['there'], {'right'})
-    assert we.set_rest([['and', 'there'], ['there']], [-1.0, -2.0]) and we.words() == ['we', 'are', 'and', 'there']
+    we.set_rest([['there'], ['here']], [-1.0, -1.5])
+    assert we.words() == ['we', 'are', 'there'] and we.slots[-1]['alts'] == ['here']
+    n = len(we.slots) - 1; we.sel = n; we.put('here'); we.put('there')                      # the first guess again, but chosen
     we.sel = 0; we.put('they')
     assert we.settled() is None                                                             # a later word is the user's own: it stays
 
@@ -138,24 +123,27 @@ def test_the_app_reads_the_rest_again():
     from hush.app import Hush, Reread
     h = Hush.__new__(Hush); h.forms = {}; h.lock = threading.Lock(); h.jobs = queue.Queue(); h.recording = False; h.typing = None
     h.a = argparse.Namespace(learn=False, reread=True); said = []; h.say = lambda m, s=0: said.append(m); h._fix_history = lambda t: None
-    typed = []; h.typist = argparse.Namespace(replace_tail=lambda old, new: typed.append(new), reaches=lambda: True); h.pending = None
+    typed = []; h.typist = argparse.Namespace(replace_tail=lambda old, new: typed.append(new)); h.pending = None
     texts = ['WE KNOW WE ARE RIGHT THERE', 'WE KNOW WE ARE BRIGHT THERE']
     r = dict(cands=[(h._words(t), -float(k)) for k, t in enumerate(texts)], text=h.format(texts[0]), alts=[], enc='enc'); r['words'] = h._word_edit(r, r['text']); h.last = r
     asked = []
 
     class Rec:
         def read_on(self, enc, words, rest, nbest):
-            asked.append((enc, words)); return [dict(text='WE KNOW WE ARE RIGHT AND THEY ARE WRONG', score=-1.0), dict(text='WE KNOW WE ARE RIGHT AND THERE', score=-2.0)], -30.0
+            asked.append((enc, words)); return [dict(text=' '.join(words) + t, score=s) for t, s in ((' AND THEY ARE WRONG', -1.0), (' AND THERE', -2.0), (' THERE', -3.0))], -3.0
     h.rec = Rec()
-    i = len(r['words'].slots) - 1
-    assert h.word_fix(r, i, 'and') and r['text'] == 'We know we are right and.'
-    job = h.jobs.get_nowait(); assert isinstance(job, Reread)
-    h._read_rest(job.target)
-    assert asked == [('enc', 'WE KNOW WE ARE RIGHT AND'.split())] and r['text'] == 'We know we are right and they are wrong.' == typed[-1].strip()
+    i = next(i for i, x in enumerate(r['words'].slots) if x['cur'] == 'right')
+    assert h.word_fix(r, i, 'bright') and r['text'] == 'We know we are bright there.'
+    n = len(typed); job = h.jobs.get_nowait(); assert isinstance(job, Reread)
+    assert h._read_rest(job.target) and asked == [('enc', 'WE KNOW WE ARE BRIGHT'.split())]
+    assert r['text'] == 'We know we are bright there.' and len(typed) == n                    # what you did not touch stays as it is
+    assert r['alts'] == ['We know we are bright and they are wrong.', 'We know we are bright and there.']
     assert h.jobs.empty()                                                                    # reading again asks for nothing more
-    h.word_fix(r, 0, 'they'); h.recording = True; h._read_rest(r); assert len(asked) == 1     # a new take is being mouthed: leave it
-    h.recording = False; h.last = None; h._read_rest(r); assert len(asked) == 1               # another sentence came
-    h.last = r; r['enc'] = None; h.word_fix(r, 0, 'we'); assert h.jobs.qsize() == 1           # nothing to read from: only the fix above asked
+    h.word_fix(r, 0, 'they'); h.recording = True; assert not h._read_rest(r)                 # a new take is being mouthed: leave it
+    h.recording = False; h.last = None; assert not h._read_rest(r)                           # another sentence came
+    h.last = r; k = h.jobs.qsize(); r['enc'] = None; h.word_fix(r, 0, 'we'); assert h.jobs.qsize() == k     # nothing to read from
+    h.typist.replace_last = lambda t: typed.append(t); h.choose_alternative(0)
+    assert r['text'] == 'We know we are bright and they are wrong.' == typed[-1].strip() and r['words'] is not None
 
 
 def test_reading_again_with_the_fast_search_gives_the_same():

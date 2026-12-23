@@ -1,11 +1,11 @@
-"""Build new sentences for a split and score them exactly with the beam's own score (hush/lattice.py). Resumable.
+"""Build new sentences for a split and score them exactly with the beam's own score (eval/r6_lattice_words.py). Resumable.
     lane.sh short .venv/bin/python eval/r6_lattice_gen.py --split A
 Writes OUT/gen_<tag>_<split>.pkl: per clip every scored sentence (text, words as pieces, per-piece scores, how it was made)."""
 import sys, os, time, argparse, pickle
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 from eval.r6_lattice_lib import OUT, Data, scorer
-from hush.lattice import Builder, load_lookalikes
+from eval.r6_lattice_words import Builder, load_lookalikes
 ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--threads', type=int, default=1); ap.add_argument('--limit', type=int, default=999)
 ap.add_argument('--tag', default='base'); ap.add_argument('--budget', type=float, default=660, help='stop after this many seconds (resume later)')
 ap.add_argument('--start', type=int, default=80); ap.add_argument('--per_round', type=int, default=48); ap.add_argument('--bases', type=int, default=3); ap.add_argument('--rounds', type=int, default=4)

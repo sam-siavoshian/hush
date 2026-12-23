@@ -28,7 +28,7 @@ def decoder_pass(sc, m, e, part, mem_mask=None):
 def main():
     import torch
     from eval.r6_lattice_lib import OUT, Data, scorer
-    from hush.lattice import flat, to_words
+    from eval.r6_lattice_words import flat, to_words
     ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--top', type=int, default=20); ap.add_argument('--budget', type=float, default=660); ap.add_argument('--limit', type=int, default=999)
     a = ap.parse_args(); torch.set_num_threads(1); T0 = time.time()
     path = f'{OUT}/ver_{a.split}.pkl'; done = pickle.load(open(path, 'rb')) if os.path.exists(path) else {}

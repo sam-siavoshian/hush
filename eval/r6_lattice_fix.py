@@ -14,7 +14,7 @@ import sys, os, copy, json, time, argparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from hush import wordnet
-from hush.wordnet import rest_after
+from hush.wordnet import align
 from eval.wc_lib import shown_slots, boot_diff, boot_ratio, chars
 from eval.r6_lattice_lib import OUT, Data, errs
 
@@ -100,6 +100,44 @@ def simulate(c, reread, sentence_keys=True):
     return keys, fixes, log
 
 
+def only_doubtful(slots, similar=True):
+    """A test for sentences: does it differ from what the slots show only where a word is in doubt? A new word may come
+    in at a flagged gap or next to a word in doubt that changes too."""
+    shown = [s for s in slots if s['cur']]; old = [s['cur'] for s in shown]
+    gaps, g = set(), 0
+    for s in slots:
+        if s['cur']: g += 1
+        elif s['flag']: gaps.add(g)
+
+    def ok(words):
+        al = align(old, words, similar=similar); moved = {i for i, j in al if i is not None and (j is None or old[i] != words[j])}
+        if any(not shown[i]['flag'] for i in moved): return False
+        g = 0
+        for i, j in al:
+            if i is not None: g = i + 1
+            elif g not in gaps and g not in moved and g - 1 not in moved: return False
+        return True
+    return ok
+
+
+def choose_rest(hyps, settled, old, banned=(), old_score=None, margin=0.0, allowed=None):
+    """What may follow words the user has settled (hush/wordnet.rest_after, but the screen may change): hyps [(words, score)] best first, whole sentences.
+    Keeps those that begin with the settled words and do not go on with a word the user just took out (banned).
+    The first choice is the best one that is allowed (a test, see only_doubtful) and scores more than margin better than
+    old, the rest as it stands; else old stays first. The others follow, best first: they are what the slots offer.
+    Returns (word lists, scores); just old when nothing fits."""
+    n = len(settled); old = list(old)
+    fit = [(list(w[n:]), s) for w, s in hyps if list(w[:n]) == list(settled) and not (len(w) > n and w[n] in banned)]
+    if not fit:
+        return [old], [0.0]
+    k = next((k for k, (w, _) in enumerate(fit) if w == old), None)
+    if k is None:
+        fit.append((old, old_score if old_score is not None else fit[-1][1])); k = len(fit) - 1
+    top = next((i for i, (w, s) in enumerate(fit) if s > fit[k][1] + margin and (allowed is None or allowed(w))), k)
+    fit = [fit[top]] + fit[:top] + fit[top + 1:]
+    return [w for w, _ in fit], [s for _, s in fit]
+
+
 INF = float('inf')
 RULES = {'always': (0.0, False), 'margin 1': (1.0, False), 'margin 2': (2.0, False), 'margin 4': (4.0, False), 'doubtful words only': (0.0, True),
          'doubtful words only, margin 1': (1.0, True), 'doubtful words only, margin 2': (2.0, True), 'offer only, change nothing': (INF, False)}
@@ -139,11 +177,11 @@ class Reader:
                 self._keep(self.olds, q, dict(i=c['i'], p=whole, old=round(v, 3), sec=round(time.time() - t, 3)))
             so = self.olds[q]['old']
         margin, doubt = RULES[self.rule]
-        return rest_after(H, settled, old, banned, so, margin, wordnet.only_doubtful([dict(s, cur=s['top']) for s in slots]) if doubt else None)
+        return choose_rest(H, settled, old, banned, so, margin, only_doubtful([dict(s, cur=s['top']) for s in slots]) if doubt else None)
 
 
 def from_list(c, settled, old, banned, slots):
-    return rest_after(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
+    return choose_rest(((h['text'].split(), h['score']) for h in c['hyps']), settled, old, banned)
 
 
 def out_of_order(c, reread):
@@ -174,7 +212,7 @@ def report(D, readers):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--splits', default='AC'); ap.add_argument('--report', action='store_true', help='no models: only what is cached')
-    ap.add_argument('--threads', type=int, default=1); ap.add_argument('--budget', type=float, default=660); ap.add_argument('--beams', default='10'); ap.add_argument('--rules', default='', help='comma list of RULES (default: all)')
+    ap.add_argument('--threads', type=int, default=1); ap.add_argument('--budget', type=float, default=660); ap.add_argument('--beams', default='10'); ap.add_argument('--rules', default='', help='RULES to run, with ; between them (default: all)')
     ap.add_argument('--order', action='store_true', help='also: the second fix made first')
     a = ap.parse_args(); rules = [r for r in RULES if not a.rules or r in a.rules.split(';')]; t0 = time.time()
     if not a.report:

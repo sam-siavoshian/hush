@@ -123,10 +123,6 @@ class Typist:
                 self.kb.press(self.Key.backspace); self.kb.release(self.Key.backspace)
         self.type(text)
 
-    def reaches(self):
-        """Can the sentence typed last still be changed without a new key press of the user?"""
-        return True
-
     def replace_tail(self, old, new):
         """Change the text typed last from old to new and touch only what differs: the start they share stays, the
         rest is deleted and typed again (a key press can only delete from the end). Fixing one word of a sentence
@@ -536,9 +532,9 @@ class Hush:
         return changed and target.get('words') is not None
 
     def word_view(self, target, emptied=False):
-        """A result's words as a front end shows them, in reading order: [dict(slot, text, flag, changed, reread, alts)].
+        """A result's words as a front end shows them, in reading order: [dict(slot, text, flag, changed, alts)].
         text is the word as the sentence has it (capital letter on the first, the full stop on the last, '_' for an
-        empty slot), changed whether it is no longer the first guess, reread whether Hush put it there after a fix before it, alts what it can be swapped for, best first
+        empty slot), changed whether it is no longer the first guess, alts what it can be swapped for, best first
         ('' = no word)."""
         we = target['words']; slots = we.slots; idx = we.shown(emptied, slots)
         filled = [i for i in idx if slots[i]['cur']]
@@ -549,10 +545,10 @@ class Hush:
             if filled and i == filled[0]: word = word[:1].upper() + word[1:]
             if filled and i == filled[-1]: word += end
             s = slots[i]
-            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], reread=bool(s.get('reread')), alts=we.others(i, slots)))
+            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i, slots)))
         return out
 
-    def _apply_words(self, target, typed=False, reread=True):
+    def _apply_words(self, target, typed=False):
         """The words of a result were changed: retype what differs, fix the context, keep the clip for training."""
         new = self._sentence(target['words'].words())
         with self.lock:
@@ -568,37 +564,30 @@ class Hush:
             target['edited'] = True; target['typed_word'] = target.get('typed_word', False) or typed
         if not pending:   # an unsure sentence is saved when Enter types it (accept_pending)
             self._learn_from_words(target)
-        if target.get('enc') is not None and reread:
+        if target.get('enc') is not None:
             self.jobs.put(Reread(target))
 
     def _read_rest(self, target):
-        """After a word fix: read the words after it again, knowing the ones before it (hush/refix.py). Runs in the
-        worker. Dropped when the user has gone on meanwhile: another fix, another sentence, a new take."""
+        """After a word fix: read the words after it again, knowing the ones before it (hush/refix.py). The sentence
+        stays as it is; the other guesses for its words, and the other sentences, are the new ones. Runs in the worker.
+        Dropped when the user has gone on meanwhile. Returns whether there are new guesses."""
         from hush.adapt import normalize_text
         we = target.get('words'); part = we.settled() if we is not None else None
         busy = lambda: (self.recording or self.typing is not None or time.time() < self.choosing or target is not self._word_target()
-                        or target.get('words') is not we or (target is not self.pending and not self.typist.reaches()))
+                        or target.get('words') is not we)
         if part is None or busy(): return False
         before = we.words(); words, rest, banned = part
         head, rest, banned = (normalize_text(' '.join(ws)).split() for ws in (words, rest, banned))
         hyps, now = self.rec.read_on(target['enc'], head, rest, wordnet.DEPTH)
-        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, now, wordnet.MARGIN, self._may_change(we))
+        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, now)
         n = len(self._words(' '.join(head)))   # back to words as they are typed: write the whole sentence, drop the settled part
-        texts = [self._words(' '.join(head + t))[n:] for t in texts]
+        ends = [part[1]] + [self._words(' '.join(head + t))[n:] for t in texts[1:]]
         with self.lock:
-            changed = not busy() and we.words() == before and we.set_rest(texts, scores)
-        if changed:
-            self._apply_words(target, reread=False)
-            new = [s['cur'] for s in we.slots if s.get('reread')]
-            self.say(f"Your fix also changed: {', '.join(new[:4])}{' ...' if len(new) > 4 else ''}" if new else 'Your fix also took a word out', 4)
-        return changed
-
-    @staticmethod
-    def _may_change(we):
-        """Which new endings may be put on the screen without being asked for (wordnet.only_doubtful); None: any."""
-        if not wordnet.ONLY_DOUBTFUL: return None
-        from hush.adapt import normalize_text
-        return wordnet.only_doubtful([dict(s, cur=normalize_text(s['cur'])) for s in we.slots[we.fixed + 1:]])
+            if busy() or we.words() != before or len(texts) < 2: return False
+            we.set_rest(ends, scores)
+            target['cands'] = [(words + t, s) for t, s in zip(ends, scores)]
+            target['alts'] = [t for t in dict.fromkeys(self._sentence(w) for w, _ in target['cands'][1:]) if t != target['text']]
+        return True
 
     def _learn_from_words(self, target):
         if not self.a.learn: return
@@ -939,7 +928,7 @@ def parse_args(argv=None):
     ap.add_argument('--no-stream', action='store_true',
                     help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
     ap.add_argument('--reread', action='store_true',
-                    help='after you fix a word, read the rest of the sentence again knowing it (see hush/refix.py)')
+                    help='after you fix a word, read the rest of the sentence again and offer new guesses for it (see hush/refix.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')

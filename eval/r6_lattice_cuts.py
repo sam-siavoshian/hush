@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, torch
 from eval.r6_lattice_feat import force_align, word_spans, half_scores
 from eval.r6_lattice_lib import OUT, Data, scorer
-from hush.lattice import flat, to_words
+from eval.r6_lattice_words import flat, to_words
 ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--top', type=int, default=20); ap.add_argument('--budget', type=float, default=660)
 a = ap.parse_args(); torch.set_num_threads(1); T0 = time.time()
 path = f'{OUT}/cuts_{a.split}.pkl'; done = pickle.load(open(path, 'rb')) if os.path.exists(path) else {}

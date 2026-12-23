@@ -51,7 +51,7 @@ def word_spans(path, words):
 def main():
     import torch
     from eval.r6_lattice_lib import OUT, Data, scorer
-    from hush.lattice import flat
+    from eval.r6_lattice_words import flat
     ap = argparse.ArgumentParser(); ap.add_argument('--split', default='A'); ap.add_argument('--tag', default='full'); ap.add_argument('--top', type=int, default=60); ap.add_argument('--budget', type=float, default=660)
     a = ap.parse_args(); torch.set_num_threads(1); T0 = time.time()
     path = f'{OUT}/feat_{a.split}.pkl'; done = pickle.load(open(path, 'rb')) if os.path.exists(path) else {}

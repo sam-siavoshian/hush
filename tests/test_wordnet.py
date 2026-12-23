@@ -203,9 +203,9 @@ def test_the_words_a_front_end_shows_and_a_fix_by_pointing():
     r['words'] = h._word_edit(r, r['text']); h.pending, h.last = None, r
     view = h.word_view(r)
     assert ' '.join(v['text'] for v in view) == r['text']               # capital letter and full stop as typed
-    assert view[1] == dict(slot=1, text='changed', flag=True, changed=False, reread=False, alts=['change'])
+    assert view[1] == dict(slot=1, text='changed', flag=True, changed=False, alts=['change'])
     assert h.word_fix(r, 1, 'change') and applied == [False]            # a guess: not a typed word
-    assert h.word_view(r)[1] == dict(slot=1, text='change', flag=True, changed=True, reread=False, alts=['changed'])
+    assert h.word_view(r)[1] == dict(slot=1, text='change', flag=True, changed=True, alts=['changed'])
     assert not h.word_fix(r, 1, 'change') and applied == [False]        # no change, nothing applied
     assert h.word_fix(r, 0, 'they  all') and applied == [False, True]   # typed text, spaces tidied
     assert r['words'].words()[:2] == ['they all', 'change'] and r['words'].sel is None
