@@ -68,3 +68,49 @@ recognizers disagree (left out)              481    13.8     5.23     2.61      
 agree, but captions differ (left out)        341    13.5     4.99     2.73       6.7%      1.3%        14%
 in the benchmark                             684    12.7     4.94     2.58       6.0%      1.7%        19%
 words/s: for left-out sentences without the 0.3 s of padding on each side, so slightly too high. uncommon/rare: under 100 / 10 uses per million words.
+
+=== Baselines: eval/r6_openbench_baselines.py, 2026-12-23 09:51 UTC ===
+
+report: 189 clips, 42 speakers. WER in percent (95% interval over speakers)
+                                            main                second                  both          both_context
+all                                   44.5 (32 to  57)       43.2 (31 to  56)       42.8 (30 to  56)       41.6 (29 to  55)     
+kind: studio or field                 13.4 ( 9 to  18)       11.1 ( 7 to  15)        9.3 ( 5 to  13)        9.0 ( 6 to  12)     
+kind: webcam                          62.2 (49 to  76)       61.5 (49 to  76)       61.8 (48 to  76)       60.0 (46 to  75)     
+voice: higher pitch                   25.0 ( 9 to  45)       23.7 ( 9 to  43)       23.0 ( 7 to  43)       21.1 ( 6 to  41)     
+voice: lower pitch                    50.8 (37 to  66)       49.5 (35 to  66)       49.1 (35 to  66)       48.1 (34 to  65)     
+with a rare word                      50.9 (36 to  73)       47.1 (33 to  69)       49.7 (34 to  73)       48.0 (31 to  72)     
+without a rare word                   42.8 (31 to  55)       42.2 (29 to  56)       40.9 (28 to  55)       39.8 (27 to  54)     
+text settled by a third recognizer    49.5 (32 to  74)       45.4 (27 to  69)       45.4 (26 to  70)       45.1 (27 to  69)     
+text agreed by the first two          43.8 (32 to  56)       42.9 (31 to  57)       42.4 (30 to  56)       41.1 (28 to  55)     
+mouth 40-60 px                        17.6 (10 to  26)       20.8 ( 9 to  34)       17.6 ( 8 to  28)       15.7 ( 8 to  26)     
+mouth 60-90 px                        47.1 (31 to  65)       45.0 (29 to  64)       42.9 (25 to  62)       42.3 (25 to  61)     
+mouth 90- px                          54.8 (41 to  69)       52.8 (35 to  70)       57.9 (40 to  75)       55.8 (37 to  73)     
+  change main -> second: all -1.3 (-4.0 to +1.4); studio -2.3 (-3.6 to -0.2); webcam -0.7 (-4.9 to +3.2)
+  change main -> both: all -1.7 (-3.8 to +0.5); studio -4.1 (-5.8 to -2.0); webcam -0.4 (-3.4 to +2.8)
+  change both -> both_context: all -1.2 (-2.3 to -0.2); studio -0.2 (-1.6 to +1.4); webcam -1.7 (-3.4 to -0.5)
+
+dev: 273 clips, 59 speakers. WER in percent (95% interval over speakers)
+                                            main                second                  both          both_context
+all                                   44.4 (36 to  54)       42.4 (34 to  52)       40.8 (32 to  51)       39.4 (30 to  50)     
+kind: studio or field                 17.9 (13 to  25)       17.4 (12 to  26)       14.4 (10 to  21)       12.0 ( 8 to  17)     
+kind: webcam                          56.4 (48 to  67)       53.7 (45 to  64)       52.8 (44 to  64)       51.8 (43 to  63)     
+voice: higher pitch                   38.4 (25 to  55)       37.0 (22 to  55)       34.6 (20 to  53)       32.0 (18 to  50)     
+voice: lower pitch                    48.3 (38 to  59)       45.9 (37 to  55)       44.8 (34 to  56)       44.2 (34 to  55)     
+with a rare word                      54.4 (42 to  67)       52.7 (41 to  65)       53.7 (39 to  69)       52.6 (39 to  68)     
+without a rare word                   41.9 (33 to  52)       39.7 (31 to  50)       37.6 (29 to  48)       36.1 (27 to  47)     
+text settled by a third recognizer    47.9 (32 to  69)       42.2 (29 to  58)       44.4 (29 to  64)       45.4 (30 to  64)     
+text agreed by the first two          44.0 (35 to  54)       42.4 (34 to  52)       40.5 (31 to  51)       38.8 (30 to  49)     
+mouth 40-60 px                        37.8 (19 to  54)       34.5 (18 to  45)       32.7 (14 to  45)       32.7 (16 to  43)     
+mouth 60-90 px                        38.7 (25 to  55)       36.6 (23 to  52)       35.6 (21 to  53)       33.4 (19 to  51)     
+mouth 90- px                          55.5 (44 to  66)       54.0 (43 to  65)       51.8 (40 to  63)       50.8 (39 to  63)     
+  change main -> second: all -2.0 (-4.5 to +0.6); studio -0.5 (-3.3 to +3.0); webcam -2.7 (-6.2 to +0.6)
+  change main -> both: all -3.6 (-5.8 to -1.2); studio -3.5 (-5.4 to -1.4); webcam -3.6 (-6.9 to -0.3)
+  change both -> both_context: all -1.4 (-2.3 to -0.6); studio -2.4 (-4.6 to -0.8); webcam -1.0 (-1.9 to -0.1)
+
+--- per speaker, both models, report
+WER per speaker: lowest 0, quarter 9, median 22, three quarters 66, highest 129%
+  spk019 0% (1), spk071 0% (1), spk114 0% (1), spk052 1% (5), spk109 2% (5), spk127 2% (7), spk116 4% (2), spk031 7% (7), spk036 7% (2), spk018 8% (12), spk054 9% (2), spk020 10% (2), spk044 12% (1), spk053 12% (3), spk050 13% (5), spk024 13% (1), spk085 17% (1), spk128 19% (1), spk067 20% (10), spk043 20% (2), spk060 20% (4), spk110 24% (1), spk089 25% (2), spk023 26% (9), spk021 28% (8), spk086 39% (8), spk055 44% (12), spk090 52% (2), spk139 55% (6), spk126 61% (5), spk034 66% (6), spk091 67% (2), spk117 67% (4), spk039 76% (5), spk118 77% (2), spk083 78% (7), spk042 83% (7), spk098 85% (6), spk125 89% (4), spk097 95% (7), spk079 120% (10), spk073 129% (1)
+
+--- per speaker, both models, dev
+WER per speaker: lowest 0, quarter 15, median 32, three quarters 46, highest 135%
+  spk077 0% (1), spk105 0% (2), spk132 4% (1), spk078 6% (1), spk133 6% (3), spk009 6% (11), spk141 7% (3), spk124 8% (10), spk069 8% (2), spk113 9% (1), spk007 11% (10), spk008 14% (6), spk049 14% (1), spk143 14% (1), spk028 15% (4), spk080 15% (7), spk048 15% (3), spk047 18% (10), spk112 18% (1), spk115 21% (2), spk094 23% (3), spk004 24% (4), spk016 24% (2), spk138 24% (5), spk092 25% (7), spk066 26% (3), spk131 27% (2), spk006 29% (1), spk017 32% (2), spk015 32% (2), spk003 32% (12), spk106 33% (1), spk107 33% (1), spk120 33% (1), spk142 33% (1), spk129 35% (2), spk005 36% (12), spk002 38% (1), spk081 39% (12), spk068 40% (8), spk011 42% (3), spk104 44% (6), spk088 44% (6), spk096 45% (8), spk084 47% (3), spk010 55% (11), spk033 57% (4), spk111 60% (3), spk013 60% (12), spk057 73% (5), spk123 73% (9), spk082 76% (10), spk087 77% (3), spk070 88% (4), spk014 102% (3), spk012 113% (2), spk072 117% (2), spk144 122% (8), spk001 135% (9)

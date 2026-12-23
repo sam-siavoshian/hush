@@ -2,7 +2,40 @@
 
 Question: how good is Hush on data that anyone may use and check? LRS3 is no longer distributed, and Hush was tuned on parts of it.
 
-Status: dev is usable; report and sealed are being completed; the results section follows when they are frozen.
+Frozen 2026-12-23, corrected once (below): dev 273 sentences by 59 speakers, report 189 by 42, sealed 222 by 43. Together 684 sentences, 144 speakers, 55 minutes.
+
+## Results
+
+Words wrong in percent, app defaults (beam 20, 8-bit decoder), 95% interval from resampling speakers:
+
+| | Main model | Second model | Both voting (the app) | Both, `--context`, true text before |
+|---|---|---|---|---|
+| **report** | 44.5 | 43.2 | **42.8 (30 to 56)** | 41.6 (29 to 55) |
+| NASA studio, field, calls (16 speakers) | 13.4 | 11.1 | 9.3 (5 to 13) | 9.0 (6 to 12) |
+| FOSDEM webcams (26 speakers) | 62.2 | 61.5 | 61.8 (48 to 76) | 60.0 (46 to 75) |
+| **dev** | 44.4 | 42.4 | **40.8 (32 to 51)** | 39.4 (30 to 50) |
+| NASA (dev) | 17.9 | 17.4 | 14.4 (10 to 21) | 12.0 (8 to 17) |
+| FOSDEM (dev) | 56.4 | 53.7 | 52.8 (44 to 64) | 51.8 (43 to 63) |
+
+- **The average describes nobody.** On report the median speaker is at 22%, a quarter are under 9%, a quarter over 66%. Quote studio and webcam apart.
+- Two models against one: -1.7 points on report (-3.8 to +0.5), -3.6 on dev (-5.8 to -1.2). Clear on studio video in both parts (-4.1 and -3.5); on webcams -0.4 in report (-3.4 to +2.8) and -3.6 in dev (-6.9 to -0.3).
+- `--context` with the true text: -1.2 on report (-2.3 to -0.2), -1.4 on dev (-2.3 to -0.6). It is about half of what was measured on TED talks (-1.9 to -2.6), and it does carry over to other people and topics.
+- The main model alone is Auto-AVSR's 19.1% model. 44.5% here fits its published fall outside LRS3 (38.6% on WildVSR, 45.5% on MV2LRS3).
+
+### Why webcams are harder (dev, no causal claim)
+
+Odds of a wrong word per standard deviation, all factors in one model, speakers resampled: face width 1.05 (0.75 to 1.58), sharpness 0.76 (0.60 to 0.97), new
+pictures per second 0.70 (0.44 to 1.00), shaking crop 1.39 (1.08 to 2.05), rare words 1.38 (1.13 to 1.72), language-model loss 1.13 (0.83 to 1.66), speaking speed 0.95
+(0.75 to 1.25). Webcam against studio still multiplies the odds by 3.7 (2.1 to 8.3). So it is not small faces and not vocabulary; compression of video calls, unscripted
+speech and accent remain and cannot be separated with this data. On webcams alone WER falls from 71% in the blurriest quarter to 37% in the sharpest. Clips like
+a desk set-up (face 200 pixels or wider, at least 20 new pictures a second), webcams only: 55% (44 to 68).
+
+### Corrections and errors made on the way
+
+- Correction 1 (`eval/r6_openbench_correct.py`): 7 clips out because the mouth never moves, among them a printed portrait on a slide. It was found by looking at the speakers with the
+  highest baseline WER, so it is a correction after a look; the rule itself uses neither WER nor a lip model and is the same for all parts. WER before and after: dev 41.3 to 40.8, report 44.1 to 42.8.
+- Picture and sound: tested by loudness against lip movement; nothing was changed (`eval/r6_openbench_lag.py` tells why). Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks.
+- Before the freeze: grouping by faces alone had made ten people with blurred pictures one speaker; seven pairs of recordings shared a shortened name and are left out.
 
 ## What is in it
 
@@ -31,9 +64,8 @@ no recording is in two parts. `reserved.txt` lists every recording used or tried
 4. Hard clips are kept and marked: `yaw`, `mouth_px`, `live_fps` (webcams repeat pictures), `shake`, `sharpness`.
 5. At most 12 sentences per speaker, with up to 100 words of the text before each.
 
-**Not real-life accuracy.** Agreement of recognizers leaves out rare words (under 10 uses per million): 45% of the left-out sentences
-have one, against 17% of those kept at first and 20% after the third recognizer. Length and speed hardly differ (12.5 against 13.5 words, 2.5
-against 2.6 words per second). `score` prints WER with and without a rare word. Other limits: everybody speaks aloud; FOSDEM speakers are
+**Not real-life accuracy.** Agreement of recognizers leaves out rare words (under 10 uses per million): 40% of the left-out sentences
+have one, against 17% of those kept at first and 19% in the final set. Length and speed hardly differ (12.7 against 13.8 words, 2.6 words per second in both). `score` prints WER with and without a rare word. Other limits: everybody speaks aloud; FOSDEM speakers are
 mostly men, many are not native speakers, and they talk about software; recognizers drop "um", so a few references may miss one.
 
 ## Use
@@ -85,7 +117,7 @@ the objections come from the scripts, the logs and the papers.
 
 ### Sign with a condition
 
-7. **Two models voting (24.7% → 23.1% on 400 clips).** Holds on both halves, so I believe the sign. No interval is given; add one. The second model's
+7. **Two models voting (24.7% → 23.1% on 400 clips).** Holds on both halves, and on this benchmark for clear video (-4.1 and -3.5 points). On webcams it is not settled (-0.4 on report, -3.6 on dev). Say so, and give intervals. The second model's
    training list (LRS2, LRS3, VoxCeleb2, AVSpeech) is fine for LRS3 test, but nobody has checked whether these YouTube sets
    contain the same talks from other uploads.
 8. **`--context`: 20.8% → 18.9%.** Cross-validated by talk, with an interval; good practice. Three conditions. (a) The README says the re-ranker may

@@ -11,8 +11,8 @@ From your own script:
   for c in load('dev'): c['id'], c['crops'], c['text'], c['context'], c['speaker'], c['video']
 A run is a JSON-lines file, one clip per line: {"id": ..., "nbest": [{"text": ..., "score": ...}, ...]}; only id and
 nbest[0].text are needed for scoring. Tune on dev. Use report once per finished method. sealed is not published.
-Not real-life accuracy: a sentence is in only if speech recognizers agree on it, which leaves out rare words (45% of the left-out
-sentences have one, 17% of those kept at first, 20% after a third recognizer settled some). `score` therefore also prints
+Not real-life accuracy: a sentence is in only if speech recognizers agree on it, which leaves out rare words (40% of the left-out
+sentences have one, 19% of those kept). `score` therefore also prints
 sentences with and without a rare word (under 10 uses per million). Everybody in the clips speaks aloud.
 Data lives in $OPENBENCH_DATA (default /home/user/data/openbench). Clip lists with sources, licences and credits:
 eval/openbench/{dev,report}.jsonl. Write-up: docs/research/r6_openbench.md.
