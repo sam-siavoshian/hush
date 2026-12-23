@@ -126,6 +126,13 @@ def meta(split):
     return [json.loads(l) for l in open(os.path.join(LISTS, split + '.jsonl'))]
 
 
+def only(rows, part):
+    """part 'first': the 130 dev clips published first; 'new': dev clips by speakers who are not among those."""
+    if not part: return rows
+    first = set(open(os.path.join(LISTS, 'dev_first130.txt')).read().split()); seen = {c['speaker'] for c in meta('dev') if c['id'] in first}
+    return [r for r in rows if (r['id'] in first if part == 'first' else r['speaker'] not in seen)]
+
+
 def read_run(path, clips=None):
     hyp = {}
     for l in open(path):
@@ -276,6 +283,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('step', choices=['fetch', 'decode', 'context', 'score', 'compare']); ap.add_argument('runs', nargs='*')
     ap.add_argument('--split', default='dev'); ap.add_argument('--setup', default='both', choices=['main', 'second', 'both'])
+    ap.add_argument('--part', default='', choices=['', 'first', 'new'], help='dev only: the first 130 clips, or the clips of speakers added later')
     ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--out', default=''); a = ap.parse_args()
     os.makedirs(f'{DATA}/clips', exist_ok=True); os.makedirs(f'{DATA}/runs', exist_ok=True)
     if a.step == 'fetch':
@@ -293,5 +301,5 @@ if __name__ == '__main__':
         out = a.out or a.runs[0].replace('.jsonl', '_context.jsonl')
         rerank(a.runs[0], out, [c for s in ('dev', 'report') if os.path.exists(f'{LISTS}/{s}.jsonl') for c in meta(s)]); print(out)
         wer_table(read_run(out), read_run(a.runs[0]))
-    elif a.step == 'score': wer_table(read_run(a.runs[0]))
-    else: wer_table(read_run(a.runs[1]), read_run(a.runs[0]))
+    elif a.step == 'score': wer_table(only(read_run(a.runs[0]), a.part))
+    else: wer_table(only(read_run(a.runs[1]), a.part), only(read_run(a.runs[0]), a.part))
