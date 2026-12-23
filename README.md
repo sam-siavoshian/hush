@@ -306,9 +306,12 @@ words the original model, your current model and the new model get wrong on thos
 installed only if it is at least as good as both, so more training can't silently make Hush worse.
 `--fit --force` overrides this. The check starts once 6 clips are set aside, at around 60-80 clips.
 
-How much to record: in our test (below), 12-20 clips barely helped, and 31 clips cut errors by 24%. More
-data kept helping, so aim for 100+ over a few short sessions, in the place and light where you will use
-Hush.
+How much to record: it depends on how well Hush reads you at the start. On four people recorded by webcam, 20
+spoken sentences cut wrong words from 57% to 39% on average, but only from 13% to 12% for the one it already read
+well; training and test came from the same recording, so expect less on another day
+(`docs/research/r6_objective.md`). In our test on clear video (below), 12-20 clips barely helped, and 31 clips cut
+errors by 24%. More data kept helping, so aim for 100+ over a few short sessions, in the place and light where you
+will use Hush.
 
 ### Voice training (optional, opt-in)
 
