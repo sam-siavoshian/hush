@@ -26,3 +26,14 @@ def test_public_lists_do_not_share_speakers_or_recordings():
         assert len(set().union(*s)) == sum(map(len, s)) if s else True
     for v in L.values():
         for c in v: assert c['licence'] and c['credit'] and 1.3 <= c['end'] - c['start'] <= 11 and c['mouth_px'] >= 25
+
+
+def test_reserved_list_and_no_names_in_addresses(tmp_path, monkeypatch):
+    k = 'GSFC_x Jane Doe'; (tmp_path / 'reserved.txt').write_text('# c\nnasa:%s\nfosdem21:zig_android\nperson:%s\n' % (ob.code(k), ob.code('jane doe')))
+    monkeypatch.setattr(ob, 'LISTS', str(tmp_path))
+    assert ob.is_reserved(k) and ob.is_reserved('https://images.nasa.gov/details/GSFC_x%20Jane%20Doe') and ob.is_reserved('Jane  Doe')
+    assert ob.is_reserved('https://video.fosdem.org/2021/D.zig/zig_android.mp4') and not ob.is_reserved('https://video.fosdem.org/2021/D.zig/other.mp4')
+    monkeypatch.undo()
+    for s in ('dev', 'report'):
+        import os
+        if os.path.exists(f'{ob.LISTS}/{s}.jsonl'): assert 'nasa.gov/' not in open(f'{ob.LISTS}/{s}.jsonl').read()

@@ -17,7 +17,7 @@ sentences with and without a rare word (under 10 uses per million). Everybody in
 Data lives in $OPENBENCH_DATA (default /home/user/data/openbench). Clip lists with sources, licences and credits:
 eval/openbench/{dev,report}.jsonl. Write-up: docs/research/r6_openbench.md.
 """
-import sys, os, re, json, time, argparse, subprocess, collections
+import sys, os, re, json, time, argparse, subprocess, collections, hashlib, glob, urllib.parse
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,64 @@ DATA = os.environ.get('OPENBENCH_DATA', '/home/user/data/openbench')
 LISTS = os.path.join(ROOT, 'eval', 'openbench')
 UA = 'hush-openbench/0.1 (open research benchmark)'
 MAX_H = 720   # the app's camera height: taller video is scaled down to it before anything else
+
+
+# ---------------------------------------------------------------- addresses without names of people
+# NASA puts names into its file names, so the lists hold a hash of each NASA id plus its centre and year. That is enough to
+# find it again in NASA's own catalogue (all 141 were found this way).
+def code(text): return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def nasa_id(url):
+    m = re.search(r'images(?:-assets)?\.nasa\.gov/(?:details|video)/([^/]+)', url); return urllib.parse.unquote(m.group(1)) if m else None
+
+
+def nasa_find(wanted):
+    """wanted: {(code, centre, year)} -> {code: NASA id}, from NASA's catalogue; remembered in $OPENBENCH_DATA/nasa_ids.json."""
+    import requests
+    path = f'{DATA}/nasa_ids.json'; known = json.load(open(path)) if os.path.exists(path) else {}; s = requests.Session(); s.headers['User-Agent'] = UA
+    need = collections.defaultdict(set)
+    for k, c, y in wanted:
+        if k not in known: need[(c, y)].add(k)
+    for (c, y), ks in need.items():
+        page = 1
+        while ks - set(known):
+            q = dict(media_type='video', year_start=y, year_end=y, page_size=100, page=page, **({'center': c} if c else {}))
+            r = s.get('https://images-api.nasa.gov/search', params=q, timeout=60); r.raise_for_status(); items = r.json()['collection']['items']
+            known.update({code(i['data'][0]['nasa_id']): i['data'][0]['nasa_id'] for i in items if code(i['data'][0]['nasa_id']) in ks})
+            if len(items) < 100: break
+            page += 1; time.sleep(0.2)
+        if ks - set(known): print('not found at NASA any more:', ks - set(known))
+    if need: os.makedirs(DATA, exist_ok=True); json.dump(known, open(path, 'w'))
+    return known
+
+
+def locate(clips):
+    """Fill in the real addresses of NASA clips."""
+    N = [c for c in clips if c['media'].startswith('nasa:')]
+    if not N: return clips
+    ids = nasa_find({(c['media'].split(':')[1], c['nasa_centre'], c['date'][:4]) for c in N}); out = []
+    for c in clips:
+        k = ids.get(c['media'].split(':')[1]) if c['media'].startswith('nasa:') else None
+        if k: q = urllib.parse.quote(k); c = dict(c, media=f'https://images-assets.nasa.gov/video/{q}/{q}~{c["nasa_size"]}.mp4', page=f'https://images.nasa.gov/details/{q}')
+        out.append(c)
+    return out
+
+
+def is_reserved(x):
+    """Is this recording (page or file address, NASA id) or person (name as in the FOSDEM schedule) used or tried by the benchmark?"""
+    R = {w for l in open(f'{LISTS}/reserved.txt') if not l.startswith('#') for w in l.split()}
+    f = re.search(r'fosdem\.org/2021/(?:schedule/event/([^/]+)|[^/]+/([^/]+)\.\w+$)', x)
+    if f: return 'fosdem21:' + (f.group(1) or f.group(2)) in R
+    return 'nasa:' + code(nasa_id(x) or x) in R or 'person:' + code(' '.join(x.lower().split())) in R
+
+
+def adopt(clips):
+    """Clips fetched before 2026-12-23 08:00 had other ids: link the files to the new ones."""
+    old = {c['was']: c['id'] for c in clips if c.get('was')}
+    for f in glob.glob(f'{DATA}/clips/*.*'):
+        a, ext = os.path.splitext(os.path.basename(f)); new = f'{DATA}/clips/{old.get(code(a))}{ext}'
+        if code(a) in old and not os.path.exists(new): os.link(f, new)
 
 
 # ---------------------------------------------------------------- text and scoring
@@ -72,6 +130,8 @@ def read_run(path, clips=None):
     hyp = {}
     for l in open(path):
         r = json.loads(l); hyp[r['id']] = normalize(r['nbest'][0]['text']) if r['nbest'] else ''
+    new = {c['was']: c['id'] for s in ('dev', 'report') if os.path.exists(os.path.join(LISTS, s + '.jsonl')) for c in meta(s) if c.get('was')}
+    hyp = {new.get(code(k), k): v for k, v in hyp.items()}   # runs made with the first ids
     if clips is None:
         clips = [c for s in ('dev', 'report') if os.path.exists(os.path.join(LISTS, s + '.jsonl')) for c in meta(s)]
         clips = [c for c in clips if c['id'] in hyp]
@@ -168,7 +228,7 @@ def _fetch(c):
 def load(split='dev', crops=True):
     """The clips of a split, each with: id, crops (T,96,96 uint8, 25 fps), text, context (true text before), speaker,
     video (path of the full-face clip with sound), kind, voice, mouth_px, source page, licence, credit."""
-    out = []
+    out = []; adopt(meta(split))
     for c in meta(split):
         p = f'{DATA}/clips/{c["id"]}'
         if not os.path.exists(p + '.npy'): raise SystemExit(f'{c["id"]} is missing. Run: python eval/openbench.py fetch --split {split}')
@@ -220,9 +280,10 @@ if __name__ == '__main__':
     os.makedirs(f'{DATA}/clips', exist_ok=True); os.makedirs(f'{DATA}/runs', exist_ok=True)
     if a.step == 'fetch':
         from multiprocessing import get_context
+        adopt(meta(a.split)); C = locate(meta(a.split))
         with get_context('spawn').Pool(a.jobs, maxtasksperchild=40) as p:
             st = collections.Counter()
-            for i, s in p.imap_unordered(_fetch, meta(a.split)):
+            for i, s in p.imap_unordered(_fetch, C):
                 st[s.split()[0]] += 1
                 if s.split()[0] not in ('ok', 'have'): print(i, s, flush=True)
         print(dict(st))

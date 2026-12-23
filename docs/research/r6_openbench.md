@@ -13,12 +13,12 @@ Sentences of 1.3 to 10 s, one person speaking aloud to a camera, cut from video 
 | FOSDEM 2021, held online (video.fosdem.org/2021) | CC BY 2.0 Belgium (page footer) | webcams at home |
 | NASA Image and Video Library, 2020 onwards, without astronauts | public domain; NASA asks for credit and that nothing implies its endorsement | studio, field, video calls |
 
-This repository holds no video and no pictures, only links, times, text and three 8x8 grey thumbnails per clip to recognise the
+This repository holds no video and no pictures, only links (for NASA a hash of its id, since NASA puts names in file names), times, text and three 8x8 grey thumbnails per clip to recognise the
 source. Speakers are numbered; their names are on the linked pages. Wikimedia Commons (429) and CDC, NIH, NOAA, State (403) refused
 automated requests and were left alone. The lip models' training sets (VoxCeleb2, AVSpeech) were collected before 2020, so these recordings cannot be in them.
 
 `eval/openbench/dev.jsonl` and `report.jsonl` list the clips. For the sealed part only a hash is published. No speaker and
-no recording is in two parts. `reserved.txt` lists every recording used or tried, without its part: do not train on those.
+no recording is in two parts. `reserved.txt` lists every recording used or tried and hashes of their speakers, without the part: do not train on those (`is_reserved(address or name)`).
 
 ## How a sentence gets in
 

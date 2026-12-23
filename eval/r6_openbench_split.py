@@ -9,7 +9,7 @@ import sys, os, json, glob, hashlib, argparse, collections, random
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from wordfreq import zipf_frequency   # pip install wordfreq
-from eval.openbench import DATA, LISTS, normalize
+from eval.openbench import DATA, LISTS, normalize, code, nasa_id, adopt
 from eval.r6_openbench_build import B, jload, jdump
 
 SAME_FACE = 0.42      # SFace cosine; the maker's threshold for "same person" is 0.363, single linkage over clip averages
@@ -22,7 +22,7 @@ ap.add_argument('--share', default='', help='e.g. 1,0,0: only for the first smal
 if a.share: SHARE = dict(zip(SHARE, map(float, a.share.split(','))))
 src = {s['key']: s for s in json.load(open(a.sources))}; lips = jload(f'{B}/lips.json', {})
 C, drop = [], collections.Counter()
-PUBLISHED = {json.loads(l)['id'] for f in ('dev', 'report') if os.path.exists(f'{LISTS}/{f}.jsonl') for l in open(f'{LISTS}/{f}.jsonl')}
+PUBLISHED = {json.loads(l)['was'] if json.loads(l).get('was') else code(json.loads(l)['id']) for f in ('dev', 'report') if os.path.exists(f'{LISTS}/{f}.jsonl') for l in open(f'{LISTS}/{f}.jsonl')}
 for f in sorted(glob.glob(f'{B}/clip/*.json')):
     c = jload(f)
     if c['rec'] not in src: drop['source withdrawn'] += 1
@@ -81,13 +81,13 @@ for u in U:
         f0 = float(np.median([lips[c['id']]['pitch'] for c in cs]))
         cs = [c for c in cs if len(o) == 0 or priv['split'][c['rec']] == sp]
         if len(cs) > PER_SPEAKER:   # published clips first, then spread over the recordings
-            old_ids = [c for c in cs if c['id'] in PUBLISHED][:PER_SPEAKER]; new = [c for c in cs if c['id'] not in PUBLISHED]; m = min(PER_SPEAKER - len(old_ids), len(new))
+            old_ids = [c for c in cs if code(c['id']) in PUBLISHED][:PER_SPEAKER]; new = [c for c in cs if code(c['id']) not in PUBLISHED]; m = min(PER_SPEAKER - len(old_ids), len(new))
             cs = old_ids + ([new[i] for i in np.linspace(0, len(new) - 1, m).astype(int)] if m else [])
         for c in cs:
-            s = src[c['rec']]
-            out[sp].append(dict(id=c['id'], split=sp, speaker=k, text=normalize(c['text']), written=c['text'], context=c.get('context', ''), start=c['start'], end=c['end'],
-                                media=s['media'], page=s['page'], source=s['source'], title=s['title'], licence=s['licence'], date=s['date'], credit=s['credit'] if s['source'].startswith('NASA') else 'the speakers named on the page, and FOSDEM', kind=s['kind'],
-                                voice='lower pitch' if f0 < 155 else 'higher pitch', mouth_px=c['mouth_px'], yaw=c['yaw'], fps=c['fps'], live_fps=c['live_fps'], shake=c['shake'], sharpness=c['sharpness'], captions_agree=c['caption'], rare=any(zipf_frequency(w.lower(), 'en') < 3 for w in normalize(c['text']).split()), settled='third' in c, fingerprint=c['fingerprint']))
+            s = src[c['rec']]; k9 = nasa_id(s['page']); nasa = dict(nasa_centre=s['credit'].partition('/')[2], nasa_size=s['media'].rsplit('~', 1)[1][:-4], was=code(c['id'])) if k9 else {}
+            out[sp].append(dict(id=f"nasa-{code(k9)[:8]}-{c['id'].rsplit('-', 1)[1]}" if k9 else c['id'], split=sp, speaker=k, text=normalize(c['text']), written=c['text'], context=c.get('context', ''), start=c['start'], end=c['end'],
+                                media='nasa:' + code(k9) if k9 else s['media'], page='nasa:' + code(k9) if k9 else s['page'], source=s['source'], title='' if k9 else s['title'], licence=s['licence'], date=s['date'], credit=s['credit'] if s['source'].startswith('NASA') else 'the speakers named on the page, and FOSDEM', kind=s['kind'],
+                                voice='lower pitch' if f0 < 155 else 'higher pitch', mouth_px=c['mouth_px'], yaw=c['yaw'], fps=c['fps'], live_fps=c['live_fps'], shake=c['shake'], sharpness=c['sharpness'], captions_agree=c['caption'], rare=any(zipf_frequency(w.lower(), 'en') < 3 for w in normalize(c['text']).split()), settled='third' in c, fingerprint=c['fingerprint'], **nasa))
 jdump(f'{B}/private.json', priv); print('left out:', dict(drop))
 for sp in SHARE:
     R = sorted(out[sp], key=lambda c: c['id']); txt = ''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R)
@@ -97,9 +97,10 @@ for sp in SHARE:
         open(f'{B}/sealed.jsonl', 'w').write(txt); h = hashlib.sha256(txt.encode()).hexdigest()
         if 'sealed' in a.publish: open(f'{LISTS}/sealed.sha256', 'w').write(f'{h}  sealed.jsonl  {len(R)} clips, {len(v)} speakers\n')
     elif sp in a.publish.split(','): open(f'{LISTS}/{sp}.jsonl', 'w').write(txt)
-ids = {}   # FOSDEM's own numbers for its speakers: no names in this repository
-import xml.etree.ElementTree as ET
-for q in ET.parse(f'{B}/fosdem21.xml').iter('person'): ids[q.text] = q.get('id')
 with open(f'{LISTS}/reserved.txt', 'w') as f:
-    f.write('# Recordings used or tried for the open benchmark (dev, report and sealed together). Do not train on them or on their speakers.\n# page<TAB>person ids of the speakers in https://archive.fosdem.org/2021/schedule/xml\n')
-    for s in sorted(src.values(), key=lambda s: s['page']): f.write(s['page'] + '\t' + ', '.join(ids[n] for n in s.get('speakers', []) if n in ids) + '\n')
+    f.write('# Recordings used or tried for the open benchmark (dev, report and sealed together), then hashes of their speakers. Do not train on them.\n'
+            '# To test an address, a NASA id or a name: from eval.openbench import is_reserved\n')
+    f.write(''.join(sorted({w for s in src.values() for w in ((f"nasa:{code(nasa_id(s['page']))}\n",) if nasa_id(s['page']) else
+            (f"fosdem21:{s['page'].rstrip('/').split('/')[-1]}\n", f"fosdem21:{os.path.basename(s['media'])[:-4]}\n"))})))
+    for h in sorted({code(' '.join(n.lower().split())) for s in src.values() for n in s.get('speakers', [])}): f.write(f'person:{h}\n')
+for sp in out: adopt(out[sp])
