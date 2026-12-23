@@ -4,7 +4,7 @@
 
 ## In short
 
-- **Today's recipe stays.** Nothing tried beat it. On four webcam speakers whom the models read badly, 20 clips of it take word errors from
+- **Today's recipe stays.** Nothing tried beat it. On four webcam speakers, three of whom the models read badly, 20 clips of it take word errors from
   50.3% to 34.4% (all words pooled), or from 56.9% to 39.4% (mean of the four people): -15.8 [-26.8, -4.6] pooled.
 - The one alternative that looked better on easy speakers, going only halfway to the trained weights, **lost by a rule fixed in advance**:
   +3.4 points [+0.4, +6.6].
@@ -131,8 +131,8 @@ quarters. There training gained 4.4 points, here 0.7. That fits "hold back when 
 
 ## Not tested on real speech
 
-Word-error training, training the models as a team, refreshing the lists during training, training only some layers, other CTC shares, and which prompts to
-record next. The code for them exists (`eval/r6_objective_run.py`, `eval/r6_objective_select.py`). They are open, not refuted.
+Word-error training, training the models as a team, refreshing the lists during training, training only some layers, other CTC shares, which training
+clips help or hurt one by one, and which prompts to record next. The code for them exists (`eval/r6_objective_run.py`, `eval/r6_objective_select.py`). They are open, not refuted.
 
 ## How to reproduce
 
