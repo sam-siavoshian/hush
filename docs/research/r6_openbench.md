@@ -2,7 +2,7 @@
 
 Question: how good is Hush on data that anyone may use and check? LRS3 is no longer distributed, and Hush was tuned on parts of it.
 
-Frozen 2026-12-23, corrected twice (below): dev 265 sentences by 58 speakers, report 185 by 41, sealed 222 by 43. Together 672 sentences, 142 speakers, 55 minutes.
+Frozen 2026-12-23, corrected three times (below): dev 258 sentences by 55 speakers, report 185 by 41, sealed 222 by 43. Together 665 sentences, 139 speakers, 55 minutes.
 
 ## Results
 
@@ -102,6 +102,9 @@ the weight and context tests: 32-bit). For a user it does not matter: neither an
 - Correction 2 (`eval/r6_openbench_correct2.py`): 12 clips out (8 dev, 4 report) because their spoken words name a living person; names in the context fields are masked. Chosen by
   reading the references, not by WER. All tables above were recomputed from the stored runs, nothing was decoded again; no conclusion changed. The crop, factor, picture-lag, reference
   and repetition tests are given as they were run, on the 273 dev clips before this correction. The sealed list keeps 6 such clips, because its hash must hold; it is published only after use.
+- Correction 3 (privacy): correction 2 had searched for names and missed some. All 450 public sentences and what was said before them were then read in full. 7 dev clips are out
+  (a name in the spoken words, or personal details), and the `context` field is no longer published, because people name colleagues and tell personal things there. Chosen by reading,
+  not by WER. **The dev tables on this page are still those of the 265 clips.** `--context` can be measured again only with contexts made anew by `eval/r6_openbench_build.py`.
 - Picture and sound: tested by loudness against lip movement; nothing was changed (`eval/r6_openbench_lag.py` tells why). Known limit: r6/opentrain finds the picture 0.1-0.15 s late in FOSDEM talks. It costs nothing measurable: with the pictures taken 0.12 s later, 187 dev webcam clips read 53.8 instead of 53.2 (+0.6, -1.4 to +3.0).
 - Before the freeze: grouping by faces alone had made ten people with blurred pictures one speaker; seven pairs of recordings shared a shortened name and are left out.
 
