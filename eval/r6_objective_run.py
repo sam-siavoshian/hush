@@ -23,6 +23,8 @@ VARIANTS = {
     'contrast_r2': dict(contrast=1.0, list_from=0, refresh=2),
     'team1': dict(team=1.0), 'team5': dict(team=0.5),
     'ema': dict(ema=0.98),
+    'blend25': dict(blend=0.25), 'blend50': dict(blend=0.5), 'blend75': dict(blend=0.75),   # no training: part of the way from the original to 'base'
+    'noapart': dict(skip=('R010', 'R013')),   # 'base' without the clips of the two recordings whose sound and picture may be apart (S02: 17 clips, S03: 18)
     **{f'sel_{m}': dict(select=m) for m in ('rand', 'words', 'vis', 'hard', 'easy', 'lossy')},  # which 20 clips (eval/r6_objective_select.py)
 }
 
@@ -55,9 +57,13 @@ def job(corpus, spk, var, n, seed, save=True):
     test = L.clips(corpus, spk, 'test')
     cfg = VARIANTS[var]; r = dict(corpus=corpus, spk=spk, var=var, n=n, seed=seed)
     try:
-        if cfg is not None:
-            cfg = dict(cfg); how = cfg.pop('select', None)
+        if cfg and 'blend' in cfg:   # needs the finished 'base' run of the same seed
+            for m, o, s in zip(rec.models(), orig, load_states(path(corpus, spk, 'base', n, seed, 'pt'))):
+                L.put(m, {k: o[k] + cfg['blend'] * (v - o[k]) for k, v in s.items()})
+        elif cfg is not None:
+            cfg = dict(cfg); how = cfg.pop('select', None); skip = cfg.pop('skip', ())
             train = L.clips(corpus, spk, 'pool', None if how else n)
+            train = [c for c in train if not any(f'_{x}_' in c[0] for x in skip)]
             if how:
                 from r6_objective_select import choose
                 tok = L.A.Tokenizer(rec.token_list)
