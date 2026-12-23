@@ -244,25 +244,26 @@ def load(split='dev', crops=True):
 
 
 # ---------------------------------------------------------------- the app's models
-def recognizer(setup='both', beam=20):
+def recognizer(setup='both', beam=20, lm_weight=None):
+    """The app's settings. lm_weight None: the app's choice (0.15 with both models since 4701166, 0.3 before and for one model)."""
     import torch; torch.set_num_threads(int(os.environ.get('OPENBENCH_THREADS', os.cpu_count())))
     from hush.recognizer import Recognizer
     from hush.ensemble import SECOND_MODEL, load_second_model
     if setup == 'second':
-        r = Recognizer(beam=beam, quantize=False)
+        r = Recognizer(beam=beam, quantize=False, lm_weight=0.3 if lm_weight is None else lm_weight)
         r.model = load_second_model(SECOND_MODEL, len(r.token_list), r.train_args)
         from hush.fast import speed_up
         from hush.recognizer import _quantize
         speed_up(r.model); _quantize(r.model.decoder); r.quantize = True; r.set_vocabulary([])
         return r
-    r = Recognizer(beam=beam, second_model=SECOND_MODEL if setup == 'both' else None, quantize=True)
+    r = Recognizer(beam=beam, second_model=SECOND_MODEL if setup == 'both' else None, quantize=True, lm_weight=lm_weight)
     assert setup != 'both' or r.voting, 'second model missing: bash setup_hush.sh'
     return r
 
 
-def decode(split, setup, out, clips=None, nbest=10):
+def decode(split, setup, out, clips=None, nbest=10, lm_weight=None):
     done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set()
-    rec, t0, n = recognizer(setup), time.time(), 0
+    rec, t0, n = recognizer(setup, lm_weight=lm_weight), time.time(), 0
     with open(out, 'a') as f:
         for c in clips or load(split):
             if c['id'] in done: continue
@@ -284,6 +285,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('step', choices=['fetch', 'decode', 'context', 'score', 'compare']); ap.add_argument('runs', nargs='*')
     ap.add_argument('--split', default='dev'); ap.add_argument('--setup', default='both', choices=['main', 'second', 'both'])
+    ap.add_argument('--lm-weight', type=float, default=None, help="default: the app's (0.15 with both models since 4701166); the first baselines used 0.3")
     ap.add_argument('--part', default='', choices=['', 'first', 'new'], help='dev only: the first 130 clips, or the clips of speakers added later')
     ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--out', default=''); a = ap.parse_args()
     os.makedirs(f'{DATA}/clips', exist_ok=True); os.makedirs(f'{DATA}/runs', exist_ok=True)
@@ -297,7 +299,7 @@ if __name__ == '__main__':
                 if s.split()[0] not in ('ok', 'have'): print(i, s, flush=True)
         print(dict(st))
     elif a.step == 'decode':
-        out = a.out or f'{DATA}/runs/{a.split}_{a.setup}.jsonl'; decode(a.split, a.setup, out); print(out); wer_table(read_run(out))
+        out = a.out or f'{DATA}/runs/{a.split}_{a.setup}{"" if a.lm_weight is None else f"_lm{a.lm_weight:g}"}.jsonl'; decode(a.split, a.setup, out, lm_weight=a.lm_weight); print(out); wer_table(read_run(out))
     elif a.step == 'context':
         out = a.out or a.runs[0].replace('.jsonl', '_context.jsonl')
         rerank(a.runs[0], out, [c for s in ('dev', 'report') if os.path.exists(f'{LISTS}/{s}.jsonl') for c in meta(s)]); print(out)

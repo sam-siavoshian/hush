@@ -6,7 +6,8 @@ Frozen 2026-12-23, corrected once (below): dev 273 sentences by 59 speakers, rep
 
 ## Results
 
-Words wrong in percent, app defaults (beam 20, 8-bit decoder), 95% interval from resampling speakers:
+Words wrong in percent, the app's defaults at the time (beam 20, 8-bit decoder, **language-model weight 0.3**; since 4701166 it is 0.15, see below), 95% interval from
+resampling speakers:
 
 | | Main model | Second model | Both voting (the app) | Both, `--context`, true text before |
 |---|---|---|---|---|
