@@ -1,0 +1,10 @@
+weight 0.3   list none     22.3% of words wrong (+0.0, +0.0 to +0.0 against 0.3), rare words right 95/137 = 69.3%
+weight 0.3   list listed   22.1% of words wrong (+0.0, +0.0 to +0.0 against 0.3), rare words right 106/137 = 77.4%
+weight 0.3   list absent   22.3% of words wrong (+0.0, +0.0 to +0.0 against 0.3), rare words right 93/137 = 67.9%
+  below LOW_CONF -0.87: 11.5% of sentences, 77% of their words wrong, the others 17%
+  below MID_CONF -0.48: 35.5% of sentences, 54% of their words wrong, the others 9%
+weight 0.15  list none     21.9% of words wrong (-0.5, -1.5 to +0.4 against 0.3), rare words right 95/137 = 69.3%
+weight 0.15  list listed   21.7% of words wrong (-0.5, -1.6 to +0.6 against 0.3), rare words right 106/137 = 77.4%
+weight 0.15  list absent   21.7% of words wrong (-0.6, -1.7 to +0.5 against 0.3), rare words right 97/137 = 70.8%
+  below LOW_CONF -0.87: 11.0% of sentences, 77% of their words wrong, the others 17%
+  below MID_CONF -0.48: 34.0% of sentences, 54% of their words wrong, the others 9%
