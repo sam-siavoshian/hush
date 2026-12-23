@@ -12,7 +12,7 @@ from wordfreq import zipf_frequency   # pip install wordfreq
 from eval.openbench import DATA, LISTS, normalize, code, nasa_id, adopt
 from eval.r6_openbench_build import B, jload, jdump
 
-SAME_FACE = 0.42      # SFace cosine; the maker's threshold for "same person" is 0.363, single linkage over clip averages
+SAME_FACE = 0.42      # SFace cosine between groups of clips; the maker's threshold for two pictures is 0.363
 SURE, SAME_VOICE = 4, 0.45
 PER_SPEAKER = 12
 SHARE = dict(dev=0.4, report=0.3, sealed=0.3)
@@ -32,15 +32,12 @@ for f in sorted(glob.glob(f'{B}/clip/*.json')):
     elif c['id'] not in lips: drop['lips not checked yet'] += 1
     else: C.append(c)
 
-# speakers: single linkage on the faces, over all recordings
+# faces: average linkage. (Single linkage chained blurred webcam faces: ten people became one.)
+from scipy.cluster.hierarchy import linkage, fcluster
 E = np.array([c['emb'] for c in C]); E /= np.linalg.norm(E, axis=1, keepdims=True); G = E @ E.T
-lab = list(range(len(C)))
-def root(i):
-    while lab[i] != i: lab[i] = lab[lab[i]]; i = lab[i]
-    return i
-for i, j in zip(*np.where(np.triu(G, 1) > SAME_FACE)): lab[root(j)] = root(i)
+lab = fcluster(linkage(E, 'average', metric='cosine'), 1 - SAME_FACE, 'distance')
 face = collections.defaultdict(list)
-for i, c in enumerate(C): face[root(i)].append(c)
+for i, c in enumerate(C): face[int(lab[i])].append(c)
 
 # is the person on screen the one heard? Clips whose text fits the lips far better than other texts (4 deviations) tie a
 # voice to a face. All other clips of that face are judged by the voice alone, never by how well the lips can be read.
@@ -55,6 +52,14 @@ for i, cs in face.items():
         else: drop['another voice than this face (listener on screen, voice-over)' if v is not None else 'no clip ties this face to a voice'] += 1
     if keep: by[i] = keep
 
+# one person seen sharp here and blurred there: merge when the voices are the same and the faces do not contradict it
+def unit_mean(x): m = np.mean(x, 0); return m / np.linalg.norm(m)
+def about(cs): return unit_mean([lips[c['id']]['voice'] for c in cs]), unit_mean([np.array(c['emb']) / np.linalg.norm(c['emb']) for c in cs])
+merged = True
+while merged:
+    merged = False; A = {k: about(v) for k, v in by.items()}; P = sorted(((float(A[i][0] @ A[j][0]), i, j) for i in A for j in A if i < j and A[i][0] @ A[j][0] >= 0.65 and A[i][1] @ A[j][1] >= 0.3), reverse=True)
+    if P: _, i, j = P[0]; by[i] += by.pop(j); merged = True
+
 # recordings that share a speaker, and speakers that share a recording, stay together
 comp = {}
 def croot(k):
@@ -62,6 +67,10 @@ def croot(k):
     return k
 for r, cs in by.items():
     for c in cs: comp[croot('R' + c['rec'])] = croot(f'S{r}')
+A = {k: about(v) for k, v in by.items()}   # possibly the same person (weaker evidence): not merged, but never in two parts
+for i in A:
+    for j in A:
+        if i < j and ((A[i][0] @ A[j][0] >= 0.5 and A[i][1] @ A[j][1] >= 0.2) or A[i][1] @ A[j][1] >= 0.45): comp[croot(f'S{i}')] = croot(f'S{j}')
 unit = collections.defaultdict(list)
 for r in by: unit[croot(f'S{r}')].append(r)
 
@@ -69,7 +78,7 @@ priv = jload(f'{B}/private.json', dict(split={}, name={}, next=1)); rng = random
 n = collections.Counter()
 def old(u): return [priv['split'][c['rec']] for r in unit[u] for c in by[r] if c['rec'] in priv['split']]
 U = sorted(unit, key=lambda u: (min(c['rec'] for r in unit[u] for c in by[r]))); rng.shuffle(U); U.sort(key=lambda u: not old(u))
-out = collections.defaultdict(list)
+out = collections.defaultdict(list); taken = set()
 for u in U:
     o = old(u); cs = [c for r in unit[u] for c in by[r]]; kind = src[cs[0]['rec']]['kind']
     if o: sp = next(s for s in ('dev', 'report', 'sealed') if s in o)      # once published in dev, a speaker stays in dev
@@ -77,9 +86,9 @@ for u in U:
     n[(kind, sp)] += len(unit[u])
     for c in cs: priv['split'].setdefault(c['rec'], sp)
     for r in unit[u]:
-        cs = sorted(by[r], key=lambda c: c['id']); k = next((priv['name'][c['id']] for c in cs if c['id'] in priv['name']), None)
+        cs = sorted(by[r], key=lambda c: c['id']); k = next((x for x, _ in collections.Counter(priv['name'][c['id']] for c in cs if c['id'] in priv['name']).most_common() if x not in taken), None)
         if k is None: k = f"spk{priv['next']:03d}"; priv['next'] += 1
-        for c in cs: priv['name'].setdefault(c['id'], k)
+        taken.add(k); priv['name'].update({c['id']: k for c in cs})
         f0 = float(np.median([lips[c['id']]['pitch'] for c in cs]))
         cs = [c for c in cs if len(o) == 0 or priv['split'][c['rec']] == sp]
         if len(cs) > PER_SPEAKER:   # published clips first, then spread over the recordings
@@ -95,6 +104,7 @@ for sp in SHARE:
     R = sorted(out[sp], key=lambda c: c['id']); txt = ''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R)
     k = collections.Counter(c['kind'] for c in R); v = {c['speaker']: c['voice'] for c in R}
     print(f"{sp:7s}{len(R):5d} clips {len(v):4d} speakers {len({c['page'] for c in R}):4d} recordings {sum(c['end'] - c['start'] for c in R) / 60:5.1f} min  {dict(k)}  {dict(collections.Counter(v.values()))}")
+    open(f'{B}/draft_{sp}.jsonl', 'w').write(txt)
     if sp == 'sealed':
         open(f'{B}/sealed.jsonl', 'w').write(txt); h = hashlib.sha256(txt.encode()).hexdigest()
         if 'sealed' in a.publish: open(f'{LISTS}/sealed.sha256', 'w').write(f'{h}  sealed.jsonl  {len(R)} clips, {len(v)} speakers\n')
