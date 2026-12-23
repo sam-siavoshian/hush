@@ -10,6 +10,7 @@ import r6_objective_lib as L
 VARIANTS = {
     'none': None,
     'base': {},                                                  # today's recipe
+    'long': dict(epochs=12),                                     # today's recipe for as long as 'contrast' takes
     'frontend': dict(mode='frontend'), 'norms': dict(mode='norms'), 'conv3d': dict(mode='conv3d'), 'trunk': dict(mode='trunk'),
     'low': dict(mode='frontend+low'),
     'ctc0': dict(ctc_weight=0.0), 'ctc3': dict(ctc_weight=0.3), 'ctc1': dict(ctc_weight=1.0),
