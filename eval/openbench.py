@@ -11,6 +11,9 @@ From your own script:
   for c in load('dev'): c['id'], c['crops'], c['text'], c['context'], c['speaker'], c['video']
 A run is a JSON-lines file, one clip per line: {"id": ..., "nbest": [{"text": ..., "score": ...}, ...]}; only id and
 nbest[0].text are needed for scoring. Tune on dev. Use report once per finished method. sealed is not published.
+Not real-life accuracy: a sentence is in only if speech recognizers agree on it, which leaves out rare words (45% of the left-out
+sentences have one, 17% of those kept at first, 20% after a third recognizer settled some). `score` therefore also prints
+sentences with and without a rare word (under 10 uses per million). Everybody in the clips speaks aloud.
 Data lives in $OPENBENCH_DATA (default /home/user/data/openbench). Clip lists with sources, licences and credits:
 eval/openbench/{dev,report}.jsonl. Write-up: docs/research/r6_openbench.md.
 """
@@ -84,6 +87,8 @@ def groups(rows):
     yield 'all', rows
     for g in ('kind', 'voice'):
         for v in sorted({r[g] for r in rows}): yield f'{g}: {v}', [r for r in rows if r[g] == v]
+    for k, a, b in (('rare', 'with a rare word', 'without a rare word'), ('settled', 'text settled by a third recognizer', 'text agreed by the first two')):
+        if any(k in r for r in rows): yield a, [r for r in rows if r.get(k)]; yield b, [r for r in rows if not r.get(k)]
     for lo, hi in ((25, 40), (40, 60), (60, 90), (90, 9999)):
         yield f'mouth {lo}-{hi if hi < 9999 else ""} px', [r for r in rows if lo <= r['mouth_px'] < hi]
 
@@ -92,12 +97,12 @@ def wer_table(rows, base=None):
     """Print WER per group; with base (rows of another run, same clips) also the paired change."""
     if base is not None:
         b = {r['id']: r['err'] for r in base}; rows = [dict(r, base=b[r['id']]) for r in rows if r['id'] in b]
-    print(f"{'group':28s}{'speakers':>9s}{'clips':>7s}{'words':>7s}{'WER':>8s}  95% interval" + ('      change  95% interval' if base else ''))
+    print(f"{'group':36s}{'speakers':>9s}{'clips':>7s}{'words':>7s}{'WER':>8s}  95% interval" + ('      change  95% interval' if base else ''))
     for name, rs in groups(rows):
         ns = len({r['speaker'] for r in rs})
         if not rs: continue
         lo, hi = boot(rs, wer) if ns > 1 else (float('nan'),) * 2
-        s = f"{name:28s}{ns:9d}{len(rs):7d}{sum(r['words'] for r in rs):7d}{wer(rs):7.1f}%  {lo:4.1f} to {hi:4.1f}"
+        s = f"{name:36s}{ns:9d}{len(rs):7d}{sum(r['words'] for r in rs):7d}{wer(rs):7.1f}%  {lo:4.1f} to {hi:4.1f}"
         if base is not None and ns > 1:
             f = lambda x: wer(x) - wer(x, 'base'); a, z = boot(rs, f); s += f'   {f(rs):+8.1f}  {a:+.1f} to {z:+.1f}'
         print(s)

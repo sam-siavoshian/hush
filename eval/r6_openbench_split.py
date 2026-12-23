@@ -8,6 +8,7 @@ build/sealed.jsonl and build/private.json (which speaker went where; stays fixed
 import sys, os, json, glob, hashlib, argparse, collections, random
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
+from wordfreq import zipf_frequency   # pip install wordfreq
 from eval.openbench import DATA, LISTS, normalize
 from eval.r6_openbench_build import B, jload, jdump
 
@@ -85,8 +86,8 @@ for u in U:
         for c in cs:
             s = src[c['rec']]
             out[sp].append(dict(id=c['id'], split=sp, speaker=k, text=normalize(c['text']), written=c['text'], context=c.get('context', ''), start=c['start'], end=c['end'],
-                                media=s['media'], page=s['page'], source=s['source'], title=s['title'], licence=s['licence'], date=s['date'], credit=s['credit'], kind=s['kind'],
-                                voice='lower pitch' if f0 < 155 else 'higher pitch', mouth_px=c['mouth_px'], yaw=c['yaw'], fps=c['fps'], live_fps=c['live_fps'], shake=c['shake'], sharpness=c['sharpness'], captions_agree=c['caption'], fingerprint=c['fingerprint']))
+                                media=s['media'], page=s['page'], source=s['source'], title=s['title'], licence=s['licence'], date=s['date'], credit=s['credit'] if s['source'].startswith('NASA') else 'the speakers named on the page, and FOSDEM', kind=s['kind'],
+                                voice='lower pitch' if f0 < 155 else 'higher pitch', mouth_px=c['mouth_px'], yaw=c['yaw'], fps=c['fps'], live_fps=c['live_fps'], shake=c['shake'], sharpness=c['sharpness'], captions_agree=c['caption'], rare=any(zipf_frequency(w.lower(), 'en') < 3 for w in normalize(c['text']).split()), settled='third' in c, fingerprint=c['fingerprint']))
 jdump(f'{B}/private.json', priv); print('left out:', dict(drop))
 for sp in SHARE:
     R = sorted(out[sp], key=lambda c: c['id']); txt = ''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R)
@@ -96,6 +97,9 @@ for sp in SHARE:
         open(f'{B}/sealed.jsonl', 'w').write(txt); h = hashlib.sha256(txt.encode()).hexdigest()
         if 'sealed' in a.publish: open(f'{LISTS}/sealed.sha256', 'w').write(f'{h}  sealed.jsonl  {len(R)} clips, {len(v)} speakers\n')
     elif sp in a.publish.split(','): open(f'{LISTS}/{sp}.jsonl', 'w').write(txt)
+ids = {}   # FOSDEM's own numbers for its speakers: no names in this repository
+import xml.etree.ElementTree as ET
+for q in ET.parse(f'{B}/fosdem21.xml').iter('person'): ids[q.text] = q.get('id')
 with open(f'{LISTS}/reserved.txt', 'w') as f:
-    f.write('# Recordings used or tried for the open benchmark (dev, report and sealed together). Do not train on them or on their speakers.\n# page<TAB>speakers named by the source\n')
-    for s in sorted(src.values(), key=lambda s: s['page']): f.write(s['page'] + '\t' + ', '.join(s.get('speakers', [])) + '\n')
+    f.write('# Recordings used or tried for the open benchmark (dev, report and sealed together). Do not train on them or on their speakers.\n# page<TAB>person ids of the speakers in https://archive.fosdem.org/2021/schedule/xml\n')
+    for s in sorted(src.values(), key=lambda s: s['page']): f.write(s['page'] + '\t' + ', '.join(ids[n] for n in s.get('speakers', []) if n in ids) + '\n')

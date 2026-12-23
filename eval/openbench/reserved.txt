@@ -1,123 +1,123 @@
 # Recordings used or tried for the open benchmark (dev, report and sealed together). Do not train on them or on their speakers.
-# page<TAB>speakers named by the source
-https://archive.fosdem.org/2021/schedule/event/0ad/	Vladislav Belov
-https://archive.fosdem.org/2021/schedule/event/10ways/	Stephen Chin
-https://archive.fosdem.org/2021/schedule/event/25_languages_in_25_days/	Peter Eisentraut
-https://archive.fosdem.org/2021/schedule/event/ansible_tdd_molecule/	Lionel LONKAP TSAMBA
-https://archive.fosdem.org/2021/schedule/event/automated_openchain_compliance_container_pipeline/	James Curtis
-https://archive.fosdem.org/2021/schedule/event/avoiduscentric/	Deb Nicholson, Hong Phuc Dang
-https://archive.fosdem.org/2021/schedule/event/big_data_arm/	Zhenyu Zheng
-https://archive.fosdem.org/2021/schedule/event/bleem_part1/	Mahmoud Abdelghany, Randal Linden
-https://archive.fosdem.org/2021/schedule/event/bleemcast_part2/	Mahmoud Abdelghany, Randal Linden
-https://archive.fosdem.org/2021/schedule/event/bolivia/	Astrid Emde, Luca Delucchi, Enock Seth Nyamador, Angelos Tzotsos, Veronica Andreo
-https://archive.fosdem.org/2021/schedule/event/cadquery/	Adam Urbanczyk
-https://archive.fosdem.org/2021/schedule/event/chezmoi/	Tom Payne
-https://archive.fosdem.org/2021/schedule/event/ci_on_gitlab_ringing_gitlab_tekton_and_prow_together/	Rafał Manhart
-https://archive.fosdem.org/2021/schedule/event/cloud_shaken_fist/	Michael Still
-https://archive.fosdem.org/2021/schedule/event/codemirror/	Marijn Haverbeke
-https://archive.fosdem.org/2021/schedule/event/combining_progressive_delivery_with_gitops_and_continuous_delivery/	Viktor Farcic, Alexander Matyushentsev
-https://archive.fosdem.org/2021/schedule/event/community_devroom_communication_hacks/	Nuritzi Sanchez
-https://archive.fosdem.org/2021/schedule/event/community_devroom_does_oss_priority_constituencies/	Tobie Langel
-https://archive.fosdem.org/2021/schedule/event/community_devroom_ospo_oss_ecosystems/	Manrique Lopez
-https://archive.fosdem.org/2021/schedule/event/community_devroom_oss_more_than_licence/	Don Goodman-Wilson
-https://archive.fosdem.org/2021/schedule/event/configure_once_run_everywhere/	Jon Edvald
-https://archive.fosdem.org/2021/schedule/event/containers_k8s_dbaas/	Peter Zaitsev
-https://archive.fosdem.org/2021/schedule/event/containers_ml_kata/	Orestis Lagkas Nikolos
-https://archive.fosdem.org/2021/schedule/event/dep_as_strong_as_the_weakest_link/	Brendan O'Leary
-https://archive.fosdem.org/2021/schedule/event/design_bitcoin_for_everyone/	Christoph Ono
-https://archive.fosdem.org/2021/schedule/event/dontgetstuckonpulp2/	Tanya Tereshchenko
-https://archive.fosdem.org/2021/schedule/event/e2ee/	Saúl Ibarra Corretgé
-https://archive.fosdem.org/2021/schedule/event/embedded_linux_license_compliance/	Paul Barker
-https://archive.fosdem.org/2021/schedule/event/emu101/	Steven Goodwin
-https://archive.fosdem.org/2021/schedule/event/etebase/	Tom Hacohen (tasn)
-https://archive.fosdem.org/2021/schedule/event/firmware_gpsu/	Daniel Kiper, Norbert Kamiński
-https://archive.fosdem.org/2021/schedule/event/firmware_uor/	Daniel Schaefer
-https://archive.fosdem.org/2021/schedule/event/fluence_backend/	Dmitriy Shakhtarin, Mike Voronov
-https://archive.fosdem.org/2021/schedule/event/foss_for_historians/	Corey Stephan
-https://archive.fosdem.org/2021/schedule/event/fosstaxbreak/	Sven Franck
-https://archive.fosdem.org/2021/schedule/event/free_comms/	Daniel Pocock
-https://archive.fosdem.org/2021/schedule/event/freeswitch/	Giovanni Maruzzelli (gmaruzz)
-https://archive.fosdem.org/2021/schedule/event/fsr_openwifi_opensource_wifi_chip/	Xianjun Jiao
-https://archive.fosdem.org/2021/schedule/event/fsr_optimization_of_sdr_apps_on_heterogeneous_socs/	Samet E Arda
-https://archive.fosdem.org/2021/schedule/event/fsr_vector_optimized_library_of_kernels/	Johannes Demel
-https://archive.fosdem.org/2021/schedule/event/gfxprim/	Cyril Hrubis
-https://archive.fosdem.org/2021/schedule/event/glasgow/	Attie Grande, Piotr Esden-Tempski
-https://archive.fosdem.org/2021/schedule/event/gnuguix/	Ludovic Courtès
-https://archive.fosdem.org/2021/schedule/event/goserverinbrowser/	Nicolas Lepage
-https://archive.fosdem.org/2021/schedule/event/hatchet/	Abhinav Bhatele
-https://archive.fosdem.org/2021/schedule/event/holochain_what_is_it/	Guillem Córdoba
-https://archive.fosdem.org/2021/schedule/event/hpc_containerized_ensemble/	Carsten Kutzner
-https://archive.fosdem.org/2021/schedule/event/humancentricinternet/	Jens Finkhaeuser
-https://archive.fosdem.org/2021/schedule/event/iacdriftpokemon/	Stephane Jourdan
-https://archive.fosdem.org/2021/schedule/event/improving_the_usability_of_pip_the_python_package_manager/	Bernard Tyers
-https://archive.fosdem.org/2021/schedule/event/including_everyone/	Marcia Wilbur
-https://archive.fosdem.org/2021/schedule/event/introtothepowerdevroom/	Toshaan Bharvani
-https://archive.fosdem.org/2021/schedule/event/javascript_welcome/	Ludovic Gasc, Fabien Benetou (@Utopiah)
-https://archive.fosdem.org/2021/schedule/event/live_coding_with_http4k/	Dmitry Kandalov
-https://archive.fosdem.org/2021/schedule/event/lo_pdfsignatures/	Miklos Vajna
-https://archive.fosdem.org/2021/schedule/event/mariadb_buildbot_the_journey_of_a_reinvention/	Vlad Bogolin
-https://archive.fosdem.org/2021/schedule/event/microkernel_libioth/	Renzo Davoli, Mikey Goldweber
-https://archive.fosdem.org/2021/schedule/event/microkernel_pluggable_device_drivers_for_genode/	Norman Feske
-https://archive.fosdem.org/2021/schedule/event/mysql_retro/	Dave Stokes
-https://archive.fosdem.org/2021/schedule/event/nemonaemon/	Sven Nierlein
-https://archive.fosdem.org/2021/schedule/event/nemoopennms/	Jeff Gehlbach
-https://archive.fosdem.org/2021/schedule/event/nemorobotmk/	Simon Meggle
-https://archive.fosdem.org/2021/schedule/event/nextcloudhub/	Jos Poortvliet
-https://archive.fosdem.org/2021/schedule/event/ngspice/	Holger Vogt
-https://archive.fosdem.org/2021/schedule/event/open_accessible_delightfu_building_the_mozilla_community/	Elgin-Skye McLaren
-https://archive.fosdem.org/2021/schedule/event/open_research_emacs_orgmode/	Thibault Lestang
-https://archive.fosdem.org/2021/schedule/event/open_research_pandorae_tool/	Guillaume Levrier
-https://archive.fosdem.org/2021/schedule/event/open_research_software_heritage/	Roberto Di Cosmo
-https://archive.fosdem.org/2021/schedule/event/opence/	Christopher Sullivan
-https://archive.fosdem.org/2021/schedule/event/openhard_cadstar/	Roberto Fernandez Bautista
-https://archive.fosdem.org/2021/schedule/event/openharmony_and_openmandriva/	Bernhard Rosenkränzer
-https://archive.fosdem.org/2021/schedule/event/openmp_cuda_gpus/	Alaina Edwards
-https://archive.fosdem.org/2021/schedule/event/openoffice_documentation/	Marcia Wilbur
-https://archive.fosdem.org/2021/schedule/event/opensips_call_api/	Liviu Chircu
-https://archive.fosdem.org/2021/schedule/event/osgeolive/	Astrid Emde
-https://archive.fosdem.org/2021/schedule/event/osh_communication_kit/	Daniel Wessolek
-https://archive.fosdem.org/2021/schedule/event/p2p_app_with_vue/	Guillem Córdoba
-https://archive.fosdem.org/2021/schedule/event/pcsx2/	Gauvain Roussel-Tarbouriech
-https://archive.fosdem.org/2021/schedule/event/penpot_design_freedom_for_teams/	Pablo Ruiz-Múzquiz
-https://archive.fosdem.org/2021/schedule/event/porting_fwupd_to_the_bsd/	Norbert Kamiński
-https://archive.fosdem.org/2021/schedule/event/postgres_development_environment/	Peter Eisentraut
-https://archive.fosdem.org/2021/schedule/event/postgres_query_optimization/	Oleg Ivanov, Yerzhaisang Taskali
-https://archive.fosdem.org/2021/schedule/event/postgresql_and_the_sql_standard/	Simon Riggs
-https://archive.fosdem.org/2021/schedule/event/postgresql_database_performance_at_gitlab_com/	Nikolay Samokhvalov, Jose Finotto
-https://archive.fosdem.org/2021/schedule/event/postgresql_improve_your_indexes/	Tomasz Gintowt
-https://archive.fosdem.org/2021/schedule/event/postgresql_logical_decoding/	Amit Khandekar
-https://archive.fosdem.org/2021/schedule/event/postgresql_postgresql_partitioning_work_in_progress/	Anastasia Lubennikova
-https://archive.fosdem.org/2021/schedule/event/postgresql_the_story_about_the_migration/	Alicja Kucharczyk, Sushant Pandey
-https://archive.fosdem.org/2021/schedule/event/principlespatternspracticeseffectiveiac/	Adarsh Shah
-https://archive.fosdem.org/2021/schedule/event/products_vs_protocols/	Matthew Wild
-https://archive.fosdem.org/2021/schedule/event/publicwebsitexwiki/	Anca Luca
-https://archive.fosdem.org/2021/schedule/event/python_pip/	Bernard Tyers, Xithrius
-https://archive.fosdem.org/2021/schedule/event/python_reloading/	Hugo Herter, Matteo Bertucci
-https://archive.fosdem.org/2021/schedule/event/qtproprietaryrelicensing/	Cornelius Schumacher
-https://archive.fosdem.org/2021/schedule/event/raku_digital_audio_das_server/	Konstantin Nakhov
-https://archive.fosdem.org/2021/schedule/event/resiprocate/	Daniel Pocock, Scott Godin
-https://archive.fosdem.org/2021/schedule/event/rethinking_the_biggest_developer_resource_on_the_web/	Schalk Neethling
-https://archive.fosdem.org/2021/schedule/event/retro_colors/	Jim Hall
-https://archive.fosdem.org/2021/schedule/event/retro_gemini/	Stéphane Bortzmeyer
-https://archive.fosdem.org/2021/schedule/event/retro_mouse/	Dmitriy Kostiuk
-https://archive.fosdem.org/2021/schedule/event/retro_rascsi/	Tony Kuker
-https://archive.fosdem.org/2021/schedule/event/retro_zx_adv/	Steven Goodwin
+# page<TAB>person ids of the speakers in https://archive.fosdem.org/2021/schedule/xml
+https://archive.fosdem.org/2021/schedule/event/0ad/	6163
+https://archive.fosdem.org/2021/schedule/event/10ways/	3357
+https://archive.fosdem.org/2021/schedule/event/25_languages_in_25_days/	7734
+https://archive.fosdem.org/2021/schedule/event/ansible_tdd_molecule/	6123
+https://archive.fosdem.org/2021/schedule/event/automated_openchain_compliance_container_pipeline/	7992
+https://archive.fosdem.org/2021/schedule/event/avoiduscentric/	698, 2611
+https://archive.fosdem.org/2021/schedule/event/big_data_arm/	7590
+https://archive.fosdem.org/2021/schedule/event/bleem_part1/	7486, 8290
+https://archive.fosdem.org/2021/schedule/event/bleemcast_part2/	7486, 8290
+https://archive.fosdem.org/2021/schedule/event/bolivia/	3559, 7521, 7911, 7956, 8382
+https://archive.fosdem.org/2021/schedule/event/cadquery/	6930
+https://archive.fosdem.org/2021/schedule/event/chezmoi/	7633
+https://archive.fosdem.org/2021/schedule/event/ci_on_gitlab_ringing_gitlab_tekton_and_prow_together/	7846
+https://archive.fosdem.org/2021/schedule/event/cloud_shaken_fist/	7533
+https://archive.fosdem.org/2021/schedule/event/codemirror/	7681
+https://archive.fosdem.org/2021/schedule/event/combining_progressive_delivery_with_gitops_and_continuous_delivery/	6552, 8056
+https://archive.fosdem.org/2021/schedule/event/community_devroom_communication_hacks/	7813
+https://archive.fosdem.org/2021/schedule/event/community_devroom_does_oss_priority_constituencies/	5632
+https://archive.fosdem.org/2021/schedule/event/community_devroom_ospo_oss_ecosystems/	3086
+https://archive.fosdem.org/2021/schedule/event/community_devroom_oss_more_than_licence/	6984
+https://archive.fosdem.org/2021/schedule/event/configure_once_run_everywhere/	7862
+https://archive.fosdem.org/2021/schedule/event/containers_k8s_dbaas/	7756
+https://archive.fosdem.org/2021/schedule/event/containers_ml_kata/	8063
+https://archive.fosdem.org/2021/schedule/event/dep_as_strong_as_the_weakest_link/	7714
+https://archive.fosdem.org/2021/schedule/event/design_bitcoin_for_everyone/	7728
+https://archive.fosdem.org/2021/schedule/event/dontgetstuckonpulp2/	8193
+https://archive.fosdem.org/2021/schedule/event/e2ee/	186
+https://archive.fosdem.org/2021/schedule/event/embedded_linux_license_compliance/	7764
+https://archive.fosdem.org/2021/schedule/event/emu101/	392
+https://archive.fosdem.org/2021/schedule/event/etebase/	875
+https://archive.fosdem.org/2021/schedule/event/firmware_gpsu/	5202, 7798
+https://archive.fosdem.org/2021/schedule/event/firmware_uor/	7983
+https://archive.fosdem.org/2021/schedule/event/fluence_backend/	8001, 8010
+https://archive.fosdem.org/2021/schedule/event/foss_for_historians/	7793
+https://archive.fosdem.org/2021/schedule/event/fosstaxbreak/	7757
+https://archive.fosdem.org/2021/schedule/event/free_comms/	925
+https://archive.fosdem.org/2021/schedule/event/freeswitch/	4158
+https://archive.fosdem.org/2021/schedule/event/fsr_openwifi_opensource_wifi_chip/	6450
+https://archive.fosdem.org/2021/schedule/event/fsr_optimization_of_sdr_apps_on_heterogeneous_socs/	7696
+https://archive.fosdem.org/2021/schedule/event/fsr_vector_optimized_library_of_kernels/	5303
+https://archive.fosdem.org/2021/schedule/event/gfxprim/	5014
+https://archive.fosdem.org/2021/schedule/event/glasgow/	7742, 8072
+https://archive.fosdem.org/2021/schedule/event/gnuguix/	2003
+https://archive.fosdem.org/2021/schedule/event/goserverinbrowser/	6695
+https://archive.fosdem.org/2021/schedule/event/hatchet/	7727
+https://archive.fosdem.org/2021/schedule/event/holochain_what_is_it/	8007
+https://archive.fosdem.org/2021/schedule/event/hpc_containerized_ensemble/	8039
+https://archive.fosdem.org/2021/schedule/event/humancentricinternet/	7343
+https://archive.fosdem.org/2021/schedule/event/iacdriftpokemon/	7683
+https://archive.fosdem.org/2021/schedule/event/improving_the_usability_of_pip_the_python_package_manager/	2363
+https://archive.fosdem.org/2021/schedule/event/including_everyone/	7591
+https://archive.fosdem.org/2021/schedule/event/introtothepowerdevroom/	6782
+https://archive.fosdem.org/2021/schedule/event/javascript_welcome/	1687, 4435
+https://archive.fosdem.org/2021/schedule/event/live_coding_with_http4k/	7537
+https://archive.fosdem.org/2021/schedule/event/lo_pdfsignatures/	779
+https://archive.fosdem.org/2021/schedule/event/mariadb_buildbot_the_journey_of_a_reinvention/	6945
+https://archive.fosdem.org/2021/schedule/event/microkernel_libioth/	2639, 8061
+https://archive.fosdem.org/2021/schedule/event/microkernel_pluggable_device_drivers_for_genode/	607
+https://archive.fosdem.org/2021/schedule/event/mysql_retro/	3258
+https://archive.fosdem.org/2021/schedule/event/nemonaemon/	7517
+https://archive.fosdem.org/2021/schedule/event/nemoopennms/	2597
+https://archive.fosdem.org/2021/schedule/event/nemorobotmk/	7877
+https://archive.fosdem.org/2021/schedule/event/nextcloudhub/	79
+https://archive.fosdem.org/2021/schedule/event/ngspice/	6153
+https://archive.fosdem.org/2021/schedule/event/open_accessible_delightfu_building_the_mozilla_community/	7810
+https://archive.fosdem.org/2021/schedule/event/open_research_emacs_orgmode/	7599
+https://archive.fosdem.org/2021/schedule/event/open_research_pandorae_tool/	6576
+https://archive.fosdem.org/2021/schedule/event/open_research_software_heritage/	4426
+https://archive.fosdem.org/2021/schedule/event/opence/	8364
+https://archive.fosdem.org/2021/schedule/event/openhard_cadstar/	7749
+https://archive.fosdem.org/2021/schedule/event/openharmony_and_openmandriva/	2501
+https://archive.fosdem.org/2021/schedule/event/openmp_cuda_gpus/	7658
+https://archive.fosdem.org/2021/schedule/event/openoffice_documentation/	7591
+https://archive.fosdem.org/2021/schedule/event/opensips_call_api/	4132
+https://archive.fosdem.org/2021/schedule/event/osgeolive/	3559
+https://archive.fosdem.org/2021/schedule/event/osh_communication_kit/	7874
+https://archive.fosdem.org/2021/schedule/event/p2p_app_with_vue/	8007
+https://archive.fosdem.org/2021/schedule/event/pcsx2/	7519
+https://archive.fosdem.org/2021/schedule/event/penpot_design_freedom_for_teams/	7009
+https://archive.fosdem.org/2021/schedule/event/porting_fwupd_to_the_bsd/	7798
+https://archive.fosdem.org/2021/schedule/event/postgres_development_environment/	7734
+https://archive.fosdem.org/2021/schedule/event/postgres_query_optimization/	7904, 7910
+https://archive.fosdem.org/2021/schedule/event/postgresql_and_the_sql_standard/	3594
+https://archive.fosdem.org/2021/schedule/event/postgresql_database_performance_at_gitlab_com/	7767, 7970
+https://archive.fosdem.org/2021/schedule/event/postgresql_improve_your_indexes/	7675
+https://archive.fosdem.org/2021/schedule/event/postgresql_logical_decoding/	7888
+https://archive.fosdem.org/2021/schedule/event/postgresql_postgresql_partitioning_work_in_progress/	7903
+https://archive.fosdem.org/2021/schedule/event/postgresql_the_story_about_the_migration/	7690, 7990
+https://archive.fosdem.org/2021/schedule/event/principlespatternspracticeseffectiveiac/	8261
+https://archive.fosdem.org/2021/schedule/event/products_vs_protocols/	3437
+https://archive.fosdem.org/2021/schedule/event/publicwebsitexwiki/	2114
+https://archive.fosdem.org/2021/schedule/event/python_pip/	2363, 8046
+https://archive.fosdem.org/2021/schedule/event/python_reloading/	7915, 8037
+https://archive.fosdem.org/2021/schedule/event/qtproprietaryrelicensing/	5115
+https://archive.fosdem.org/2021/schedule/event/raku_digital_audio_das_server/	7555
+https://archive.fosdem.org/2021/schedule/event/resiprocate/	925, 8055
+https://archive.fosdem.org/2021/schedule/event/rethinking_the_biggest_developer_resource_on_the_web/	8231
+https://archive.fosdem.org/2021/schedule/event/retro_colors/	7938
+https://archive.fosdem.org/2021/schedule/event/retro_gemini/	5216
+https://archive.fosdem.org/2021/schedule/event/retro_mouse/	6726
+https://archive.fosdem.org/2021/schedule/event/retro_rascsi/	7928
+https://archive.fosdem.org/2021/schedule/event/retro_zx_adv/	392
 https://archive.fosdem.org/2021/schedule/event/sca_update_qna/	
-https://archive.fosdem.org/2021/schedule/event/sdn_community_id/	Christian Kreibich
-https://archive.fosdem.org/2021/schedule/event/sexpressiondiff/	Arun Isaac
-https://archive.fosdem.org/2021/schedule/event/sip3/	Oleg Agafonov
-https://archive.fosdem.org/2021/schedule/event/teallua/	Hisham Muhammad
-https://archive.fosdem.org/2021/schedule/event/tee_hls/	Babar Khan
-https://archive.fosdem.org/2021/schedule/event/tee_welcome/	Jo Van Bulck
-https://archive.fosdem.org/2021/schedule/event/the_road_to_interoperability_in_cicd/	Fatih Degirmenci, Kara de la Marck
-https://archive.fosdem.org/2021/schedule/event/ttddatascience/	Colin Dean
-https://archive.fosdem.org/2021/schedule/event/ttddoctoolchain/	Ralf Müller
-https://archive.fosdem.org/2021/schedule/event/vai_operator_sdk/	Jakub Dżon
-https://archive.fosdem.org/2021/schedule/event/webperf_building_a_greener_web/	Chris Adams
-https://archive.fosdem.org/2021/schedule/event/webrtc_musicians/	Lorenzo Miniero
-https://archive.fosdem.org/2021/schedule/event/youthmappers/	Laura Mugeha
-https://archive.fosdem.org/2021/schedule/event/zig_android/	Felix "xq" Queißner
-https://archive.fosdem.org/2021/schedule/event/zig_macho/	Jakub Konka
+https://archive.fosdem.org/2021/schedule/event/sdn_community_id/	7765
+https://archive.fosdem.org/2021/schedule/event/sexpressiondiff/	7664
+https://archive.fosdem.org/2021/schedule/event/sip3/	5717
+https://archive.fosdem.org/2021/schedule/event/teallua/	2352
+https://archive.fosdem.org/2021/schedule/event/tee_hls/	7580
+https://archive.fosdem.org/2021/schedule/event/tee_welcome/	6115
+https://archive.fosdem.org/2021/schedule/event/the_road_to_interoperability_in_cicd/	3914, 8027
+https://archive.fosdem.org/2021/schedule/event/ttddatascience/	7546
+https://archive.fosdem.org/2021/schedule/event/ttddoctoolchain/	7787
+https://archive.fosdem.org/2021/schedule/event/vai_operator_sdk/	7501
+https://archive.fosdem.org/2021/schedule/event/webperf_building_a_greener_web/	7985
+https://archive.fosdem.org/2021/schedule/event/webrtc_musicians/	3242
+https://archive.fosdem.org/2021/schedule/event/youthmappers/	8024
+https://archive.fosdem.org/2021/schedule/event/zig_android/	7512
+https://archive.fosdem.org/2021/schedule/event/zig_macho/	7359
 https://images.nasa.gov/details/14567	
 https://images.nasa.gov/details/200195_ASU_Psyche_PhaseC_Magnetometer_NoPsycheBadges_UHD2398	
 https://images.nasa.gov/details/2020_Human_Exploration_Rover_Challenge_Awards	
