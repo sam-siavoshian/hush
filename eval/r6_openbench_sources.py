@@ -14,8 +14,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from eval.openbench import UA, code
 from eval.r6_openbench_build import B, DATA, jload, jdump, all_faces, mouth
 AT = (.012, .05, .2, .35, .5, .65, .8, .93)
-AST = re.compile(r'astronaut|expedition|crew.?\d|\biss0|flight engineer|artemis ii crew|jsc20\d\dm|cosmonaut|artemis team member|cassidy|crippen|space ?station crew'
-                 r'|mackie|paul rudd|poet laureate|nsync|octavia|spanish|español', re.I)   # astronauts, guests from outside, other languages
+AST = re.compile(r'astronaut|expedition|crew.?\d|\biss0|flight engineer|artemis ii crew|jsc20\d\dm|cosmonaut|artemis team member|space ?station crew'
+                 r'|poet laureate|nsync|spanish|español', re.I)   # astronauts, guests from outside, other languages
+PEOPLE = {'4de7d59fd686', 'b0f617c6a58c', '27d9812ed83c', '64a37d09fb3d', '101f0771a4b0'}   # the same, by hash of the surname
+
+
+def left_out(t): return bool(AST.search(t)) or any(code(w) in PEOPLE for w in re.findall(r'[a-z]+', t.lower()))
 BROLL = re.compile(r'launch cover|time.?lapse|b-?roll|docking|undock|landing|rollout|spacewalk|animation|this week|nasa minute|\beva\b|isolated|flag shot|crowd|liftoff|hatch', re.I)
 QUERIES = ('interview|interviews|live shots|We Asked a NASA|Ask NASA|NASA expert|explains|soundbites|career|careers|Surprisingly STEM|message|meet|profile|engineer|scientist|flight director|'
            'Women at NASA|Hispanic Heritage|Black History Month|Pride|disability|internship|reel|Mars Report|What\'s Up|NASA Science Live|podcast|tech talk|why|how|AskNASA|'
@@ -121,7 +125,7 @@ if __name__ == '__main__':
             for items in ex.map(nasa_search, itertools.product(QUERIES, (1, 2))):
                 for i in items:
                     d = i['data'][0]; D.setdefault(d['nasa_id'], dict(title=d['title'], date=d['date_created'][:10], center=d.get('center')))
-        jdump(f'{B}/nasa_found.json', D); keys = [k for k in D if not AST.search(k + ' ' + D[k]['title']) and not BROLL.search(k + ' ' + D[k]['title'])]; print(len(D), 'found,', len(keys), 'to look at')
+        jdump(f'{B}/nasa_found.json', D); keys = [k for k in D if not left_out(k + ' ' + D[k]['title']) and not BROLL.search(k + ' ' + D[k]['title'])]; print(len(D), 'found,', len(keys), 'to look at')
         T = run(nasa_stills, keys, f'{B}/nasa_stills.json'); good = {k: sum(m >= 45 and y < .22 and n == 1 for m, y, n in T.get(k, [])) for k in keys}
         run(nasa_frames, sorted((k for k in keys if good[k]), key=lambda k: -good[k]), f'{B}/nasa_frames.json')
     elif sys.argv[1] == 'fosdem':
@@ -133,7 +137,7 @@ if __name__ == '__main__':
         import xml.etree.ElementTree as ET
         A, Z, D = [], [], jload(f'{B}/nasa_found.json', {})
         for k, p in jload(f'{B}/nasa_frames.json', {}).items():
-            if 'err' in p or p['fps'] < 24.9 or AST.search(k + ' ' + D[k]['title']) or not windows(p): continue
+            if 'err' in p or p['fps'] < 24.9 or left_out(k + ' ' + D[k]['title']) or not windows(p): continue
             Z.append(dict(key='nasa-' + slug(k), source='NASA Image and Video Library', media=p['media'], page='https://images.nasa.gov/details/' + requests.utils.quote(k), licence='Public domain (NASA media usage guidelines)',
                           date=D[k]['date'], credit='NASA' + ('/' + D[k]['center'] if D[k]['center'] else ''), title=D[k]['title'], kind='studio or field', windows=windows(p), srt=p.get('srt'), hits=sum(m >= 25 and y < .25 for _, m, y, _ in p['r'])))
         x = f'{B}/fosdem21.xml'
