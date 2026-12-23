@@ -110,6 +110,23 @@ meet at a frontal head, near 15-17% (read off the plots). Outside TED (WildVSR, 
   alone (15.48 → 13.81, 30 clips); a plain vote over the same re-reads gives 0.45.
 - The authors tested for memorised TED text and found none.
 
+### 2.3 Does the whole face help? Evidence beyond FLARE
+
+| Study | Lips → face | Notes |
+|---|---|---|
+| Zhang, Y. et al. 2020 ([2003.03206](https://arxiv.org/abs/2003.03206)), single words | LRW 83.3 → 83.1-83.5% right; 85.0 when random patches are hidden in training. Fixed-grammar GRID 4.7 → 3.1 → 2.9% WER | Face alone hardly helps on LRW; hiding patches makes it help |
+| Zhang, J. et al. 2022 ([2205.14295](https://arxiv.org/abs/2205.14295)), AV-HuBERT, LRS3 | 40.3 → 33.8 WER (433 h of labels); 47.7 → 39.9 (30 h) | See the regions below |
+| DistillAV 2025, LRS3 | 38.6 → 34.8 WER | Same group as FLARE |
+| Far-field Chinese TV room 2025 ([2502.05758](https://arxiv.org/abs/2502.05758)) | Pre-trained: 75.0 → 70.4 CER. **From scratch: 96.0 → 105.2, worse** | Face needs pre-training |
+| FLARE 2026 | LRS3: face beats lips. **LRS2: lips generally beat face.** Both together always best | LRS3 heads are turned more (28.7° against 22.6° on average) |
+
+All [read]. **Which part of the face?** The 2022 study hid regions one after another (30 h of labels): whole face 42.5; eyes hidden 42.7; also the neck
+44.1; also the sides 47.6, the same as lips alone (47.7). The eyes add nothing. The gain sits mostly in the cheeks and sides, and some in the neck.
+
+Against: most of this evidence comes from two groups, one of which wrote four of the five papers; TED and BBC heads turn far more than a head at a laptop; and
+nobody has tested silent speech. For Hush: try a **lower-face crop** (nose to neck, ear to ear). It should keep most of the gain, and it stores less of
+the person's identity than a whole face.
+
 ## 3. Checkpoints and data Hush could use
 
 | What | Status today | Licence | Verdict |
@@ -122,7 +139,18 @@ meet at a frontal head, near 15-17% (read off the plots). Outside TED (WildVSR, 
 | **TaL** (Edinburgh): 82 English speakers, aloud and silent, lips at about 60 fps, about 140 min silent | **Blocked here**: rsync only | CC BY-NC 4.0 | Second choice for silent speech. Camera on a helmet, only the lips in view |
 | Candor-LR: 784 h of webcam conversations | Needs an agreement for the CANDOR corpus | research | Closest match to our camera. Needs the user |
 | Seamless Interaction (Meta), 4,000 h | Not fetched | CC BY-NC 4.0 [via C3LS] | Research only |
+| DLLM-VSR (`jh-y/dllm-vsr`, 19.4%, May 2026) | Small add-on files only; not fetched | MIT | Needs the blocked USR 2.0 Huge or gated AV-HuBERT, plus a 7B LLM. No |
+| MSP-VSR (`MahmoodAnaam/MSP-VSR`, August 2026) | Not fetched | Apache-2.0 label on an AV-HuBERT derivative (non-commercial licence) | Weak: 27.4% on LRS2 against Auto-AVSR's 14.6%. No |
 | Re-uploads of LRS3 and of Auto-AVSR weights on Hugging Face | Seen, not used | labels are not the authors' | No |
+
+I listed every Hugging Face model created since July 2025 that matches ten lip-reading and silent-speech search terms. FLARE is the only new English lip reader
+there that beats Hush's models on paper. Release pages outside Hugging Face, arXiv and the web searches could have been missed.
+
+**SoniSpeech: what to download first.** The public page names a 10.8 KB README and nine zips. It shows sizes for the first four only (7.96-7.97 GB each); neither
+the page nor the paper says which recording sessions are in which zip. So: open the **README first** (it should say). If it does not, take the ninth zip, which as the
+remainder may be the smallest (a guess). The smallest *useful* content is the silent test part: 20 sessions, 1,000 sentences; next, the 20 voiced test sessions with the
+same sentences. **Licence conflict:** the download page says CC BY-NC 4.0, the DOI record at DataCite says CC BY 4.0. Follow the stricter one until the authors
+(Zhang et al., Cornell) answer; it decides whether weights tuned on it could ever ship.
 
 **Competition.** Two other apps already use FLARE Large: *Speechless* (`andytyler/speechless`, free, Mac, MIT, last change 2026-12-22,
 16-bit weights) and *Relay Runner*. A third, *Outloud*, ships Auto-AVSR marked non-commercial. Speechless asks its users to "speak very
