@@ -7,7 +7,7 @@ comparison of r6/opentrain's training segments with its speakers.
 Rules
 1. Every arm is fixed first, and written into the table below with commit and settings: Hush at weight 0.3; Hush at the weight settled before (0.15, value from r6/speed's
    curve on dev, confirmed by the pooled test); FLARE at that same weight; others only if the coordinator adds them before opening.
-2. All arms are decoded in one sitting, 32-bit, beam 20, and each is compared with arm 1 only. No choosing among arms afterwards.
+2. All arms are decoded in one sitting, 32-bit, beam 20, and each is compared with arm 1 (arm 3 also with arm 2, see below). No choosing among arms afterwards.
 3. Reported whatever comes out: WER, paired change with 95% interval over speakers, studio and webcams apart, with and without a rare word.
 4. Weights trained on anything in `reserved.txt`, or on segments that matched a held-out speaker, are not scored.
 5. Afterwards the part is spent. The list is then published.
@@ -16,6 +16,11 @@ Rules
 |---|---|---|---|
 | 1. Hush as it was before this round | r6/openbench runner | both models, `lm_weight=0.3` | 42.7% (32-bit, 185 clips) |
 | 2. Hush now | main, 4701166 | both models, `lm_weight=0.15` | 40.6%, -2.1 (-3.6 to -0.7) |
-| 3. FLARE at 0.15 | waits for r6/flare's final commit | | |
+| 3. Main model + FLARE Large (primary) | `hush/` of r6/flare 8b72937, `eval/r6_flare_sealed.py` of add63a0 | `lm_weight=0.15`, vote weight 0.9, 10 sentences a side | 35.7%, -4.9 against arm 2 (-8.6 to -1.7) |
+| 3b. Both models + FLARE Large (shown beside it, does not count) | the same | the same | 34.2%, -6.4 against arm 2 (-10.5 to -3.1) |
 
-Not open yet: the coordinator sends all commits and settings together. The comparison is always against arm 1.
+Added 2026-12-23, before opening: arm 3's own question is against arm 2, "today", as on report; its author expects -4 to -5 points. The change against arm 1
+is shown too. The script reads "today" itself, which is arm 2. Before the sitting its three counts of wrong words on dev (258 clips, 3,320 words: 1295, 1172,
+1121) must come out the same on the machine that does the sitting; otherwise it stops.
+
+Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.
