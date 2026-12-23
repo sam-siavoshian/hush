@@ -2,6 +2,7 @@
 
     python eval/r6_speed_wait.py VIDEO.mp4 ...             # one sentence each; both ways take turns on every clip
     python eval/r6_speed_wait.py --threads VIDEO.mp4 ...   # new search only: which use of the cores while the camera runs?
+    ... --shortcuts: with and without the depth limit and the 8-bit conformers;
     ... --now: today's way only;  --load=2: beside two busy programs
 """
 import os, sys
@@ -22,6 +23,7 @@ if __name__ == '__main__':
     videos = [v for v in sys.argv[1:] if not v.startswith('--')]
     ways = [('before', False, False, False), ('now', True, None, True)]
     if '--threads' in sys.argv: ways = [('all cores per product', True, False, False), ('search side by side', True, True, False), ('both side by side', True, True, True), ('search measured as it goes, encoders side by side', True, None, True)]
+    if '--shortcuts' in sys.argv: ways = [('no shortcuts', True, None, True), ('depth 8, 8-bit conformers', True, None, True)]
     if '--now' in sys.argv: ways = ways[-1:]
     plain = app.rec._search; rows = []
 
@@ -31,7 +33,7 @@ if __name__ == '__main__':
     for j, p in enumerate([videos[0]] + videos):           # the first clip twice: warm-up
         frames, fps = frames_720(p); r = {}
         for w in (ways if j % 2 else ways[::-1]):
-            app.way = w; app.rec.fast_search, app.rec.encoders_together = w[1], w[3]; r[w[0]] = replay(app, frames, fps, True, streamer)
+            app.way = w; app.rec.fast_search, app.rec.encoders_together = w[1], w[3]; app.rec.depth, app.rec.small_conformers = (np.inf, False) if 'no shortcuts' in w[0] else (8.0, True); r[w[0]] = replay(app, frames, fps, True, streamer)
         if j:
             rows.append([r[ways[0][0]]['take_s'], *(v for w in ways for v in (r[w[0]]['wait'], r[w[0]]['times']['encode'], r[w[0]]['times']['decode'])), len({r[w[0]]['text'] for w in ways}) == 1])
             print(os.path.basename(p), np.round(rows[-1], 2), flush=True)

@@ -190,6 +190,37 @@ it waits for the others, and so keeps the thread it waits for off the core. Work
 - `Recognizer.warm_up()`, called by the app at start, finds the fast way before the first sentence. With 6 busy programs, 32-bit: first sentence 4.9 s, later ones 4.4 to 4.8 s.
 - A reading over 3 s prints one line without any text of the user: queue, vocabulary rebuild, crops, front ends, encoders, search, steps, engine, threads, cores used, load, memory.
 
+## Sentences over 5 seconds
+
+12 dev clips of 5.4 to 8.3 s (mean 6.4), real app at camera pace, 8-bit, taking turns (`eval/r6_speed_wait.py --shortcuts`):
+
+| | Wait | Slowest | Encoders | Search |
+|---|---|---|---|---|
+| Before this step | 2.63 s | 3.99 s | 0.81 s | 1.55 s |
+| **Depth limit and 8-bit conformers (now in the app)** | **2.20 s** | 3.61 s | 0.56 s | 1.38 s |
+
+- **Depth limit.** The app asks for 40 candidates (for fixing single words), which kept the search going after the best sentence was settled. It now stops following sentences more than 8 points
+  below the best finished one. Everything within 8 points is provably unchanged (31 of 31 clips in 32-bit: same candidates, order and scores), and so were the words marked as doubtful.
+  The other words offered differ in 16 of 31, in far candidates with 0.5% of the probability or less. 16% less search time in 32-bit, about 10% in 8-bit.
+- **8-bit conformers**, only where the start-up check picks 8-bit decoders (so not on the user's M4, which picks 32-bit). Per-channel weights, made as a copy: training and personal models use the original.
+  Best text the same on 8 of the 12 clips. No more words wrong: see below.
+
+Fixed beforehand and scored once on 146 new dev clips by 36 speakers who were not in any earlier choice (8-bit, 41.0% words wrong with the old settings):
+
+| | Words wrong | Change |
+|---|---|---|
+| 8-bit conformers | 40.2% | -0.7 (-1.9 to +0.4) |
+| Drop hypotheses 5 points below the best running one | 41.0% | +0.1 (-1.2 to +1.5) |
+| Both, and the depth limit | 40.4% | -0.6 (-1.5 to +0.5) |
+| Language-model weight 0.15 | 38.4% | -2.6 (-5.0 to +0.3); all 277 dev clips: -2.7 (-4.3 to -1.1) |
+
+Not built:
+- **Dropping at 5 points**: a third fewer hypotheses but only 3 to 6% less time, since most of a step's cost is fixed. Not worth other answers.
+- **Speculative search during the take** (score the prefixes of a draft search in one batch after release; exact): a draft that stops 2 s before the end holds only 35 to 55% of the prefixes needed
+  (5 clips), and hardly any step completely.
+- **Reading finished parts while the person still speaks**: only takes over 6 s with a pause are read in parts, and 1 of 17 such clips had a pause. These are single sentences by selection; dictation of
+  several sentences in one take may gain more.
+
 ## Limits
 
 - One machine type, 4 shared cloud cores. No Mac, no GPU. The "before" waits in the app are inflated by the core contention described above; an M4 with more cores will gain less.
