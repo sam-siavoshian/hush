@@ -299,7 +299,8 @@ if __name__ == '__main__':
                 if s.split()[0] not in ('ok', 'have'): print(i, s, flush=True)
         print(dict(st))
     elif a.step == 'decode':
-        out = a.out or f'{DATA}/runs/{a.split}_{a.setup}{"" if a.lm_weight is None else f"_lm{a.lm_weight:g}"}.jsonl'; decode(a.split, a.setup, out, lm_weight=a.lm_weight); print(out); wer_table(read_run(out))
+        w = a.lm_weight if a.lm_weight is not None else 0.15 if a.setup == 'both' else None   # in the name, so that runs at the old 0.3 are not taken for today's
+        out = a.out or f'{DATA}/runs/{a.split}_{a.setup}{"" if w is None else f"_lm{w:g}"}.jsonl'; decode(a.split, a.setup, out, lm_weight=a.lm_weight); print(out); wer_table(read_run(out))
     elif a.step == 'context':
         out = a.out or a.runs[0].replace('.jsonl', '_context.jsonl')
         rerank(a.runs[0], out, [c for s in ('dev', 'report') if os.path.exists(f'{LISTS}/{s}.jsonl') for c in meta(s)]); print(out)
