@@ -246,7 +246,7 @@ def run(a):
                         now['clip'] = k; before = {'true': [z['text'] for z in p['sentences'][:k]], 'other': theirs['sentences'][:k]}.get(text, so_far)
                         ctx = ' '.join([lead, *before]).strip(); f = reader.fusion(ctx)
                         if g == 'alone' and f is not None: f.earlier = ()
-                        plain = rec._search(E[k], 10); rec.fusion = f; nb = rec.decode(E[k], 10); rec.fusion = None
+                        rec._set_second(E[k][1]); plain = rec._search(E[k][0], 10); rec.fusion = f; nb = rec.decode(E[k], 10); rec.fusion = None
                         words = nb[0]['text'] if nb else ''; so_far.append(typed(words)); first = plain[0] if plain else None
                         R.append(dict(text=text, gate=g, pos=k + 1, typed=words, plain=rec.tokens_to_text(first.yseq.tolist()) if first else '', used=bool(nb and 'context' in nb[0]['scores']),
                                       sure=quality.confidence(dict(scores=first.scores, ntok=len(first.yseq) - 2)) if first else None, gain=f.gain if f is not None else None,
