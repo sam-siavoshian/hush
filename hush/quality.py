@@ -35,6 +35,18 @@ def mostly_turned(landmarks, limit=0.22):
     return bool(ys) and float(np.mean(np.array(ys) > limit)) > 0.5
 
 
+MAX_JUMP = 1.0   # mouth widths between two frames. 738 good clips: 99% stay under 0.25, the highest is 0.44 (docs/research/r6_face_jump.md)
+
+
+def face_jump(landmarks):
+    """The largest step of the mouth's centre between neighbouring frames, in mouth widths. Above MAX_JUMP, part of the take shows
+    something other than the mouth: the tracker went to another face or to an object it took for one."""
+    v = [l for l in landmarks if l is not None]
+    if len(v) < 2: return 0.0
+    width = max(1.0, float(np.median([np.linalg.norm(l[54] - l[48]) for l in v])))
+    return float(np.linalg.norm(np.diff([l[48:68].mean(0) for l in v], axis=0), axis=1).max()) / width
+
+
 def mouth_brightness(gray, lm):
     x0, y0 = lm[48:68].min(0).astype(int); x1, y1 = lm[48:68].max(0).astype(int)
     pad = int(0.3 * max(1, x1 - x0))

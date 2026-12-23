@@ -1,0 +1,206 @@
+# r6/corrector results log
+
+## Channel fit (eval/r6_corrector_fit.py): real = openbench dev, 92 clips; synthetic = 150 dictation dev sentences per setting
+### round 1 (11 of 36 settings run, random order)
+real {'n': 92, 'words': 1200, 'wer': 0.465, 'oracle10': 0.399, 'exact': 0.109, 'bad50': 0.359, 'phrase_share': 0.919, 'single_sub_share': 0.283, 'regions_per_wrong_sent': 1.939, 'div_mean_wer_vs_top': 0.272, 'distinct10': 9.978, 'len_ratio': 1.057, 'homophene_of_single_subs': 0.023, 'gap': 0.066}
+0.397 {'noise': 0.15, 'word_bonus': 1.0, 'c_sim': (0.0, 0.8, 2.2, 3.5999999999999996, 5.6), 'lm_w': 0.4} {'wer': 0.387, 'gap': 0.038, 'exact': 0.312, 'bad50': 0.32, 'phrase_share': 0.921, 'div_mean_wer_vs_top': 0.282, 'len_ratio': 1.054, 'homophene_of_single_subs': 0.024, 'single_sub_share': 0.252}
+0.303 {'noise': 0.25, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8} {'wer': 0.506, 'gap': 0.052, 'exact': 0.172, 'bad50': 0.398, 'phrase_share': 0.944, 'div_mean_wer_vs_top': 0.283, 'len_ratio': 0.998, 'homophene_of_single_subs': 0.026, 'single_sub_share': 0.187}
+0.315 {'noise': 0.25, 'word_bonus': 1.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.4} {'wer': 0.485, 'gap': 0.028, 'exact': 0.211, 'bad50': 0.406, 'phrase_share': 0.934, 'div_mean_wer_vs_top': 0.256, 'len_ratio': 1.076, 'homophene_of_single_subs': 0.047, 'single_sub_share': 0.229}
+1.079 {'noise': 0.25, 'word_bonus': 3.0, 'c_sim': (0.0, 0.8, 2.2, 3.5999999999999996, 5.6), 'lm_w': 0.8} {'wer': 0.812, 'gap': 0.049, 'exact': 0.125, 'bad50': 0.664, 'phrase_share': 0.965, 'div_mean_wer_vs_top': 0.292, 'len_ratio': 1.327, 'homophene_of_single_subs': 0.026, 'single_sub_share': 0.165}
+2.993 {'noise': 0.25, 'word_bonus': 3.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.4} {'wer': 1.606, 'gap': 0.044, 'exact': 0.078, 'bad50': 0.844, 'phrase_share': 0.993, 'div_mean_wer_vs_top': 0.204, 'len_ratio': 2.093, 'homophene_of_single_subs': 0.0, 'single_sub_share': 0.047}
+0.487 {'noise': 0.25, 'word_bonus': 2.0, 'c_sim': (0.0, 0.8, 2.2, 3.5999999999999996, 5.6), 'lm_w': 0.8} {'wer': 0.586, 'gap': 0.058, 'exact': 0.148, 'bad50': 0.516, 'phrase_share': 0.946, 'div_mean_wer_vs_top': 0.328, 'len_ratio': 1.064, 'homophene_of_single_subs': 0.048, 'single_sub_share': 0.203}
+1.533 {'noise': 0.35, 'word_bonus': 3.0, 'c_sim': (0.0, 0.8, 2.2, 3.5999999999999996, 5.6), 'lm_w': 0.8} {'wer': 0.993, 'gap': 0.07, 'exact': 0.062, 'bad50': 0.805, 'phrase_share': 0.981, 'div_mean_wer_vs_top': 0.29, 'len_ratio': 1.41, 'homophene_of_single_subs': 0.04, 'single_sub_share': 0.11}
+1.61 {'noise': 0.35, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.4} {'wer': 1.042, 'gap': 0.043, 'exact': 0.094, 'bad50': 0.742, 'phrase_share': 0.976, 'div_mean_wer_vs_top': 0.246, 'len_ratio': 1.513, 'homophene_of_single_subs': 0.029, 'single_sub_share': 0.133}
+0.316 {'noise': 0.15, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8} {'wer': 0.43, 'gap': 0.048, 'exact': 0.188, 'bad50': 0.391, 'phrase_share': 0.923, 'div_mean_wer_vs_top': 0.295, 'len_ratio': 0.973, 'homophene_of_single_subs': 0.023, 'single_sub_share': 0.238}
+0.301 {'noise': 0.15, 'word_bonus': 2.0, 'c_sim': (0.0, 0.8, 2.2, 3.5999999999999996, 5.6), 'lm_w': 0.8} {'wer': 0.492, 'gap': 0.055, 'exact': 0.188, 'bad50': 0.43, 'phrase_share': 0.942, 'div_mean_wer_vs_top': 0.29, 'len_ratio': 1.039, 'homophene_of_single_subs': 0.053, 'single_sub_share': 0.21}
+2.806 {'noise': 0.15, 'word_bonus': 3.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.4} {'wer': 1.48, 'gap': 0.036, 'exact': 0.062, 'bad50': 0.852, 'phrase_share': 0.992, 'div_mean_wer_vs_top': 0.201, 'len_ratio': 1.995, 'homophene_of_single_subs': 0.0, 'single_sub_share': 0.055}
+### round 2
+0.568 {'noise': 0.2, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.6, 'diff_a': 2.0} {'wer': 0.633, 'gap': 0.041, 'exact': 0.094, 'bad50': 0.531, 'phrase_share': 0.947, 'div_mean_wer_vs_top': 0.275, 'len_ratio': 1.163, 'homophene_of_single_subs': 0.022, 'single_sub_share': 0.183}
+0.271 {'noise': 0.1, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 2.0} {'wer': 0.399, 'gap': 0.047, 'exact': 0.117, 'bad50': 0.32, 'phrase_share': 0.876, 'div_mean_wer_vs_top': 0.252, 'len_ratio': 0.992, 'homophene_of_single_subs': 0.015, 'single_sub_share': 0.306}
+0.284 {'noise': 0.14, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 2.0} {'wer': 0.417, 'gap': 0.052, 'exact': 0.109, 'bad50': 0.359, 'phrase_share': 0.91, 'div_mean_wer_vs_top': 0.324, 'len_ratio': 0.954, 'homophene_of_single_subs': 0.02, 'single_sub_share': 0.233}
+0.388 {'noise': 0.1, 'word_bonus': 2.0, 'c_sim': (0.0, 1.6, 3.0, 4.4, 6.4), 'lm_w': 0.8, 'diff_a': 4.0} {'wer': 0.346, 'gap': 0.042, 'exact': 0.156, 'bad50': 0.289, 'phrase_share': 0.879, 'div_mean_wer_vs_top': 0.267, 'len_ratio': 0.983, 'homophene_of_single_subs': 0.054, 'single_sub_share': 0.283}
+
+## Q3: the beam's language model on open video (openbench dev, re-decoded from cached encoder outputs, app search otherwise)
+# shipped = Auto-AVSR lm_en_subword; ft1500 = same, 1500 steps x 48 sentences of dictation-style text (lr 5e-5); mix0.5 = weight average
+92 clips of dev; base redec_obdev_ship_w0.3.jsonl
+redec_obdev_ship_w0.3.jsonl                   WER  46.58 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 38.00 rare  33.3% 0/0 sec 5.79
+redec_obdev_ship_w0.4.jsonl                   WER  49.42 change  +2.83 [+0.52,+5.33] spk [-0.36,+5.27] fluent-wrong 40.75 rare  33.3% 10/23 sec 6.39
+redec_obdev_ship_w0.2.jsonl                   WER  43.58 change  -3.00 [-5.69,-0.92] spk [-4.88,-1.30] fluent-wrong 35.67 rare  33.3% 24/9 sec 5.52
+redec_obdev_ship_w0.1.jsonl                   WER  42.83 change  -3.75 [-7.73,-0.50] spk [-7.73,-0.21] fluent-wrong 34.42 rare  33.3% 27/15 sec 5.30
+redec_obdev_ship_w0.0.jsonl                   WER  42.08 change  -4.50 [-8.42,-1.27] spk [-8.17,-1.41] fluent-wrong 34.17 rare  33.3% 32/17 sec 6.47
+redec_obdev_ft1500_w0.4.jsonl                 WER  46.17 change  -0.42 [-2.44,+1.61] spk [-3.49,+1.60] fluent-wrong 37.25 rare  33.3% 17/18 sec 5.92
+redec_obdev_ft1500_w0.3.jsonl                 WER  45.33 change  -1.25 [-3.43,+0.62] spk [-2.52,-0.25] fluent-wrong 36.50 rare  33.3% 15/11 sec 5.65
+redec_obdev_ft1500_w0.2.jsonl                 WER  43.33 change  -3.25 [-6.35,-0.83] spk [-6.73,-0.51] fluent-wrong 34.75 rare  37.5% 23/12 sec 5.59
+redec_obdev_ft1500_w0.1.jsonl                 WER  42.25 change  -4.33 [-8.33,-1.08] spk [-7.80,-1.43] fluent-wrong 34.25 rare  33.3% 29/15 sec 6.30
+redec_obdev_ft1500mix0.5_w0.3.jsonl           WER  45.83 change  -0.75 [-2.71,+0.87] spk [-2.60,+0.93] fluent-wrong 37.08 rare  33.3% 11/14 sec 5.29
+
+## Q3: loss of the beam LM on held-out dictation text (test part, nats per word incl. end of sentence)
+shipped  soda      n=500 nats/word 4.530
+shipped  oasst     n=500 nats/word 6.366
+shipped  wildchat  n=500 nats/word 7.015
+shipped  dolly     n=500 nats/word 6.399
+lm_step500.pth w=1.0 soda      nats/word 4.178  gain -0.352 [-0.383, -0.325]
+lm_step500.pth w=1.0 oasst     nats/word 5.859  gain -0.506 [-0.552, -0.464]
+lm_step500.pth w=1.0 wildchat  nats/word 6.430  gain -0.585 [-0.632, -0.542]
+lm_step500.pth w=1.0 dolly     nats/word 6.092  gain -0.307 [-0.336, -0.280]
+# (run before a sign fix: in the lines above, a NEGATIVE 'gain' means the fine-tuned LM is better; later runs print positive = better)
+
+## Corrector, real video: settings tuned on the first 92 openbench dev clips (feats_obdev, before the dev list grew)
+
+DEV (tuned here) feats_obdev.jsonl: 92 clips, 1200 words, 24 rare word types
+method                                        WER  change   95% (sentences)    95% (speakers) fluent-wrong  rare ok     +/-  settings
+first guess                                 46.50   +0.00 [ +0.00, +0.00] [ +0.00, +0.00]        38.17    33.3%   0/0    {}
+shipped --context (Qwen 0.5B)               45.42   -1.08 [ -2.39, +0.17] [ -2.28, +0.09]        37.83    33.3%  16/12   {}
+LM swap: fine-tuned beam LM                 46.25   -0.25 [ -0.73, +0.16] [ -0.64, +0.12]        38.00    33.3%   3/1    {'a': 0.1, 'b': 0}
+Qwen 0.5B context, weights tuned on dev     44.50   -2.00 [ -3.40, -0.62] [ -3.05, -0.61]        36.58    33.3%  21/9    {'x': 0.7, 'y': -0.2}
+LM weight, n-best 40 re-scored              45.83   -0.67 [ -1.23, -0.24] [ -1.30, -0.24]        37.58    33.3%   7/0    {'a': 0.2}
+T5 + LM weight (n-best 40)                  46.08   -0.42 [ -1.10, +0.25] [ -1.38, +0.37]        38.33    37.5%   8/3    {'a': 0.1, 'w': 0.1}
+T5 choose (n-best 10)                       46.50   +0.00 [ -0.51, +0.44] [ -0.61, +0.38]        38.17    33.3%   2/3    {'w': 0.1}
+T5 choose (n-best 40)                       46.50   +0.00 [ -0.34, +0.33] [ -0.39, +0.31]        38.17    33.3%   2/2    {'w': 0.1}
+T5 word slots                               46.25   -0.25 [ -1.11, +0.55] [ -0.79, +0.20]        38.00    33.3%   6/7    {'w': 0.3, 'tau': 1}
+T5 rewrite (lip-checked)                    45.42   -1.08 [ -2.43, +0.08] [ -2.49, +0.00]        36.92    33.3%   7/5    {'w': 0.2, 'tau': 4}
+T5 all (n-best + slots + rewrite)           45.33   -1.17 [ -2.57, +0.08] [ -2.49, -0.10]        36.92    33.3%   9/7    {'w': 0.3, 'tau': 4}
+T5 + fine-tuned LM (n-best 40)              46.50   +0.00 [ -0.41, +0.41] [ -0.49, +0.37]        38.17    33.3%   3/3    {'a': 0.2, 'w': 0.1}
+oracle: best of n-best 10                   39.92   -6.58 [ -8.22, -5.04] [ -7.60, -5.40]        34.25    45.8%  47/0    {}
+oracle: best of n-best 40                   39.00   -7.50 [ -9.40, -5.74] [ -9.26, -5.80]        33.75    45.8%  47/0    {}
+oracle: n-best 40 + slots + rewrites        36.67   -9.83 [-12.08, -7.78] [-11.96, -7.45]        31.00    45.8%  56/0    {}
+
+[exited with code 0]
+
+## Synthetic held-out test (eval/r6_corrector_syntest.py, fitted channel, 200 lists)
+200 synthetic test lists, 1990 words: first guess 51.41%, oracle of 10 45.68%, corrector writing freely 56.93%
+  choose with weight 0.1: 51.36%
+  choose with weight 0.2: 51.36%
+  choose with weight 0.3: 51.36%
+  choose with weight 0.5: 50.85%
+  choose with weight 1.0: 51.16%
+  choose with weight 2.0: 51.16%
+  choose with weight 100.0: 51.36%
+
+
+## Check once on dev speakers added later (--part new), settings FIXED beforehand
+FIXED settings on feats_obdev.jsonl new: 143 clips, 1777 words, 33 rare word types
+method                                        WER  change   95% (sentences)    95% (speakers) fluent-wrong  rare ok     +/-  settings
+first guess                                 40.57   +0.00 [ +0.00, +0.00] [ +0.00, +0.00]        31.23    17.6%   0/0    {}
+shipped --context (Qwen 0.5B)               38.60   -1.97 [ -3.19, -0.78] [ -3.05, -0.99]        29.94    14.7%  30/14   {}
+Qwen 0.5B context, weights tuned on dev     39.34   -1.24 [ -2.65, +0.17] [ -2.74, +0.34]        30.11    20.6%  29/19   {'x': 0.7, 'y': -0.2}
+LM weight, n-best 40 re-scored              40.07   -0.51 [ -1.35, +0.34] [ -1.32, +0.42]        31.57    17.6%  14/7    {'a': 0.2}
+T5 choose (n-best 10)                       40.46   -0.11 [ -0.45, +0.18] [ -0.48, +0.17]        31.29    17.6%   3/2    {'w': 0.1}
+T5 word slots                               40.29   -0.28 [ -1.05, +0.51] [ -1.08, +0.44]        31.40    17.6%  11/9    {'w': 0.3, 'tau': 1}
+T5 rewrite (lip-checked)                    40.12   -0.45 [ -1.26, +0.24] [ -1.42, +0.29]        31.01    17.6%   7/5    {'w': 0.2, 'tau': 4}
+T5 all (n-best + slots + rewrite)           39.84   -0.73 [ -1.73, +0.22] [ -1.78, +0.16]        31.01    17.6%  12/8    {'w': 0.3, 'tau': 4}
+oracle: best of n-best 10                   33.48   -7.09 [ -8.49, -5.75] [ -8.34, -5.85]        27.29    29.4%  74/0    {}
+oracle: best of n-best 40                   32.41   -8.16 [ -9.59, -6.78] [ -9.64, -6.66]        26.96    29.4%  82/0    {}
+oracle: n-best 40 + slots + rewrites        31.18   -9.40 [-10.92, -7.96] [-10.99, -7.79]        25.55    29.4%  96/0    {}
+
+143 clips of dev; base devnew_base.jsonl
+devnew_base.jsonl                             WER  40.57 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 31.23 rare  17.6% 0/0 sec 8.17
+devnew_nolm.jsonl                             WER  38.21 change  -2.36 [-5.18,+0.44] spk [-6.64,+1.31] fluent-wrong 29.38 rare  23.5% 42/33 sec 6.72
+
+## REPORT part, one look (2026-12-23): corrector
+FIXED settings on feats_obrep.jsonl : 189 clips, 2419 words, 45 rare word types
+method                                        WER  change   95% (sentences)    95% (speakers) fluent-wrong  rare ok     +/-  settings
+first guess                                 42.79   +0.00 [ +0.00, +0.00] [ +0.00, +0.00]        33.69    18.9%   0/0    {}
+shipped --context (Qwen 0.5B)               41.26   -1.53 [ -2.68, -0.51] [ -2.79, -0.39]        32.45    22.6%  31/13   {}
+T5 all (n-best + slots + rewrite)           41.92   -0.87 [ -1.93, +0.04] [ -1.87, +0.04]        32.20    18.9%  19/13   {'w': 0.3, 'tau': 4}
+oracle: best of n-best 10                   36.54   -6.24 [ -7.53, -5.05] [ -8.12, -4.81]        30.14    22.6%  83/0    {}
+oracle: best of n-best 40                   35.76   -7.03 [ -8.37, -5.71] [ -8.90, -5.58]        29.93    26.4%  87/0    {}
+oracle: n-best 40 + slots + rewrites        34.23   -8.56 [ -9.93, -7.26] [-10.40, -6.97]        28.32    28.3% 111/0    {}
+
+## REPORT part, one look (2026-12-23): no external LM in the beam (weight 0.0; chosen on the first 92 dev clips)
+189 clips of report; base base_real_obrep.jsonl
+base_real_obrep.jsonl                         WER  42.79 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 33.69 rare  18.9% 0/0 sec 4.81
+redec_obrep_ship_w0.0.jsonl                   WER  39.15 change  -3.64 [-6.32,-1.23] spk [-6.66,-1.09] fluent-wrong 31.09 rare  18.9% 56/31 sec 5.35
+group                                speakers  clips  words     WER  95% interval      change  95% interval
+all                                        42    189   2419   39.1%  27.9 to 51.1       -3.6  -6.6 to -1.2
+kind: studio or field                      16     62    875   10.4%   6.8 to 14.2       +0.8  -0.5 to +2.5
+kind: webcam                               26    127   1544   55.4%  43.6 to 69.1       -6.2  -10.5 to -2.6
+voice: higher pitch                        15     46    587   21.8%   8.2 to 39.0       -0.3  -3.7 to +3.3
+voice: lower pitch                         27    143   1832   44.7%  32.1 to 59.4       -4.7  -8.6 to -1.8
+with a rare word                           20     37    527   44.4%  30.0 to 66.2       -5.5  -16.0 to +0.6
+without a rare word                        41    152   1892   37.7%  26.5 to 49.8       -3.1  -6.0 to -0.6
+text settled by a third recognizer         19     20    293   44.7%  27.0 to 67.5       -2.0  -6.2 to +0.9
+text agreed by the first two               40    169   2126   38.4%  27.4 to 50.7       -3.9  -7.2 to -1.3
+mouth 40-60 px                             13     26    370   17.6%   8.0 to 29.7       -1.4  -3.1 to +1.0
+mouth 60-90 px                             25    113   1445   41.8%  26.6 to 59.4       -0.8  -3.3 to +1.9
+mouth 90- px                               14     50    604   46.0%  33.2 to 58.3      -11.8  -19.9 to -5.3
+WER per speaker: lowest 0, quarter 10, median 23, three quarters 56, highest 112%
+  spk019 0% (1), spk044 0% (1), spk085 0% (1), spk127 2% (7), spk052 7% (5), spk031 7% (7), spk036 7% (2), spk114 7% (1), spk116 7% (2), spk018 9% (12), spk020 10% (2), spk109 10% (5), spk054 11% (2), spk053 11% (3), spk128 12% (1), spk024 13% (1), spk043 13% (2), spk050 14% (5), spk060 20% (4), spk067 20% (10), spk023 23% (9), spk110 24% (1), spk021 26% (8), spk086 35% (8), spk089 38% (2), spk055 44% (12), spk125 48% (4), spk090 52% (2), spk034 53% (6), spk139 53% (6), spk091 56% (2), spk117 57% (4), spk126 66% (5), spk098 69% (6), spk083 71% (7), spk039 72% (5), spk097 76% (7), spk118 77% (2), spk073 79% (1), spk042 82% (7), spk071 83% (1), spk079 112% (10)
+
+## Q3: text loss of the 1500-step fine-tuned beam LM (positive gain = better)
+shipped  soda      n=500 nats/word 4.530
+shipped  oasst     n=500 nats/word 6.366
+shipped  wildchat  n=500 nats/word 7.015
+shipped  dolly     n=500 nats/word 6.399
+lm_step1500.pth w=1.0 soda      nats/word 3.944  gain +0.586 [+0.543, +0.630]
+lm_step1500.pth w=1.0 oasst     nats/word 5.644  gain +0.722 [+0.663, +0.783]
+lm_step1500.pth w=1.0 wildchat  nats/word 6.230  gain +0.784 [+0.729, +0.844]
+lm_step1500.pth w=1.0 dolly     nats/word 5.947  gain +0.452 [+0.410, +0.496]
+
+## Coordinator follow-ups (dev, 143 clips of speakers added later; weights 0.15/0.1 were not tuned there)
+143 clips of dev; base devnew_w0.3.jsonl
+devnew_w0.3.jsonl                             WER  40.57 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 31.23 rare  17.6% 0/0 sec 8.17
+new_w0.15_b0.0.jsonl                          WER  37.76 change  -2.81 [-5.22,-0.58] spk [-5.89,+0.06] fluent-wrong 29.04 rare  20.6% 33/19 sec 5.20
+new_w0.1_b0.0.jsonl                           WER  37.37 change  -3.21 [-5.86,-0.74] spk [-6.50,-0.33] fluent-wrong 28.53 rare  17.6% 39/21 sec 4.46
+devnew_w0.0.jsonl                             WER  38.21 change  -2.36 [-5.18,+0.44] spk [-6.64,+1.31] fluent-wrong 29.38 rare  23.5% 42/33 sec 6.72
+143 clips of dev new
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+devnew_w0.3.jsonl            all                143   1777  40.57  26.56   6.08   7.93    1.019   8.17
+devnew_w0.3.jsonl            webcam             104   1295  51.51  33.67   7.10  10.73    1.036   8.91
+devnew_w0.3.jsonl            studio or field     39    482  11.20   7.47   3.32   0.41    0.971   6.20
+new_w0.15_b0.0.jsonl         all                143   1777  37.76  25.60   5.29   6.87    1.016   5.20
+new_w0.15_b0.0.jsonl         webcam             104   1295  47.26  31.74   6.41   9.11    1.027   5.67
+new_w0.15_b0.0.jsonl         studio or field     39    482  12.24   9.13   2.28   0.83    0.985   3.95
+new_w0.1_b0.0.jsonl          all                143   1777  37.37  25.66   5.51   6.19    1.007   4.46
+new_w0.1_b0.0.jsonl          webcam             104   1295  46.80  31.81   6.80   8.19    1.014   4.34
+new_w0.1_b0.0.jsonl          studio or field     39    482  12.03   9.13   2.07   0.83    0.988   4.76
+devnew_w0.0.jsonl            all                143   1777  38.21  25.83   5.68   6.70    1.010   6.72
+devnew_w0.0.jsonl            webcam             104   1295  47.34  31.97   7.03   8.34    1.013   6.78
+devnew_w0.0.jsonl            studio or field     39    482  13.69   9.34   2.07   2.28    1.002   6.55
+# report, error types (LM 0.3 vs 0.0)
+189 clips of report 
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+base_real_obrep.jsonl        all                189   2419  42.79  29.14   5.83   7.81    1.020   4.81
+base_real_obrep.jsonl        webcam             127   1544  61.59  42.16   7.58  11.85    1.043   4.79
+base_real_obrep.jsonl        studio or field     62    875   9.60   6.17   2.74   0.69    0.979   4.87
+redec_obrep_ship_w0.0.jsonl  all                189   2419  39.15  27.61   4.92   6.61    1.017   5.35
+redec_obrep_ship_w0.0.jsonl  webcam             127   1544  55.44  39.25   6.54   9.65    1.031   5.23
+redec_obrep_ship_w0.0.jsonl  studio or field     62    875  10.40   7.09   2.06   1.26    0.992   5.59
+
+## Clip-dependent LM weight (eval/r6_corrector_adaptive.py): rule chosen on the first 130 dev clips, checked once on the new speakers
+first 129 clips, new 143 clips
+constant 0.3: first 41.64  new 40.57
+constant 0.15: first 38.16  new 37.76
+constant 0.0: first 37.46  new 38.21
+114 rules tried on first; best: CTC entropy > 0.337: 0.0, else 0.15  first 37.04
+  NEW best rule      all               143 clips  WER  37.65 | vs 0.15: -0.11 [-1.45,+1.39] | vs 0.0: -0.56 [-1.51,+0.35]
+  NEW best rule      webcam            104 clips  WER  47.03 | vs 0.15: -0.23 [-2.12,+1.74] | vs 0.0: -0.31 [-1.39,+0.70]
+  NEW best rule      studio or field    39 clips  WER  12.45 | vs 0.15: +0.21 [+0.00,+0.71] | vs 0.0: -1.24 [-3.26,+0.61]
+  NEW constant 0.3   all               143 clips  WER  40.57 | vs 0.15: +2.81 [+0.58,+5.22] | vs 0.0: +2.36 [-0.44,+5.18]
+  NEW constant 0.3   webcam            104 clips  WER  51.51 | vs 0.15: +4.25 [+1.27,+7.39] | vs 0.0: +4.17 [+0.63,+7.85]
+  NEW constant 0.3   studio or field    39 clips  WER  11.20 | vs 0.15: -1.04 [-3.22,+0.74] | vs 0.0: -2.49 [-5.35,+0.00]
+  NEW constant 0.15  all               143 clips  WER  37.76 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -0.45 [-2.12,+1.17]
+  NEW constant 0.15  webcam            104 clips  WER  47.26 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -0.08 [-2.30,+1.96]
+  NEW constant 0.15  studio or field    39 clips  WER  12.24 | vs 0.15: +0.00 [+0.00,+0.00] | vs 0.0: -1.45 [-3.53,+0.42]
+  NEW constant 0.0   all               143 clips  WER  38.21 | vs 0.15: +0.45 [-1.17,+2.12] | vs 0.0: +0.00 [+0.00,+0.00]
+  NEW constant 0.0   webcam            104 clips  WER  47.34 | vs 0.15: +0.08 [-1.96,+2.30] | vs 0.0: +0.00 [+0.00,+0.00]
+  NEW constant 0.0   studio or field    39 clips  WER  13.69 | vs 0.15: +1.45 [-0.42,+3.53] | vs 0.0: +0.00 [+0.00,+0.00]
+share of new clips given the lower weight: 0.34
+
+## No LM with a word bonus (tuned here: 143 new-speaker dev clips), and true no-LM time (LM removed from the search)
+devnew_w0.3.jsonl                             WER  40.57 change  +0.00 [+0.00,+0.00] spk [+0.00,+0.00] fluent-wrong 31.23 rare  17.6% 0/0 sec 8.17
+new_nolm_b0.0.jsonl                           WER  38.21 change  -2.36 [-5.18,+0.44] spk [-6.64,+1.31] fluent-wrong 29.38 rare  23.5% 42/33 sec 3.14
+new_nolm_b0.5.jsonl                           WER  39.67 change  -0.90 [-3.80,+2.05] spk [-5.21,+2.82] fluent-wrong 31.01 rare  23.5% 38/43 sec 3.87
+new_nolm_b1.0.jsonl                           WER  41.81 change  +1.24 [-1.86,+4.51] spk [-2.93,+6.09] fluent-wrong 34.21 rare  20.6% 31/50 sec 4.95
+143 clips of dev new
+run                          kind             clips  words    WER    sub    del    ins  hyp/ref    sec
+new_nolm_b0.0.jsonl          all                143   1777  38.21  25.83   5.68   6.70    1.010   3.14
+new_nolm_b0.0.jsonl          webcam             104   1295  47.34  31.97   7.03   8.34    1.013   3.19
+new_nolm_b0.0.jsonl          studio or field     39    482  13.69   9.34   2.07   2.28    1.002   3.02
+new_nolm_b0.5.jsonl          all                143   1777  39.67  26.34   5.12   8.22    1.031   3.87
+new_nolm_b0.5.jsonl          webcam             104   1295  48.96  32.43   6.33  10.19    1.039   4.15
+new_nolm_b0.5.jsonl          studio or field     39    482  14.73   9.96   1.87   2.90    1.010   3.12
+new_nolm_b1.0.jsonl          all                143   1777  41.81  27.63   3.77  10.41    1.066   4.95
+new_nolm_b1.0.jsonl          webcam             104   1295  51.74  34.21   4.63  12.90    1.083   4.85
+new_nolm_b1.0.jsonl          studio or field     39    482  15.15   9.96   1.45   3.73    1.023   5.23
+# sec = beam seconds per sentence, 4 threads, this Xeon; runs were sequential but not all on an idle machine

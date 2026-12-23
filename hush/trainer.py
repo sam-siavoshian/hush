@@ -59,7 +59,7 @@ def describe_report(r):
     if not r:
         return 'not trained yet'
     if r.get('heldout'):
-        s = f"check on {r['heldout']} unseen clips: original {r['original_wer']:.0%} -> yours {r['new_wer']:.0%} words wrong"
+        s = f"check on {r['heldout']} unseen clips: original {r['original_wer']:.0%} -> yours {r['new_wer']:.0%} words wrong, same days only"
         return s + ('' if r.get('installed') else ' (kept the previous model)')
     if r.get('mode') == 'voice':
         c = r.get('voice_check') or {}
@@ -69,7 +69,7 @@ def describe_report(r):
     if r.get('mode') == 'from_use':
         return (f"learned from {r.get('trained_on', 0)} sentences of normal use {r.get('time', '')}"
                 + ('' if r.get('installed') else ' (not installed: it looked broken)') + '; recording 20 sentences helps more')
-    return f"trained on {r['clips']} clips {r.get('time', '')} (before/after check starts at about 60-80 clips)"
+    return f"trained on {r['clips']} clips {r.get('time', '')} - NOT CHECKED (the check starts at about 60-80 clips)"
 
 
 class TrainingSession:

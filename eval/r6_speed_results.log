@@ -210,3 +210,22 @@ ql-standard-170056 8.76 steps 28 nodes 520 | cut 3.0: hit 48%, steps all hit 1, 
 sa-0cce44ac-005478 6.44 steps 26 nodes 492 | cut 3.0: hit 49%, steps all hit 2, few(<=4) 7, draft nodes 313 | cut 2.0: hit 65%, steps all hit 4, few(<=4) 13, draft nodes 445 | cut 1.0: hit 81%, steps all hit 9, few(<=4) 10, draft nodes 597
 sa-9ef40caf-002910 5.16 steps 17 nodes 316 | cut 3.0: hit 26%, steps all hit 1, few(<=4) 0, draft nodes 124 | cut 2.0: hit 39%, steps all hit 1, few(<=4) 4, draft nodes 249 | cut 1.0: hit 68%, steps all hit 1, few(<=4) 7, draft nodes 405
 che-L30-UHD-322474 7.64 steps 38 nodes 720 | cut 3.0: hit 45%, steps all hit 1, few(<=4) 8, draft nodes 445 | cut 2.0: hit 62%, steps all hit 2, few(<=4) 19, draft nodes 633 | cut 1.0: hit 76%, steps all hit 5, few(<=4) 22, draft nodes 777
+
+== language-model weight 0.15 against 0.3, 38 dev clips added after the choice, 32-bit (eval/r6_speed_pool.py)
+130 first dev clips, 92 chose the weight, 38 added later
+speaker, clips, words, errors at 0.3, errors at 0.15, also among the 92
+spk057 5 66 49 47 no
+spk005 6 93 32 29 yes
+spk047 9 114 16 14 no
+spk048 3 53 8 8 no
+spk049 1 7 1 1 no
+spk007 2 23 1 0 yes
+spk016 2 25 6 4 no
+spk017 2 25 8 10 no
+spk033 4 51 27 23 no
+spk028 4 48 7 4 no
+all 38 505 155 140
+
+== depth limit by language-model weight, 32-bit (eval/r6_speed_depth.py)
+language-model weight 0.15, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 30, all other words offered 21. Search 1.81 -> 1.65 s
+language-model weight 0.3, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 31, all other words offered 15. Search 1.88 -> 1.63 s

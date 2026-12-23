@@ -216,6 +216,13 @@ class Hush:
                 print(f'Using what you wrote before to pick between guesses ({lm_name})')
             except Exception as e:
                 print('Context re-ranking off:', e, '(it needs: pip install transformers)')
+        self.reader = None   # the same language model inside the beam search (hush/fusion.py)
+        if self.rescorer and getattr(a, 'context_search', False):
+            try:
+                from hush.fusion import ContextReader
+                self.reader = ContextReader(self.rescorer.lm, self.rescorer.tok, self.rec)
+            except Exception as e:
+                print('Context inside the search off, re-ranking only:', e)
         if self.rescorer and getattr(a, 'cursor_context', False):
             from hush import cursor
             print('Context: the text before your cursor' if cursor.available() else
@@ -426,13 +433,21 @@ class Hush:
         t2 = time.time()
         if crops is None:
             self.status = 'ready'; return
+        jumped = quality.face_jump(lms) > quality.MAX_JUMP   # part of the crops shows something else: never train on them
         if self.train is not None:
+            if jumped: self.status = 'ready'; self.say('Hush lost your mouth for a moment, so this was not kept - do the sentence again', 5); return
             self.train.on_clip(crops); return
-        nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
+        if jumped: self.say('Hush lost your mouth for a moment - check the text', 5)
+        context = self.rerank_context() if self.rescorer else ''
+        searched = self._use_context(context)
+        try:
+            nbest = self._recognize(crops, lms, getattr(frames, 'stream', None))
+        finally:
+            if searched: self.rec.fusion = None
         if not nbest:
             self.status = 'ready'; self.say('Nothing recognized - try again, mouthing more clearly'); return
-        if self.rescorer:
-            nbest = self.rescorer.rerank(nbest, self.rerank_context())
+        if self.rescorer and not searched:   # a search that had the context has nothing left to re-rank
+            nbest = self.rescorer.rerank(nbest, context)
         conf = quality.confidence(nbest[0])
         text = self.format(nbest[0]['text'])
         if self.ollama:
@@ -440,7 +455,7 @@ class Hush:
             except Exception as e: print('ollama error:', e)
         alts = [self.format(h['text']) for h in nbest[1:6]]
         alts = [x for x in dict.fromkeys(alts) if x != text]
-        result = dict(text=text, alts=alts, crops=crops, conf=conf)
+        result = dict(text=text, alts=alts, crops=crops, conf=conf, jumped=jumped)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
         result['enc'] = self.take_enc if getattr(self.a, 'reread', True) else None   # to read the rest again after a word fix
@@ -462,13 +477,26 @@ class Hush:
             self.status = f'not sure ({took:.1f}s)'
             print(f'? {text}    [Enter: type it | 1-3: alternative | Esc: drop]  alts: ' + ' | '.join(alts[:3]), flush=True)
             return
-        if self.a.learn:  # confident and typed as read: a training clip (see hush/autolearn.py)
+        if self.a.learn and not jumped:  # confident and typed as read: a training clip (see hush/autolearn.py)
             from hush import autolearn
             result['auto'] = autolearn.save(crops, text)
         self._type_result(result)
         if self.rescorer:  # read the new context now, while the next sentence is being mouthed
-            self.rescorer.prime(self.rerank_context())
+            (getattr(self, 'reader', None) or self.rescorer).prime(self.rerank_context())
         self.status = f'done in {took:.1f}s' + ('  (low confidence)' if conf < quality.MID_CONF else '')
+
+    def _use_context(self, context):
+        """Give the beam search the context for this take (hush/fusion.py). False: it could not, or there is none."""
+        reader = getattr(self, 'reader', None)
+        if reader is None:
+            return False
+        try:
+            self.rec.fusion = reader.fusion(context)
+            return self.rec.fusion is not None
+        except Exception as e:
+            print('Context inside the search off, re-ranking only:', e)
+            self.reader = None; self.rec.fusion = None
+            return False
 
     # ---------- the same sentence mouthed again (--repeats, hush/retake.py, docs/research/r6_retake.md) ----------
     def _repeated(self, new):
@@ -787,7 +815,7 @@ class Hush:
             for ext in ('.npy', '.txt'):
                 try: os.remove(os.path.join(CALIB_DIR, old + ext))
                 except OSError: pass
-        result['fix'] = save_training_pair(result['crops'], text, 'fix')
+        if not result.get('jumped'): result['fix'] = save_training_pair(result['crops'], text, 'fix')
 
     @staticmethod
     def _forget_auto(result):
@@ -828,7 +856,7 @@ class Hush:
             if not replace:
                 self.say('A newer sentence was typed since, so the text on screen was left as it is', 4)
             if self.a.learn:
-                self._save_correction(target, fixed); self.say('Thanks - saved for training (run hush.adapt)', 3)
+                self._save_correction(target, fixed); self.say('Thanks - saved for training (run hush.adapt)' if target.get('fix') else 'Thanks - the text is corrected (not kept for training: your mouth was lost in that take)', 3)
                 self._learn_words(fixed)
         threading.Thread(target=ask, daemon=True).start()
         self.say('Type the correct sentence in the terminal window', 3)
@@ -844,6 +872,7 @@ class Hush:
         """One camera frame: track the face, start/stop recording, buffer the take. Returns the landmarks.
         Shared by the OpenCV window (run) and the app window (hush.ui)."""
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        self.lm.stay = self.recording   # during a take: the same face, whatever else comes into view
         lm, _ = self.lm.track(rgb, t * 1000)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         item = (t, gray, lm)
@@ -1014,6 +1043,8 @@ def parse_args(argv=None):
     ap.add_argument('--cursor-context', action='store_true',
                     help='with --context (implied): read the text before your cursor in the app you type into (macOS), '
                          'so hand-typed and hand-fixed text counts. Password fields are never read; nothing is stored')
+    ap.add_argument('--context-search', action='store_true',
+                    help='--context, but the words before also steer the reading itself: more accurate, and about 2 s slower on the sentences they help')
     ap.add_argument('--rescorer', default='none', help=argparse.SUPPRESS)  # a different HF model for --context, e.g. Qwen/Qwen2.5-1.5B
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
     ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')
@@ -1029,7 +1060,7 @@ def parse_args(argv=None):
     ap.add_argument('--no-preview', action='store_true')
     ap.add_argument('--video', default='', help='read from a video file instead of the camera (testing / transcribing recordings)')
     a = ap.parse_args(argv)
-    a.context = a.context or a.cursor_context
+    a.context = a.context or a.cursor_context or a.context_search
     return a
 
 

@@ -19,6 +19,10 @@ same rule for stopping. How it is computed:
   the search is over, usually before espnet's rule for stopping sees it. (Not with a vocabulary bonus or a personal
   language model: those can add points.) The same argument inside one step - skip h if `beam` continuations already
   score higher than h itself - is just as true but useless: it removed none of 16.1 hypotheses a step.
+
+With a `fusion` (hush/fusion.py: a language model that has read the text before the cursor), the best fusion.K continuations
+of each step also get its score before the beam is cut. It can add points, so nothing is dropped early. It may set the
+weights of the other scorers; a network whose weight is 0 is not run.
 """
 import math
 import time
@@ -35,7 +39,7 @@ IMPOSSIBLE = -1e10     # espnet's log(0): finite, so differences of two of them 
 
 class Result:
     """A finished hypothesis, with the attributes of espnet's Hypothesis that Recognizer.decode uses."""
-    __slots__ = ('yseq', 'score', 'scores')
+    __slots__ = ('yseq', 'score', 'scores', 'context')
 
     def __init__(self, yseq, score, scores):
         self.yseq, self.score, self.scores = torch.tensor(yseq), score, scores
@@ -365,7 +369,7 @@ class FastBeamSearch:
         self.threads, self.pace = None, Pace()
 
     @torch.no_grad()
-    def __call__(self, x, nbest=None, prune=True, parallel=None):
+    def __call__(self, x, nbest=None, prune=True, parallel=None, fusion=None):
         """The finished hypotheses for encoder output x, best first."""
         before = torch.get_num_threads(); self.split, self.longest = 0, 0.0
         nets = sum(v[0] == 'net' and self.bs.weights[k] != 0 for k, v in self.parts.items())
@@ -388,13 +392,14 @@ class FastBeamSearch:
             self.split += not side; self.longest = max(self.longest, t)
             self.pace.note(side, t, 10 + n)   # a step costs about 10 hypotheses more than it scores
             return out
-        if parallel is False: return self._search(x, nbest, prune, run)
+        if parallel is False: return self._search(x, nbest, prune, run, fusion)
         torch.set_num_threads(self.threads.threads)       # also between the networks: small products, not worth sharing
-        try: return self._search(x, nbest, prune, run)
+        try: return self._search(x, nbest, prune, run, fusion)
         finally: torch.set_num_threads(before)
 
-    def _search(self, x, nbest, prune, run):
+    def _search(self, x, nbest, prune, run, fusion=None):
         bs, w = self.bs, self.bs.weights
+        if fusion is not None: w = dict(w, **fusion.weights)
         T, beam, eos = len(x), bs.beam_size, bs.eos
         nets, ctcs, biases, plms = {}, {}, {}, {}
         used = [k for k in self.parts if w[k] != 0]      # a scorer whose weight was set to 0 costs nothing
@@ -408,11 +413,12 @@ class FastBeamSearch:
                 ctcs[k] = CTC(obj.ctc.log_softmax(mem.unsqueeze(0))[0], eos)
             else:
                 biases[k] = obj
-        prune = prune and nbest and not plms and all(getattr(b, 'never_adds', False) for b in biases.values())
+        prune = prune and nbest and not plms and fusion is None and all(getattr(b, 'never_adds', False) for b in biases.values())
         rules = [k for k, b in biases.items() if getattr(b, 'never_adds', False)]
         names = [k for k in (*bs.full_scorers, *bs.part_scorers) if k in used]
         tree = Tree()
         ys = np.full((1, 1), bs.sos); score = np.zeros(1); past = {k: np.zeros(1) for k in names}
+        if fusion is not None: held, extra = [fusion.start()], np.zeros(1)     # its state and score, per hypothesis
         states = {k: [None] for k in biases}; parents = np.zeros(1, dtype=np.int64)
         ended, texts = [], {}
         best_len, best, floor = {}, -math.inf, -math.inf
@@ -434,11 +440,18 @@ class FastBeamSearch:
             total = score[:, None] + sum(w[k] * part[k] for k in names)
             total[:, :-1][ids == eos] = -np.inf
             for k in rules: total[part[k] <= IMPOSSIBLE / 2] = -np.inf     # a broken rule: not even a finished sentence
-            flat = total.reshape(-1)
-            top = np.argpartition(-flat, beam - 1)[:beam] if len(flat) > beam else np.arange(len(flat))
+            flat = total.reshape(-1); size = beam if fusion is None else max(beam, fusion.K)
+            top = np.argpartition(-flat, size - 1)[:size] if len(flat) > size else np.arange(len(flat))
             top = top[np.argsort(-flat[top], kind='stable')]
-            top = top[flat[top] > -np.inf]
+            top = top[flat[top] > (-np.inf if fusion is None else IMPOSSIBLE / 1e3)]
+            if fusion is not None: top = top[flat[top] >= flat[top[0]] - fusion.margin]
             r, col = top // total.shape[1], top % total.shape[1]
+            if fusion is not None:
+                own = flat[top] - extra[r]                       # everything but the fusion's score
+                new, state = fusion.step(held, list(zip(r.tolist(), cand[r, col].tolist(), own.tolist())))
+                new = np.asarray(new); pick = np.argsort(-(own + new), kind='stable')[:beam]
+                top, r, col, extra = top[pick], r[pick], col[pick], new[pick]
+                flat[top] = own[pick] + extra; held = [state(j) for j in pick]
             tokens, gains = cand[r, col], {k: part[k][r, col] for k in names}
             score = flat[top]
             past = {k: past[k][r] + gains[k] for k in names}
@@ -448,6 +461,7 @@ class FastBeamSearch:
             done = ys[:, -1] == eos
             for j in np.nonzero(done)[0]:
                 ended.append(Result(ys[j].tolist(), float(score[j]), {k: float(past[k][j]) for k in names}))
+                if fusion is not None: ended[-1].scores['context'] = float(extra[j]); ended[-1].context = held[j]
                 m = ys.shape[1]
                 best_len[m] = max(best_len.get(m, -math.inf), score[j]); best = max(best, score[j])
                 if prune:
@@ -464,6 +478,7 @@ class FastBeamSearch:
                 break
             ys, score, parents = ys[live], score[live], r[live]
             past = {k: v[live] for k, v in past.items()}
+            if fusion is not None: held, extra = [held[j] for j in live], extra[live]
             for k in ctcs: ctcs[k].advance(parents, tokens[live], gains[k][live])
             for k in states: states[k] = [states[k][a] for a in parents]
         for net in nets.values():
