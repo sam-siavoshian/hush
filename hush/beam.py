@@ -371,7 +371,7 @@ class FastBeamSearch:
     @torch.no_grad()
     def __call__(self, x, nbest=None, prune=True, parallel=None, fusion=None):
         """The finished hypotheses for encoder output x, best first."""
-        before = torch.get_num_threads(); self.split, self.longest = 0, 0.0
+        before = self.cores = torch.get_num_threads(); self.split, self.longest = 0, 0.0
         nets = sum(v[0] == 'net' and self.bs.weights[k] != 0 for k, v in self.parts.items())
         parallel = PARALLEL if parallel is None else parallel
         if nets < 2 or before < 2:
@@ -400,7 +400,7 @@ class FastBeamSearch:
     def _search(self, x, nbest, prune, run, fusion=None):
         bs, w = self.bs, self.bs.weights
         if fusion is not None: w = dict(w, **fusion.weights)
-        T, beam, eos = len(x), bs.beam_size, bs.eos
+        T, beam, eos = len(x), getattr(fusion, 'beam', None) or bs.beam_size, bs.eos
         nets, ctcs, biases, plms = {}, {}, {}, {}
         used = [k for k in self.parts if w[k] != 0]      # a scorer whose weight was set to 0 costs nothing
         for k in used:
@@ -448,7 +448,9 @@ class FastBeamSearch:
             r, col = top // total.shape[1], top % total.shape[1]
             if fusion is not None:
                 own = flat[top] - extra[r]                       # everything but the fusion's score
-                new, state = fusion.step(held, list(zip(r.tolist(), cand[r, col].tolist(), own.tolist())))
+                few = torch.get_num_threads(); torch.set_num_threads(self.cores)     # the LLM is large: it gets every core
+                try: new, state = fusion.step(held, list(zip(r.tolist(), cand[r, col].tolist(), own.tolist())))
+                finally: torch.set_num_threads(few)
                 new = np.asarray(new); pick = np.argsort(-(own + new), kind='stable')[:beam]
                 top, r, col, extra = top[pick], r[pick], col[pick], new[pick]
                 flat[top] = own[pick] + extra; held = [state(j) for j in pick]

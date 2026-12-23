@@ -14,11 +14,12 @@ TOP, Q, NEVER = 40, 128.0, -32768      # pieces kept per prefix; scores in 1/128
 NEUTRAL = ("I think that is the main point. We talked about it for a while, and then we moved on. There are a few more things "
            "we have to do. It was a good day, and I'm glad you could be here.")
 SPLIT_IDS = {'A': list(range(200)), 'B': list(range(300, 500)), 'C': list(range(200, 300)) + list(range(500, 661))}
+SPLIT_IDS.update({k.lower(): v for k, v in SPLIT_IDS.items()})       # a, b, c: the same clips, first search with the built-in language model at 0.15 (the app's weight since)
 
 
 def encodings(split):
     """clip -> (encoder output 1, encoder output 2), memory-mapped."""
-    f = {'A': '/home/user/data/enc2_cache_0_200.pt', 'B': '/home/user/data/enc2_cache_300_200.pt', 'C': '/home/user/data/plm/enc2_C.pt'}[split]
+    f = {'A': '/home/user/data/enc2_cache_0_200.pt', 'B': '/home/user/data/enc2_cache_300_200.pt', 'C': '/home/user/data/plm/enc2_C.pt'}[split.upper()]
     c = torch.load(f, mmap=True)
     return {i: (c['e1'][k], c['e2'][k]) for k, i in enumerate(SPLIT_IDS[split])}
 

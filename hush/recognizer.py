@@ -297,8 +297,14 @@ class Recognizer:
         self.timing['search'] = time.perf_counter() - t
         if self.fusion is not None:         # a second look with the text before the cursor, if that text helps
             try:
-                if self.fusion.fits(self.tokens_to_text(hyps[0].yseq.tolist()) if hyps else ''):
+                from hush.fusion import OutOfTime
+                from hush.quality import confidence
+                first = hyps[0] if hyps else None
+                sure = confidence(dict(scores=first.scores, ntok=len(first.yseq) - 2)) if first and 'decoder' in first.scores else None
+                if self.fusion.fits(self.tokens_to_text(first.yseq.tolist()) if first else '', sure):
                     hyps = self._search(enc, nbest, self.fusion) or hyps
+            except OutOfTime:
+                self.timing['context stopped'] = self.fusion.seconds
             except Exception as e:
                 print('Search with context failed, keeping the search without it:', e)
             self.timing['context'] = time.perf_counter() - t - self.timing['search']

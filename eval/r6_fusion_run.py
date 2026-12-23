@@ -28,10 +28,10 @@ for i in ids:
     for n in todo:
         c = dict(cfgs[n]); arm = c.pop('ctx'); plain = fixed[c.pop('plain', 'n')]; lm = c.pop('lm', 0.3); beam = c.pop('beam', 20); f0, n0, t = tree.n_forward, tree.n_tokens, time.time()
         if arm and arm not in roots: append(path(n), dict(i=i, ref=ref, nbest=[], g=None, fw=0, tk=0, sec=0)); continue
-        fu = Fusion(tree, tokens, roots[arm], plain, weights={'lm': lm}, **c) if arm else None
+        fu = Fusion(tree, tokens, roots[arm], plain, weights={'lm': lm}, beam=beam, **c) if arm else None
         if fu is None: rec.beam_search.weights['lm'] = lm
-        bs = rec.beam_search; old = bs.beam_size, bs.pre_beam_size; bs.beam_size, bs.pre_beam_size = beam, old[1] * beam // old[0]
-        h = fast(e1, None, prune=False, fusion=fu); bs.beam_size, bs.pre_beam_size = old; rec.beam_search.weights.update(weights); sec = time.time() - t; rows = []; seen = set()
+        bs = rec.beam_search; old = bs.beam_size; bs.beam_size = beam
+        h = fast(e1, None, prune=False, fusion=fu); bs.beam_size = old; rec.beam_search.weights.update(weights); sec = time.time() - t; rows = []; seen = set()
         for x in h:
             text = text_of(x.yseq.tolist()[1:], tokens)
             if text in seen or len(rows) == 50: continue
@@ -39,4 +39,4 @@ for i in ids:
             if fu: st = x.context; r.update(a=round(st[2], 3), b=round(st[3], 3), ea=round(tree.ends[st[0]], 3), eb=round(tree.ends[st[1]], 3))
             rows.append(r)
         append(path(n), dict(i=i, ref=ref, nbest=rows, g=1, fw=tree.n_forward - f0, tk=tree.n_tokens - n0, sec=round(sec, 3)))
-    print(i, round(time.time() - t0, 1), 's; LLM positions', tree.n, ref, '|', rows[0]['text'] if arm in roots and rows else '', flush=True)
+    print(i, round(time.time() - t0, 1), 's; LLM positions', tree.n, flush=True)

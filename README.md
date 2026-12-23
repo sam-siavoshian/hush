@@ -117,11 +117,14 @@ Same model, same weights. The bugs that were fixed:
   (keys 1-3). See "Does an LLM fix-up step help?" below.
 - **Your earlier text steers the reading itself** (`--context-search`, optional, new). The same small language model scores words
   while the sentence is being read, so a word that fits can survive although the lips alone ranked it low. If your earlier text does
-  not fit the new sentence, it is left out. On 461 TED clips that had no part in building it, words wrong fell from 24.1% to 21.0% with the true
-  earlier text and to 22.2% with Hush's own (simulated); picking among 10 guesses gave 21.4% and 23.2%, and that difference is not certain for a
-  single sentence. Text from another talk did no harm (24.2%). Sentences it helps took about 2 s longer on our test
-  machine; it has not been timed on a Mac or tried on webcams or silent mouthing. Measured with language-model weight 0.3; the default
-  is 0.15 now. Details: `docs/research/r6_fusion.md`.
+  not fit the new sentence, it is left out. It runs only when the first reading is unsure, and stops after 3 s.
+  On 461 TED clips words wrong fell from 23.6% to 18.2% with the true earlier text and to 21.2% with Hush's own (both simulated with
+  four earlier sentences, no time limit); picking among 10 guesses (`--context`) gave 20.6% and 22.8%. For the first sentences of a
+  text it is no better than picking. On 183 webcam clips of the open benchmark, also without the limit: 49.9% to 47.1% with the true text;
+  with Hush's own the gain is not certain (-1.3, -2.9 to +0.3). Text from another talk did no harm in either test.
+  On webcams picking among 10 guesses gave no certain gain (-0.6, -1.9 to +0.6), and cost 2.1 points (0.7 to 3.6) when the text came from another talk.
+  On our test machine these sentences took about 4 s in all, and the limit costs part of the gain. On clear video `--context` is the better choice there.
+  Not timed on a Mac, not tried on silent mouthing. Details: `docs/research/r6_fusion.md`, `docs/research/r6_fusion_webcam.md`.
 
 ### Personalization works
 
@@ -362,7 +365,7 @@ python -m hush.app                  # hold Right-Alt/Option, mouth a sentence, r
 python -m hush.app --handsfree      # no key; starts/stops when your lips move
 python -m hush.app --single-model   # one model instead of two: faster, slightly less accurate
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
-python -m hush.app --context-search # the same, but they steer the reading itself: more accurate, about 2 s slower where they help
+python -m hush.app --context-search # the same, but they steer the reading itself: fewer errors after the first few sentences, 1 to 3 s slower where the first reading is unsure
 python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)

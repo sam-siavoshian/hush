@@ -860,3 +860,330 @@ ted       n= 623  log P per word -3.35  first choice right 42.2%  percentiles 5/
 nasa-old  n= 145  log P per word -3.37  first choice right 39.8%  percentiles 5/50/95/99/max of that: [31.4 39.8 49.1 52.2 52.9]  passages over 70%: 0   clip itself: -3.31 per word, 39.7%
 nasa-new  n=  49  log P per word -3.42  first choice right 38.3%  percentiles 5/50/95/99/max of that: [30.3 38.1 50.6 54.2 55.2]  passages over 70%: 0   clip itself: -3.50 per word, 33.3%
 exit 0
+
+=== Second round: the first search with the built-in language model at 0.15 (small letters: a = clips 0-199, b, c), speed, time limit ===
+-- the saved searches with context against the present code, 20 clips of 300-499 (19 with context) x 3 contexts: the ten best sentences and their scores are identical
+
+$ python eval/r6_fusion_final.py b _m6_ 0.6 0.4
+split b: 200 clips (186 with text before them, the others keep the plain sentence), 1478 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.15)                             21.85  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            22.46  +0.61 [+0.13, +1.29] 0/6 | exact +0 -0
+the first search until now (built-in LM 0.3)                22.40  +0.54 [-0.35, +1.49] 5/11 | exact +3 -1
+-- true text before: context used on 63% of the clips
+re-ranking 10, as in the app                                20.09  -1.76 [-3.23, -0.28] 37/15 | exact +21 -7
+re-ranking 10, neutral reading, gated                       20.23  -1.62 [-2.55, -0.78] 21/4 | exact +13 -1
+LLM in the search, always                                   16.04  -5.82 [-8.11, -3.67] 47/12 | exact +32 -5 | vs re-ranking -4.06 [-6.29, -2.00] | vs control -5.82 [-8.11, -3.67]
+LLM in the search, gated                                    18.67  -3.18 [-4.69, -1.83] 28/5 | exact +21 -1 | vs re-ranking -1.42 [-2.95, +0.07] | vs control -3.18 [-4.69, -1.83]
+  gate with 4 earlier sentences (simulated), used 89%       16.39  -5.46 [-7.58, -3.49] 47/12  | vs re-ranking -3.71 [-5.78, -1.78]
+   gated against re-ranking, sentence by sentence: better on 24 worse on 18 ; same sentence count 158
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       19.15  -2.71 [-4.36, -1.17] 29/10 | exact +22 -6
+   best of its 10: 12.18  plain best of 10: 14.21
+-- Hush's own text: context used on 58% of the clips
+re-ranking 10, as in the app                                20.91  -0.95 [-2.27, +0.41] 27/16 | exact +15 -10
+re-ranking 10, neutral reading, gated                       20.77  -1.08 [-2.01, -0.26] 15/6 | exact +8 -2
+LLM in the search, always                                   18.61  -3.25 [-5.28, -1.35] 41/19 | exact +20 -10 | vs re-ranking -2.30 [-4.23, -0.49] | vs control -3.25 [-5.28, -1.35]
+LLM in the search, gated                                    18.88  -2.98 [-4.58, -1.48] 28/8 | exact +14 -5 | vs re-ranking -2.03 [-3.89, -0.33] | vs control -2.98 [-4.58, -1.48]
+  gate with 4 earlier sentences (simulated), used 86%       18.72  -3.13 [-5.02, -1.37] 41/19  | vs re-ranking -2.18 [-4.03, -0.47]
+   gated against re-ranking, sentence by sentence: better on 27 worse on 18 ; same sentence count 155
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       19.22  -2.64 [-4.30, -1.08] 28/10 | exact +14 -6
+   best of its 10: 12.31  plain best of 10: 14.21
+-- another talk: context used on 16% of the clips
+re-ranking 10, as in the app                                23.61  +1.76 [+0.32, +3.32] 13/32 | exact +7 -15
+re-ranking 10, neutral reading, gated                       21.79  -0.07 [-0.59, +0.28] 1/2 | exact +1 -1
+LLM in the search, always                                   24.22  +2.37 [+0.36, +4.34] 20/45 | exact +10 -20 | vs re-ranking +0.61 [-1.29, +2.35] | vs control +2.37 [+0.36, +4.34]
+LLM in the search, gated                                    21.85  +0.00 [-0.61, +0.59] 2/2 | exact +1 -1 | vs re-ranking -1.76 [-3.25, -0.35] | vs control +0.00 [-0.61, +0.59]
+  gate with 4 earlier sentences (simulated), used 5%        21.90  +0.05 [-0.04, +0.14] 18/38  | vs re-ranking -1.71 [-3.24, -0.29]
+   gated against re-ranking, sentence by sentence: better on 31 worse on 13 ; same sentence count 156
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       21.85  +0.00 [-0.61, +0.59] 2/2 | exact +1 -1
+   best of its 10: 14.34  plain best of 10: 14.21
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 22 of 200, errors in the rest 17.18
+   true text before, gated: held back 30 of 200, errors in the rest 13.20
+   Hush's own text, gated: held back 30 of 200, errors in the rest 13.77
+   another talk, gated: held back 22 of 200, errors in the rest 17.25
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (186): plain 21.64, -3.30 [-4.85, -1.89]
+   earlier text, next token right: lowest  90% of clips (167): plain 22.91, -3.24 [-4.91, -1.77]
+   earlier text, next token right: lowest  75% of clips (139): plain 23.58, -3.66 [-5.71, -1.96]
+   earlier text, next token right: lowest  50% of clips (94): plain 27.58, -2.51 [-4.62, -0.76]
+   the clip itself, log P per token: lowest 100% of clips (186): plain 21.64, -3.30 [-4.85, -1.89]
+   the clip itself, log P per token: lowest  90% of clips (167): plain 21.17, -2.62 [-4.02, -1.37]
+   the clip itself, log P per token: lowest  75% of clips (139): plain 22.78, -2.18 [-3.56, -0.99]
+   the clip itself, log P per token: lowest  50% of clips (93): plain 25.72, -2.89 [-4.83, -1.29]
+
+$ python eval/r6_fusion_final.py c _m6_ 0.6 0.4
+split c: 261 clips (242 with text before them, the others keep the plain sentence), 1919 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.15)                             24.96  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            25.01  +0.05 [-1.16, +1.10] 7/11 | exact +1 -0
+the first search until now (built-in LM 0.3)                25.48  +0.52 [-1.06, +2.02] 18/26 | exact +2 -5
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                20.95  -4.01 [-5.79, -2.40] 56/19 | exact +28 -6
+re-ranking 10, neutral reading, gated                       23.66  -1.30 [-2.18, -0.53] 26/8 | exact +18 -4
+LLM in the search, always                                   19.02  -5.94 [-8.20, -3.88] 75/22 | exact +41 -8 | vs re-ranking -1.93 [-3.67, -0.31] | vs control -5.94 [-8.20, -3.88]
+LLM in the search, gated                                    22.93  -2.03 [-3.46, -0.81] 33/13 | exact +25 -7 | vs re-ranking +1.98 [+0.11, +3.88] | vs control -2.03 [-3.46, -0.81]
+  gate with 4 earlier sentences (simulated), used 86%       19.68  -5.28 [-7.33, -3.44] 75/22  | vs re-ranking -1.27 [-2.92, +0.24]
+   gated against re-ranking, sentence by sentence: better on 22 worse on 42 ; same sentence count 197
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       23.14  -1.82 [-3.13, -0.65] 33/16 | exact +24 -8
+   best of its 10: 14.02  plain best of 10: 15.27
+-- Hush's own text: context used on 61% of the clips
+re-ranking 10, as in the app                                24.28  -0.68 [-2.15, +0.73] 36/27 | exact +18 -12
+re-ranking 10, neutral reading, gated                       24.86  -0.10 [-0.89, +0.67] 15/11 | exact +10 -6
+LLM in the search, always                                   22.93  -2.03 [-3.59, -0.52] 50/29 | exact +17 -12 | vs re-ranking -1.35 [-2.54, -0.21] | vs control -2.03 [-3.59, -0.52]
+LLM in the search, gated                                    24.34  -0.63 [-1.54, +0.22] 25/16 | exact +10 -7 | vs re-ranking +0.05 [-1.30, +1.46] | vs control -0.63 [-1.54, +0.22]
+  gate with 4 earlier sentences (simulated), used 89%       23.07  -1.89 [-3.35, -0.47] 50/29  | vs re-ranking -1.21 [-2.34, -0.12]
+   gated against re-ranking, sentence by sentence: better on 26 worse on 26 ; same sentence count 209
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       24.49  -0.47 [-1.48, +0.48] 27/22 | exact +12 -10
+   best of its 10: 14.85  plain best of 10: 15.27
+-- another talk: context used on 13% of the clips
+re-ranking 10, as in the app                                26.94  +1.98 [+0.29, +3.66] 29/44 | exact +14 -16
+re-ranking 10, neutral reading, gated                       24.91  -0.05 [-0.54, +0.40] 5/5 | exact +2 -2
+LLM in the search, always                                   27.41  +2.45 [+0.62, +4.30] 36/58 | exact +12 -23 | vs re-ranking +0.47 [-1.09, +2.06] | vs control +2.45 [+0.62, +4.30]
+LLM in the search, gated                                    24.86  -0.10 [-0.77, +0.50] 6/7 | exact +2 -2 | vs re-ranking -2.08 [-3.65, -0.48] | vs control -0.10 [-0.77, +0.50]
+  gate with 4 earlier sentences (simulated), used 2%        24.99  +0.03 [-0.02, +0.07] 26/37  | vs re-ranking -1.95 [-3.63, -0.28]
+   gated against re-ranking, sentence by sentence: better on 43 worse on 27 ; same sentence count 191
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       24.96  +0.00 [-0.66, +0.62] 5/8 | exact +2 -2
+   best of its 10: 15.16  plain best of 10: 15.27
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 35 of 261, errors in the rest 19.00
+   true text before, gated: held back 45 of 261, errors in the rest 15.74
+   Hush's own text, gated: held back 42 of 261, errors in the rest 17.09
+   another talk, gated: held back 41 of 261, errors in the rest 18.03
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (242): plain 24.01, -2.11 [-3.55, -0.83]
+   earlier text, next token right: lowest  90% of clips (217): plain 23.85, -2.31 [-3.88, -0.89]
+   earlier text, next token right: lowest  75% of clips (181): plain 23.90, -2.59 [-4.36, -1.00]
+   earlier text, next token right: lowest  50% of clips (121): plain 25.77, -2.98 [-5.52, -0.83]
+   the clip itself, log P per token: lowest 100% of clips (242): plain 24.01, -2.11 [-3.55, -0.83]
+   the clip itself, log P per token: lowest  90% of clips (217): plain 25.24, -2.21 [-3.80, -0.76]
+   the clip itself, log P per token: lowest  75% of clips (181): plain 25.62, -2.48 [-4.33, -0.82]
+   the clip itself, log P per token: lowest  50% of clips (121): plain 29.89, -1.95 [-3.85, -0.23]
+
+$ python eval/r6_fusion_final.py bc _m6_ 0.6 0.4
+split bc: 461 clips (428 with text before them, the others keep the plain sentence), 3397 words; errors %, change to the plain search [95%], clips better/worse, sentences made exactly right / broken
+plain search (built-in LM 0.15)                             23.61  +0.00 [+0.00, +0.00] 0/0 | exact +0 -0
+control: built-in LM 0.2, no LLM                            23.90  +0.29 [-0.41, +0.94] 7/17 | exact +1 -0
+the first search until now (built-in LM 0.3)                24.14  +0.53 [-0.45, +1.45] 23/37 | exact +5 -6
+-- true text before: context used on 62% of the clips
+re-ranking 10, as in the app                                20.58  -3.03 [-4.20, -1.92] 93/34 | exact +49 -13
+re-ranking 10, neutral reading, gated                       22.17  -1.44 [-2.07, -0.86] 47/12 | exact +31 -5
+LLM in the search, always                                   17.72  -5.89 [-7.52, -4.35] 122/34 | exact +73 -13 | vs re-ranking -2.86 [-4.24, -1.56] | vs control -5.89 [-7.52, -4.35]
+LLM in the search, gated                                    21.08  -2.53 [-3.56, -1.59] 61/18 | exact +46 -8 | vs re-ranking +0.50 [-0.77, +1.75] | vs control -2.53 [-3.56, -1.59]
+  gate with 4 earlier sentences (simulated), used 87%       18.24  -5.37 [-6.85, -3.98] 122/34  | vs re-ranking -2.34 [-3.61, -1.15]
+   gated against re-ranking, sentence by sentence: better on 46 worse on 60 ; same sentence count 355
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       21.40  -2.21 [-3.24, -1.23] 62/26 | exact +46 -14
+   best of its 10: 13.22  plain best of 10: 14.81
+-- Hush's own text: context used on 60% of the clips
+re-ranking 10, as in the app                                22.81  -0.79 [-1.82, +0.18] 63/43 | exact +33 -22
+re-ranking 10, neutral reading, gated                       23.08  -0.53 [-1.14, +0.03] 30/17 | exact +18 -8
+LLM in the search, always                                   21.05  -2.56 [-3.81, -1.36] 91/48 | exact +37 -22 | vs re-ranking -1.77 [-2.88, -0.75] | vs control -2.56 [-3.81, -1.36]
+LLM in the search, gated                                    21.96  -1.65 [-2.52, -0.83] 53/24 | exact +24 -12 | vs re-ranking -0.85 [-1.96, +0.23] | vs control -1.65 [-2.52, -0.83]
+  gate with 4 earlier sentences (simulated), used 88%       21.17  -2.44 [-3.62, -1.32] 91/48  | vs re-ranking -1.65 [-2.71, -0.68]
+   gated against re-ranking, sentence by sentence: better on 53 worse on 44 ; same sentence count 364
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       22.20  -1.41 [-2.34, -0.55] 55/32 | exact +26 -16
+   best of its 10: 13.75  plain best of 10: 14.81
+-- another talk: context used on 14% of the clips
+re-ranking 10, as in the app                                25.49  +1.88 [+0.76, +3.04] 42/76 | exact +21 -31
+re-ranking 10, neutral reading, gated                       23.55  -0.06 [-0.40, +0.24] 6/7 | exact +3 -3
+LLM in the search, always                                   26.02  +2.41 [+1.09, +3.74] 56/103 | exact +22 -43 | vs re-ranking +0.53 [-0.67, +1.70] | vs control +2.41 [+1.09, +3.74]
+LLM in the search, gated                                    23.55  -0.06 [-0.51, +0.37] 8/9 | exact +3 -3 | vs re-ranking -1.94 [-3.05, -0.87] | vs control -0.06 [-0.51, +0.37]
+  gate with 4 earlier sentences (simulated), used 3%        23.64  +0.03 [-0.01, +0.08] 43/82  | vs re-ranking -1.85 [-2.99, -0.74]
+   gated against re-ranking, sentence by sentence: better on 74 worse on 40 ; same sentence count 347
+  then its first 10 re-ranked (LLM weights 1.0, -0.7)       23.61  +0.00 [-0.45, +0.43] 7/10 | exact +3 -3
+   best of its 10: 14.81  plain best of 10: 14.81
+-- sentences the app would hold back as not sure (hush/quality.py, below -0.87), and errors % in the ones it types
+   plain search: held back 57 of 461, errors in the rest 18.19
+   true text before, gated: held back 75 of 461, errors in the rest 14.61
+   Hush's own text, gated: held back 72 of 461, errors in the rest 15.63
+   another talk, gated: held back 63 of 461, errors in the rest 17.68
+-- has the LLM read the talks? change by gated fusion with the true text, without the clips whose text it predicts best
+   earlier text, next token right: lowest 100% of clips (428): plain 22.98, -2.63 [-3.68, -1.65]
+   earlier text, next token right: lowest  90% of clips (385): plain 23.73, -2.72 [-3.87, -1.68]
+   earlier text, next token right: lowest  75% of clips (321): plain 24.07, -3.10 [-4.44, -1.90]
+   earlier text, next token right: lowest  50% of clips (214): plain 26.62, -2.61 [-4.27, -1.15]
+   the clip itself, log P per token: lowest 100% of clips (428): plain 22.98, -2.63 [-3.68, -1.65]
+   the clip itself, log P per token: lowest  90% of clips (385): plain 23.47, -2.31 [-3.36, -1.33]
+   the clip itself, log P per token: lowest  75% of clips (321): plain 24.26, -2.34 [-3.50, -1.25]
+   the clip itself, log P per token: lowest  50% of clips (214): plain 28.01, -2.43 [-3.76, -1.19]
+
+$ python eval/r6_fusion_fast.py a _lm0m6_ _f10K20m6_ _f10K20m4_ _f6K12m4_
+200 clips 1621 words; plain 22.46 re-ranking {'b': -1.85, 'c0': -0.25, 'x': 1.91}
+always _lm0m6_      below     9:  b  -7.03 ( 98%)  c0  -2.41 ( 98%)  x  +2.90 ( 98%)  | sure ones re-ranked: b  -7.03  c0  -2.41  x  +2.90
+always _lm0m6_      below  -0.1:  b  -6.91 ( 88%)  c0  -2.47 ( 88%)  x  +2.84 ( 88%)  | sure ones re-ranked: b  -6.91  c0  -2.47  x  +2.84
+always _lm0m6_      below  -0.2:  b  -6.60 ( 62%)  c0  -2.41 ( 62%)  x  +2.47 ( 62%)  | sure ones re-ranked: b  -6.79  c0  -2.34  x  +2.84
+always _lm0m6_      below  -0.3:  b  -6.11 ( 48%)  c0  -1.97 ( 48%)  x  +1.97 ( 48%)  | sure ones re-ranked: b  -6.48  c0  -1.85  x  +2.71
+always _lm0m6_      below -0.45:  b  -5.00 ( 35%)  c0  -1.48 ( 35%)  x  +1.54 ( 35%)  | sure ones re-ranked: b  -6.17  c0  -1.85  x  +2.65
+always _f10K20m6_   below     9:  b  -5.98 ( 98%)  c0  -1.97 ( 98%)  x  +3.08 ( 98%)  | sure ones re-ranked: b  -5.98  c0  -1.97  x  +3.08
+always _f10K20m6_   below  -0.1:  b  -5.86 ( 88%)  c0  -2.04 ( 88%)  x  +3.02 ( 88%)  | sure ones re-ranked: b  -5.86  c0  -2.04  x  +3.02
+always _f10K20m6_   below  -0.2:  b  -5.55 ( 62%)  c0  -1.91 ( 62%)  x  +2.65 ( 62%)  | sure ones re-ranked: b  -5.74  c0  -1.85  x  +3.02
+always _f10K20m6_   below  -0.3:  b  -5.06 ( 48%)  c0  -1.48 ( 48%)  x  +2.16 ( 48%)  | sure ones re-ranked: b  -5.43  c0  -1.36  x  +2.90
+always _f10K20m6_   below -0.45:  b  -3.95 ( 35%)  c0  -0.93 ( 35%)  x  +1.67 ( 35%)  | sure ones re-ranked: b  -5.12  c0  -1.30  x  +2.78
+always _f10K20m4_   below     9:  b  -4.57 ( 98%)  c0  -0.62 ( 98%)  x  +2.41 ( 98%)  | sure ones re-ranked: b  -4.57  c0  -0.62  x  +2.41
+always _f10K20m4_   below  -0.1:  b  -4.57 ( 88%)  c0  -0.62 ( 88%)  x  +2.34 ( 88%)  | sure ones re-ranked: b  -4.57  c0  -0.62  x  +2.34
+always _f10K20m4_   below  -0.2:  b  -4.38 ( 62%)  c0  -0.62 ( 62%)  x  +1.97 ( 62%)  | sure ones re-ranked: b  -4.57  c0  -0.56  x  +2.34
+always _f10K20m4_   below  -0.3:  b  -4.01 ( 48%)  c0  -0.25 ( 48%)  x  +1.48 ( 48%)  | sure ones re-ranked: b  -4.38  c0  -0.12  x  +2.22
+always _f10K20m4_   below -0.45:  b  -3.45 ( 35%)  c0  +0.06 ( 35%)  x  +0.99 ( 35%)  | sure ones re-ranked: b  -4.63  c0  -0.31  x  +2.10
+always _f6K12m4_    below     9:  b  -4.44 ( 98%)  c0  -0.68 ( 98%)  x  +2.84 ( 98%)  | sure ones re-ranked: b  -4.44  c0  -0.68  x  +2.84
+always _f6K12m4_    below  -0.1:  b  -4.44 ( 88%)  c0  -0.68 ( 88%)  x  +2.78 ( 88%)  | sure ones re-ranked: b  -4.44  c0  -0.68  x  +2.78
+always _f6K12m4_    below  -0.2:  b  -4.26 ( 62%)  c0  -0.68 ( 62%)  x  +2.41 ( 62%)  | sure ones re-ranked: b  -4.44  c0  -0.62  x  +2.78
+always _f6K12m4_    below  -0.3:  b  -3.89 ( 48%)  c0  -0.31 ( 48%)  x  +1.97 ( 48%)  | sure ones re-ranked: b  -4.26  c0  -0.19  x  +2.71
+always _f6K12m4_    below -0.45:  b  -3.27 ( 35%)  c0  +0.00 ( 35%)  x  +1.23 ( 35%)  | sure ones re-ranked: b  -4.44  c0  -0.37  x  +2.34
+one    _lm0m6_      below     9:  b  -2.10 ( 62%)  c0  -1.91 ( 62%)  x  +0.00 ( 12%)  | sure ones re-ranked: b  -2.10  c0  -1.91  x  +0.00
+one    _lm0m6_      below  -0.1:  b  -1.97 ( 54%)  c0  -1.97 ( 55%)  x  +0.00 ( 10%)  | sure ones re-ranked: b  -1.97  c0  -1.97  x  +0.00
+one    _lm0m6_      below  -0.2:  b  -1.79 ( 31%)  c0  -1.91 ( 36%)  x  +0.00 (  8%)  | sure ones re-ranked: b  -1.97  c0  -1.91  x  +0.00
+one    _lm0m6_      below  -0.3:  b  -1.73 ( 21%)  c0  -1.73 ( 28%)  x  +0.00 (  6%)  | sure ones re-ranked: b  -2.10  c0  -1.73  x  +0.00
+one    _lm0m6_      below -0.45:  b  -0.62 ( 11%)  c0  -0.99 ( 17%)  x  +0.06 (  4%)  | sure ones re-ranked: b  -1.67  c0  -1.36  x  +0.00
+one    _f10K20m6_   below     9:  b  -2.16 ( 62%)  c0  -1.48 ( 62%)  x  +0.00 ( 12%)  | sure ones re-ranked: b  -2.16  c0  -1.48  x  +0.00
+one    _f10K20m6_   below  -0.1:  b  -2.04 ( 54%)  c0  -1.54 ( 55%)  x  +0.00 ( 10%)  | sure ones re-ranked: b  -2.04  c0  -1.54  x  +0.00
+one    _f10K20m6_   below  -0.2:  b  -1.85 ( 31%)  c0  -1.42 ( 36%)  x  +0.00 (  8%)  | sure ones re-ranked: b  -2.04  c0  -1.42  x  +0.00
+one    _f10K20m6_   below  -0.3:  b  -1.79 ( 21%)  c0  -1.23 ( 28%)  x  +0.00 (  6%)  | sure ones re-ranked: b  -2.16  c0  -1.23  x  +0.00
+one    _f10K20m6_   below -0.45:  b  -0.68 ( 11%)  c0  -0.49 ( 17%)  x  +0.06 (  4%)  | sure ones re-ranked: b  -1.73  c0  -0.86  x  +0.00
+one    _f10K20m4_   below     9:  b  -1.17 ( 62%)  c0  -0.86 ( 62%)  x  +0.25 ( 12%)  | sure ones re-ranked: b  -1.17  c0  -0.86  x  +0.25
+one    _f10K20m4_   below  -0.1:  b  -1.17 ( 54%)  c0  -0.86 ( 55%)  x  +0.25 ( 10%)  | sure ones re-ranked: b  -1.17  c0  -0.86  x  +0.25
+one    _f10K20m4_   below  -0.2:  b  -0.99 ( 31%)  c0  -0.80 ( 36%)  x  +0.25 (  8%)  | sure ones re-ranked: b  -1.17  c0  -0.80  x  +0.25
+one    _f10K20m4_   below  -0.3:  b  -0.93 ( 21%)  c0  -0.56 ( 28%)  x  +0.25 (  6%)  | sure ones re-ranked: b  -1.30  c0  -0.56  x  +0.25
+one    _f10K20m4_   below -0.45:  b  -0.37 ( 11%)  c0  -0.12 ( 17%)  x  +0.31 (  4%)  | sure ones re-ranked: b  -1.42  c0  -0.49  x  +0.25
+one    _f6K12m4_    below     9:  b  -1.11 ( 62%)  c0  -0.99 ( 62%)  x  +0.25 ( 12%)  | sure ones re-ranked: b  -1.11  c0  -0.99  x  +0.25
+one    _f6K12m4_    below  -0.1:  b  -1.11 ( 54%)  c0  -0.99 ( 55%)  x  +0.25 ( 10%)  | sure ones re-ranked: b  -1.11  c0  -0.99  x  +0.25
+one    _f6K12m4_    below  -0.2:  b  -0.93 ( 31%)  c0  -0.93 ( 36%)  x  +0.25 (  8%)  | sure ones re-ranked: b  -1.11  c0  -0.93  x  +0.25
+one    _f6K12m4_    below  -0.3:  b  -0.86 ( 21%)  c0  -0.68 ( 28%)  x  +0.25 (  6%)  | sure ones re-ranked: b  -1.23  c0  -0.68  x  +0.25
+one    _f6K12m4_    below -0.45:  b  -0.31 ( 11%)  c0  -0.25 ( 17%)  x  +0.31 (  4%)  | sure ones re-ranked: b  -1.36  c0  -0.62  x  +0.25
+four   _lm0m6_      below     9:  b  -6.24 ( 92%)  c0  -2.28 ( 90%)  x  +0.04 (  2%)  | sure ones re-ranked: b  -6.24  c0  -2.28  x  +0.04
+four   _lm0m6_      below  -0.1:  b  -6.12 ( 82%)  c0  -2.35 ( 81%)  x  +0.04 (  2%)  | sure ones re-ranked: b  -6.12  c0  -2.35  x  +0.04
+four   _lm0m6_      below  -0.2:  b  -5.82 ( 57%)  c0  -2.27 ( 56%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -6.00  c0  -2.22  x  +0.04
+four   _lm0m6_      below  -0.3:  b  -5.38 ( 44%)  c0  -1.90 ( 44%)  x  +0.03 (  1%)  | sure ones re-ranked: b  -5.73  c0  -1.80  x  +0.04
+four   _lm0m6_      below -0.45:  b  -4.31 ( 31%)  c0  -1.40 ( 31%)  x  +0.03 (  1%)  | sure ones re-ranked: b  -5.42  c0  -1.76  x  +0.04
+four   _f10K20m6_   below     9:  b  -5.39 ( 92%)  c0  -1.85 ( 90%)  x  +0.05 (  2%)  | sure ones re-ranked: b  -5.39  c0  -1.85  x  +0.05
+four   _f10K20m6_   below  -0.1:  b  -5.27 ( 82%)  c0  -1.91 ( 81%)  x  +0.05 (  2%)  | sure ones re-ranked: b  -5.27  c0  -1.91  x  +0.05
+four   _f10K20m6_   below  -0.2:  b  -4.97 ( 57%)  c0  -1.78 ( 56%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -5.16  c0  -1.73  x  +0.04
+four   _f10K20m6_   below  -0.3:  b  -4.53 ( 44%)  c0  -1.41 ( 44%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -4.88  c0  -1.31  x  +0.05
+four   _f10K20m6_   below -0.45:  b  -3.46 ( 31%)  c0  -0.85 ( 31%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -4.57  c0  -1.21  x  +0.05
+four   _f10K20m4_   below     9:  b  -4.03 ( 92%)  c0  -0.59 ( 90%)  x  +0.04 (  2%)  | sure ones re-ranked: b  -4.03  c0  -0.59  x  +0.04
+four   _f10K20m4_   below  -0.1:  b  -4.03 ( 82%)  c0  -0.59 ( 81%)  x  +0.04 (  2%)  | sure ones re-ranked: b  -4.03  c0  -0.59  x  +0.04
+four   _f10K20m4_   below  -0.2:  b  -3.84 ( 57%)  c0  -0.58 ( 56%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -4.03  c0  -0.54  x  +0.04
+four   _f10K20m4_   below  -0.3:  b  -3.51 ( 44%)  c0  -0.27 ( 44%)  x  +0.03 (  1%)  | sure ones re-ranked: b  -3.87  c0  -0.16  x  +0.04
+four   _f10K20m4_   below -0.45:  b  -2.99 ( 31%)  c0  +0.03 ( 31%)  x  +0.03 (  1%)  | sure ones re-ranked: b  -4.10  c0  -0.32  x  +0.04
+four   _f6K12m4_    below     9:  b  -3.89 ( 92%)  c0  -0.61 ( 90%)  x  +0.05 (  2%)  | sure ones re-ranked: b  -3.89  c0  -0.61  x  +0.05
+four   _f6K12m4_    below  -0.1:  b  -3.89 ( 82%)  c0  -0.61 ( 81%)  x  +0.05 (  2%)  | sure ones re-ranked: b  -3.89  c0  -0.61  x  +0.05
+four   _f6K12m4_    below  -0.2:  b  -3.71 ( 57%)  c0  -0.61 ( 56%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -3.89  c0  -0.56  x  +0.04
+four   _f6K12m4_    below  -0.3:  b  -3.38 ( 44%)  c0  -0.29 ( 44%)  x  +0.04 (  1%)  | sure ones re-ranked: b  -3.73  c0  -0.18  x  +0.05
+four   _f6K12m4_    below -0.45:  b  -2.80 ( 31%)  c0  +0.01 ( 31%)  x  +0.03 (  1%)  | sure ones re-ranked: b  -3.91  c0  -0.34  x  +0.04
+
+$ python eval/r6_fusion_limit.py a _lm0m6_ /home/user/data/r6/fusion/marks_A.jsonl
+195 clips; second look, s: mean 1.99 percentiles 50 75 90 95 100 [1.88 2.58 3.52 4.29 7.83] ; gate alone 0.23
+slow 1 limit  1.5 early   0: stopped 57.0%, added s: mean 1.28, 90% 1.66, slowest 2.01, wasted 0.90 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 1 limit  1.5 early 1.0: stopped 61.5%, added s: mean 0.94, 90% 1.63, slowest 2.01, wasted 0.62 | b -0.80 -1.48 | c0 -0.80 -1.37 | x -0.06 +0.01
+slow 1 limit  1.5 early 1.3: stopped 58.0%, added s: mean 1.07, 90% 1.66, slowest 2.01, wasted 0.71 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 1 limit  1.5 early 1.6: stopped 57.5%, added s: mean 1.17, 90% 1.66, slowest 2.01, wasted 0.80 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 1 limit  2.0 early   0: stopped 39.5%, added s: mean 1.52, 90% 2.12, slowest 2.20, wasted 0.82 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 1 limit  2.0 early 1.0: stopped 41.0%, added s: mean 1.22, 90% 2.08, slowest 2.18, wasted 0.54 | b -1.11 -2.92 | c0 -1.30 -1.85 | x -0.06 +0.03
+slow 1 limit  2.0 early 1.3: stopped 40.0%, added s: mean 1.37, 90% 2.10, slowest 2.18, wasted 0.67 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 1 limit  2.0 early 1.6: stopped 39.5%, added s: mean 1.44, 90% 2.11, slowest 2.20, wasted 0.74 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 1 limit  2.5 early   0: stopped 24.5%, added s: mean 1.69, 90% 2.60, slowest 2.71, wasted 0.63 | b -1.36 -3.48 | c0 -1.30 -1.72 | x -0.06 +0.03
+slow 1 limit  2.5 early 1.0: stopped 28.0%, added s: mean 1.45, 90% 2.53, slowest 2.71, wasted 0.47 | b -1.23 -3.36 | c0 -1.17 -1.65 | x -0.06 +0.03
+slow 1 limit  2.5 early 1.3: stopped 25.5%, added s: mean 1.57, 90% 2.58, slowest 2.71, wasted 0.54 | b -1.23 -3.36 | c0 -1.17 -1.65 | x -0.06 +0.03
+slow 1 limit  2.5 early 1.6: stopped 25.0%, added s: mean 1.65, 90% 2.59, slowest 2.71, wasted 0.60 | b -1.23 -3.36 | c0 -1.17 -1.60 | x -0.06 +0.03
+slow 1 limit  3.0 early   0: stopped 14.5%, added s: mean 1.79, 90% 3.06, slowest 3.26, wasted 0.45 | b -1.48 -4.59 | c0 -1.54 -2.45 | x +0.00 +0.04
+slow 1 limit  3.0 early 1.0: stopped 18.0%, added s: mean 1.61, 90% 2.89, slowest 3.26, wasted 0.36 | b -1.23 -4.34 | c0 -1.36 -2.32 | x +0.00 +0.04
+slow 1 limit  3.0 early 1.3: stopped 16.0%, added s: mean 1.72, 90% 3.01, slowest 3.26, wasted 0.42 | b -1.36 -4.46 | c0 -1.42 -2.38 | x +0.00 +0.04
+slow 1 limit  3.0 early 1.6: stopped 15.0%, added s: mean 1.73, 90% 3.01, slowest 3.26, wasted 0.41 | b -1.48 -4.59 | c0 -1.54 -2.45 | x +0.00 +0.04
+slow 1 limit  4.0 early   0: stopped  5.5%, added s: mean 1.88, 90% 3.52, slowest 4.22, wasted 0.23 | b -1.67 -5.35 | c0 -1.91 -2.65 | x +0.00 +0.04
+slow 1 limit  4.0 early 1.0: stopped  6.5%, added s: mean 1.78, 90% 3.23, slowest 4.07, wasted 0.15 | b -1.54 -5.22 | c0 -1.79 -2.53 | x +0.00 +0.04
+slow 1 limit  4.0 early 1.3: stopped  6.0%, added s: mean 1.80, 90% 3.26, slowest 4.07, wasted 0.16 | b -1.67 -5.35 | c0 -1.91 -2.65 | x +0.00 +0.04
+slow 1 limit  4.0 early 1.6: stopped  5.5%, added s: mean 1.83, 90% 3.28, slowest 4.11, wasted 0.17 | b -1.67 -5.35 | c0 -1.91 -2.65 | x +0.00 +0.04
+slow 1 limit   99 early   0: stopped  0.0%, added s: mean 1.94, 90% 3.52, slowest 7.83, wasted 0.00 | b -1.97 -6.12 | c0 -1.97 -2.35 | x +0.00 +0.04
+slow 2 limit  1.5 early   0: stopped 78.5%, added s: mean 1.57, 90% 1.83, slowest 4.01, wasted 1.35 | b -0.19 -0.34 | c0 -0.19 -0.35 | x -0.06 -0.00
+slow 2 limit  1.5 early 1.0: stopped 87.0%, added s: mean 1.05, 90% 1.62, slowest 4.01, wasted 0.93 | b -0.19 -0.34 | c0 -0.19 -0.35 | x -0.06 -0.00
+slow 2 limit  1.5 early 1.3: stopped 81.5%, added s: mean 1.15, 90% 1.69, slowest 4.01, wasted 0.96 | b -0.19 -0.34 | c0 -0.19 -0.35 | x -0.06 -0.00
+slow 2 limit  1.5 early 1.6: stopped 80.0%, added s: mean 1.29, 90% 1.76, slowest 4.01, wasted 1.09 | b -0.19 -0.34 | c0 -0.19 -0.35 | x -0.06 -0.00
+slow 2 limit  2.0 early   0: stopped 69.0%, added s: mean 1.94, 90% 2.32, slowest 4.01, wasted 1.53 | b -0.68 -1.15 | c0 -0.74 -0.99 | x -0.06 +0.00
+slow 2 limit  2.0 early 1.0: stopped 77.0%, added s: mean 1.25, 90% 2.20, slowest 4.01, wasted 0.99 | b -0.19 -0.45 | c0 -0.19 -0.35 | x -0.06 +0.00
+slow 2 limit  2.0 early 1.3: stopped 72.0%, added s: mean 1.50, 90% 2.27, slowest 4.01, wasted 1.14 | b -0.68 -1.15 | c0 -0.68 -0.93 | x -0.06 +0.00
+slow 2 limit  2.0 early 1.6: stopped 71.0%, added s: mean 1.61, 90% 2.30, slowest 4.01, wasted 1.24 | b -0.68 -1.15 | c0 -0.68 -0.93 | x -0.06 +0.00
+slow 2 limit  2.5 early   0: stopped 62.5%, added s: mean 2.26, 90% 2.80, slowest 4.01, wasted 1.69 | b -0.74 -1.21 | c0 -0.80 -1.06 | x -0.06 +0.01
+slow 2 limit  2.5 early 1.0: stopped 68.5%, added s: mean 1.57, 90% 2.72, slowest 4.01, wasted 1.12 | b -0.56 -1.03 | c0 -0.62 -0.87 | x -0.06 +0.01
+slow 2 limit  2.5 early 1.3: stopped 65.0%, added s: mean 1.80, 90% 2.74, slowest 4.01, wasted 1.27 | b -0.74 -1.21 | c0 -0.74 -1.00 | x -0.06 +0.01
+slow 2 limit  2.5 early 1.6: stopped 63.5%, added s: mean 1.97, 90% 2.75, slowest 4.01, wasted 1.41 | b -0.74 -1.21 | c0 -0.80 -1.06 | x -0.06 +0.01
+slow 2 limit  3.0 early   0: stopped 57.0%, added s: mean 2.55, 90% 3.32, slowest 4.01, wasted 1.81 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 2 limit  3.0 early 1.0: stopped 61.5%, added s: mean 1.88, 90% 3.25, slowest 4.01, wasted 1.23 | b -0.80 -1.48 | c0 -0.80 -1.37 | x -0.06 +0.01
+slow 2 limit  3.0 early 1.3: stopped 58.0%, added s: mean 2.15, 90% 3.31, slowest 4.01, wasted 1.42 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 2 limit  3.0 early 1.6: stopped 57.5%, added s: mean 2.33, 90% 3.32, slowest 4.01, wasted 1.60 | b -0.80 -1.74 | c0 -0.86 -1.69 | x -0.06 +0.01
+slow 2 limit  4.0 early   0: stopped 39.5%, added s: mean 3.05, 90% 4.25, slowest 4.41, wasted 1.64 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 2 limit  4.0 early 1.0: stopped 41.0%, added s: mean 2.44, 90% 4.15, slowest 4.36, wasted 1.07 | b -1.11 -2.92 | c0 -1.30 -1.85 | x -0.06 +0.03
+slow 2 limit  4.0 early 1.3: stopped 40.0%, added s: mean 2.74, 90% 4.19, slowest 4.36, wasted 1.35 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 2 limit  4.0 early 1.6: stopped 39.5%, added s: mean 2.88, 90% 4.22, slowest 4.41, wasted 1.47 | b -1.11 -2.92 | c0 -1.23 -1.79 | x -0.06 +0.03
+slow 2 limit   99 early   0: stopped  0.0%, added s: mean 3.87, 90% 7.04, slowest 15.66, wasted 0.00 | b -1.97 -6.12 | c0 -1.97 -2.35 | x +0.00 +0.04
+
+$ python eval/r6_fusion_limit.py bc _m6_ /home/user/data/r6/fusion/marks_B.jsonl,/home/user/data/r6/fusion/marks_C.jsonl final
+428 clips; second look, s: mean 1.87 percentiles 50 75 90 95 100 [1.64 2.5  3.31 4.   5.95] ; gate alone 0.18
+plain search                                                23.61  +0.00 [+0.00, +0.00] 0/0
+true text: re-ranking 10                                    20.58  -3.03 [-4.20, -1.92] 93/34
+  gate, this sentence alone; no limits                      21.08  -2.53 [-3.56, -1.59] 61/18 | vs re-ranking +0.50 [-0.77, +1.75] | second search on 62%, stopped 0%, added s: mean 1.10, where it ran 1.68
+  gate, this sentence alone; unsure                         21.28  -2.33 [-3.34, -1.39] 55/18 | vs re-ranking +0.71 [-0.56, +1.96] | second search on 39%, stopped 0%, added s: mean 0.83, where it ran 2.01
+  gate, this sentence alone; unsure, 3 s                    21.61  -2.00 [-2.85, -1.21] 47/13 | vs re-ranking +1.03 [-0.15, +2.25] | second search on 39%, stopped 5%, added s: mean 0.79, where it ran 1.91
+  gate, this sentence alone; unsure, 3 s, twice as slow     22.78  -0.82 [-1.38, -0.32] 20/7 | vs re-ranking +2.21 [+1.13, +3.35] | second search on 39%, stopped 23%, added s: mean 1.17, where it ran 2.79
+  gate, 4 earlier sentences; no limits                      18.24  -5.37 [-6.85, -3.98] 122/34 | vs re-ranking -2.34 [-3.61, -1.15] | second search on 87%, stopped 0%, added s: mean 1.63, where it ran 1.86
+  gate, 4 earlier sentences; unsure                         18.50  -5.11 [-6.56, -3.74] 112/32 | vs re-ranking -2.08 [-3.38, -0.88] | second search on 59%, stopped 0%, added s: mean 1.30, where it ran 2.18
+  gate, 4 earlier sentences; unsure, 3 s                    19.22  -4.39 [-5.68, -3.19] 93/24 | vs re-ranking -1.35 [-2.62, -0.15] | second search on 59%, stopped 9%, added s: mean 1.21, where it ran 2.03
+  gate, 4 earlier sentences; unsure, 3 s, twice as slow     21.98  -1.63 [-2.39, -0.92] 37/10 | vs re-ranking +1.41 [+0.25, +2.60] | second search on 59%, stopped 38%, added s: mean 1.72, where it ran 2.87
+own output: re-ranking 10                                   22.81  -0.79 [-1.82, +0.18] 63/43
+  gate, this sentence alone; no limits                      21.96  -1.65 [-2.52, -0.83] 53/24 | vs re-ranking -0.85 [-1.96, +0.23] | second search on 60%, stopped 0%, added s: mean 1.09, where it ran 1.73
+  gate, this sentence alone; unsure                         21.96  -1.65 [-2.48, -0.86] 48/19 | vs re-ranking -0.85 [-1.96, +0.23] | second search on 40%, stopped 0%, added s: mean 0.85, where it ran 2.03
+  gate, this sentence alone; unsure, 3 s                    22.28  -1.32 [-2.10, -0.58] 40/17 | vs re-ranking -0.53 [-1.61, +0.54] | second search on 40%, stopped 5%, added s: mean 0.81, where it ran 1.94
+  gate, this sentence alone; unsure, 3 s, twice as slow     23.05  -0.56 [-1.07, -0.09] 17/8 | vs re-ranking +0.24 [-0.77, +1.24] | second search on 40%, stopped 24%, added s: mean 1.19, where it ran 2.80
+  gate, 4 earlier sentences; no limits                      21.17  -2.44 [-3.62, -1.32] 91/48 | vs re-ranking -1.65 [-2.71, -0.68] | second search on 88%, stopped 0%, added s: mean 1.65, where it ran 1.87
+  gate, 4 earlier sentences; unsure                         21.15  -2.46 [-3.60, -1.37] 83/40 | vs re-ranking -1.66 [-2.72, -0.69] | second search on 60%, stopped 0%, added s: mean 1.32, where it ran 2.19
+  gate, 4 earlier sentences; unsure, 3 s                    21.45  -2.16 [-3.21, -1.19] 66/31 | vs re-ranking -1.37 [-2.35, -0.46] | second search on 60%, stopped 9%, added s: mean 1.24, where it ran 2.04
+  gate, 4 earlier sentences; unsure, 3 s, twice as slow     22.62  -0.99 [-1.61, -0.41] 28/13 | vs re-ranking -0.19 [-1.19, +0.79] | second search on 60%, stopped 39%, added s: mean 1.75, where it ran 2.88
+another talk: re-ranking 10                                 25.49  +1.88 [+0.76, +3.04] 42/76
+  gate, this sentence alone; no limits                      23.55  -0.06 [-0.51, +0.37] 8/9 | vs re-ranking -1.94 [-3.05, -0.87] | second search on 14%, stopped 0%, added s: mean 0.36, where it ran 1.54
+  gate, this sentence alone; unsure                         23.52  -0.09 [-0.54, +0.33] 8/8 | vs re-ranking -1.97 [-3.07, -0.90] | second search on 10%, stopped 0%, added s: mean 0.27, where it ran 1.86
+  gate, this sentence alone; unsure, 3 s                    23.58  -0.03 [-0.46, +0.38] 7/8 | vs re-ranking -1.91 [-3.01, -0.84] | second search on 10%, stopped 1%, added s: mean 0.27, where it ran 1.79
+  gate, this sentence alone; unsure, 3 s, twice as slow     23.67  +0.06 [-0.29, +0.40] 3/6 | vs re-ranking -1.83 [-2.92, -0.76] | second search on 10%, stopped 5%, added s: mean 0.44, where it ran 2.62
+  gate, 4 earlier sentences; no limits                      23.64  +0.03 [-0.01, +0.08] 46/82 | vs re-ranking -1.85 [-2.99, -0.74] | second search on 3%, stopped 0%, added s: mean 0.21, where it ran 1.67
+  gate, 4 earlier sentences; unsure                         23.64  +0.03 [-0.02, +0.07] 42/71 | vs re-ranking -1.86 [-3.00, -0.75] | second search on 2%, stopped 0%, added s: mean 0.15, where it ran 1.99
+  gate, 4 earlier sentences; unsure, 3 s                    23.64  +0.03 [-0.01, +0.07] 37/63 | vs re-ranking -1.86 [-3.00, -0.75] | second search on 2%, stopped 0%, added s: mean 0.15, where it ran 1.91
+  gate, 4 earlier sentences; unsure, 3 s, twice as slow     23.62  +0.02 [-0.01, +0.04] 20/24 | vs re-ranking -1.87 [-3.01, -0.76] | second search on 2%, stopped 1%, added s: mean 0.27, where it ran 2.76
+
+=== Seconds, 4 threads, nothing else running (eval/r6_fusion_app.py, second search always on): clips 0-199, 300-499, 200-299 + 500-660 ===
+LLM calls per sentence, where used: 12.8 ; settings ['{"min_gain":[-99,-99]}']
+mean s: {'plain': 0.44, 'rerank': 0.56, 'read': 0.23, 'context': 2.43, 'context, used': 2.43} median {'plain': 0.38, 'rerank': 0.54, 'read': 0.23, 'context': 2.26, 'context, used': 2.26} slowest with context 8.80; context used 195, stopped 0; same sentence as the experiment 188/195; peak RSS 5.49 GB load 2.52978515625
+LLM calls per sentence, where used: 11.7 ; settings ['{"min_gain":[-99,-99],"sure":null,"seconds":null}']
+mean s: {'plain': 0.38, 'rerank': 0.51, 'read': 0.19, 'context': 2.04, 'context, used': 2.04} median {'plain': 0.33, 'rerank': 0.5, 'read': 0.19, 'context': 1.73, 'context, used': 1.73} slowest with context 6.76; context used 186, stopped 0; same sentence as the experiment 177/186; peak RSS 5.35 GB load 1.89453125
+LLM calls per sentence, where used: 12.5 ; settings ['{"min_gain":[-99,-99],"sure":null,"seconds":null}']
+mean s: {'plain': 0.41, 'rerank': 0.59, 'read': 0.23, 'context': 2.46, 'context, used': 2.46} median {'plain': 0.36, 'rerank': 0.57, 'read': 0.24, 'context': 2.36, 'context, used': 2.36} slowest with context 6.38; context used 242, stopped 0; same sentence as the experiment 234/242; peak RSS 5.44 GB load 2.3916015625
+
+=== Key release to text in the real app (eval/r6_fusion_wait.py): no limit, limit 3 s ===
+-- wait2
+[1.4  0.88 1.91 2.23 0.25 0.38 1.44 0.  ]
+[2.   0.87 1.81 2.14 0.24 0.36 1.29 0.  ]
+[2.64 0.97 1.88 2.44 0.29 0.42 1.6  0.  ]
+[2.8  1.13 2.28 4.35 0.29 0.56 3.44 0.  ]
+[3.28 1.1  2.41 2.71 0.31 0.53 1.94 0.  ]
+[3.44 1.24 2.32 5.67 0.35 0.62 4.75 0.  ]
+[3.8  1.35 2.57 4.26 0.34 0.75 3.35 0.  ]
+[4.24 1.72 2.95 8.97 0.43 1.   8.11 0.  ]
+[4.72 1.81 2.61 7.63 0.42 1.1  6.75 0.  ]
+[5.16 1.41 2.66 4.81 0.39 0.74 3.86 0.  ]
+[5.72 1.65 2.96 6.88 0.34 1.03 5.78 0.  ]
+[7.28 1.89 3.24 5.93 0.48 1.1  4.96 0.  ]
+12 clips; columns: seconds of video; wait: plain, re-ranking, context in the search; encoders; search alone; search with context; stopped
+mean     [3.87 1.33 2.47 4.84 0.34 0.72 3.94 0.  ]
+median   [3.62 1.29 2.49 4.58 0.34 0.68 3.65 0.  ]
+slowest  [7.28 1.89 3.24 8.97 0.48 1.1  8.11 0.  ]
+-- wait3
+[1.4  0.85 1.89 2.08 0.25 0.36 1.3  0.  ]
+[2.   0.95 1.97 2.18 0.29 0.38 1.31 0.  ]
+[2.64 0.91 1.82 2.16 0.26 0.38 1.33 0.  ]
+[2.8  1.01 1.97 4.3  0.27 0.47 3.41 0.  ]
+[3.28 1.08 2.46 2.85 0.31 0.51 2.08 0.  ]
+[3.44 1.35 2.47 4.73 0.31 0.78 3.84 1.  ]
+[3.8  1.31 2.07 4.15 0.33 0.72 3.19 0.  ]
+[4.24 1.41 2.55 4.87 0.35 0.8  3.97 1.  ]
+[4.72 1.5  2.66 4.74 0.34 0.88 3.85 1.  ]
+[5.16 1.29 2.42 4.61 0.3  0.72 3.62 0.  ]
+[5.72 2.01 3.79 5.38 0.48 1.24 4.26 1.  ]
+[7.28 1.98 3.4  5.53 0.56 1.12 4.32 1.  ]
+12 clips; columns: seconds of video; wait: plain, re-ranking, context in the search; encoders; search alone; search with context; stopped
+mean     [3.87 1.3  2.46 3.97 0.34 0.7  3.04 0.42]
+median   [3.62 1.3  2.44 4.46 0.31 0.72 3.51 0.  ]
+slowest  [7.28 2.01 3.79 5.53 0.56 1.24 4.32 1.  ]

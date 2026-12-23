@@ -14,6 +14,7 @@ WordTree keeps all hypotheses in ONE sequence of the LLM: the context is read on
 an attention mask lets a word see only the context and its own predecessors. Shared beginnings cost nothing extra.
 """
 import re
+import time
 import bisect
 import numpy as np
 import torch
@@ -134,9 +135,10 @@ class WordTree:
         return self.n
 
     def rewind(self, n):
-        """Forget everything appended after mark() returned n (the next sentence, same context)."""
-        if n == self.n: return
-        self.cache.crop(n - self.n)    # minus the number of positions to drop
+        """Forget everything appended after mark() returned n (the next sentence, same context), also what a call that
+        failed half-way left behind."""
+        have = self.cache.get_seq_length()
+        if have > n: self.cache.crop(n - have)    # minus the number of positions to drop
         self.vis[n:] = False; self.vis[:, n:] = False
         self.n = n; self.pos, self.space = self.pos[:n], self.space[:n]
         self.child = {k: v for k, v in self.child.items() if v < n}
@@ -234,6 +236,10 @@ class WordTree:
         return v
 
 
+class OutOfTime(Exception):
+    """The search with context has used up its time: the sentence of the search without it stays."""
+
+
 class Fusion:
     """Scores for the hypotheses of one sentence. A state is (node after the context's reading of the finished words, the
     same for the neutral reading, their two log-probabilities, words begun, letters of the unfinished word or None).
@@ -241,29 +247,42 @@ class Fusion:
         total = w_ctx * log P(words | context) + w_plain * log P(words | neutral text) + w_word * words
 
     K, margin: only the K best continuations of a step, no more than margin worse than the best one, are looked at.
-    min_gain, earlier [(gain, words), ...]: see fits().
+    beam: hypotheses kept by the search with context (None: as many as the search without it).
+    min_gain, earlier [(gain, words), ...], sure: see fits().
+    seconds: the most fits() and the search with context may take together; after that fits() says no and step() raises
+    OutOfTime. Looked at between two calls of the LLM, so it can be passed by the length of one.
     """
-    def __init__(self, tree, pieces, ctx, plain, w_ctx=0.7, w_plain=-0.5, w_word=0.0, w_end=1.0, K=60, weights=None, margin=float('inf'), min_gain=None, earlier=()):
+    def __init__(self, tree, pieces, ctx, plain, w_ctx=0.7, w_plain=-0.5, w_word=0.0, w_end=1.0, K=60, weights=None, margin=float('inf'), min_gain=None, earlier=(), sure=None, beam=None, seconds=None):
         self.weights = weights or {}        # of the beam's other scorers while this one is in use, e.g. {'lm': 0.2}
         self.tree, self.ctx, self.plain = tree, ctx, plain
         self.w_ctx, self.w_plain, self.w_word, self.w_end = w_ctx, w_plain, w_word, w_end
-        self.min_gain, self.earlier, self.gain = min_gain, earlier, None
+        self.min_gain, self.earlier, self.gain, self.guess = min_gain, earlier, None, []
+        self.sure, self.beam, self.seconds, self.until = sure, beam, seconds, None
         self.K, self.margin = K, margin
         self.pieces, self.eos = pieces, len(pieces) - 1
         self.starts = [p.startswith('▁') for p in pieces]
 
-    def fits(self, text):
-        """Is this context worth using? text: the first guess of a search without it. True if the LLM finds that guess
+    def late(self):
+        return self.until is not None and time.perf_counter() > self.until
+
+    def fits(self, text, confidence=None):
+        """Is this context worth a second search? text: the first guess of a search without it, and how sure that is
+        (hush.quality.confidence); surer than `sure`, it stays. Else True if the LLM finds the guess
         clearly likelier after the context than after the neutral text: by more than min_gain (log-probability per word).
         One short sentence says little, so the gains of the `earlier` sentences of the same text count too; min_gain is
         (what one sentence alone, or with one before it, has to show; what is enough with more before it)."""
-        words = text.split()
+        self.until = None if self.seconds is None else time.perf_counter() + self.seconds
+        self.guess = text.split()
         if self.min_gain is None: return True
-        if not words: return False
-        self.tree.prefetch([self.ctx, self.plain], [words])
-        self.gain = (self.tree.sentence(self.ctx, words) - self.tree.sentence(self.plain, words), len(words))
+        if not self.guess or self.late() or (self.sure is not None and confidence is not None and confidence >= self.sure): return False
+        self.measure()
         gains, counts = zip(self.gain, *self.earlier)
-        return sum(gains) > self.min_gain[len(gains) > 2] * sum(counts)
+        return sum(gains) > self.min_gain[len(gains) > 2] * sum(counts) and not self.late()
+
+    def measure(self):
+        """How much likelier the context makes the first guess: (log-probability, words)."""
+        self.tree.prefetch([self.ctx, self.plain], [self.guess])
+        self.gain = (self.tree.sentence(self.ctx, self.guess) - self.tree.sentence(self.plain, self.guess), len(self.guess))
 
     def start(self):
         return (self.ctx, self.plain, 0.0, 0.0, 0, None)
@@ -274,6 +293,7 @@ class Fusion:
     def step(self, states, cands):
         """states: of the running hypotheses. cands: (index of the hypothesis, next piece, score of everything but the
         LLM, not used here). Returns the LLM's totals for the extended hypotheses and a function j -> state of candidate j."""
+        if self.late(): raise OutOfTime
         t = self.tree; ends = sorted({k for k, p, _ in cands if self.starts[p] or p == self.eos})
         wants = []
         for k in ends:
@@ -307,7 +327,7 @@ class Fusion:
 
 class ContextReader:
     """What the app holds: the LLM with the last ~100 words read, ready to score the next sentence."""
-    SETTINGS = dict(w_ctx=0.85, w_plain=-0.55, K=40, margin=6.0, min_gain=(0.6, 0.4), weights={'lm': 0.0})     # all chosen on LRS3 clips 0-199
+    SETTINGS = dict(w_ctx=0.85, w_plain=-0.55, K=40, margin=6.0, min_gain=(0.6, 0.4), sure=-0.2, seconds=3.0, weights={'lm': 0.0})     # all chosen on LRS3 clips 0-199
     # what the context is measured against: everyday text without a subject
     NEUTRAL = ("I think that is the main point. We talked about it for a while, and then we moved on. There are a few more things "
                "we have to do. It was a good day, and I'm glad you could be here.")
@@ -334,8 +354,13 @@ class ContextReader:
 
     def _remember(self, text):
         """What the last sentence said about the context, before the context is replaced by `text`."""
-        gain, was = (self.last[1].gain, self.last[0]) if self.last else (None, self.text)
+        was = self.last[0] if self.last else self.text; gain = None
         if text == was: return                       # the same sentence once more, or nothing was typed: it counts once
+        if self.last and was and self.goes_on(was, text):
+            f = self.last[1]
+            if f.gain is None and f.guess:           # there was no need or no time to ask while you waited
+                self.tree.rewind(self.ready); f.measure()
+            gain = f.gain
         self.earlier = (self.earlier + ([gain] if gain else []))[-self.EARLIER:] if was and self.goes_on(was, text) else []
         self.last = None
 

@@ -2,6 +2,9 @@
 
 Script: `eval/r6_fusion_openbench.py`. All output, with error counts per clip: `eval/r6_fusion_openbench_results.log`. The method is described in `r6_fusion.md`.
 
+**Measured before `--context-search` got its confidence condition and its 3 s limit** (cb96714). The app now searches again only when the first reading is
+unsure, and may stop early, which costs part of the gain (`r6_fusion.md`). To repeat this study, `sure` and `seconds` must be None in `ContextReader.SETTINGS`.
+
 ## Question
 
 `--context-search` was only measured on TED clips, where the plain search gets about 24% of the words wrong. On webcams it gets half of them wrong. The gate

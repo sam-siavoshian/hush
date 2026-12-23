@@ -1044,7 +1044,7 @@ def parse_args(argv=None):
                     help='with --context (implied): read the text before your cursor in the app you type into (macOS), '
                          'so hand-typed and hand-fixed text counts. Password fields are never read; nothing is stored')
     ap.add_argument('--context-search', action='store_true',
-                    help='--context, but the words before also steer the reading itself: more accurate, and about 2 s slower on the sentences they help')
+                    help='--context, but the words before also steer the reading itself: fewer errors after the first few sentences; where the first reading is unsure, 1 to 3 s slower')
     ap.add_argument('--rescorer', default='none', help=argparse.SUPPRESS)  # a different HF model for --context, e.g. Qwen/Qwen2.5-1.5B
     ap.add_argument('--ollama', default='', help='Ollama model for context-aware correction, e.g. qwen3:4b')
     ap.add_argument('--vocab', default='', help='file with your names / jargon, one per line (default ~/.hush/vocabulary.txt)')

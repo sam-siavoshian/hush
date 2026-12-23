@@ -193,12 +193,71 @@ def test_recognizer_searches_again_only_if_the_context_fits():
     bs, x = setup(1); rec = object.__new__(Recognizer)
     rec.beam_search, rec.device, rec.token_list, rec.voting = bs, 'cpu', WORDS, False
     plain = rec.decode(x, 5); f = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60); seen = []
-    f.fits = lambda t: seen.append(t) or False
+    f.fits = lambda t, sure: seen.append(t) or False
     rec.fusion = f; assert rec.decode(x, 5) == plain and seen == [plain[0]['text']]
-    f.fits = lambda t: True
+    f.fits = lambda t, sure: True
     assert 'BX' in rec.decode(x, 5)[0]['text'].split() and 'context' in rec.decode(x, 5)[0]['scores']
     def broken(*a): raise RuntimeError('out of memory')
     f.step = broken; assert rec.decode(x, 5) == plain
+
+
+def test_a_search_with_context_that_takes_too_long_is_stopped():
+    import time
+    from hush.recognizer import Recognizer
+    bs, x = setup(1); rec = object.__new__(Recognizer)
+    rec.beam_search, rec.device, rec.token_list, rec.voting = bs, 'cpu', WORDS, False
+    plain = rec.decode(x, 5); steps = []
+    def fusion(**kw):
+        f = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60, **kw); step = f.step; steps.clear()
+        def slow(*a): out = step(*a); steps.append(1); time.sleep(0.05); return out
+        f.step = slow; return f
+    rec.fusion = fusion(); late = rec.decode(x, 5); n = len(steps)
+    assert n > 8 and late != plain and 'context stopped' not in rec.timing
+    rec.fusion = fusion(seconds=0.12); t = time.perf_counter()
+    assert rec.decode(x, 5) == plain and 1 <= len(steps) <= 3 and rec.timing['context stopped'] == 0.12
+    rec.fusion = fusion(seconds=600); assert rec.decode(x, 5) == late      # a search in time is the same search, also after one was stopped
+
+
+def test_no_time_left_after_the_gate_means_no_second_search(tree):
+    f = Fusion(tree, PIECES, tree.root('the cats.'), tree.root(''), min_gain=(-99, -99), seconds=60)
+    assert f.fits('THE CAT')
+    f.seconds = 0; assert not f.fits('THE CAT')
+
+
+def test_a_sure_first_guess_needs_no_second_search(lm):
+    bs, _ = setup(1); rec = argparse.Namespace(fast_search=True, device='cpu', beam_search=bs, token_list=WORDS)
+    r = ContextReader(lm, Tok(), rec, min_gain=(-99, -99), sure=-0.2); t = 'the dog on the cat'
+    f = r.fusion(t); n = r.tree.n_forward
+    assert not f.fits('AX BY', -0.1) and f.gain is None and r.tree.n_forward == n        # the LLM is not even asked
+    f2 = r.fusion(t + ' ax by'); gain, words = f2.earlier[0]                             # asked later, while nobody waits
+    assert words == 2 and np.isfinite(gain) and f2.fits('AX BY', -0.5) and f2.fits('AX BY')
+
+
+def test_the_llm_gets_every_core_while_the_lip_models_share_them():
+    before = torch.get_num_threads(); torch.set_num_threads(3)
+    try:
+        bs, x = setup(1); fast = FastBeamSearch(bs); f = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60); step, seen = f.step, []
+        f.step = lambda *a: seen.append(torch.get_num_threads()) or step(*a)
+        fast(x, 5, fusion=f); assert seen and set(seen) == {3} and torch.get_num_threads() == 3
+        def broken(*a): raise RuntimeError('out of memory')
+        f.step = broken
+        with pytest.raises(RuntimeError): fast(x, 5, fusion=f)
+        assert torch.get_num_threads() == 3
+    finally: torch.set_num_threads(before)
+
+
+def test_a_smaller_beam_with_context():
+    bs, x = setup(1); fast = FastBeamSearch(bs); widest = []
+    f = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60, beam=3); step = f.step
+    f.step = lambda st, c: widest.append(len(st)) or step(st, c)
+    assert fast(x, 5, parallel=False, fusion=f) and max(widest) == 3
+
+
+def test_a_tree_whose_call_failed_half_way_can_be_rewound(tree):
+    node = tree.root('the dog'); m = tree.mark(); tree.prepare([(node, 'ON', True)]); a = tree.word(node, 'ON'); tree.rewind(m)
+    tree.prepare([(node, 'IN', True)]); tree.n = m                # the cache grew, the count did not
+    tree.rewind(m); assert tree.cache.get_seq_length() == m
+    tree.prepare([(node, 'ON', True)]); assert tree.word(node, 'ON')[0] == pytest.approx(a[0], abs=1e-5)
 
 
 def test_depth_does_not_cut_a_search_with_context():
@@ -213,7 +272,7 @@ def test_reading_on_after_a_word_fix_never_uses_the_context():
     bs, x = setup(1); rec = object.__new__(Recognizer)
     rec.beam_search, rec.device, rec.token_list, rec.voting = bs, 'cpu', WORDS, False
     plain = [h['text'] for h in PrefixReader(rec).read(x, [WORDS.index('▁AX')], 5)]
-    f = rec.fusion = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60, weights={'lm': 0.0}); f.fits = lambda t: True
+    f = rec.fusion = Fusion(Likes('BX'), WORDS, 0, 1, w_ctx=4.0, w_plain=-4.0, K=60, weights={'lm': 0.0}); f.fits = lambda t, sure: True
     rec.decode(x, 5)
     assert [h['text'] for h in PrefixReader(rec).read(x, [WORDS.index('▁AX')], 5)] == plain and plain
 
