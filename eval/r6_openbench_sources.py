@@ -11,7 +11,7 @@ NASA astronauts are left out: branch r6/cohort uses them.
 """
 import sys, os, re, json, time, itertools, collections
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from eval.openbench import UA
+from eval.openbench import UA, code
 from eval.r6_openbench_build import B, DATA, jload, jdump, all_faces, mouth
 AT = (.012, .05, .2, .35, .5, .65, .8, .93)
 AST = re.compile(r'astronaut|expedition|crew.?\d|\biss0|flight engineer|artemis ii crew|jsc20\d\dm|cosmonaut|artemis team member|cassidy|crippen|space ?station crew'
@@ -145,6 +145,10 @@ if __name__ == '__main__':
             A.append(dict(key='fosdem21-' + slug(sl), source='FOSDEM 2021 (online)', media='https://video.fosdem.org/' + k, page=f'https://archive.fosdem.org/2021/schedule/event/{sl}/', licence='CC BY 2.0 BE', date='2021-02',
                           credit=', '.join(sp + ['FOSDEM']), title=e.findtext('title') if e is not None else sl, kind='webcam', windows=windows(p), speakers=sp, hits=sum(m >= 25 and y < .25 for _, m, y, _ in p['r'])))
         for L in (A, Z): L.sort(key=lambda s: -s['hits'])
+        for L in (A, Z):   # keys are cut to 48 characters: make equal ones different
+            n = collections.Counter(s['key'] for s in L)
+            for s in L:
+                if n[s['key']] > 1: s['key'] += '-' + code(s['page'])[:6]
         old = {s['key']: s for s in jload(f'{B}/sources.json', []) if os.path.exists(f"{B}/scan/{s['key']}.0.json")}   # scanned ones keep their windows
         A, Z = ([old.get(s['key'], s) for s in L] for L in (A, Z))
         S = [x for q in itertools.zip_longest(A, Z) for x in q if x]; jdump(f'{B}/sources.json', S); print(collections.Counter(s['kind'] for s in S), 'recordings')

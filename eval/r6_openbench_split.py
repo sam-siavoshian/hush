@@ -20,12 +20,14 @@ SHARE = dict(dev=0.4, report=0.3, sealed=0.3)
 ap = argparse.ArgumentParser(); ap.add_argument('sources'); ap.add_argument('--publish', default='dev')
 ap.add_argument('--share', default='', help='e.g. 1,0,0: only for the first small version, which went to dev whole'); a = ap.parse_args()
 if a.share: SHARE = dict(zip(SHARE, map(float, a.share.split(','))))
-src = {s['key']: s for s in json.load(open(a.sources))}; lips = jload(f'{B}/lips.json', {})
+ALL = json.load(open(a.sources)); twice = {k for k, n in collections.Counter(s['key'] for s in ALL).items() if n > 1}   # two recordings under one key: neither can be trusted
+src = {s['key']: s for s in ALL if s['key'] not in twice}; lips = jload(f'{B}/lips.json', {})
 C, drop = [], collections.Counter()
 PUBLISHED = {json.loads(l)['was'] if json.loads(l).get('was') else code(json.loads(l)['id']) for f in ('dev', 'report') if os.path.exists(f'{LISTS}/{f}.jsonl') for l in open(f'{LISTS}/{f}.jsonl')}
 for f in sorted(glob.glob(f'{B}/clip/*.json')):
     c = jload(f)
-    if c['rec'] not in src: drop['source withdrawn'] += 1
+    if c['rec'] in twice: drop['two recordings under one key'] += 1
+    elif c['rec'] not in src: drop['source withdrawn'] += 1
     elif c.get('drop'): drop[c['drop'].split(' fps')[0] if ' fps' not in c['drop'] else 'under 25 fps'] += 1
     elif c['id'] not in lips: drop['lips not checked yet'] += 1
     else: C.append(c)
@@ -100,7 +102,7 @@ for sp in SHARE:
 with open(f'{LISTS}/reserved.txt', 'w') as f:
     f.write('# Recordings used or tried for the open benchmark (dev, report and sealed together), then hashes of their speakers. Do not train on them.\n'
             '# To test an address, a NASA id or a name: from eval.openbench import is_reserved\n')
-    f.write(''.join(sorted({w for s in src.values() for w in ((f"nasa:{code(nasa_id(s['page']))}\n",) if nasa_id(s['page']) else
+    f.write(''.join(sorted({w for s in ALL for w in ((f"nasa:{code(nasa_id(s['page']))}\n",) if nasa_id(s['page']) else
             (f"fosdem21:{s['page'].rstrip('/').split('/')[-1]}\n", f"fosdem21:{os.path.basename(s['media'])[:-4]}\n"))})))
-    for h in sorted({code(' '.join(n.lower().split())) for s in src.values() for n in s.get('speakers', [])}): f.write(f'person:{h}\n')
+    for h in sorted({code(' '.join(n.lower().split())) for s in ALL for n in s.get('speakers', [])}): f.write(f'person:{h}\n')
 for sp in out: adopt(out[sp])
