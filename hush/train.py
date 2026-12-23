@@ -84,7 +84,7 @@ def main():
     if a.fit:
         from hush import adapt
         sys.argv = [sys.argv[0]] + rest
-        adapt.main(); return
+        adapt.main(flare_or_stop=True); return
     from hush import app
     app.main(['--train'] + rest)
 

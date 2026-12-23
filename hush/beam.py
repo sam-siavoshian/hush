@@ -172,8 +172,8 @@ class DecoderNet(Network):
     def embed(self, tokens, pos):
         emb, pe = self.dec.embed[0], self.dec.embed[1]
         x = emb(tokens)
-        if pos >= pe.pe.shape[1]:
-            pe.extend_pe(torch.zeros(1, 2 * pos, 1))
+        if pos >= pe.pe.shape[1] or pe.pe.device != x.device:   # a plain attribute: .to() leaves it on the Mac GPU after training there
+            pe.extend_pe(x.new_zeros(1, max(2 * pos, pe.pe.shape[1]), 1))
         return x * pe.xscale + pe.pe[0, pos]
 
 

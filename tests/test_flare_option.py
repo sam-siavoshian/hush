@@ -60,8 +60,14 @@ def test_without_memory_it_is_not_trained(saved, monkeypatch):
     v = voter(saved); before = {k: x.clone() for k, x in v.model.state_dict().items()}; monkeypatch.setattr(flare_vote, 'free_memory', lambda: 3.0)
     class Rec: model, model2, _orig, _orig2, flare = torch.nn.Linear(1, 1), None, {}, {}, v; unload_adapter = _weights_changed = lambda self: None; _set_voting = lambda self, on: None
     monkeypatch.setattr(adapt, 'trainable_names', lambda m, mode: []); monkeypatch.setattr(adapt, 'adapt', lambda rec, pairs, **k: {})
-    with pytest.raises(adapt.FlareUntrained, match='6 GB of free memory, there is 3.0'): adapt.adapt_models(Rec(), PAIRS)       # no personal model with an untrained FLARE
-    assert SAME(v.model, before)
+    with pytest.raises(adapt.FlareUntrained, match='6 GB of free memory, there is 3.0') as e: adapt.adapt_models(Rec(), PAIRS)       # no personal model with an untrained FLARE
+    assert SAME(v.model, before) and list(e.value.have) == ['main']       # what was trained before it is kept
+
+
+def test_long_training_says_early_how_long_it_takes(saved):
+    said = []; flare_train.train(voter(saved).model, [(c, None, t) for c, t in PAIRS] * 4, epochs=1, log=said.append)
+    assert '12 clips, 1 passes: about 1 min' in said[0] and 'pass 1/1' in said[1]
+    said = []; flare_train.train(voter(saved).model, [(c, None, t) for c, t in PAIRS], epochs=1, log=said.append); assert len(said) == 1
 
 
 def test_compressed_training_keeps_the_strongest_changes(saved):
@@ -248,6 +254,7 @@ def fitting(tmp_path, monkeypatch, capsys):
             return Rec(Stub() if a.flare else None)
         def models(rec, *a, have=None, **k):
             if rec.flare and not room: raise adapt.FlareUntrained('there is 3.0 GB')
+            if rec.flare and room == 'late': raise adapt.FlareUntrained('there is 3.0 GB', have=dict(main={'x': torch.ones(1)}))
             rec.trained = True; trained.append(('FLARE' if rec.flare else 'both') + (' from main' if have and 'second' not in have else ' loaded' if have else ''))
             return dict(main={'x': torch.ones(1)}, **({'flare': {'y': torch.ones(1)}} if rec.flare else {'second': {'x': torch.ones(1)}}))
         monkeypatch.setattr(adapt, 'training_recognizer', recognizer); monkeypatch.setattr(adapt, 'adapt_models', models)
@@ -270,6 +277,28 @@ def test_without_room_for_flares_training_hush_trains_both_of_its_models(fitting
     trained, said, out, report = fitting(0.1, room)
     assert trained == ['both'] and not knows_flare(out) and 'second' in torch.load(out, weights_only=True) and report['installed']
     line = next(l for l in said.splitlines() if 'stays out' in l); assert '3.0 GB' in line and 'close other programs' in line and '3.0 GB' in report['flare_out']
+
+
+def test_in_the_terminal_it_stops_before_training_without_flare(monkeypatch):
+    """python -m hush.train --fit --flare: a user waited 17 minutes for a model without FLARE. The app's window goes on instead."""
+    from hush import adapt
+    import argparse
+    class Full(Stub):
+        def check_room(self): raise MemoryError('training it needs 6 GB of free memory, there is 3.5 GB')
+    monkeypatch.setattr(adapt, 'Recognizer', lambda **k: types.SimpleNamespace())
+    ask = lambda stop: adapt.training_recognizer(argparse.Namespace(flare='f', single_model=False, flare_or_stop=stop))
+    monkeypatch.setattr(flare_vote, 'open_voter', lambda path: Full())
+    with pytest.raises(SystemExit, match='3.5 GB.*Nothing was trained.*train --fit$'): ask(True)
+    with pytest.raises(adapt.FlareUntrained, match='3.5 GB'): ask(False)
+    monkeypatch.setattr(flare_vote, 'open_voter', lambda path: None)
+    with pytest.raises(SystemExit, match='Nothing was trained'): ask(True)
+    assert ask(False).flare is None
+
+
+def test_what_was_trained_before_flare_failed_is_not_trained_again(fitting, monkeypatch):
+    from hush import adapt
+    trained, said, out, report = fitting(0.1, 'late')
+    assert trained == ['both from main'] and report['installed'] and 'second' in torch.load(out, weights_only=True)
 
 
 @pytest.mark.parametrize('votes', (True, False))

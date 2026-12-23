@@ -271,7 +271,10 @@ def adapt(rec, pairs, epochs=5, lr=1e-4, mode='frontend+norms', l2sp=0.0, strong
 
 
 class FlareUntrained(Exception):
-    """FLARE could not be trained on this person. Then it must not vote beside the trained Hush models either."""
+    """FLARE could not be trained on this person. Then it must not vote beside the trained Hush models either.
+    have: parts of the personal model that were trained before it failed."""
+    def __init__(self, why, have=None):
+        super().__init__(why); self.have = have
 
 
 def adapt_models(rec, pairs, device='cpu', first=None, have=None, **fit):
@@ -310,10 +313,14 @@ def adapt_models(rec, pairs, device='cpu', first=None, have=None, **fit):
         try:
             out['flare'] = rec.flare.learn(pairs, first, fit.get('seed', 0))
         except Exception as e:       # run() starts again without it
-            raise FlareUntrained(str(e) or type(e).__name__) from None
+            raise FlareUntrained(str(e) or type(e).__name__, have=out) from None
     rec._set_voting(rec.model2 is not None)
     rec._weights_changed()      # hush/beam.py keeps copies of decoder weights, which mode='all' trains
     return out
+
+
+NOTHING_TRAINED = ('Nothing was trained, and your personal model is as it was. Run the same command again when that is solved, '
+                   'or train without FLARE: python -m hush.train --fit')
 
 
 def training_recognizer(a):
@@ -323,11 +330,14 @@ def training_recognizer(a):
     if getattr(a, 'flare', ''):
         from hush.flare_vote import open_voter
         voter = open_voter(a.flare)
+        if voter is None and getattr(a, 'flare_or_stop', False): raise SystemExit(NOTHING_TRAINED)
     rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model or voter is not None else SECOND_MODEL, flare=voter)
     rec.flare, rec.flare_path = voter, getattr(a, 'flare', '')
     if voter is not None:
         try: voter.check_room()      # now, not after Hush's training
-        except MemoryError as e: raise FlareUntrained(str(e)) from None
+        except MemoryError as e:
+            if getattr(a, 'flare_or_stop', False): raise SystemExit(f'FLARE: {e}. Close other programs, browsers first. {NOTHING_TRAINED}') from None
+            raise FlareUntrained(str(e)) from None
     return rec
 
 
@@ -422,7 +432,8 @@ def fit_from_use(a, named, auto_named, report_path):
     json.dump(report, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
 
 
-def main():
+def main(flare_or_stop=False):
+    """flare_or_stop: with --flare, stop before training if FLARE cannot take part, instead of training for many minutes without it."""
     ap = argparse.ArgumentParser(description='Train Hush on your own lips: clips from training mode and your corrections.')
     ap.add_argument('--data', default=os.path.expanduser('~/.hush/calib'))
     ap.add_argument('--out', default=os.path.expanduser('~/.hush/adapter.pt'))
@@ -439,15 +450,16 @@ def main():
     ap.add_argument('--force', action='store_true', help='install the new model even if the check says it is not better')
     ap.add_argument('--single-model', action='store_true', help='train only the first model (the app then uses it alone)')
     ap.add_argument('--flare', nargs='?', const='auto', default='', metavar='FILE', help='experimental: train the main model and FLARE (see python -m hush.app --help)')
-    run(ap.parse_args())
+    a = ap.parse_args(); a.flare_or_stop = flare_or_stop
+    run(a)
 
 
 def run(a):
     try:
         return _run(a)
     except FlareUntrained as e:
-        why = f'{e}. {LET_FLARE_LEARN}'
-    leave_flare_out(a, why, os.path.join(os.path.dirname(a.out), 'training_report.json'))
+        why, have = f'{e}. {LET_FLARE_LEARN}', e.have
+    leave_flare_out(a, why, os.path.join(os.path.dirname(a.out), 'training_report.json'), have=have)
 
 
 def _run(a):

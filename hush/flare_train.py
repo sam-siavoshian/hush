@@ -113,7 +113,8 @@ def train(m, clips, mode=MODE, epochs=EPOCHS, lr=LR, drop=0., seed=0, log=print)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=max(2, epochs * len(data)), pct_start=.15)
     for ep in range(epochs):
         m.train(); tot = 0.
-        for i in rng.permutation(len(data)):
+        for k, i in enumerate(rng.permutation(len(data))):
+            if ep == 0 and k == 10: log(f'  {len(data)} clips, {epochs} passes: about {max(1, round((time.time() - t0) / 10 * epochs * len(data) / 60))} min')
             l, f, ids = data[i]; loss = loss_of(m, *views(l, None if f is None or rng.random() < drop else f, rng), ids)
             if not torch.isfinite(loss): raise RuntimeError('training diverged (loss is not a number)')
             loss.backward(); nn.utils.clip_grad_norm_(ps, 5.); opt.step(); sched.step(); opt.zero_grad(); tot += float(loss.detach()) / (len(ids) + 1); del loss

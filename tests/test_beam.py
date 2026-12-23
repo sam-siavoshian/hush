@@ -1,5 +1,5 @@
 """hush/beam.py must find the same sentences with the same scores as espnet's beam search (tiny random models)."""
-import argparse, os, sys
+import argparse, os, sys, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, pytest, torch
 from espnet.nets.batch_beam_search import BatchBeamSearch
@@ -139,3 +139,28 @@ def test_depth_keeps_everything_near_the_best():
         fast.depth = 4.0; near = {tuple(h.yseq.tolist()): h.score for h in fast(x, nbest=30)}; best = max(full.values())
         want = {k for k, v in full.items() if v > best - 3.99}
         assert want and want <= near.keys() and all(abs(near[k] - full[k]) < 1e-3 for k in want)
+
+
+class LeftOnTheGPU(torch.Tensor):
+    """A tensor that a Mac's GPU still holds: only .to() works, everything else fails as in torch."""
+    device = property(lambda self: torch.device('mps'))
+
+    @classmethod
+    def __torch_function__(cls, func, types, args=(), kwargs=None):
+        name = getattr(func, '__name__', '')
+        with torch._C.DisableTorchFunctionSubclass():
+            if name in ('to', 'cpu'): return args[0].as_subclass(torch.Tensor).clone()
+            if name in ('size', 'dim', '__get__'): return func(*args, **(kwargs or {}))
+        raise RuntimeError('Expected all tensors to be on the same device, but found at least two devices, mps:0 and cpu!')
+
+
+@pytest.mark.parametrize('pos', (3, 40))      # inside the table, and beyond its end
+def test_reading_after_training_on_the_mac_gpu(pos):
+    """model.to('cpu') does not bring the decoder's position table back (a user's crash after 17 minutes of training)."""
+    from espnet.nets.pytorch_backend.transformer.embedding import PositionalEncoding
+    from hush.beam import DecoderNet
+    pe = PositionalEncoding(8, 0.0, max_len=20); net = DecoderNet.__new__(DecoderNet)
+    net.dec = types.SimpleNamespace(embed=[torch.nn.Embedding(5, 8), pe]); tokens = torch.tensor([1, 2])
+    want = PositionalEncoding(8, 0.0, max_len=100)(net.dec.embed[0](tokens)[:, None].expand(2, pos + 1, 8))[:, pos]
+    pe.pe = pe.pe.as_subclass(LeftOnTheGPU)
+    assert torch.equal(net.embed(tokens, pos), want) and pe.pe.device.type == 'cpu'

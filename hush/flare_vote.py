@@ -38,6 +38,7 @@ def give_back():
     """Return freed memory to the system (Linux keeps it in the process otherwise)."""
     import gc
     gc.collect()
+    if torch.backends.mps.is_available(): torch.mps.empty_cache()      # what Hush's own training kept on the Mac GPU
     if sys.platform.startswith('linux'):
         import ctypes
         try: ctypes.CDLL('libc.so.6').malloc_trim(0)
