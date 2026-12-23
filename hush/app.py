@@ -42,6 +42,24 @@ TAIL_S = 0.3        # hands-free: seconds kept after the last lip movement; the 
 HELD_S = 2.5        # training mode: how much video of a sentence whose start was refused is held for a later start
 
 
+SLOW_READ_S = 3.0  # a sentence that takes longer prints where the time went
+
+
+def slow_report(video, waited, rebuilt, crops, took, cores, stages):
+    """One line that tells why a reading was slow. No text and nothing personal, so it can be pasted into a bug report.
+    cores: processor time over clock time of the whole app; load: programs wanting a core, against the cores there are."""
+    import sys
+    try: load = f'load {os.getloadavg()[0]:.1f} on {os.cpu_count()} cores'
+    except (AttributeError, OSError): load = f'{os.cpu_count()} cores'
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1e9 if sys.platform == 'darwin' else 1e6)
+        load += f', memory peak {peak:.1f} GB'
+    except ImportError: pass
+    return (f'Slow reading ({video:.1f}s of video in {took:.1f}s): queued {waited:.1f}s, new vocabulary {rebuilt:.1f}s, crops {crops:.1f}s; '
+            + ' | '.join(stages) + f'; app used {cores:.1f} cores, {load}')
+
+
 class Take(list):
     """A take's frames, as queued for decoding, with .stream: what hush/stream.py read during the take."""
     stream = None
@@ -289,8 +307,9 @@ class Hush:
             self.status = 'ready'; return
         if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
             self.status = 'ready'; self.say('Too short - mouth a whole sentence'); return
-        if take is not None:  # what was read during the take goes along (a plain list is read the offline way)
-            frames = Take(frames); frames.stream = take
+        frames = Take(frames); frames.queued = time.time()
+        if take is not None:  # what was read during the take goes along (without it, the take is read the offline way)
+            frames.stream = take
         self.jobs.put(frames); self.status = 'reading lips...'
 
     # ---------- recognition ----------
@@ -310,7 +329,7 @@ class Hush:
         except Exception:
             pass
         try:  # pay the one-time costs now, not on your first sentence (the camera is already running)
-            self.rec(np.zeros((40, 96, 96), np.uint8), nbest=1)
+            self.rec.warm_up()
             if self.rec.accel is not None:  # each clip-length bucket once, so no sentence waits for a compile
                 for m in self.rec.models():
                     self.rec.accel.warm(m.encoder)
@@ -351,7 +370,10 @@ class Hush:
         bounds = quality.read_spans(lms)
         def read(s, e):
             f = stream.features(s, e) if stream is not None else None
-            return self.rec(crops[s:e], nbest=max(10, wordnet.DEPTH), tta=self.a.tta, **({'features': f} if f is not None else {}))
+            out = self.rec(crops[s:e], nbest=max(10, wordnet.DEPTH), tta=self.a.tta, **({'features': f} if f is not None else {}))
+            try: self.stages.append(self.rec.describe())
+            except Exception: pass  # only a report
+            return out
         nbests = [read(s, e) for s, e in bounds if e - s >= 10]
         nbests = [nb for nb in nbests if nb and nb[0]['text']]
         if not nbests:
@@ -372,13 +394,15 @@ class Hush:
         return [head] + [dict(text=t, score=s, scores=dict(decoder=conf), ntok=0) for t, s in alts]
 
     def _process(self, frames):
-        t0 = time.time()
+        t0 = time.time(); cpu0 = time.process_time(); self.stages = []
         if self.vocab_dirty and self.a.learn:  # words learned from a correction: rebuild the decoder between sentences
             from hush.bias import load_words
             from hush.bias import written_forms
             words = load_words(self.vocab_file)
             self.vocab_dirty = False; self.rec.set_vocabulary(words, self.a.vocab_weight); self.forms = written_forms(words)
+        t1 = time.time()
         crops, lms = self._crops(frames)
+        t2 = time.time()
         if crops is None:
             self.status = 'ready'; return
         if self.train is not None:
@@ -400,6 +424,9 @@ class Hush:
         result['words'] = self._word_edit(result, text)
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
+        waited = t0 - getattr(frames, 'queued', t0)
+        if took + waited > SLOW_READ_S:
+            print(slow_report(len(crops) / 25, waited, t1 - t0, t2 - t1, took, (time.process_time() - cpu0) / max(took, 1e-3), self.stages), flush=True)
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
             with self.lock:
                 old, self.pending = self.pending, result

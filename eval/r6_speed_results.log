@@ -117,3 +117,55 @@ under 5 s: 2 clips of 2.3 s, same text 2
    search side by side    wait 3.47 s (slowest 4.03), encoders 1.28, search 1.92
    both side by side      wait 3.07 s (slowest 3.81), encoders 0.89, search 1.90
    measured as it goes    wait 3.35 s (slowest 4.64), encoders 0.96, search 2.12
+
+== beside busy programs (eval/r6_speed_load.py): front and tail, then train; default and passive waiting
+wait policy: default
+0 busy programs, front by threads  1: 0.134 (worst 0.136)   2: 0.073 (worst 0.077)   3: 0.050 (worst 0.051)   4: 0.040 (worst 0.042)
+0 busy programs, tail  by threads  1: 0.443 (worst 0.510)   2: 0.320 (worst 0.344)
+2 busy programs, front by threads  1: 0.079 (worst 0.086)   2: 0.055 (worst 0.056)   3: 0.109 (worst 0.322)   4: 0.076 (worst 0.082)
+2 busy programs, tail  by threads  1: 0.495 (worst 0.574)   2: 0.632 (worst 0.803)
+4 busy programs, front by threads  1: 0.144 (worst 0.164)   2: 0.231 (worst 0.315)   3: 0.185 (worst 0.365)   4: 0.169 (worst 0.197)
+4 busy programs, tail  by threads  1: 0.790 (worst 0.929)   2: 1.000 (worst 1.977)
+wait policy: PASSIVE
+0 busy programs, front by threads  1: 0.089 (worst 0.112)   2: 0.076 (worst 0.089)   3: 0.059 (worst 0.064)   4: 0.061 (worst 0.072)
+0 busy programs, tail  by threads  1: 0.449 (worst 0.471)   2: 0.341 (worst 0.382)
+2 busy programs, front by threads  1: 0.138 (worst 0.141)   2: 0.077 (worst 0.087)   3: 0.093 (worst 0.098)   4: 0.084 (worst 0.094)
+2 busy programs, tail  by threads  1: 0.547 (worst 0.659)   2: 0.535 (worst 0.627)
+4 busy programs, front by threads  1: 0.173 (worst 0.193)   2: 0.128 (worst 0.133)   3: 0.148 (worst 0.192)   4: 0.157 (worst 0.168)
+4 busy programs, tail  by threads  1: 0.853 (worst 1.140)   2: 1.064 (worst 1.180)
+wait policy: default
+0 busy programs, train by threads  4: 1.117 (worst 1.183)   3: 1.543 (worst 1.628)   2: 1.790 (worst 1.862)
+2 busy programs, train by threads  4: 20.434 (worst 20.434)   3: 3.563 (worst 3.741)   2: 1.768 (worst 1.835)
+4 busy programs, train by threads  4: 21.534 (worst 21.534)   3: 13.376 (worst 13.376)   2: 4.272 (worst 8.638)
+passive, train:
+0 busy programs, train by threads  4: 1.327 (worst 1.380)   2: 1.757 (worst 1.836)
+2 busy programs, train by threads  4: 2.087 (worst 2.289)   2: 1.622 (worst 1.803)
+4 busy programs, train by threads  4: 4.150 (worst 4.377)   2: 4.220 (worst 4.365)
+
+== real app beside 0 and 2 busy programs
+0_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.38 s (slowest 3.36), encoders 0.71, search 1.40
+0_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.37 s (slowest 3.21), encoders 0.67, search 1.43
+2_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.52 s (slowest 4.92), encoders 1.21, search 1.99
+2_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.66 s (slowest 4.79), encoders 1.22, search 2.08
+
+== one thread for the whole search, idle, paired
+32-bit old, auto 1.340 s
+32-bit one thread, auto 1.277 s
+32-bit old, side by side 1.276 s
+32-bit one thread, side by side 1.281 s
+8-bit old, auto 0.758 s
+8-bit one thread, auto 0.757 s
+8-bit old, side by side 0.732 s
+8-bit one thread, side by side 0.746 s
+
+== first sentence, 6 busy programs
+load 6, 32-bit, none    0.0 s then [5.16, 4.94, 4.09, 4.59] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 2.0s, 9 steps, 0 of them split over the cores (longest step 0.27s), encoders PyTorch on cpu, 4 threads, 32-bit
+load 6, 32-bit, warm-up 5.4 s then [4.85, 4.83, 4.38, 4.5] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 1.9s, 9 steps, 0 of them split over the cores (longest step 0.25s), encoders PyTorch on cpu, 4 threads, 32-bit
