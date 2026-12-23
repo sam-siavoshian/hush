@@ -9,7 +9,9 @@ before face tracking, so tracking suffers too. A condition is a chain of steps j
   size:F     scale so the face is F pixels wide (as on the webcams), then a 1280x720 window around the face
   blur:S     out of focus: Gaussian of S pixels
   smear:K    long exposure: each picture is the mean of K moments spread over the time to the next picture
-  dim:G      dim room: light times G, sensor noise as at that light, then the camera's gain back up
+  dim:G      dim room: light times G, sensor noise as at that light, then the camera's gain back up. White is 2,000 G electrons a pixel:
+             0.3 about a lit office, 0.1 an evening room, 0.05 a dim one, 0.03 one lit by the screen (rough guesses, no camera was measured)
+  nr:K       the camera's noise removal: up to K parts of the picture before, where little seems to move, and a slight blur
   drop:P     each picture is lost with probability P and the one before is shown again
   freeze:N   once a second the picture stands still for N pictures (30 a second)
   vp8:R[@H]  VP8 as in a call (real time, no look-ahead, key picture only every 10 s) at R kbit/s, sent H lines high (default 720)
@@ -66,6 +68,12 @@ def degrade(frames, fps, cond, seed, face):
             for j, f in enumerate(x):
                 e = (f / 255.0).astype(np.float32) ** 2.2 * full * g; e += rng.standard_normal(e.shape, np.float32) * np.sqrt(e + 6.0 ** 2)
                 y[j] = (np.clip(e / (full * g), 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
+            x = y
+        elif name == 'nr':            # the camera's own noise removal: mix with the picture before wherever little seems to move
+            y = np.empty_like(x); last = x[0].astype(np.float32); y[0] = x[0]; s = np.median(np.abs(x[1:9].astype(np.float32) - x[:8])) * 1.05 + .5
+            for j in range(1, len(x)):
+                f = x[j].astype(np.float32); d = cv2.GaussianBlur(np.abs(f - last).mean(2), (0, 0), 2.0); k = float(v) * np.clip(2 - d / (1.2 * s), 0, 1)[..., None]
+                last = f * (1 - k) + last * k; y[j] = np.clip(cv2.GaussianBlur(last, (0, 0), .7) + .5, 0, 255).astype(np.uint8)
             x = y
         elif name in ('drop', 'freeze'):
             n = len(x)
