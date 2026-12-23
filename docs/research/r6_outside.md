@@ -3,14 +3,15 @@
 Hush's webcam numbers, and the video r6/opentrain trains on, come from one conference (FOSDEM). This set asks whether a gain found there
 holds elsewhere. **It is for testing only: nobody trains on it, and nothing is tuned on it.**
 
-95 clips, 26 speakers, 1,177 words, 7.9 minutes, frozen in commit 7d569c2 before any lip model read them (`eval/outside.jsonl`).
+94 clips, 26 speakers, 1,170 words, 7.9 minutes (`eval/outside.jsonl`). Frozen with 95 clips in commit 7d569c2; one clip came out after the face
+check below. Both happened before any lip model read them.
 
 | organiser | events | speakers | talks | clips | words |
 |---|---|---|---|---|---|
-| Debian | DebConf20, DebConf21 | 19 | 24 | 69 | 812 |
+| Debian | DebConf20, DebConf21 | 19 | 23 | 68 | 805 |
 | OpenStreetMap Foundation | State of the Map 2021 | 7 | 7 | 26 | 365 |
 
-12 speakers have 5 clips, 2 have 4, 5 have 3, 5 have 2 and 2 have 1.
+11 speakers have 5 clips, 3 have 4, 5 have 3, 5 have 2 and 2 have 1.
 
 ## How it will be judged (written before the first reading)
 
@@ -19,7 +20,7 @@ holds elsewhere. **It is for testing only: nobody trains on it, and nothing is t
 - Measure: share of words wrong over all 26 speakers together; for the recipe, the paired change. 95% intervals come from drawing speakers
   anew (all clips of a speaker move together).
 - The two organisers are also shown apart. They are too small to be judged on their own (7 speakers at one of them).
-- With 1,177 words, **an interval of the change that includes zero means "not settled", not "no gain".**
+- With 1,170 words, **an interval of the change that includes zero means "not settled", not "no gain".**
 - No clip is dropped or changed after the first reading.
 
 ## Where it comes from
@@ -44,11 +45,14 @@ Left out because no licence is stated, or a non-commercial one: State of the Map
 | face 200 pixels or wider | 286 |
 | crop stays on the mouth, the voice this face usually has, not known from benchmark dev, the mouth follows the sound, picture and sound less than 0.3 s apart | 209 clips, 32 people |
 | read and looked at one by one (below), at most 5 clips each | 95 clips, 26 people |
+| face check against r6/opentrain's training talks | 94 clips, 26 people |
 
 By hand, before the freeze: people whose name is published nowhere (5 moderators or guests: nobody can check them against the lists), sentences
 with a person's name or telling who the speaker is, sentences with plainly wrong text, somebody's poem read aloud, and a microphone or hand in front of the mouth.
 
-r6/openbench compared all clips with its report and sealed speakers by face and voice: nobody to remove.
+r6/openbench compared all clips with its report and sealed speakers by face and voice: nobody to remove. r6/opentrain compared them with the 304
+people in its training and tuning talks: one clip was above its limit (0.54 against 0.50) and was removed. Its speaker's average is 0.48 and their name is not in
+the FOSDEM schedules, so the speaker's other clips stay; people known to appear twice score 0.70 or more.
 
 ## Is the person in the picture the one talking?
 

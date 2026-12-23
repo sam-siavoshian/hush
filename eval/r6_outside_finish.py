@@ -239,12 +239,15 @@ LICENCE = {'State of the Map 2021': ('OpenStreetMap Foundation', 'CC BY 3.0 or l
 # speakers who are not in the schedule entry of the talk but introduce themselves in it, hashed like everybody else
 ALSO = ['aa4a4d120875', '7be36348ef79', '7bbc0ea35ab8']
 
+# taken out after the first freeze and before any reading: closer than 0.50 to a face in r6/opentrain's training talks
+TOO_CLOSE = {'dc21-98-004786'}
+
 
 def publish():
     """The public list: talk, times, text, licence. No names, no pictures. And the talks whose published speakers are not in the set."""
     from eval.r6_outside_sources import words
     from eval.openbench import code
-    P = jload(f'{B}/private_set.json'); T = {t['key']: t for t in jload(f'{B}/private_talks.json')}; K = jload(f'{B}/checks.json'); G = jload(f'{B}/groups.json'); R = []
+    P = {k: [i for i in v if i not in TOO_CLOSE] for k, v in jload(f'{B}/private_set.json').items()}; T = {t['key']: t for t in jload(f'{B}/private_talks.json')}; K = jload(f'{B}/checks.json'); G = jload(f'{B}/groups.json'); R = []
     first = sorted(P, key=lambda k: min(P[k]))
     for n, k in enumerate(first, 1):
         for i in P[k]:
