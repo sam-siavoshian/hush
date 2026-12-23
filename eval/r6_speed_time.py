@@ -18,7 +18,7 @@ if __name__ == '__main__':
     enc = {n: encoded(n) for n in names}
     rec = Recognizer(beam=a.beam, second_model=SECOND_MODEL, quantize=a.q8)
     ways = {} if a.no_old else {'espnet search': (False, False)}
-    ways.update({'new, one network at a time': (True, False), 'new, networks side by side': (True, True)})
+    ways.update({'new, one network at a time': (True, False), 'new, networks side by side': (True, True), 'new, measured as it goes': (True, None)})
     T = {w: {n: [] for n in names} for w in ways}
     for w, (rec.fast_search, beam.PARALLEL) in ways.items(): rec.decode(enc[names[0]])
     for _ in range(a.rounds):
@@ -29,4 +29,4 @@ if __name__ == '__main__':
     for w in ways:
         best = np.array([min(T[w][n]) for n in names]); base = best if base is None else base
         print(f"{'8-bit' if a.q8 else '32-bit'}  {w:28s} {best.mean():.3f} s a sentence (short {best[:-2].mean():.3f}, long {best[-2:].mean():.3f})  {np.mean(base) / best.mean():.1f}x", flush=True)
-    beam.PARALLEL = None; beam._MEASURED.clear(); rec.fast_search = True; rec.decode(enc[names[0]]); print('measured choice (side by side?):', beam._MEASURED)
+    print('measured as it goes: seconds per (hypothesis + 10), side by side / one at a time', {k: round(v * 1000, 3) for k, v in rec._fast[2].pace.cost.items()}, rec._fast[2].pace.count)

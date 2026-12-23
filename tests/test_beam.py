@@ -8,7 +8,7 @@ from espnet.nets.pytorch_backend.ctc import CTC as EspnetCTC
 from espnet.nets.pytorch_backend.lm.transformer import TransformerLM
 from espnet.nets.pytorch_backend.transformer.decoder import Decoder
 from espnet.nets.scorers.ctc import CTCPrefixScorer
-from hush.beam import CTC, FastBeamSearch
+from hush.beam import CTC, FastBeamSearch, Pace
 from hush.ensemble import OwnInputCTC, OwnInputDecoder
 
 V, D = 40, 32
@@ -37,7 +37,7 @@ def setup(seed, beam=6, two=True, key='full', sharp=3.0):
 def test_same_hypotheses_and_scores(seed, two, key):
     bs, x = setup(seed, two=two, key=key)
     ref = bs(x)
-    for prune, parallel in ((False, False), (True, False), (True, True)):
+    for prune, parallel in ((False, False), (True, False), (True, True), (True, None)):
         n = 5
         out = FastBeamSearch(bs)(x, nbest=n, prune=prune, parallel=parallel)
         m = n if prune else len(ref)
@@ -70,3 +70,11 @@ def test_ctc_matches_espnet():
         rr, psi, f0, f1, idmap = st            # as CTCPrefixScorer.select_state does
         state = (torch.stack([rr[:, :, a, idmap[a, t]] for a, t in zip(r, tok)], 2),
                  torch.stack([psi[a, t].expand(V) for a, t in zip(r, tok)]), f0, f1)
+
+
+def test_pace_finds_the_faster_way_and_notices_a_change():
+    p = Pace(); picked = []
+    for i in range(140):
+        side = p.side_by_side(); picked.append(side)
+        p.note(side, (0.01 if side else 0.03) if i < 60 else (0.03 if side else 0.01), 10)
+    assert sum(picked[10:60]) >= 44 and sum(picked[100:]) <= 4
