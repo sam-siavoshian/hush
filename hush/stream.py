@@ -31,6 +31,11 @@ frames. With the stream's own chunk sizes, both encoders' outputs were bit-ident
 encoder output), which reordered a few near-tied alternatives but kept the best text. Another CPU (a Mac's) may
 round batches differently: eval/stream_parity.py checks it there; tests/test_stream.py allows 1e-5.
 
+Steady crops (steady=True, hush.roi.steady_offset; off by default): the crop above is only looked at, to measure how far
+the picture jumped; the crop that is read is cut again, moved by an average over 20 crops on each side. It is final
+STEADY_REACH + 6 = 26 ticks (1.04 s) after it was filmed instead of 6, so the last second of a take is cut again and goes
+through the front-end after the key is released. The crops are still exactly the offline ones.
+
 Scope: the plain PyTorch encoders on the CPU (what the app uses on a Mac and on this machine). An encoder that
 hush/accel.py runs with another engine (ONNX Runtime, Core ML, buckets on the Mac GPU), or that sits on the GPU,
 runs whole as before: the stream does not compute its front-end at all. `--no-stream` turns all of this off.
@@ -40,6 +45,7 @@ import threading, time
 import numpy as np
 import torch
 
+from hush import roi
 from hush.roi import crop_mouth, interpolate, resample_to_25fps, smoothed_landmarks
 
 WINDOW = 12          # hush.roi.mouth_crops window_margin: landmarks are averaged over WINDOW // 2 ticks each side
@@ -118,15 +124,16 @@ class TakeStream:
     """One take. push() camera items (t, gray, landmarks) as they arrive (camera thread); the Streamer's worker
     turns them into crops and front-end rows; mouth_crops() and features() (decoding thread) finish the job."""
 
-    def __init__(self, rec, items, cond, encoders=None):
-        self.rec, self.cond = rec, cond
+    def __init__(self, rec, items, cond, encoders=None, steady=False):
+        self.rec, self.cond, self.steady = rec, cond, steady
+        self.raw, self.steps, self.cut = [], [], []   # steady: crop ids of the crops looked at, their steps, their (frame, landmarks)
         self.items = list(items)
         self.encoders = stream_encoders(rec) if encoders is None else list(encoders)
         self.version = getattr(rec, 'weights_version', 0)
         self.lock = threading.Lock()     # held by whoever computes (worker during the take, decoder after it)
         self.closed = False
         self.seen = 0                    # items looked at by the last crop scan
-        self.crop_ids = {}               # (id(frame), smoothed landmark bytes) -> crop id
+        self.crop_ids = {}               # (id(frame), smoothed landmark bytes, offset bytes) -> crop id
         self.crops = []                  # crop id -> (96, 96) uint8
         self.frames = []                 # crop id -> the camera frame it was cut from
         self.order = []                  # crop ids of ticks 0, 1, 2 ... made during the take
@@ -191,24 +198,35 @@ class TakeStream:
             return False
         last = valid[-1]                       # interpolated landmarks are final up to the last face seen
         ready = min(final, last + 1) - LOOK    # crop i averages ticks up to i + LOOK
-        start = len(self.order)
+        start = len(self.raw) if self.steady else len(self.order)
         if ready <= start:
             return False
         lm = np.stack(interpolate(lms))
         for i in range(start, min(ready, start + CROP_UNIT)):
             sm = smoothed_landmarks(lm, i, WINDOW, T=1 << 30)   # the take goes on past i + LOOK
-            self.order.append(self._crop(items[sel[i]][1], sm)[0])
+            c = self._crop(items[sel[i]][1], sm)[0]
+            if self.steady:
+                self.raw.append(c); self.cut.append((items[sel[i]][1], sm)); self.steps.append(self._step(i))
+            else:
+                self.order.append(c)
+        if self.steady:
+            for i in range(len(self.order), len(self.raw) - roi.STEADY_REACH):
+                self.order.append(self._crop(*self.cut[i], roi.steady_offset(self.steps, i))[0])
         return True
 
-    def _crop(self, frame, smoothed):
+    def _step(self, i, ids=None):
+        ids = self.raw if ids is None else ids
+        return roi.steady_step(self.crops[ids[i - 1]], self.crops[ids[i]]) if i else (0.0, 0.0)
+
+    def _crop(self, frame, smoothed, offset=None):
         """-> (crop id, was it stored). Keys hold the frame's identity: the stream keeps every frame it keyed
         alive, so an equal id is the same frame."""
-        key = (id(frame), smoothed.tobytes())
+        key = (id(frame), smoothed.tobytes(), None if offset is None else offset.tobytes())
         cid = self.crop_ids.get(key)
         if cid is not None:
             return cid, True
         self.frames.append(frame)  # keeps the id taken
-        self.crops.append(np.ascontiguousarray(crop_mouth(frame, smoothed)))
+        self.crops.append(np.ascontiguousarray(crop_mouth(frame, smoothed, offset=offset)))
         cid = self.crop_ids[key] = len(self.crops) - 1
         return cid, False
 
@@ -236,7 +254,7 @@ class TakeStream:
             pass
 
     def mouth_crops(self, frames_gray, landmarks):
-        """Exactly hush.roi.mouth_crops(frames_gray, landmarks), reusing the crops made during the take."""
+        """Exactly hush.roi.mouth_crops(frames_gray, landmarks, steady=self.steady), reusing the crops made during the take."""
         self.finish()
         lm = interpolate(landmarks)
         if lm is None:
@@ -248,6 +266,13 @@ class TakeStream:
         for i, frame in enumerate(frames_gray):
             cid, hit = self._crop(frame, smoothed_landmarks(lm, i, WINDOW, T))
             ids.append(cid); hits += hit
+        if self.steady:
+            same = next((i for i, (a, b) in enumerate(zip(ids, self.raw)) if a != b), min(len(ids), len(self.raw)))
+            steps = self.steps[:same] + [self._step(i, ids) for i in range(same, T)]
+            ids, hits = [], 0
+            for i, frame in enumerate(frames_gray):
+                cid, hit = self._crop(frame, smoothed_landmarks(lm, i, WINDOW, T), roi.steady_offset(steps, i))
+                ids.append(cid); hits += hit
         self.ids = ids
         self.stats.update(crops_streamed=hits, crops=T)
         return np.stack([self.crops[c] for c in ids])
@@ -276,8 +301,8 @@ class TakeStream:
 class Streamer:
     """The app's stream worker: one thread, one take at a time."""
 
-    def __init__(self, rec):
-        self.rec = rec
+    def __init__(self, rec, steady=False):
+        self.rec, self.steady = rec, steady
         self.cond = threading.Condition()
         self.take = None
         threading.Thread(target=self._loop, daemon=True, name='hush-stream').start()
@@ -285,7 +310,7 @@ class Streamer:
     def begin(self, items):
         """A take starts with these camera items (the pre-roll). Returns its TakeStream. Crops are made during
         the take in any case; front-end rows only for the encoders stream_encoders() picks (maybe none)."""
-        take = TakeStream(self.rec, items, self.cond)
+        take = TakeStream(self.rec, items, self.cond, steady=self.steady)
         with self.cond:
             if self.take is not None:
                 self.take.closed = True

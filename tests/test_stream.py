@@ -85,6 +85,22 @@ def test_a_shortened_take_is_still_exact():
     assert take.stats['crops_streamed'] > 30
 
 
+@pytest.mark.parametrize('seed', [0, 1])
+def test_steady_crops_made_during_the_take_are_the_offline_ones(seed):
+    """With steady=True too, also for a take that was shortened after it was streamed."""
+    items = camera_take(n=120, seed=seed, gaps=((0, 3), (60, 64)))
+    sel = lambda f: resample_to_25fps([x[0] for x in f])
+    for frames in (items, items[:90]):
+        take = stream.TakeStream(fake_rec(), items[:9], threading.Condition(), (), steady=True); take.work()
+        for it in items[9:]:
+            take.push(it); take.work()
+        fr, lm = [frames[i][1] for i in sel(frames)], [frames[i][2] for i in sel(frames)]
+        crops, ref = take.mouth_crops(fr, lm), mouth_crops(fr, lm, steady=True)
+        assert np.array_equal(crops, ref) and not np.array_equal(ref, mouth_crops(fr, lm))
+        if frames is items:   # the last 26 ticks wait for the end
+            assert take.stats['crops_streamed'] >= take.stats['crops'] - 30
+
+
 def test_no_face_at_all():
     items = camera_take(n=30, gaps=((0, 30),))
     take, crops = streamed(items, items)

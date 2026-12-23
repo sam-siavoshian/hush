@@ -225,7 +225,7 @@ class Hush:
         self.streamer = self.take = None
         if not getattr(a, 'no_stream', False) and self.train is None:
             from hush.stream import Streamer
-            self.streamer = Streamer(self.rec)
+            self.streamer = Streamer(self.rec, steady=self.a.steady_crop)
         threading.Thread(target=self._worker, daemon=True).start()
         if not a.video:
             self._setup_hotkey()
@@ -337,7 +337,8 @@ class Hush:
         if 0 < fps < 23.5:  # measured on MEAD: a camera at 20 fps instead of 30 added 4.7 points of word errors, 15 fps 7.8 (eval/roi_results.log)
             self.say(f'Only {fps:.0f} frames per second from the camera (25 needed) - add light on your face', 6)
         stream = getattr(frames, 'stream', None)  # the same crops, mostly made during the take (hush/stream.py)
-        crops = (stream.mouth_crops if stream is not None else mouth_crops)([frames[i][1] for i in sel], lms)
+        gray = [frames[i][1] for i in sel]
+        crops = stream.mouth_crops(gray, lms) if stream is not None else mouth_crops(gray, lms, steady=self.a.steady_crop)
         if crops is None:
             self.say('No face found'); return None, None
         return crops, lms  # measured: re-normalizing dim clips did not help (eval/edge_cases.py)
@@ -884,6 +885,8 @@ def parse_args(argv=None):
     ap.add_argument('--vocab-weight', type=float, default=1.0, help='how strongly to favor your words (max 1.5; higher made errors worse)')
     ap.add_argument('--adapter', default=''); ap.add_argument('--device', default='')
     ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
+    ap.add_argument('--steady-crop', action='store_true',
+                    help='move each mouth crop against fast jumps of the picture (experimental, docs/research/r6_diagnose.md)')
     ap.add_argument('--no-stream', action='store_true',
                     help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')

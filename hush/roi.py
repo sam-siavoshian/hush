@@ -25,15 +25,49 @@ def interpolate(landmarks):
     return lm
 
 
-def mouth_crops(frames_gray, landmarks, window_margin=12, crop=96):
-    """frames_gray: list of HxW uint8; landmarks: list of 68x2 or None. Returns (T,96,96) uint8 or None."""
+def mouth_crops(frames_gray, landmarks, window_margin=12, crop=96, steady=False):
+    """frames_gray: list of HxW uint8; landmarks: list of 68x2 or None. Returns (T,96,96) uint8 or None.
+    steady: cut every crop a second time, moved against the fast jumps of the picture (steady_offset)."""
     lm = interpolate(landmarks)
     if lm is None:
         return None
     lm = np.stack(lm)
     T = len(frames_gray)
-    return np.stack([crop_mouth(frame, smoothed_landmarks(lm, i, window_margin, T), crop)
-                     for i, frame in enumerate(frames_gray)])
+    sm = [smoothed_landmarks(lm, i, window_margin, T) for i in range(T)]
+    crops = np.stack([crop_mouth(frame, s, crop) for frame, s in zip(frames_gray, sm)])
+    if not steady:
+        return crops
+    steps = steady_steps(crops)
+    return np.stack([crop_mouth(frame, s, crop, steady_offset(steps, i)) for i, (frame, s) in enumerate(zip(frames_gray, sm))])
+
+
+# Steady crops (docs/research/r6_diagnose.md). The crop follows the centre of frame i's landmarks, so when they jump the
+# picture jumps, and jumps cost words. The jumps are measured on the crops themselves (how far the picture moved since the
+# crop before), which leaves real head movement that the landmarks followed alone: only what still moves in the crop counts.
+STEADY_SIGMA = 10    # crops (0.4 s): slower movement is kept
+STEADY_REACH = 20    # crops (0.8 s) on each side that the slow path is averaged over
+STEADY_LIMIT = 30.0  # pixels: the most a crop is moved
+_HANN = cv2.createHanningWindow((96, 96), cv2.CV_32F)
+
+
+def steady_step(before, now):
+    """(dx, dy): how far the picture moved from one 96x96 crop to the next (phase correlation)."""
+    return cv2.phaseCorrelate(before.astype(np.float32), now.astype(np.float32), _HANN)[0]
+
+
+def steady_steps(crops):
+    """(T, 2): the step into every crop; the first is zero."""
+    return np.array([(0.0, 0.0)] + [steady_step(a, b) for a, b in zip(crops[:-1], crops[1:])], dtype=np.float64)
+
+
+def steady_offset(steps, i, reach=None):
+    """(dx, dy) that crop i sits away from the slow path of the picture: its position minus a Gaussian average of the
+    positions around it. Needs steps[i - reach + 1 : i + reach + 1] only (fewer near the ends), so hush/stream.py can
+    call it once crop i + reach is final."""
+    r = STEADY_REACH if reach is None else reach
+    a = max(0, i - r); s = np.array(steps[a:i + r + 1], dtype=np.float64); s[0] = 0
+    pos = np.cumsum(s, 0); w = np.exp(-0.5 * ((np.arange(len(pos)) + a - i) / STEADY_SIGMA) ** 2)
+    return np.clip(pos[i - a] - w @ pos / w.sum(), -STEADY_LIMIT, STEADY_LIMIT)
 
 
 def smoothed_landmarks(lm, i, window_margin=12, T=None):
@@ -47,13 +81,16 @@ def smoothed_landmarks(lm, i, window_margin=12, T=None):
     return smoothed
 
 
-def crop_mouth(frame, smoothed, crop=96):
+def crop_mouth(frame, smoothed, crop=96, offset=None):
     """One frame: align the face to the mean face by its stable points and cut the crop x crop square on the lips.
-    Depends only on the frame and its smoothed landmarks (OpenCV's LMEDS is seeded the same on every call)."""
+    Depends only on the frame, its smoothed landmarks (OpenCV's LMEDS is seeded the same on every call) and offset:
+    (dx, dy), how far the picture is moved back before the square is cut (steady_offset). It is taken from the camera
+    frame, so nothing is lost at the edge of the square."""
     M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF, method=cv2.LMEDS)[0]
     if M is None:
         M = cv2.estimateAffinePartial2D(smoothed[list(STABLE)], STABLE_REF)[0]
-    warped = cv2.warpAffine(frame, M, (256, 256), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    shifted = M if offset is None else M - np.array([[0, 0, offset[0]], [0, 0, offset[1]]])
+    warped = cv2.warpAffine(frame, shifted, (256, 256), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
     tl = smoothed @ M[:, :2].T + M[:, 2]
     cx, cy = tl[48:68].mean(0)
     h = crop // 2

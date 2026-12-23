@@ -49,6 +49,20 @@ def test_crop_is_centred_on_the_lips_at_the_training_scale():
     assert 3.5 < np.sqrt(len(xs) / np.pi) < 6.5                 # radius 10 px in the frame -> 5 px at model scale
 
 
+def test_steady_crops_take_out_jumps_and_keep_slow_movement():
+    """Landmarks that jump about on a still, textured face: the picture in the crop jumps, unless it is steadied."""
+    import cv2
+    from hush.roi import steady_offset, steady_steps
+    rng = np.random.default_rng(0); T = 60
+    img = cv2.GaussianBlur(rng.integers(0, 255, (400, 500), dtype=np.uint8), (0, 0), 3); img = cv2.normalize(img, None, 0, 255, cv2.NORM_MINMAX)
+    lm = REF + np.array([120.0, 80.0]); jump = np.where(np.arange(T)[:, None] % 9 == 4, rng.normal(0, 8, (T, 2)), 0)
+    plain, steady = (mouth_crops([img] * T, [lm + j for j in jump], steady=s) for s in (False, True))
+    move = lambda c: np.abs(steady_steps(c)).mean()
+    assert move(plain) > 1.0 and move(steady) < 0.35 * move(plain)
+    drift = np.zeros((T, 2)); drift[1:, 0] = 0.25                 # 6 pixels a second, all the way
+    assert np.abs(steady_offset(drift, T // 2)).max() < 0.01
+
+
 def test_crop_survives_missing_landmarks():
     lm = REF + np.array([200.0, 100.0]); img = np.zeros((480, 640), np.uint8)
     assert mouth_crops([img] * 6, [None, lm, None, lm, None, None]).shape == (6, 96, 96)
