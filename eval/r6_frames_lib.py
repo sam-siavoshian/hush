@@ -35,11 +35,37 @@ def sharpest(F, i):
     return np.array(out)
 
 
+def between(a, b, w):
+    """a picture w of the way from crop a to crop b: both pushed along the optical flow, then blended"""
+    import cv2
+    f = lambda p, q: cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(p, q, None)
+    y, x = np.mgrid[0:96, 0:96].astype(np.float32); ab, ba = f(a, b), f(b, a)
+    A = cv2.remap(a, x - w * ab[..., 0], y - w * ab[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    B = cv2.remap(b, x - (1 - w) * ba[..., 0], y - (1 - w) * ba[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return np.clip((1 - w) * A.astype(np.float32) + w * B + .5, 0, 255).astype(np.uint8)
+
+
+def mend(F, k, t, how, limit=.08):
+    """25 fps crops at times t (frames of F) when only pictures k arrived. Gaps up to `limit` seconds: nearest picture.
+    Longer ones: blend = weighted mean of the pictures on either side, flow = between(), out = ticks without a picture
+    within 20 ms are left out of the clip."""
+    out = []
+    for u in t:
+        j = np.searchsorted(k, u); a, b = k[max(j - 1, 0)], k[min(j, len(k) - 1)]; near = a if u - a <= b - u else b
+        if (b - a) / RATE <= limit + 1e-6: out.append(F[near]); continue
+        w = float(np.clip((u - a) / (b - a), 0, 1))
+        if how == 'out':
+            if abs(near - u) / RATE <= .02: out.append(F[near])
+        elif how == 'blend': out.append(np.clip((1 - w) * F[a] + w * F[b].astype(np.float32) + .5, 0, 255).astype(np.uint8))
+        else: out.append(between(F[a], F[b], w))
+    return np.stack(out)
+
+
 def stream(c, name):
     """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
     h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
     f.5 (made up: mean of the frames at 0 and 1); r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
-    camera that loses one frame in ten), w30:.25 / d30:.25 / w30:z / d30:z (webcam that repeats or skips pictures), jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
+    camera that loses one frame in ten), w30:.25 / d30:.25 / w30:z / d30:z (webcam that repeats or skips pictures), /~blend /~flow /~out = its long gaps mended, jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
     s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
     if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
     elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
@@ -58,8 +84,10 @@ def stream(c, name):
         new[0] = True; t = np.arange(c['k0'], c['k1']) / 25 * RATE
         if base[0] == 'd': k = g[new]; i = k[np.abs(t[:, None] - k[None]).argmin(1)]
         else: last = np.maximum.accumulate(np.where(new, np.arange(len(g)), 0)); i = g[last[np.abs(t[:, None] - g[None]).argmin(1)]]
-        x = F[i]
+        x = F[i]; fix = [m[1:] for m in mod if m[0] == '~']
+        if fix: x = mend(F, g[new], t, fix[0])
     for m in mod:
+        if m[0] == '~': continue
         if m == 'b': x = ((F[i].astype(np.uint16) + F[np.maximum(i - 1, 0)] + 1) // 2).astype(np.uint8)
         elif m[0] in 'xy': x = np.roll(x, int(m[1:]), axis=2 if m[0] == 'x' else 1)
     return np.ascontiguousarray(x)
