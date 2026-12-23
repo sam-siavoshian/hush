@@ -81,16 +81,25 @@ def boot(ea, eb, n, spk=None, B=10000, seed=0):
 
 
 class Enc:
-    """Encoder outputs per (clip, stream, model), cached on disk in half precision."""
+    """Encoder outputs per (clip, stream, model), cached on disk in full precision (half precision moved scores
+    by 0.03 and changed some sentences)."""
     def __init__(self, rec): self.rec = rec; os.makedirs(f'{D}/enc', exist_ok=True)
 
     def __call__(self, c, name, m):
         import torch
         f = f"{D}/enc/{c['seg']}_{c['k0']}_{c['k1']}_{name.replace('/', '+')}_{m}.npy"
-        if os.path.exists(f): return torch.from_numpy(np.load(f).astype(np.float32))
+        if os.path.exists(f): return torch.from_numpy(np.load(f))
         with torch.no_grad():
             e = self.rec._run_encoder(self.rec.models()[m], self.rec.normalize(stream(c, name)))
-        np.save(f, e.numpy().astype(np.float16)); return torch.from_numpy(e.numpy().astype(np.float16).astype(np.float32))
+        np.save(f, e.numpy()); return e
+
+
+    def merged(self, c, names, m, align):
+        """Front-end (ResNet) features of all streams brought to the first one's times and averaged, then the conformer."""
+        import torch
+        from hush.stream import frontend, encoder_tail
+        E = self.rec.models()[m].encoder
+        with torch.no_grad(): return encoder_tail(E, torch.stack([align(frontend(E, stream(c, n)), n) for n in names]).mean(0)[None])[0]
 
 
 class Vote:
@@ -118,8 +127,8 @@ class Vote:
     def __call__(self, encs):
         import torch
         with torch.no_grad():
-            for (d, c), e in zip(self.own, encs): d.x = e; c.x = e
-            h = self.bs(encs[0])
+            for (d, c), e in zip(self.own, encs): d.x, c.x = e if isinstance(e, tuple) else (e, e)   # (what the decoder attends to, CTC's input)
+            h = self.bs(self.own[0][1].x)
         return [(self.rec.tokens_to_text(x.yseq.tolist()), float(x.score)) for x in h[:10]]
 
 

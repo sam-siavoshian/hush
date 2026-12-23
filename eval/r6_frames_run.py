@@ -1,7 +1,8 @@
 """Decode sentences with combinations of 25 fps streams from the same ~60 fps recording.
   python eval/r6_frames_run.py --part dev --variants v:p0 v:p0+p.5 a:p0+p.5 ... [--procs 4]     (resumes per sentence)
 v: every (model, stream) votes in one beam.   a: encoder outputs averaged after shifting to the first stream's times.
-n: averaged without shifting.   Results: /home/user/data/fps/hyp/<part>/<variant>.jsonl"""
+n: averaged without shifting.   g: ResNet features averaged after shifting, before the conformer.
+i: the attention decoder looks at the encoder outputs of all streams side by side, CTC at the first stream's.   Results: /home/user/data/fps/hyp/<part>/<variant>.jsonl"""
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from r6_frames_lib import *
@@ -21,6 +22,8 @@ def align(e, ph):
 def members(enc, c, var):
     kind, st = var.split(':', 1); st = st.split('+')
     if kind == 'v': return [(m, 1 / (2 * len(st))) for s in st for m in (0, 1)], [enc(c, s, m) for s in st for m in (0, 1)]
+    if kind == 'g': return [(0, .5), (1, .5)], [enc.merged(c, st, m, lambda e, n: align(e, phase(n))) for m in (0, 1)]
+    if kind == 'i': return [(0, .5), (1, .5)], [(torch.stack([enc(c, s, m) for s in st], 1).flatten(0, 1), enc(c, st[0], m)) for m in (0, 1)]
     out = []
     for m in (0, 1):
         E = [enc(c, s, m) if kind == 'n' else align(enc(c, s, m), phase(s)) for s in st]; out.append(torch.stack(E).mean(0))
