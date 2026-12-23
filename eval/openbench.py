@@ -276,7 +276,8 @@ def rerank(run, out, clips):
     lm, by = NBestRescorer(), {c['id']: c for c in clips}
     with open(out, 'w') as f:
         for l in open(run):
-            r = json.loads(l); f.write(json.dumps(dict(id=r['id'], nbest=lm.rerank(r['nbest'], by[r['id']]['context']))) + '\n')
+            r = json.loads(l)
+            if r['id'] in by: f.write(json.dumps(dict(id=r['id'], nbest=lm.rerank(r['nbest'], by[r['id']]['context']))) + '\n')
 
 
 if __name__ == '__main__':
