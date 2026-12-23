@@ -32,3 +32,13 @@ def test_interval_holds_the_change():
     assert abs((b - a) - d) < 1e-9 and lo < d < hi
     same = {s: [(x, x, w) for x, _, w in v] for s, v in rows.items()}
     assert L.boot(same, draws=50)[2:] == (0, 0, 0)
+
+
+def test_choosing_prompts_covers_more_with_the_same_words():
+    import pytest; pytest.importorskip('cmudict')
+    import r6_objective_select as S
+    texts = S.library()[:200]
+    n = lambda idx: len({g for i in idx for g in S.grams(texts[i])}); w = lambda idx: sum(len(S.key(texts[i]).split()) for i in idx)
+    a, b = S.choose('vis', texts), S.choose('rand', texts)
+    assert len(set(a)) == len(a) and abs(w(a) - w(b)) < 25 and n(a) > n(b)
+    assert S.visemes('mad bat') == '|PeD|PeD|'  # look the same on the lips

@@ -22,6 +22,7 @@ VARIANTS = {
     'contrast_r2': dict(contrast=1.0, list_from=0, refresh=2),
     'team1': dict(team=1.0), 'team5': dict(team=0.5),
     'ema': dict(ema=0.98),
+    **{f'sel_{m}': dict(select=m) for m in ('rand', 'words', 'vis', 'hard', 'easy', 'lossy')},  # which 20 clips (eval/r6_objective_select.py)
 }
 
 
@@ -54,8 +55,16 @@ def job(corpus, spk, var, n, seed, save=True):
     cfg = VARIANTS[var]; r = dict(corpus=corpus, spk=spk, var=var, n=n, seed=seed)
     try:
         if cfg is not None:
+            cfg = dict(cfg); how = cfg.pop('select', None)
+            train = L.clips(corpus, spk, 'pool', None if how else n)
+            if how:
+                from r6_objective_select import choose
+                tok = L.A.Tokenizer(rec.token_list)
+                lo = [sum(L.held_loss(m, [c], tok)[0][0] for m in rec.models()) for c in train] if how == 'lossy' else None
+                train = [train[i] for i in choose(how, [x for _, _, x in train], n, seed, rec, lo)]
+                r.update(chosen=[k for k, _, _ in train], seconds=sum(len(c) for _, c, _ in train) / 25)
             t = time.time()
-            f = L.fit(rec, [(c, x) for _, c, x in L.clips(corpus, spk, 'pool', n)], seed=seed, **cfg)
+            f = L.fit(rec, [(c, x) for _, c, x in train], seed=seed, **cfg)
             r.update(minutes=round((time.time() - t) / 60, 2), list_s=round(f['decode_s'], 1), loss=f['loss'])
             if save: save_states(f['states'], path(corpus, spk, var, n, seed, 'pt'))
             if f['ema'][0]:
