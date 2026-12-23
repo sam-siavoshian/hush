@@ -139,6 +139,9 @@ class Typist:
         self.last_len = len(new)
 
 
+CONTEXT_GAP_S = 600  # a pause this long (seconds) between sentences ends their use as context
+
+
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     take = None      # the current take's TakeStream
@@ -199,6 +202,7 @@ class Hush:
         self.stop_at = None   # push-to-talk: the camera time at which a take whose key was let go ends
         self.buf = []; self.jobs = queue.Queue()
         self.history = []  # sentences typed this session, as finally accepted or corrected: the context
+        self.history_where = []  # (app, time) each of those was typed into / at, for _recent_history
         self.last = None      # last typed result: text, alts, crops
         self.pending = None   # low-confidence result waiting for Enter / 1-3 / Esc
         self.status = 'ready'; self.warn = ''; self.warn_until = 0
@@ -564,9 +568,11 @@ class Hush:
         for _ in range(200):
             if not self.key_down: break
             time.sleep(0.05)
+        where = (self._focused_app(), time.time())  # outside the lock: it may ask the system (up to 0.25 s)
         with self.lock:
             self.typist.type(result['text'] + ' ')
             self.history = (self.history + [result['text']])[-50:]
+            self.history_where = (getattr(self, 'history_where', []) + [where])[-50:]
             self.last = result
             if self.pending is result: self.pending = None
             waiting = self.pending
@@ -601,7 +607,30 @@ class Hush:
 
     @property
     def context(self):
-        return ' '.join(self.history)
+        return ' '.join(self._recent_history())
+
+    def _focused_app(self):
+        """The app being typed into (macOS: its process id), when a context is used at all; None if unknown."""
+        if not (getattr(self, 'rescorer', None) or getattr(self, 'ollama', None)):
+            return None
+        from hush import cursor
+        return cursor.focused_app()
+
+    def _recent_history(self, now=None, app=None):
+        """The sentences that belong to what is being written now: the latest ones typed into the app that has the
+        focus now, with no gap over CONTEXT_GAP_S. Text from another document made --context worse than none
+        (+2.4 points, docs/research/cursor_context.md), and history otherwise carries over between apps."""
+        where = getattr(self, 'history_where', None) or []
+        if not where:
+            return list(self.history)
+        now = time.time() if now is None else now
+        app = self._focused_app() if app is None else app
+        keep, t_next = [], now
+        for text, (w_app, t) in zip(reversed(self.history), reversed(where)):
+            if (app is not None and w_app is not None and w_app != app) or t_next - t > CONTEXT_GAP_S:
+                break
+            keep.append(text); t_next = t
+        return keep[::-1]
 
     def rerank_context(self):
         """What the re-ranker reads. With --cursor-context: the real text before the cursor, read now and kept

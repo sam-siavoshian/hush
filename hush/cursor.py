@@ -27,7 +27,7 @@ SECURE = 'AXSecureTextField'
 _RANGE_TYPE = 4       # kAXValueCFRangeType
 _NAMES = ('AXIsProcessTrusted', 'AXUIElementCreateSystemWide', 'AXUIElementSetMessagingTimeout',
           'AXUIElementCopyAttributeValue', 'AXUIElementCopyParameterizedAttributeValue', 'AXValueGetValue',
-          'AXValueCreate')
+          'AXValueCreate', 'AXUIElementGetPid')
 
 
 def _load():
@@ -118,6 +118,27 @@ def text_before_cursor(max_chars=MAX_CHARS, ax=None):
         return str(text)[-max_chars:]
     except Exception:
         return None  # never the text, and never the exception's message: it could quote the text
+
+
+def focused_app(ax=None):
+    """The process id of the app with the keyboard focus, or None (not macOS, no permission, no answer). Never raises.
+    Only the id is read: no window title, no text."""
+    try:
+        ax = ax or _load()
+        if ax is None or not ax.AXIsProcessTrusted():
+            return None
+        system = ax.AXUIElementCreateSystemWide()
+        try:
+            ax.AXUIElementSetMessagingTimeout(system, TIMEOUT_S)
+        except Exception:
+            pass
+        app = _attr(ax, system, 'AXFocusedApplication')
+        if app is None:
+            return None
+        err, pid = ax.AXUIElementGetPid(app, None)
+        return int(pid) if err == 0 else None
+    except Exception:
+        return None
 
 
 def context(history_text, max_chars=MAX_CHARS, reader=None):

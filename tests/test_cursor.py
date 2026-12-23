@@ -159,3 +159,42 @@ def test_the_app_reads_the_cursor_only_with_the_flag_and_keeps_nothing(monkeypat
     assert h.rerank_context() == 'Text that is in the document, typed by hand before.'
     assert h.history == ['Hush typed this.'] and h.context == 'Hush typed this.'   # the cursor text is kept nowhere
     assert all('document' not in str(v) for v in vars(h).values())
+
+
+def test_context_history_stops_at_another_app_or_a_long_pause():
+    from hush.app import Hush, CONTEXT_GAP_S
+    h = Hush.__new__(Hush)
+    h.history = ['In the mail app.', 'Notes one.', 'Notes two.', 'Notes three.']
+    t = 1000.0
+    h.history_where = [(11, t), (22, t + 10), (22, t + 20 + CONTEXT_GAP_S), (22, t + 30 + CONTEXT_GAP_S)]
+    now = t + 40 + CONTEXT_GAP_S
+    assert h._recent_history(now=now, app=22) == ['Notes two.', 'Notes three.']   # the long pause ends it
+    assert h._recent_history(now=now, app=11) == []                               # typing into another app now
+    h.history_where = [(11, t), (22, t + 10), (22, t + 20), (22, t + 30)]
+    assert h._recent_history(now=t + 40, app=22) == ['Notes one.', 'Notes two.', 'Notes three.']
+    assert h._recent_history(now=t + 40 + CONTEXT_GAP_S + 1, app=22) == []        # nothing for 10 minutes
+    h.history_where = [(None, t), (None, t + 10), (None, t + 20), (None, t + 30)]  # app unknown (not macOS)
+    assert h._recent_history(now=t + 40, app=None) == h.history
+    h.history_where = []                                                           # set by hand, as older tests do
+    assert h._recent_history(now=t, app=None) == h.history
+
+
+def test_focused_app_reads_only_the_process_id():
+    class AX:
+        asked = []
+        def AXIsProcessTrusted(self): return True
+        def AXUIElementCreateSystemWide(self): return 'system'
+        def AXUIElementSetMessagingTimeout(self, el, s): pass
+        def AXUIElementCopyAttributeValue(self, el, name, _):
+            self.asked.append(name)
+            return (0, 'app') if name == 'AXFocusedApplication' else (-25205, None)
+        def AXUIElementGetPid(self, el, _): return (0, 4242)
+    from hush import cursor
+    ax = AX()
+    assert cursor.focused_app(ax=ax) == 4242 and ax.asked == ['AXFocusedApplication']
+    class Untrusted(AX):
+        def AXIsProcessTrusted(self): return False
+    assert cursor.focused_app(ax=Untrusted()) is None
+    class Broken(AX):
+        def AXUIElementGetPid(self, el, _): raise RuntimeError('no')
+    assert cursor.focused_app(ax=Broken()) is None

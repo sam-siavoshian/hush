@@ -391,6 +391,9 @@ the earlier sentences was simulated, because LRS3 has no video of them, and this
 Linux and has not been run on a Mac yet. In a terminal it reads the scrollback, which can hold command output
 (it stays in memory and goes only to the local re-ranker). Mistakes you leave in the document still mislead it, so fix what
 Hush underlines.
+
+And because text from another document is worse than none, plain `--context` now uses only the sentences Hush
+typed into the app you are typing into now (macOS), and only back to the last pause of over 10 minutes.
 `--ollama` is still available for a local chat model. Also note: Chaplin's correction call with the current `qwen3:4b` (a reasoning model) spent
 600+ hidden reasoning tokens per sentence in our test, about 65 s on a 4-core CPU, before typing anything.
 
