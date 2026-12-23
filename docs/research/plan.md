@@ -205,6 +205,13 @@ one word (Parakeet, Vertanen and Kristensson, IUI 2009 **[memory]**). MELDER stu
 for silent speech. Nobody has reported a text-entry rate for open-vocabulary silent dictation with
 correction.
 
+
+## Comparing two runs
+
+The app's 8-bit decoding gives different text with a different number of CPU threads: 8 of 60 webcam texts changed between 2 and 4 threads
+(32-bit: none), and two 8-bit runs on identical crops were 0.4 points of WER apart on 187 clips. So compare in 32-bit, or in 8-bit with the
+same thread count on both sides, and read nothing into less than half a point between 8-bit runs.
+
 ## 3. Hypotheses, ranked by expected gain × feasibility
 
 Conventions for every experiment below.
