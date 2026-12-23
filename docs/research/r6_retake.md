@@ -1,22 +1,20 @@
 # Say it again: two takes of one sentence read together
 
-Round 6, branch `r6/retake`. Code: `hush/retake.py`, the `a` key and `--auto-again` in `hush/app.py`,
-`tests/test_retake.py`. Scripts: `eval/r6_retake_*.py`. All tables: `eval/r6_retake_results.log`.
+Round 6, branch `r6/retake`. In the app: `hush/retake.py` and `--repeats` in `hush/app.py`, tests in `tests/test_retake.py`.
+Study: `eval/r6_retake_*.py`. All tables made here: `eval/r6_retake_results.log`.
 
 ## Summary
 
-- **A second take helps, and it is new information.** Reading both takes together lowers word errors on all three data
-  sets: MEAD 57.0% → 49.1% (first look), CREMA-D 8.5% → 3.9%, Lombard Grid 6.3% → 4.3%. The control, the same take
-  mirrored and shifted, gives 0.0 on MEAD and +0.1 on Lombard Grid.
-- **Most of that comes from having a second take at all.** Taking the more confident of two takes already gives a large
-  part. Reading them together adds 1.4 to 1.5 points on CREMA-D and Lombard Grid, and 3.1 on MEAD, where the interval
-  includes zero.
-- **Nothing beat the simple way**: pool the n-best lists of both takes and average each sentence's score. That is Liberman,
-  Yuan and Stolcke's method for audio (ICASSP 2013); it equals a joint beam search and costs less.
-- **It saves key presses and, on short sentences, no time.** On CREMA-D a repeat takes 4.5 to 6.3 s; fixing the word takes
-  1.1 s. This is the open point before it can ship: MEAD's longer, worse-read sentences are being measured.
-- **A repeat can be recognised without a key**, from the lips and not from the text: 71 to 97% found, 1 false alarm in
-  2,698 pairs of different sentences.
+- **Saying it again helps.** On MEAD, the only set here with a rich vocabulary, a second take brings word errors from 51.7%
+  to 48.2% (-3.5 points, 95% interval -6.2 to -0.7), and from 76.4% to 70.1% when Hush was unsure of the first (-6.3).
+- **Reading both takes together is not better than keeping the more confident reading.** On MEAD the joint search is exactly
+  level with it: +0.0 (-2.5 to +2.5). It wins clearly only on Lombard Grid (-1.5, -2.3 to -0.7), whose fixed word pattern
+  is nothing like dictation. The new idea of this study did not hold where it counts.
+- **A first look at MEAD had promised more**: -7.9 on 90 groups against -3.5 on all 300.
+- The second take is new information, not more computing: the same take read twice gains nothing.
+- **On short sentences it saves no time** against fixing the word: 4.5 to 6.3 s against 1.1 s on CREMA-D.
+- **Hush can notice a repeat by itself**, from the lips and not from the text: 71 to 97% found, 1 false alarm in 2,698 pairs of
+  different sentences. This is what the app patch uses, off by default.
 
 Not claimed: anything about silent speech. No data set used here has the same person mouthing a sentence silently twice.
 
@@ -41,7 +39,7 @@ App settings throughout: two models, beam 20, attention 0.9, CTC 0.1, language m
 |---|---|---|---|
 | CREMA-D | 601 groups of 3 takes, 91 people, 12 sentences | ODbL, authors' GitHub | many people; takes differ in emotion. Only 12 easy sentences, which the language model finds likely |
 | Lombard Grid | 400 pairs, 54 people, 398 sentences | CC BY 4.0, Zenodo 3736465 | plain and Lombard take of each sentence |
-| MEAD | 90 groups, 6 people, 62 sentences (first look) | research only, coordinator's machine | rich vocabulary, takes at three intensities |
+| MEAD | 300 groups, 6 people, 118 sentences, 2,828 words | research only, coordinator's machine | rich vocabulary, takes at three intensities |
 
 People were split once into a tuning part (40%) and a report part. Nothing was chosen on the report part, but the default
 settings had already been seen on the pooled CREMA-D data, so it is not a blind test.
@@ -55,25 +53,30 @@ not used: its robots.txt excludes its search and download pages. One search requ
 
 ## Results: the whole sentence again
 
-Word errors, change in points with 95% bootstrap intervals over sentences. MEAD: numbers from the coordinator's run.
+Word errors, change in points with 95% bootstrap intervals over sentences. MEAD: the coordinator's run, with the settings
+fixed here beforehand.
 
-| | CREMA-D, report (331 groups) | Lombard Grid, report (227) | MEAD, first look (90) |
+| | CREMA-D, report (331 groups) | Lombard Grid, report (227) | **MEAD (300)** |
 |---|---|---|---|
-| First take | 8.5% | 6.3% | 57.0% |
-| Better of two | 5.3% | 5.7% | 52.2% |
-| ROVER | 4.6% | 4.3% | |
-| Pooled lists | 4.0% | not run | 49.1% |
-| **Joint search** | **3.9%** | **4.3%** | **49.1%** |
-| Joint against the first take | -4.6 (-6.4 to -3.0) | -2.1 (-3.2 to -1.1) | -7.9 (-13.1 to -2.8) |
-| Joint against the better of two | -1.4 (-2.8 to -0.1) | -1.5 (-2.3 to -0.7) | -3.1 (-7.6 to +1.5) |
-| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | 0.0 (-1.9 to +1.7) |
+| First take | 8.5% | 6.3% | 51.7% |
+| **Better of two** | 5.3% | 5.7% | **48.2%** |
+| ROVER | 4.6% | 4.3% | 47.7% |
+| Pooled lists | 4.0% | not run | 47.7% |
+| Joint search | 3.9% | 4.3% | 48.2% |
+| Better of two against the first take | -3.2 (-5.0 to -1.5) | -0.6 (-1.7 to +0.4) | -3.5 (-6.2 to -0.7) |
+| Joint against the first take | -4.6 (-6.4 to -3.0) | -2.1 (-3.2 to -1.1) | -3.5 (-6.4 to -0.4) |
+| Joint against the better of two | -1.4 (-2.8 to -0.1) | -1.5 (-2.3 to -0.7) | +0.0 (-2.5 to +2.5) |
+| Same take twice (control) against the first take | +0.9 (0.0 to +1.8) | +0.1 (-0.6 to +0.8) | -0.5 (no interval sent) |
+
+When Hush was unsure of the first take (below LOW_CONF, 114 MEAD groups): first 76.4%, better of two 70.1% (-6.3, -12.3 to
+-0.3), ROVER 68.5% (-7.9, -12.4 to -3.5), joint 67.7% (-8.7, -14.6 to -2.5), joint with three takes 64.0%. Joint against the
+better of two there: -2.3 (-7.6 to +2.9). Taking always the right one of two would give 40.3% on all of MEAD, so choosing
+between two readings, not mixing them, has the most room left.
 
 - On all 601 CREMA-D groups the edge over the better of two is -0.8 (-1.8 to +0.1): not secured. On the tuning half it is
-  -0.1. Lombard Grid, where the interval excludes zero over people too, carries that claim.
-- When the first take was unsure (below MID_CONF), MEAD goes from 61.8% to 53.8%, and below LOW_CONF from 83.8% to 73.5%.
-  A take picked for being bad improves with any second take, so compare with the better of two there: 57.3% and 78.7%.
-- On MEAD whole sentences stay mostly wrong: 1% → 6% perfect. The benefit is fewer fixes, not none.
-- A third take: CREMA-D 3.3%, against 3.9% with two (on half of the groups). MEAD 48.9%, no better than two.
+  -0.1.
+- Whole sentences on MEAD stay mostly wrong (first look: 1% → 6% perfect). The benefit is fewer fixes, not none.
+- A third take: CREMA-D 3.3%, against 3.9% with two (on half of the groups). MEAD: joint 45.8%, best of three 45.4%.
 - Equal computing (Lombard Grid, 400 pairs): one model with two takes 5.3%, two models with one take 6.1%
   (-0.8, -1.7 to 0.0).
 - The Lombard take, spoken louder and clearer, is not read better than the plain one (5.8% and 6.1%; -0.4, -1.5 to +0.7).
@@ -86,7 +89,7 @@ as joint, but 7.1% against 5.2% on CREMA-D). The defaults were kept.
 ## Results: repeating only the doubtful words
 
 The second take was cut to the words that cover all errors, with 0.2 s more on each side, and read with the first guess's
-other words fixed around it (`retake.decode_phrase`). 164 wrong first guesses on CREMA-D, both parts together:
+other words fixed around it (`r6_retake_joint.decode_phrase`). 164 wrong first guesses on CREMA-D, both parts together:
 
 | | Words wrong | Sentences right | Video |
 |---|---|---|---|
@@ -119,7 +122,7 @@ A repeat can only pay where fixing needs many keys: long sentences read badly, w
 
 ## Results: noticing a repeat without a key
 
-`retake.alike` asks how much worse each take's lips explain the other take's readings than their own best one. People of
+`hush.retake.alike` asks how much worse each take's lips explain the other take's readings than their own best one. People of
 the report part; thresholds set on the tuning part.
 
 | | CREMA-D: AUC | Lombard Grid: AUC | Lombard Grid: found at 1% false alarms |
@@ -134,8 +137,7 @@ model). The app's threshold is strict: it finds 97% of repeats on CREMA-D and 71
 
 ### What if Hush replaced the typed sentence by itself?
 
-An estimate (`eval/r6_retake_auto.py`), not a feature: today `--auto-again` acts only on an unsure sentence that is not typed
-yet. Assumed: people repeat a sentence when it was read wrong. Without the feature they delete the old sentence and fix the
+An estimate (`eval/r6_retake_auto.py`), made before the patch below, for pooled readings and without its safeguards. Assumed: people repeat a sentence when it was read wrong. Without the feature they delete the old sentence and fix the
 new one; with it, both takes are pooled and replace the old one. People of the report part, the app's strict threshold:
 
 | | CREMA-D (82 repeats) | Lombard Grid, app's language model (172) |
@@ -148,7 +150,7 @@ new one; with it, both takes are pooled and replace the old one. People of the r
 | Keys saved per repeat, if deleting takes 1 key | 1.5 (1.1 to 2.0) | 0.5 (0.1 to 1.0) |
 
 - **The gain is mostly tidying up, not accuracy.** On all of CREMA-D the change in words wrong is -1.4 (-4.2 to +1.3).
-- **It needs an undo key.** A false replacement can lose two sentences. If both must be typed again, and false alarms are at
+- **A wrong replacement must be cheap to put right.** A false replacement can lose two sentences. If both must be typed again, and false alarms are at
   the upper limit above, the feature saves keys only when more than 2.9% (CREMA-D) or 6.4% (Lombard Grid) of takes are
   repeats, or 9% and 35% if deleting takes one key. With an undo of two keys: 0.1% to 2.1%.
 - **The looser threshold is not worth it**: on Lombard Grid it notices 89% but replaces wrongly 5 times in 514.
@@ -156,17 +158,28 @@ new one; with it, both takes are pooled and replace the old one. People of the r
   Lombard pairs share four or more of their six words; the strict threshold took none for a repeat, the looser one 2. That
   is too few to rely on. Nor can keys count a sentence that is lost without being noticed.
 
-## In the app (this branch only)
+## In the app: `--repeats`, off by default
 
-- **`a`**: the next take is the same sentence. Both takes are pooled, up to three. An unsure sentence is typed if it is now
-  sure, or goes on waiting; a typed sentence is corrected in place. The window offers it for every unsure sentence.
-- **`--auto-again`**, off by default: while an unsure sentence waits, a repeat is noticed without the key.
-- Pooling needs nothing from the search but its lists and took 0.15 to 0.5 s on ten clips, on top of reading the new take.
-  Encoder outputs are kept in memory only. Takes read with different personal models are never combined.
-- Not covered: takes cut at pauses (over 6 s). The app window (`hush/ui`) has no button for it.
-- `hush/fast.py` now keeps the projections of several videos per layer; before, two takes would have overwritten each other.
+When a sentence is mouthed within a minute of the last one and says the same (`hush.retake.alike` above -1.81):
 
-**Recommendation: do not merge the key yet.** It should ship only if MEAD shows saved time or a clear gain on hard sentences.
+- **The more confident reading stays, the other one is the first alternative.** Nothing is mixed. ROVER was level or a little
+  better, but can write a sentence nobody read, for which the app has no word guesses.
+- **Typed text is deleted only when the system shows it standing right before the cursor** (macOS, the reader of
+  `--cursor-context`; that reader was never tried on a real Mac). If you clicked elsewhere, typed something, or the field
+  cannot be read, nothing is deleted and the new reading is offered. On other systems that is always so.
+- An unsure sentence that waits is typed if its repeat was read surely.
+- A sentence you corrected, or read with another personal model, or a long take read in pieces, is never treated this way.
+- Both takes are left out of the automatic training clips: one of them was probably wrong.
+- In the app window the sentence stays one line, with the other reading under "Or did you say".
+- **A false alarm** leaves one of two different sentences untyped. It is not lost: it is the first alternative, a click away.
+- Cost: 0.2 s on one thread for an ordinary new sentence within that minute, 0.4 to 0.5 s for a repeat (medians, 117 pairs).
+
+Checked with the app's faster search on 117 repeats and 117 other pairs: same decisions as in the study (CREMA-D 61 of 61
+found; Lombard Grid 38 of 56, study 40), no false alarm. The joint search, the pooled lists and the phrase repeat are
+study code now (`eval/r6_retake_joint.py`).
+
+**Recommendation:** merge as an option; turn it on by default only after someone has used it on a Mac, and after a test of
+sentences said again with one word changed on purpose.
 
 ## Limits
 

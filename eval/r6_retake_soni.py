@@ -12,7 +12,7 @@ It does not say how much a second SILENT take would help: two silent takes share
 """
 import argparse
 from r6_retake_lib import *
-from hush import retake
+import r6_retake_joint as retake
 
 ap = argparse.ArgumentParser(); ap.add_argument('--dir', default=os.path.expanduser('~/.cache/hush-sonispeech')); ap.add_argument('--limit', type=int, default=0)
 a = ap.parse_args()

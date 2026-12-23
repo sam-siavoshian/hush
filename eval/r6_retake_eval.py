@@ -17,7 +17,7 @@ Data set lombardg: Lombard Grid with its six-word pattern in place of the langua
 """
 import time, argparse, subprocess
 from r6_retake_lib import *
-from hush import retake
+import r6_retake_joint as retake
 
 
 def dtw_average(a, b):

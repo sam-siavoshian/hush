@@ -1,6 +1,6 @@
 """Repeat only the doubtful words. The second take t1 is cut to the reference words that cover every error of the first
 guess (CTC alignment of t1 to the known text, MARGIN seconds more on each side) and read with the rest of the first
-guess fixed left and right (hush.retake.decode_phrase).
+guess fixed left and right (r6_retake_joint.decode_phrase).
 
   python eval/r6_retake_phrase.py cremad --procs 4 [--limit N] [--half tune]
   python eval/r6_retake_phrase.py cremad --report [--half report]
@@ -12,7 +12,8 @@ Per group with a wrong first guess, for the span 'err' (just the wrong words) an
 """
 import time, argparse, subprocess
 from r6_retake_lib import *
-from hush import retake, wordnet
+import r6_retake_joint as retake
+from hush import wordnet
 
 MARGIN = 0.2
 

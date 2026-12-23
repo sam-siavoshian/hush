@@ -132,7 +132,8 @@ def train(model, data, epochs, lr, names, l2sp, strong, rng, log, val=None):
         p.requires_grad = n in names
     train_p = [params[n] for n in names]
     anchor = [p.detach().clone() for p in train_p]
-    opt = torch.optim.AdamW(train_p, lr=lr, weight_decay=0.0)
+    fused = all(p.device.type in ('cpu', 'cuda') for p in train_p)   # the same update in one pass over the weights
+    opt = torch.optim.AdamW(train_p, lr=lr, weight_decay=0.0, fused=fused)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=max(2, epochs * len(data)), pct_start=0.15)
     hist, t0 = [], time.time()
     for ep in range(epochs):
@@ -278,6 +279,7 @@ def adapt_models(rec, pairs, device='cpu', first=None, **fit):
             rec.model = main; model.to('cpu')
         out[key] = {k: v.detach().cpu() for k, v in sd.items()}
     rec._set_voting(rec.model2 is not None)
+    rec._weights_changed()      # hush/beam.py keeps copies of decoder weights, which mode='all' trains
     return out
 
 

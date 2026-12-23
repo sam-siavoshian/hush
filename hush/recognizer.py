@@ -1,5 +1,6 @@
 """Auto-AVSR VSR model wrapper that returns an n-best list with per-scorer scores."""
-import os, json, argparse
+import os, json, argparse, time
+from functools import partial
 import numpy as np
 import torch
 from espnet.nets.pytorch_backend.e2e_asr_transformer import E2E
@@ -10,7 +11,13 @@ B = os.path.join(ROOT, 'benchmarks', 'LRS3')
 
 
 class Recognizer:
-    last_enc = None
+    timing = {}  # seconds per stage of the last sentence
+    fast_search = True  # hush/beam.py; False: espnet's beam search
+    depth = None  # candidates need only be right down to so many points below the best (hush/beam.py); None: all
+    small_conformers = False  # with 8-bit decoders: the conformer layers of the encoders in 8 bits too
+    encoders_together = True  # both encoders at once, on half of the cores each
+    _fast = _enc_threads = None
+    weights_version = 0
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
@@ -36,7 +43,7 @@ class Recognizer:
                 self.model2 = None
         self.voting = self.model2 is not None  # off while a personal model trained for the first model only is loaded
         # original weights of every parameter an adapter replaced, to swap adapters cleanly
-        self._orig, self._orig2 = {}, {}
+        self._orig, self._orig2, self._small = {}, {}, {}
         self.adapter_loaded = False
         self.beam_search = None
         if adapter_path and os.path.exists(adapter_path):
@@ -188,24 +195,62 @@ class Recognizer:
         if tta:  # test-time augmentation: average encoder features of the clip and its mirror image
             a, b = self.encode(crops, features=features), self.encode(np.ascontiguousarray(np.asarray(crops)[:, :, ::-1]))
             return tuple(0.5 * (x + y) for x, y in zip(a, b)) if isinstance(a, tuple) else 0.5 * (a + b)
+        self.timing = {}
         x = self.normalize(crops)
-        enc = self._run_encoder(self.model, x, features)
         if not self.voting:
-            return enc
-        return enc, self._run_encoder(self.model2, x, features)
+            return self._run_encoder(self.model, x, features)
+        both = [partial(self._run_encoder, m, x, features) for m in (self.model, self.model2)]
+        cores = torch.get_num_threads()
+        plain = all(next(m.encoder.parameters()).device.type == 'cpu' and (self.accel is None or self.accel.backend(m.encoder) is None)
+                    for m in self.models())
+        if cores < 2 or not plain or not self.encoders_together:
+            return tuple(f() for f in both)
+        # Side by side on half of the cores each: as fast as one after the other on an idle machine, a third faster in
+        # the app, where the camera thread keeps a core busy. Always the same way, not whichever is faster now: the
+        # number of threads changes the last digits (5e-7), and 8-bit decoders turn that into other near-ties.
+        if self._enc_threads is None or self._enc_threads.threads != cores // 2:
+            from hush.beam import Threads
+            self._enc_threads = Threads(1, cores // 2)
+        torch.set_num_threads(cores // 2)
+        try:
+            return tuple(self._enc_threads.run(both))
+        finally:
+            torch.set_num_threads(cores)
 
     def _run_encoder(self, model, x, features=None):
+        t = time.perf_counter()
+        try:
+            return self._encoder(model, x, features)
+        finally:
+            self.timing['encoder 1' if model is self.model else 'encoder 2'] = time.perf_counter() - t
+
+    def _conformer(self, model):
+        """model.encoder, or with small_conformers a copy whose conformer layers have 8-bit weights. The original stays as
+        it is (training, personal models and hush/accel.py use it); the copy is made again when weights change."""
+        if not (self.small_conformers and self.quantize):
+            return model.encoder
+        made = self._small.get(id(model))
+        if made is None or made[0] != self.weights_version:
+            import copy
+            e = copy.copy(model.encoder); e._modules = dict(model.encoder._modules)
+            e.encoders = copy.deepcopy(model.encoder.encoders); _quantize(e.encoders, per_channel=True)
+            made = self._small[id(model)] = (self.weights_version, e)
+        return made[1]
+
+    def _encoder(self, model, x, features=None):
         if self.accel is not None:
             out = self.accel.run(model.encoder, x[0])
             if out is not None:
                 return out.to(self.device)
         dev = next(model.encoder.parameters()).device  # the chosen engine may keep an encoder on the Mac GPU
+        t = time.perf_counter()
         f = features(model.encoder) if features is not None and dev.type == 'cpu' else None
+        self.timing['front end ' + ('1' if model is self.model else '2')] = time.perf_counter() - t
         if f is not None:
             from hush.stream import encoder_tail
-            return encoder_tail(model.encoder, f.unsqueeze(0)).squeeze(0).to(self.device)
+            return encoder_tail(self._conformer(model), f.unsqueeze(0)).squeeze(0).to(self.device)
         try:
-            enc, _ = model.encoder(x.to(dev).unsqueeze(0), None)
+            enc, _ = (self._conformer(model) if dev.type == 'cpu' else model.encoder)(x.to(dev).unsqueeze(0), None)
         except Exception as e:  # e.g. an op missing on MPS: fall back to CPU for good
             if dev.type == 'cpu':
                 raise
@@ -216,28 +261,86 @@ class Recognizer:
             enc, _ = model.encoder(x.cpu().unsqueeze(0), None)
         return enc.squeeze(0).to(self.device)
 
+    def fast_engine(self):
+        """hush/beam.py set up for the current beam search, or None where it does not know every scorer."""
+        bs = self.beam_search
+        if not (self.fast_search and self.device == 'cpu'):
+            return None
+        from hush.beam import FastBeamSearch
+        if self._fast is None or self._fast[0] is not bs or self._fast[1] != [self.weights_version, *bs.scorers.values()]:
+            self._fast = (bs, [self.weights_version, *bs.scorers.values()], FastBeamSearch(bs, self.token_list) if FastBeamSearch.supports(bs) else None)
+        return self._fast[2]
+
+    def _search(self, enc, nbest):
+        """Beam search with hush/beam.py (same answer, less work) where it knows every scorer, else espnet's."""
+        fast = self.fast_engine()
+        if fast is None:
+            return self.beam_search(enc)
+        if self.depth is not None: fast.depth = self.depth
+        return fast(enc, nbest)
+
     @torch.no_grad()
     def decode(self, enc, nbest=10):
         if isinstance(enc, tuple):
             if self.voting:
                 self._set_second(enc[1])
             enc = enc[0]
-        hyps = self.beam_search(enc)
+        t = time.perf_counter()
+        hyps = self._search(enc, nbest)
+        self.timing['search'] = time.perf_counter() - t
         seen, out = set(), []
         for h in hyps:
             text = self.tokens_to_text(h.yseq.tolist())
             if text in seen: continue
             seen.add(text)
             out.append(dict(text=text, score=float(h.score), scores={k: float(v) for k, v in h.scores.items()}, ntok=len(h.yseq) - 2,
-                            toks=[i for i in h.yseq[1:].tolist() if i != len(self.token_list) - 1]))
+                            toks=[int(i) for i in h.yseq[1:] if int(i) != len(self.token_list) - 1]))
             if len(out) >= nbest: break
         return out
 
-    def __call__(self, crops, nbest=10, tta=False, features=None):
-        enc = self.encode(crops, tta, features)
-        self.last_enc = (self.weights_version, enc)  # kept in case the user says the sentence again (hush/retake.py)
-        return self.decode(enc, nbest)
+    def warm_up(self):
+        """Pay the one-time costs before the first sentence: threads, caches, and finding out which way of using the
+        cores is fast with what this computer is doing now (hush/beam.py: Pace), which can take seconds on a busy one."""
+        for _ in range(4):
+            self(np.zeros((40, 96, 96), np.uint8), nbest=1)
+            pace = getattr(self._fast[2] if self._fast else None, 'pace', None)
+            if pace is None or pace.decided():
+                break
 
+    def describe(self):
+        """The last reading in one line, for a report of a slow one: seconds per stage and how the work was done."""
+        out = [f'{k} {v:.1f}s' for k, v in self.timing.items()]
+        fast = self._fast[2] if self.fast_search and self._fast else None
+        if fast is not None:
+            s = fast.stats
+            out.append(f'{s["steps"]} steps, {s["split"]} of them split over the cores (longest step {s["longest"]:.2f}s)')
+        else:
+            out.append('old search')
+        engines = {getattr(self.accel.chosen.get(id(m.encoder)), 'name', None) if self.accel is not None else None for m in self.models()}
+        out.append('encoders ' + '/'.join(sorted(e or 'PyTorch' for e in engines)) + f' on {next(self.model.encoder.parameters()).device.type}')
+        return ', '.join(out + [f'{torch.get_num_threads()} threads, {8 if self.quantize else 32}-bit'])
+
+    def __call__(self, crops, nbest=10, tta=False, features=None):
+        self.last_enc = self.encode(crops, tta, features)   # kept so the rest can be read again after a word fix (hush/refix.py)
+        return self.decode(self.last_enc, nbest)
+
+    @torch.no_grad()
+    def read_on(self, enc, words, rest=(), nbest=40):
+        """The n-best list of a sentence whose first words are settled (hush/refix.py), and the score of the sentence
+        as it stands (words + rest). enc: last_enc of that sentence. ([], None) when a settled word cannot be written
+        in the model's word pieces."""
+        from hush.adapt import normalize_text, Tokenizer
+        from hush.refix import PrefixReader
+        if getattr(self, '_tok', None) is None:
+            self._tok = Tokenizer(self.token_list)
+        text, whole = normalize_text(' '.join(words)), normalize_text(' '.join([*words, *rest]))
+        toks = [int(t) for t in self._tok(text)]
+        if self.tokens_to_text([0] + toks) != text:
+            return [], None
+        reader = PrefixReader(self)       # borrows everything: nothing to keep in step with vocabulary and adapters
+        hyps = reader.read(enc, toks, nbest)
+        now = next((h['score'] for h in hyps if h['text'] == whole), None)      # read again: no need to score it apart
+        return hyps, reader.score(enc, [int(t) for t in self._tok(whole)]) if now is None else now
 
 def _check(model, sd):
     own = model.state_dict()
@@ -280,11 +383,12 @@ def _q8_works():
     return _Q8_OK
 
 
-def _quantize(module):
+def _quantize(module, per_channel=False):
     """8-bit weights for the linear layers of a module (CPU). Measured on 200 hard sentences with two models:
     0.94 s instead of 1.6 s per sentence, 22.1% vs 22.3% of words wrong (eval/speed_eval.py)."""
     if _q8_works():
         import warnings
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            torch.ao.quantization.quantize_dynamic(module, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+            q = torch.ao.quantization
+            q.quantize_dynamic(module, {torch.nn.Linear: q.per_channel_dynamic_qconfig} if per_channel else {torch.nn.Linear}, dtype=torch.qint8, inplace=True)

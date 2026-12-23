@@ -1,4 +1,5 @@
-"""Two takes of a sentence read together (hush/retake.py), and the a key in the app. No model files needed."""
+"""The same sentence mouthed again: noticing it (hush/retake.py), --repeats in the app, and the study's decoders
+(eval/r6_retake_joint.py). No model files needed."""
 import os, sys, threading, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -8,7 +9,9 @@ from espnet.nets.batch_beam_search import BatchBeamSearch
 from espnet.nets.pytorch_backend.ctc import CTC
 from espnet.nets.pytorch_backend.transformer.decoder import Decoder
 from espnet.nets.scorers.ctc import CTCPrefixScorer
-from hush import app, retake
+from hush import app, cursor
+from hush import retake as repeats
+from eval import r6_retake_joint as retake
 
 V, D = 12, 16
 
@@ -74,94 +77,100 @@ def test_pooled_lists_mean_score_of_every_text():
     assert same[0]['text'] == A[0]['text'] and abs(same[0]['score'] - retake.score(rec, [A[0]['toks']], a)[0]) < 1e-3
 
 
-def test_alike_is_zero_for_the_same_take_and_lower_for_another():
-    rec = small_rec(); a, b = torch.randn(9, D), 4 * torch.randn(14, D); A, B = own_list(rec, a), own_list(rec, b)
-    assert abs(retake.alike(rec, (a, A), (a, A))) < 1e-6
-    assert retake.alike(rec, (a, A), (b, B)) == retake.alike(rec, (b, B), (a, A)) <= 0
-    assert retake.alike(rec, (a, []), (b, B)) == float('-inf')
+def same_list(rec, e):
+    return [dict(text=h['text'], toks=h['toks']) for h in own_list(rec, e) if h['toks'] and len(h['toks']) < len(e)]
 
 
-class FakeTypist:
+class LipsOnly:
+    """hush.rescore.SentenceScorer's part that alike() uses, on the small model."""
+    weights = dict(d1=0.9, c1=0.1, lm=0.3)
+    def __init__(self, rec): self.rec, LipsOnly.inputs = rec, []
+    def set_input(self, enc): self.enc = enc; LipsOnly.inputs.append(enc)
+    def score(self, toks): return [dict(lips=x, lm=-99.0) for x in retake.score(self.rec, toks, self.enc)]
+    def total(self, s, w): assert w['lm'] == 0; return s['lips']
+
+
+def test_alike(monkeypatch):
+    monkeypatch.setattr(repeats, 'SentenceScorer', LipsOnly)
+    rec = small_rec(); a, b = torch.randn(9, D), 4 * torch.randn(14, D); A, B = same_list(rec, a), same_list(rec, b)
+    assert abs(repeats.alike(rec, (a, A), (a, A))) < 1e-6                     # the same take
+    x = repeats.alike(rec, (a, A), (b, B)); assert x == repeats.alike(rec, (b, B), (a, A)) and x <= 0
+    assert len(LipsOnly.inputs) == 2
+    repeats.alike(rec, (a, A), (b, B), enough=0.0); assert len(LipsOnly.inputs) == 1      # enough after one direction
+    assert repeats.alike(rec, (a, []), (b, B)) == float('-inf')
+
+
+class Keys:
+    """The text field: what was typed, and the cursor at its end."""
     def __init__(self): self.text = ''
     def type(self, t): self.text += t
-    def replace_tail(self, old, new):
-        assert self.text.endswith(old); self.text = self.text[:len(self.text) - len(old)] + new
+    def press(self, k): self.text = self.text[:-1]
+    def release(self, k): pass
 
 
-MP = [None]
+@pytest.fixture
+def again(monkeypatch):
+    """again([conf, ...], alike=..., field=...) -> the app after that many takes. Real _process, _type_result and Typist."""
+    def go(confs, likeness=0.0, field=lambda keys: keys.text, texts=None, between=lambda h: None, flag=True, version=lambda n: 0):
+        h = app.Hush.__new__(app.Hush)
+        h.a = types.SimpleNamespace(min_confidence=-0.87, no_preview=False, learn=False, tta=False, keep_history=False, repeats=flag)
+        h.lock = threading.Lock(); h.vocab_dirty = False; h.train = h.rescorer = h.ollama = h.pending = h.last = None
+        h.history = []; h.key_down = False; h.said = []; h.say = lambda m, s=0: h.said.append(m); h.stages = []
+        t = h.typist = app.Typist.__new__(app.Typist); t.copy_only = False; t.last_len = 0; t.kb = Keys(); t.Key = types.SimpleNamespace(backspace=8)
+        texts = texts or [f'READING {i}' for i in range(1, 9)]
+
+        class Rec:
+            n = 0; weights_version = 0
+            def __call__(self, crops, nbest=10, tta=False, **kw):
+                Rec.n += 1; self.weights_version = version(Rec.n); self.last_enc = f'take{Rec.n}'
+                return [dict(text=t, score=-i, scores=dict(decoder=confs[Rec.n - 1] * 4), ntok=3, toks=[1]) for i, t in enumerate((texts[Rec.n - 1], 'ELSE'))]
+        h.rec = Rec(); h._crops = lambda frames: (np.zeros((40, 96, 96), np.uint8), [None] * 40)
+        monkeypatch.setattr(app.quality, 'read_spans', lambda lms: [(0, len(lms))])
+        monkeypatch.setattr(repeats, 'alike', lambda rec, a, b, enough=0: likeness)
+        monkeypatch.setattr(cursor, 'text_before_cursor', lambda *a: field(t.kb))
+        for i in range(len(confs)):
+            if i: between(h)
+            h._process([0])
+        return h
+    return go
 
 
-@pytest.fixture(autouse=True)
-def _patches(monkeypatch):
-    MP[0] = monkeypatch
+def test_a_surer_repeat_replaces_the_typed_sentence(again):
+    h = again([-0.5, -0.2])
+    assert h.typist.kb.text == 'Reading 2. ' and h.history == ['Reading 2.'] and h.last['alts'][0] == 'Reading 1.'
 
 
-def fake_app(conf_first, conf_both):
-    """The app's own _process, _recognize and keys, with a stand-in recognizer and no camera."""
-    h = app.Hush.__new__(app.Hush)
-    h.a = types.SimpleNamespace(min_confidence=-0.87, no_preview=False, learn=False, tta=False, keep_history=False)
-    h.lock = threading.Lock(); h.vocab_dirty = False; h.train = h.rescorer = h.ollama = h.pending = h.last = None
-    h.history = []; h.key_down = False; h.typist = FakeTypist(); h.said = []; h.say = lambda m, s=0: h.said.append(m)
-
-    class Rec:
-        version, n = 0, 0
-        def hyps(self, text, conf): return [dict(text=t, score=-i, scores=dict(decoder=conf * 4), ntok=3) for i, t in enumerate((text, 'SOMETHING ELSE'))]
-        def __call__(self, crops, nbest=10, tta=False, **kw):
-            self.n += 1; self.last_enc = (self.version, f'take{self.n}'); return self.hyps(f'GUESS {self.n}', conf_first)
-    h.rec = Rec(); h._crops = lambda frames: (np.zeros((40, 96, 96), np.uint8), [None] * 40)
-    def pool(rec, takes, nbest): rec.encs = [e for e, _ in takes]; return rec.hyps('BOTH TAKES', conf_both)
-    MP[0].setattr(retake, 'pool', pool)
-    app.quality.read_spans, h._undo = (lambda lms: [(0, len(lms))]), app.quality.read_spans
-    return h
+def test_a_less_sure_repeat_changes_nothing_typed_and_is_offered(again):
+    h = again([-0.2, -0.5])
+    assert h.typist.kb.text == 'Reading 1. ' and h.last['text'] == 'Reading 1.' and h.last['alts'][0] == 'Reading 2.'
 
 
-def take(h):
-    f = app.Take([0]); f.again, h.again = h.again, None
-    try: h._process(f)
-    finally: spans, app.quality.read_spans = app.quality.read_spans, h._undo; app.quality.read_spans = spans
+@pytest.mark.parametrize('field', [lambda k: None, lambda k: k.text + 'typed by hand', lambda k: 'another document'])
+def test_typed_text_is_never_deleted_unless_it_stands_before_the_cursor(again, field):
+    h = again([-0.5, -0.2], field=field)
+    assert h.typist.kb.text == 'Reading 1. ' and h.last['alts'][0] == 'Reading 2.' and 'new reading' in h.said[-1]
 
 
-def test_again_replaces_an_unsure_sentence_and_types_it_when_sure():
-    h = fake_app(-2.0, -0.2); spans = h._undo
-    try:
-        take(h); assert h.pending['text'] == 'Guess 1.' and h.typist.text == ''
-        h.say_again(); take(h)
-        assert h.rec.encs == ['take1', 'take2'] and h.pending is None and h.typist.text == 'Both takes. '
-    finally: app.quality.read_spans = spans
+def test_a_new_sentence_is_typed_as_before(again):
+    assert again([-0.5, -0.2], likeness=-3.0).typist.kb.text == 'Reading 1. Reading 2. '
+    assert again([-0.5, -0.2], flag=False).typist.kb.text == 'Reading 1. Reading 2. '
 
 
-def test_again_still_unsure_waits_and_takes_a_third():
-    h = fake_app(-2.0, -1.5); spans = h._undo
-    try:
-        for _ in range(2): take(h) if h.pending is None else (h.say_again(), take(h))
-        assert h.pending['text'] == 'Both takes.' and h.typist.text == ''
-        h.say_again(); take(h); assert h.rec.encs == ['take1', 'take2', 'take3']
-    finally: app.quality.read_spans = spans
+def test_a_repeat_of_a_waiting_sentence_is_typed_once_sure(again):
+    h = again([-2.0, -0.2]); assert h.pending is None and h.typist.kb.text == 'Reading 2. ' and h.last['alts'][0] == 'Reading 1.'
+    h = again([-2.0, -1.5]); assert h.pending['text'] == 'Reading 2.' and h.typist.kb.text == ''
 
 
-def test_again_corrects_a_typed_sentence_and_only_the_next_take_is_a_repeat():
-    h = fake_app(-0.2, -0.2); spans = h._undo
-    try:
-        take(h); assert h.typist.text == 'Guess 1. '
-        h.say_again(); take(h); assert h.typist.text == 'Both takes. ' and h.history == ['Both takes.'] and h.last['text'] == 'Both takes.'
-        take(h); assert h.typist.text == 'Both takes. Guess 3. '
-        h.say_again(); h.say_again(); take(h); assert h.typist.text.endswith('Guess 4. ')      # pressed twice: a new sentence
-    finally: app.quality.read_spans = spans
+def test_no_repeat_after_a_correction_a_pause_or_other_weights(again):
+    both = 'Reading 1. Reading 2. '
+    assert again([-0.5, -0.2], between=lambda h: h.last.update(at=h.last['at'] - 999)).typist.kb.text == both
+    assert again([-0.5, -0.2], version=lambda n: n).typist.kb.text == both
+    assert again([-0.5, -0.2], between=lambda h: h.choose_alternative(0)).typist.kb.text == 'Else. Reading 2. '
 
 
-def test_takes_read_by_different_weights_are_not_combined():
-    h = fake_app(-0.2, -0.2); spans = h._undo
-    try:
-        take(h); h.rec.version = 1; h.say_again(); take(h)
-        assert not hasattr(h.rec, 'encs') and any('together' in m for m in h.said)
-    finally: app.quality.read_spans = spans
+def test_the_same_reading_twice_is_typed_once(again):
+    h = again([-0.5, -0.2], texts=['SAME', 'SAME']); assert h.typist.kb.text == 'Same. ' and 'read the same' in h.said[-1]
 
 
-@pytest.mark.parametrize('likeness, both', [(-0.5, True), (-5.0, False)])
-def test_auto_again_joins_only_a_repeat_of_the_waiting_sentence(likeness, both):
-    h = fake_app(-2.0, -0.2); spans = h._undo; h.a.auto_again = True
-    MP[0].setattr(retake, 'alike', lambda rec, a, b: likeness)
-    try:
-        take(h); take(h)
-        assert (h.typist.text == 'Both takes. ' and h.pending is None) if both else (h.typist.text == '' and h.pending['text'] == 'Guess 2.')
-    finally: app.quality.read_spans = spans
+def test_a_third_take_is_compared_with_the_kept_reading(again):
+    h = again([-0.5, -0.2, -0.4]); assert h.typist.kb.text == 'Reading 2. ' and h.last['alts'] == ['Reading 3.', 'Reading 1.', 'Else.']

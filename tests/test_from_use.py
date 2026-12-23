@@ -36,6 +36,8 @@ def test_use_clips_are_trained_on_first_then_recorded_clips_alone(monkeypatch):
 
         def _set_voting(self, on):
             pass
+        def _weights_changed(self):
+            pass
 
     calls = []
 

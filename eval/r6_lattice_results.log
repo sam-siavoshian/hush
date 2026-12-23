@@ -1,0 +1,202 @@
+Output of the scripts of docs/research/r6_lattice.md, joined. Percentages are words wrong.
+
+######## 1. search or score? (r6_lattice_diag_report.py)
+split A: 200 clips, 1621 words; mean |exact - beam score| 0.59; 17.1 ms per scored sentence
+   right                                89 clips     0 word errors (0.00% of words)
+   truth beats winner, not in list       3 clips     9 word errors (0.56% of words)
+   truth beats winner, in list           0 clips     0 word errors (0.00% of words)
+   in list, scored lower                42 clips    75 word errors (4.63% of words)
+   not in list, scored lower            66 clips   302 word errors (18.63% of words)
+   score gap winner - truth on wrong clips, percentiles 10/25/50/75/90: [ 0.5  1.9  3.9  7.7 13.4]
+   share of wrong clips where one scorer alone prefers the truth to the winner: {'d1': np.float64(0.19), 'd2': np.float64(0.21), 'c1': 0.26, 'c2': 0.25, 'lm': np.float64(0.24)}
+split C: 261 clips, 1919 words; mean |exact - beam score| 0.55; 15.5 ms per scored sentence
+   right                               100 clips     0 word errors (0.00% of words)
+   truth beats winner, not in list       5 clips    23 word errors (1.20% of words)
+   truth beats winner, in list           0 clips     0 word errors (0.00% of words)
+   in list, scored lower                69 clips   126 word errors (6.57% of words)
+   not in list, scored lower            87 clips   345 word errors (17.98% of words)
+   score gap winner - truth on wrong clips, percentiles 10/25/50/75/90: [ 0.5  1.6  4.2  7.7 13.1]
+   share of wrong clips where one scorer alone prefers the truth to the winner: {'d1': np.float64(0.2), 'd2': np.float64(0.19), 'c1': 0.2, 'c2': 0.17, 'lm': np.float64(0.28)}
+
+######## 2. building sentences (r6_lattice_gen_report.py full A C; C stopped after 100 clips)
+split A (200 clips): beam 23.94  beam list, exact scores 23.81  after building 23.26
+   higher-scoring sentence found: 17 clips (better 9, worse 4, same 4); score gain median 1.39
+   best in list (oracle): beam 15.92  with splices 15.11  with look-alikes too 13.70;  sentences per clip 69 -> 153; seconds: list 1.53 + building 2.11
+split C (100 clips): beam 30.47  beam list, exact scores 30.76  after building 30.90
+   higher-scoring sentence found: 7 clips (better 1, worse 2, same 4); score gain median 0.87
+   best in list (oracle): beam 17.60  with splices 16.88  with look-alikes too 14.88;  sentences per clip 72 -> 152; seconds: list 1.45 + building 1.66
+
+######## 3. judging today's first 10: one number at a time, then together (r6_lattice_judge.py)
+461 clips of AC, first 10 sentences: today 24.80% of words wrong, best possible pick 15.88%
+  today, exact scores in one batch   A 24.00 (+0.06)  C 25.38 (-0.16)  all -0.06 [-0.27, +0.14]  better/worse 6/5  
+-- 1. one new number at a time: today + w x number (w from the other talks) --
+  words                              A 24.06 (+0.12)  C 26.47 (+0.94)  all +0.56 [-0.08, +1.29]  better/worse 12/18  w=[0, 0.25, 0.07, 0.07, 0.25]; best weight for all clips in hindsight -0.20
+  pieces                             A 23.20 (-0.74)  C 24.54 (-0.99)  all -0.88 [-1.44, -0.33]  better/worse 33/13  w=[0.25, 0.25, 0.25, 0.25, 0.25]; best weight for all clips in hindsight -0.88
+  lm                                 A 23.38 (-0.56)  C 25.17 (-0.36)  all -0.45 [-1.19, +0.31]  better/worse 33/17  w=[-0.35, -0.35, -0.35, -0.35, -0.25]; best weight for all clips in hindsight -0.73
+  ctc                                A 24.06 (+0.12)  C 25.90 (+0.36)  all +0.25 [-0.14, +0.66]  better/worse 9/14  w=[-0.07, -0.07, 0.15, 0.5, -0.07]; best weight for all clips in hindsight -0.28
+  dec1-dec2                          A 24.12 (+0.19)  C 25.64 (+0.10)  all +0.14 [-0.36, +0.69]  better/worse 15/18  w=[0.07, 0.25, 0.25, 0.35, 0.07]; best weight for all clips in hindsight -0.23
+  both decoders (control)            A 23.20 (-0.74)  C 24.96 (-0.57)  all -0.65 [-1.23, -0.08]  better/worse 28/11  w=[0.5, 0.5, 0.5, 1.4, 0.5]; best weight for all clips in hindsight -0.90
+  lower decoder per word             A 23.38 (-0.56)  C 24.02 (-1.51)  all -1.07 [-1.72, -0.45]  better/worse 37/17  w=[1, 1, 1, 1, 1]; best weight for all clips in hindsight -1.07
+  disagreement per word              A 24.55 (+0.62)  C 25.74 (+0.21)  all +0.40 [+0.00, +0.83]  better/worse 7/15  w=[0, -0.07, 0, -0.25, -0.15]; best weight for all clips in hindsight -0.11
+  worst word (decoders)              A 23.07 (-0.86)  C 25.27 (-0.26)  all -0.54 [-1.00, -0.08]  better/worse 21/6  w=[0.5, 0.5, 0.5, 0.5, 0.25]; best weight for all clips in hindsight -0.65
+  CTC fit, summed                    A 23.87 (-0.06)  C 25.79 (+0.26)  all +0.11 [-0.29, +0.52]  better/worse 11/12  w=[-0.07, -0.07, 0.35, 0.35, -0.07]; best weight for all clips in hindsight -0.28
+  CTC fit, worst word                A 23.94 (+0.00)  C 25.53 (+0.00)  all +0.00 [-0.27, +0.28]  better/worse 9/8  w=[-0.07, -0.07, 0.15, 0.15, -0.07]; best weight for all clips in hindsight -0.23
+  own frames only                    A 23.87 (-0.06)  C 25.07 (-0.47)  all -0.28 [-0.86, +0.28]  better/worse 22/17  w=[-0.25, -0.25, -0.25, -0.25, -0.25]; best weight for all clips in hindsight -0.28
+  own frames only, worst word        A 23.81 (-0.12)  C 25.38 (-0.16)  all -0.14 [-0.45, +0.15]  better/worse 11/9  w=[-0.15, -0.15, -0.07, -0.15, -0.15]; best weight for all clips in hindsight -0.23
+  own frames hidden                  A 24.00 (+0.06)  C 25.64 (+0.10)  all +0.08 [-0.31, +0.46]  better/worse 10/14  w=[0.07, 0.07, -0.25, 0.07, 0.07]; best weight for all clips in hindsight -0.20
+  what own frames add                A 23.75 (-0.19)  C 25.43 (-0.10)  all -0.14 [-0.63, +0.34]  better/worse 20/16  w=[0.15, 0.15, 0.25, 0.15, 0.25]; best weight for all clips in hindsight -0.40
+  no video (language prior)          A 23.50 (-0.43)  C 25.48 (-0.05)  all -0.23 [-1.12, +0.70]  better/worse 44/35  w=[-0.5, -0.5, -0.5, -0.5, -0.15]; best weight for all clips in hindsight -0.71
+  what the video adds                A 23.69 (-0.25)  C 25.53 (+0.00)  all -0.11 [-0.77, +0.61]  better/worse 25/19  w=[0.15, 0.35, 0.15, 0.5, 0.15]; best weight for all clips in hindsight -0.65
+  two halves apart                   A 23.13 (-0.80)  C 25.12 (-0.42)  all -0.59 [-1.10, -0.11]  better/worse 21/9  w=[0.35, 0.35, 0.35, 0.35, 0.35]; best weight for all clips in hindsight -0.59
+  word lengths                       A 23.81 (-0.12)  C 25.69 (+0.16)  all +0.03 [-0.47, +0.62]  better/worse 14/13  w=[-0.07, -0.15, -0.15, 0, -0.15]; best weight for all clips in hindsight -0.14
+  frames without a word              A 23.69 (-0.25)  C 26.00 (+0.47)  all +0.14 [-0.52, +0.88]  better/worse 16/11  w=[-0.07, -0.25, -0.07, -0.07, -0.25]; best weight for all clips in hindsight -0.48
+  phoneme reader lin                 A 23.44 (-0.49)  C 24.86 (-0.68)  all -0.59 [-1.04, -0.17]  better/worse 23/9  w=[0.25, 0.25, 0.25, 0.25, 0.25]; best weight for all clips in hindsight -0.59
+-- 2. together: weights for today's five scores and the new numbers, minimising expected word errors --
+  today's five scores and word count A 23.57 (-0.37)  C 24.60 (-0.94)  all -0.68 [-1.24, -0.14]  better/worse 26/13  strength [0.03, 0.003, 0.03, 0.003, 0.03]
+  the same + new numbers from the present models A 23.81 (-0.12)  C 25.22 (-0.31)  all -0.23 [-0.66, +0.19]  better/worse 15/10  strength [0.1, 0.3, 0.3, 0.003, 0.1]
+  today + phoneme readers            A 23.75 (-0.19)  C 25.59 (+0.05)  all -0.06 [-0.51, +0.42]  better/worse 15/13  strength [0.1, 0.01, 0.03, 0.1, 0.03]
+  everything                         A 23.38 (-0.56)  C 25.27 (-0.26)  all -0.40 [-0.98, +0.26]  better/worse 22/11  strength [0.03, 0.03, 0.03, 0.3, 0.3]
+
+######## 3. small sets (r6_lattice_small.py)
+461 clips, first 10 sentences, today 24.80%, best pick 15.88%
+  both decoders (control)                                                                         A -0.99  C -0.63  all -0.79 [-1.45, -0.11]  better/worse 31/10  weights on all [0.6], there -0.99
+  both decoders (control) + lower decoder per word                                                A -0.68  C -0.73  all -0.71 [-1.34, -0.03]  better/worse 30/11  weights on all [0.6, 0.0], there -0.99
+  both decoders (control) + two halves apart                                                      A -0.74  C -0.47  all -0.59 [-1.25, +0.11]  better/worse 29/12  weights on all [0.6, 0.0], there -0.99
+  both decoders (control) + phoneme reader lin                                                    A -0.99  C -0.63  all -0.79 [-1.45, -0.11]  better/worse 31/10  weights on all [0.6, 0.0], there -0.99
+  both decoders (control) + pieces                                                                A -0.99  C -0.63  all -0.79 [-1.45, -0.11]  better/worse 31/10  weights on all [0.6, 0.0], there -0.99
+  both decoders (control) + no video (language prior)                                             A -0.99  C -0.63  all -0.79 [-1.45, -0.11]  better/worse 31/10  weights on all [0.6, 0.0], there -0.99
+  lower decoder per word                                                                          A -0.56  C -1.51  all -1.07 [-1.72, -0.45]  better/worse 37/17  weights on all [1.0], there -1.07
+  pieces                                                                                          A -0.62  C -0.94  all -0.79 [-1.43, -0.17]  better/worse 36/20  weights on all [0.3], there -0.79
+  two halves apart                                                                                A -0.86  C -0.31  all -0.56 [-1.04, -0.11]  better/worse 19/8  weights on all [0.3], there -0.56
+  phoneme reader lin                                                                              A -0.37  C -0.73  all -0.56 [-0.99, -0.17]  better/worse 21/8  weights on all [0.2], there -0.56
+  lower decoder per word + pieces                                                                 A -0.56  C -1.51  all -1.07 [-1.72, -0.45]  better/worse 37/17  weights on all [1.0, 0.0], there -1.07
+  lower decoder per word + two halves apart                                                       A -0.74  C -0.89  all -0.82 [-1.47, -0.20]  better/worse 35/18  weights on all [1.0, 0.0], there -1.07
+  lower decoder per word + phoneme reader lin                                                     A -0.56  C -1.51  all -1.07 [-1.72, -0.45]  better/worse 37/17  weights on all [1.0, 0.0], there -1.07
+  two halves apart + phoneme reader lin                                                           A -0.25  C -0.36  all -0.31 [-0.73, +0.09]  better/worse 16/10  weights on all [0.3, 0.1], there -0.68
+  pieces + phoneme reader lin                                                                     A -0.49  C -0.73  all -0.62 [-1.22, -0.03]  better/worse 34/20  weights on all [0.3, 0.2], there -0.96
+  pieces + two halves apart                                                                       A -0.99  C -0.36  all -0.65 [-1.27, -0.03]  better/worse 35/21  weights on all [0.3, 0.2], there -0.99
+  lower decoder per word + pieces + phoneme reader lin                                            A -0.56  C -1.51  all -1.07 [-1.72, -0.45]  better/worse 37/17  weights on all [1.0, 0.0, 0.0], there -1.07
+  lower decoder per word + pieces + two halves apart + phoneme reader lin                         A -0.68  C -0.68  all -0.68 [-1.33, -0.06]  better/worse 33/19  weights on all [1.0, 0.0, 0.0, 0.0], there -1.07
+  lower decoder per word + pieces + two halves apart + phoneme reader lin + lm                    A -0.68  C -0.68  all -0.68 [-1.33, -0.06]  better/worse 33/19  weights on all [1.0, 0.0, 0.0, 0.0, 0.0], there -1.07
+  lower decoder per word + pieces + two halves apart + phoneme reader lin + no video (language prior) A -0.68  C -0.68  all -0.68 [-1.33, -0.06]  better/worse 33/19  weights on all [1.0, 0.0, 0.0, 0.0, 0.0], there -1.07
+
+######## 3. phoneme reader, linear, then 256 hidden units (r6_lattice_phone.py; the second was stopped after two folds)
+fold 0: 380 clips, final loss 1.914, phoneme error rate on unseen talks 60.1%, 93 s
+fold 1: 397 clips, final loss 1.949, phoneme error rate on unseen talks 58.3%, 196 s
+fold 2: 383 clips, final loss 2.060, phoneme error rate on unseen talks 55.0%, 293 s
+fold 3: 301 clips, final loss 2.376, phoneme error rate on unseen talks 65.5%, 376 s
+fold 4: 371 clips, final loss 2.057, phoneme error rate on unseen talks 62.4%, 478 s
+fold 0: 380 clips, final loss 1.160, phoneme error rate on unseen talks 63.0%, 170 s
+fold 1: 397 clips, final loss 1.181, phoneme error rate on unseen talks 63.5%, 358 s
+
+######## 4. reading again after a fix, espnet search, beam 20 and 10, margins (first version of the script)
+-- fix_A
+split A: 200 sentences, 1621 words, first guess wrong in 113
+                                 keys  per word           change, 95% interval  fixes   per fix: errors left in the rest before -> after reading again
+  static (the app today)         1908     1.177                                   234
+  list, ranked again (free)      2038     1.257     +0.080 [+0.017, +0.147]    224   346 -> 332 over 145 fixes with words after them: 0.10 errors gone per fix [0.00, 0.22]; fixes that removed some 14, added some 6; keys down in 14 sentences, up in 25
+  read again                     1707     1.053     -0.124 [-0.197, -0.057]    194   331 -> 304 over 116 fixes with words after them: 0.23 errors gone per fix [0.07, 0.43]; fixes that removed some 34, added some 19; keys down in 31 sentences, up in 9
+  seconds per re-read: mean 2.05, 90th percentile 3.80; 98 re-reads
+-- fix_C
+split C: 261 sentences, 1919 words, first guess wrong in 159
+                                 keys  per word           change, 95% interval  fixes   per fix: errors left in the rest before -> after reading again
+  static (the app today)         2416     1.259                                   323
+  list, ranked again (free)      2540     1.324     +0.065 [+0.008, +0.127]    316   461 -> 451 over 206 fixes with words after them: 0.05 errors gone per fix [-0.04, 0.14]; fixes that removed some 22, added some 11; keys down in 28 sentences, up in 33
+  read again                     2107     1.098     -0.161 [-0.240, -0.086]    284   430 -> 397 over 167 fixes with words after them: 0.20 errors gone per fix [0.05, 0.36]; fixes that removed some 54, added some 31; keys down in 56 sentences, up in 13
+  seconds per re-read: mean 1.98, 90th percentile 3.40; 163 re-reads
+-- fix10_A
+split A: 200 sentences, 1621 words, first guess wrong in 113
+                                 keys  per word           change, 95% interval  fixes   per fix: errors left in the rest before -> after reading again
+  static (the app today)         1908     1.177                                   234
+  list, ranked again (free)      2038     1.257     +0.080 [+0.017, +0.147]    224   346 -> 332 over 145 fixes with words after them: 0.10 errors gone per fix [0.00, 0.22]; fixes that removed some 14, added some 6; keys down in 14 sentences, up in 25
+  read again                     1710     1.055     -0.122 [-0.185, -0.065]    197   340 -> 304 over 122 fixes with words after them: 0.30 errors gone per fix [0.11, 0.53]; fixes that removed some 36, added some 16; keys down in 32 sentences, up in 7
+  seconds per re-read: mean 1.34, 90th percentile 2.18; 105 re-reads
+-- margin_A
+split A: 200 sentences, 1621 words, first guess wrong in 113
+                                 keys  per word           change, 95% interval  fixes   per fix: errors left in the rest before -> after reading again
+  static (the app today)         1908     1.177                                   234
+  read again, margin 0.0         1707     1.053     -0.124 [-0.197, -0.057]    194   331 -> 304 over 116 fixes with words after them: 0.23 errors gone per fix [0.07, 0.43]; fixes that removed some 34, added some 19; keys down in 31 sentences, up in 9
+  read again, margin 0.5         1707     1.053     -0.124 [-0.197, -0.057]    194   330 -> 303 over 116 fixes with words after them: 0.23 errors gone per fix [0.07, 0.43]; fixes that removed some 34, added some 19; keys down in 31 sentences, up in 9
+  read again, margin 1.0         1702     1.050     -0.127 [-0.203, -0.058]    195   332 -> 307 over 116 fixes with words after them: 0.22 errors gone per fix [0.06, 0.41]; fixes that removed some 32, added some 18; keys down in 31 sentences, up in 9
+  read again, margin 2.0         1700     1.049     -0.128 [-0.203, -0.060]    198   333 -> 312 over 117 fixes with words after them: 0.18 errors gone per fix [0.03, 0.36]; fixes that removed some 29, added some 18; keys down in 30 sentences, up in 8
+  read again, margin 4.0         1699     1.048     -0.129 [-0.204, -0.061]    200   332 -> 313 over 116 fixes with words after them: 0.16 errors gone per fix [0.01, 0.35]; fixes that removed some 26, added some 17; keys down in 32 sentences, up in 8
+-- order_A
+split A, second fix made first (an error still stands before it): 74 fixes, errors in the rest 187 -> 166, +0.28 gone per fix [+0.00, +0.57]; removed some 23, added some 13
+
+######## 4. rules, hush/beam.py, A and C (r6_lattice_fix.py --splits AC --beams 10,20 --order)
+beam 10
+split A: 200 sentences, 1621 words, first guess wrong in 113; the app today: 1908 keys, 1.177 per word, 234 fixes
+  after a fix                       keys   per word: change, 95% interval      %  sentences: fewer/more keys |  fixes with words after  screen changed  errors before->after  removed some  ADDED some  broke a right word
+  list, ranked again (no model)     2044         +0.084 [+0.022, +0.150]  +7.1%              13/26            |                     144        19 (13%)          348 -> 340          9 (6%)      5 (3%)              2 (1%)
+  always                            1718         -0.117 [-0.189, -0.050] -10.0%              33/8            |                     123        63 (51%)          335 -> 300        36 (29%)    16 (13%)             10 (8%)
+  margin 1                          1712         -0.121 [-0.193, -0.053] -10.3%              33/8            |                     121        60 (50%)          328 -> 292        34 (28%)    13 (11%)              8 (7%)
+  margin 2                          1699         -0.129 [-0.199, -0.062] -11.0%              33/5            |                     120        55 (46%)          324 -> 289        32 (27%)     11 (9%)              7 (6%)
+  margin 4                          1724         -0.114 [-0.184, -0.047]  -9.6%              33/7            |                     118        43 (36%)          328 -> 296        27 (23%)     10 (8%)              8 (7%)
+  doubtful words only               1716         -0.118 [-0.184, -0.054] -10.1%              33/6            |                     117        50 (43%)          305 -> 267        30 (26%)      4 (3%)              5 (4%)
+  doubtful words only, margin 1     1715         -0.119 [-0.185, -0.055] -10.1%              33/5            |                     117        49 (42%)          305 -> 266        30 (26%)      3 (3%)              4 (3%)
+  doubtful words only, margin 2     1710         -0.122 [-0.188, -0.058] -10.4%              33/4            |                     116        44 (38%)          303 -> 266        28 (24%)      2 (2%)              4 (3%)
+  offer only, change nothing        1709         -0.123 [-0.185, -0.063] -10.4%              35/5            |                     118          0 (0%)          315 -> 315          0 (0%)      0 (0%)              0 (0%)
+  second fix made first (an error still stands before it), always: 74 fixes, errors in the rest 187 -> 172, +0.20 gone per fix [-0.08, +0.50]; added some 14
+  second fix made first (an error still stands before it), margin 1: 74 fixes, errors in the rest 187 -> 176, +0.15 gone per fix [-0.12, +0.43]; added some 13
+  second fix made first (an error still stands before it), margin 2: 74 fixes, errors in the rest 187 -> 177, +0.14 gone per fix [-0.12, +0.41]; added some 12
+  second fix made first (an error still stands before it), margin 4: 74 fixes, errors in the rest 187 -> 175, +0.16 gone per fix [-0.07, +0.41]; added some 9
+  second fix made first (an error still stands before it), doubtful words only: 74 fixes, errors in the rest 187 -> 169, +0.24 gone per fix [+0.01, +0.47]; added some 7
+  second fix made first (an error still stands before it), doubtful words only, margin 1: 74 fixes, errors in the rest 187 -> 172, +0.20 gone per fix [+0.00, +0.41]; added some 6
+  second fix made first (an error still stands before it), doubtful words only, margin 2: 74 fixes, errors in the rest 187 -> 174, +0.18 gone per fix [-0.01, +0.38]; added some 6
+  second fix made first (an error still stands before it), offer only, change nothing: 74 fixes, errors in the rest 187 -> 187, +0.00 gone per fix [+0.00, +0.00]; added some 0
+  seconds per re-read (1 thread): median 0.67, mean 0.73, 90th percentile 1.10, worst 1.55; scoring what stands: mean 0.07
+beam 20
+split A: 200 sentences, 1621 words, first guess wrong in 113; the app today: 1908 keys, 1.177 per word, 234 fixes
+  after a fix                       keys   per word: change, 95% interval      %  sentences: fewer/more keys |  fixes with words after  screen changed  errors before->after  removed some  ADDED some  broke a right word
+  always                            1681         -0.140 [-0.216, -0.070] -11.9%              31/8            |                     116        58 (50%)          330 -> 302        31 (27%)    15 (13%)             10 (9%)
+  seconds per re-read (1 thread): median 0.77, mean 0.83, 90th percentile 1.25, worst 2.45; scoring what stands: mean 0.09
+beam 10
+split C: 261 sentences, 1919 words, first guess wrong in 159; the app today: 2416 keys, 1.259 per word, 323 fixes
+  after a fix                       keys   per word: change, 95% interval      %  sentences: fewer/more keys |  fixes with words after  screen changed  errors before->after  removed some  ADDED some  broke a right word
+  list, ranked again (no model)     2551         +0.070 [+0.013, +0.132]  +5.6%              26/34            |                     203        39 (19%)          474 -> 470         16 (8%)     10 (5%)             10 (5%)
+  always                            2065         -0.183 [-0.262, -0.113] -14.5%              55/11            |                     163       101 (62%)          383 -> 340        54 (33%)    24 (15%)            17 (10%)
+  margin 1                          2068         -0.181 [-0.259, -0.111] -14.4%              54/9            |                     164        93 (57%)          384 -> 334        53 (32%)    19 (12%)             11 (7%)
+  margin 2                          2073         -0.179 [-0.258, -0.107] -14.2%              54/9            |                     166        87 (52%)          386 -> 339        50 (30%)    18 (11%)             11 (7%)
+  margin 4                          2071         -0.180 [-0.257, -0.112] -14.3%              55/7            |                     167        61 (37%)          402 -> 366        36 (22%)     10 (6%)              7 (4%)
+  doubtful words only               2100         -0.165 [-0.238, -0.099] -13.1%              52/12            |                     168        77 (46%)          411 -> 377        37 (22%)     13 (8%)             15 (9%)
+  doubtful words only, margin 1     2099         -0.165 [-0.238, -0.100] -13.1%              52/10            |                     168        71 (42%)          411 -> 373        36 (21%)      9 (5%)             10 (6%)
+  doubtful words only, margin 2     2091         -0.169 [-0.244, -0.103] -13.5%              52/9            |                     168        65 (39%)          412 -> 376        34 (20%)      8 (5%)              8 (5%)
+  offer only, change nothing        2131         -0.149 [-0.216, -0.088] -11.8%              53/8            |                     179          0 (0%)          463 -> 463          0 (0%)      0 (0%)              0 (0%)
+  second fix made first (an error still stands before it), always: 91 fixes, errors in the rest 207 -> 183, +0.26 gone per fix [+0.08, +0.46]; added some 12
+  second fix made first (an error still stands before it), margin 1: 91 fixes, errors in the rest 207 -> 180, +0.30 gone per fix [+0.12, +0.48]; added some 10
+  second fix made first (an error still stands before it), margin 2: 91 fixes, errors in the rest 207 -> 181, +0.29 gone per fix [+0.11, +0.47]; added some 10
+  second fix made first (an error still stands before it), margin 4: 91 fixes, errors in the rest 207 -> 181, +0.29 gone per fix [+0.11, +0.47]; added some 9
+  second fix made first (an error still stands before it), doubtful words only: 91 fixes, errors in the rest 207 -> 189, +0.20 gone per fix [+0.05, +0.34]; added some 7
+  second fix made first (an error still stands before it), doubtful words only, margin 1: 91 fixes, errors in the rest 207 -> 186, +0.23 gone per fix [+0.10, +0.37]; added some 5
+  second fix made first (an error still stands before it), doubtful words only, margin 2: 91 fixes, errors in the rest 207 -> 187, +0.22 gone per fix [+0.10, +0.35]; added some 5
+  second fix made first (an error still stands before it), offer only, change nothing: 91 fixes, errors in the rest 207 -> 207, +0.00 gone per fix [+0.00, +0.00]; added some 0
+  seconds per re-read (1 thread): median 0.74, mean 0.76, 90th percentile 1.08, worst 1.82; scoring what stands: mean 0.08
+beam 20
+split C: 261 sentences, 1919 words, first guess wrong in 159; the app today: 2416 keys, 1.259 per word, 323 fixes
+  after a fix                       keys   per word: change, 95% interval      %  sentences: fewer/more keys |  fixes with words after  screen changed  errors before->after  removed some  ADDED some  broke a right word
+  always                            2076         -0.177 [-0.261, -0.098] -14.1%              55/14            |                     154        97 (63%)          373 -> 328        51 (33%)    24 (16%)            19 (12%)
+  seconds per re-read (1 thread): median 0.74, mean 0.81, 90th percentile 1.28, worst 1.94; scoring what stands: mean 0.08
+
+######## 4. split B, once, frozen: offer only, beam 10
+beam 10
+split B: 200 sentences, 1478 words, first guess wrong in 98; the app today: 1602 keys, 1.084 per word, 217 fixes
+  after a fix                       keys   per word: change, 95% interval      %  sentences: fewer/more keys |  fixes with words after  screen changed  errors before->after  removed some  ADDED some  broke a right word
+  list, ranked again (no model)     1771         +0.114 [+0.036, +0.195] +10.5%               9/32            |                     156        20 (13%)          380 -> 388          7 (4%)      9 (6%)              5 (3%)
+  always                            1376         -0.153 [-0.252, -0.065] -14.1%              33/10            |                     124        73 (59%)          317 -> 288        39 (31%)    19 (15%)             11 (9%)
+  margin 2                          1370         -0.157 [-0.255, -0.070] -14.5%              33/9            |                     119        58 (49%)          310 -> 276        33 (28%)    13 (11%)              7 (6%)
+  doubtful words only, margin 2     1334         -0.181 [-0.277, -0.101] -16.7%              35/7            |                     107        41 (38%)          277 -> 241        28 (26%)      4 (4%)              5 (5%)
+  offer only, change nothing        1387         -0.145 [-0.236, -0.069] -13.4%              30/10            |                     116          0 (0%)          299 -> 299          0 (0%)      0 (0%)              0 (0%)
+  seconds per re-read (1 thread): median 0.99, mean 1.02, 90th percentile 1.43, worst 1.88; scoring what stands: mean 0.10
+
+######## 4. from the key press to the new guesses (r6_lattice_time.py)
+30 fixes of 30 clips, 1 thread(s), load on the machine 13.6
+hush/beam.py: key press to new guesses, 29 fixes: median 1.13 s, mean 1.44, 90th percentile 2.13, worst 2.89, under 1 s 28%; the fixed word itself is typed after 0.0 ms
+espnet search: key press to new guesses, 29 fixes: median 1.79 s, mean 2.33, 90th percentile 4.03, worst 4.25, under 1 s 3%; the fixed word itself is typed after 0.0 ms
+load on the machine at the end 14.2
+-- again, with processor time
+30 fixes of 30 clips, 1 thread(s), load on the machine 6.2
+hush/beam.py: key press to new guesses, 29 fixes: median 0.73 s, mean 0.91, 90th percentile 1.39, worst 1.77, under 1 s 59%; the fixed word itself is typed after 0.0 ms
+   processor time (= seconds on a machine that is not shared, 1 thread): median 0.73 s, mean 0.90, 90th percentile 1.38, worst 1.72, under 1 s 62%
+espnet search: key press to new guesses, 29 fixes: median 1.49 s, mean 1.71, 90th percentile 3.03, worst 3.37, under 1 s 17%; the fixed word itself is typed after 0.0 ms
+   processor time (= seconds on a machine that is not shared, 1 thread): median 1.48 s, mean 1.70, 90th percentile 3.02, worst 3.37, under 1 s 24%
+load on the machine at the end 6.9

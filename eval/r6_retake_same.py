@@ -10,7 +10,7 @@ Lombard Grid is the hard case: every sentence has the same six-word pattern. 'ne
 """
 import argparse, subprocess
 from r6_retake_lib import *
-from hush import retake
+import r6_retake_joint as retake
 
 
 def lips(rec, a, b):
