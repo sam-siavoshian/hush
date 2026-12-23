@@ -100,3 +100,20 @@ with ultrasound + video; SoniSpeech's echo sensor 16.9 -> 78.4%).
   aloud/silent sentence pairs; simulation says a quarter to a third of the gap, real data pending.
 - A validated label-free articulation-size measure (r = 0.91 with landmarks) to characterise how each person's
   silent mouthing differs.
+
+## Measured on real silent speech (SoniSpeech, 2026-12-23)
+
+One person said the same 100 sentences (1471 words) aloud and silently in front of a camera (sessions eval 013 and
+train 115). Read with the original two models, beam 20, no personal training, by `eval/sonispeech.py` on a Mac.
+
+| | words wrong (95% interval over sentences) | sentences perfect | best of 10 guesses |
+|---|---|---|---|
+| aloud | 35.4% (30.3 to 40.9) | 9% | 27.5% |
+| silent | 70.4% (64.4 to 76.4) | 3% | 62.5% |
+| silent minus aloud, same sentences | +34.9 points (+28.3 to +41.6) | | |
+
+The pace was almost the same (2.6 and 2.7 words a second) and the face was found in every frame, so neither explains the
+gap. Typical failures in silence are loops ("et cetera et cetera") and fluent sentences that were never said. This is one
+speaker: it shows that the gap can be this large, not how large it is for other people. Next: how much of it does training
+on that person's silent clips close, against as many clips spoken aloud? (`eval/sonispeech.py ZIP --prepare` cuts them.)
+SoniSpeech is CC BY-NC 4.0, for research only: nothing trained on it ships.
