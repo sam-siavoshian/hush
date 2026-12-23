@@ -238,7 +238,7 @@ def load(split='dev', crops=True):
 
 # ---------------------------------------------------------------- the app's models
 def recognizer(setup='both', beam=20):
-    import torch; torch.set_num_threads(os.cpu_count())
+    import torch; torch.set_num_threads(int(os.environ.get('OPENBENCH_THREADS', os.cpu_count())))
     from hush.recognizer import Recognizer
     from hush.ensemble import SECOND_MODEL, load_second_model
     if setup == 'second':
