@@ -1,7 +1,7 @@
 """Where the crop left the mouth (12 clips of cohort speaker S03): what the tracker saw, whether staying with one face mends it, and which
 sign separates such clips from good ones. Fetches the 12 clips again from NASA; needs S02 S03 S04 S06 of eval/cohort.py.
 
-  python eval/r6_subspace_facejump.py        # about 3 minutes, 1 GB
+  python eval/r6_subspace_facejump.py        # a few minutes
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

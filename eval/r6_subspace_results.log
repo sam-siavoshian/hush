@@ -1,0 +1,448 @@
+## 2026-12-23 spectrum, preliminary: first 24 of 54 Lombard Grid people, no mixed control yet
+24 people x 2 runs, 0 mixed pairs
+
+[all] mean length² 8.8423 = common part 16.3% + person 27.8% + this run only 55.9%
+  cosine: same person, other clips 0.440 (range 0.354-0.501); other person 0.163
+  person recognised from the other run: 100% (chance 4%)
+  spectrum of one run per person, share of variance: 0.059 0.055 0.054 0.053 0.050 0.049 0.047 0.045 0.044 0.044 (flat would be 0.043)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.002 0.003 0.005 0.010 0.015 0.015
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.014 0.026 0.044 0.072 0.112 0.115
+
+[conv] mean length² 8.6055 = common part 15.4% + person 28.2% + this run only 56.4%
+  cosine: same person, other clips 0.435 (range 0.348-0.496); other person 0.154
+  person recognised from the other run: 100% (chance 4%)
+  spectrum of one run per person, share of variance: 0.059 0.055 0.054 0.053 0.050 0.049 0.047 0.045 0.044 0.044 (flat would be 0.043)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.002 0.003 0.006 0.010 0.015 0.015
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.015 0.026 0.044 0.073 0.113 0.116
+
+[norms] mean length² 0.2368 = common part 47.1% + person 14.1% + this run only 38.8%
+  cosine: same person, other clips 0.612 (range 0.568-0.666); other person 0.472
+  person recognised from the other run: 100% (chance 4%)
+  spectrum of one run per person, share of variance: 0.074 0.062 0.057 0.055 0.052 0.049 0.048 0.047 0.045 0.044 (flat would be 0.043)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.007 0.011 0.016 0.024 0.033 0.034
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.019 0.030 0.045 0.066 0.094 0.096
+
+## 2026-12-23 change predicted from silent video, no labels, preliminary: first 26 people
+ridge 0.01  cosine +0.098 (shuffled +0.003, highest +0.023)  explained -27.981% (shuffled -39.500%)
+ridge 0.1   cosine +0.102 (shuffled +0.001, highest +0.026)  explained -20.543% (shuffled -31.253%)
+ridge 1     cosine +0.112 (shuffled -0.002, highest +0.018)  explained -3.468% (shuffled -10.049%)
+ridge 10    cosine +0.112 (shuffled -0.000, highest +0.015)  explained +1.111% (shuffled -0.596%)
+
+## 2026-12-23 all 54 Lombard Grid people and 12 pairs of mixed-people runs (control); main model, today's recipe, about 30 clips a run
+54 people x 2 runs, 12 mixed pairs
+
+[all] mean length² 8.8816 = common part 16.0% + person 27.2% + this run only 56.8%
+  cosine: same person, other clips 0.431 (range 0.298-0.527); other person 0.160; mixed-people runs with each other 0.244; mixed with a person 0.199
+  person recognised from the other run: 100% (chance 2%)
+  spectrum of one run per person, share of variance: 0.033 0.030 0.029 0.028 0.026 0.025 0.025 0.024 0.023 0.023 (flat would be 0.019)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.003 0.006 0.011 0.016 0.023 0.032
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.010 0.019 0.032 0.052 0.081 0.116
+  mixed-people runs          length² inside the first 1/2/4/8/16/32 directions: 0.010 0.012 0.014 0.017 0.022 0.026
+
+[conv] mean length² 8.6438 = common part 15.2% + person 27.6% + this run only 57.3%
+  cosine: same person, other clips 0.426 (range 0.290-0.524); other person 0.152; mixed-people runs with each other 0.234; mixed with a person 0.190
+  person recognised from the other run: 100% (chance 2%)
+  spectrum of one run per person, share of variance: 0.033 0.030 0.029 0.028 0.026 0.025 0.025 0.024 0.024 0.023 (flat would be 0.019)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.003 0.006 0.011 0.016 0.023 0.032
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.010 0.019 0.032 0.052 0.081 0.117
+  mixed-people runs          length² inside the first 1/2/4/8/16/32 directions: 0.010 0.012 0.014 0.017 0.022 0.026
+
+[norms] mean length² 0.2378 = common part 46.1% + person 14.4% + this run only 39.5%
+  cosine: same person, other clips 0.605 (range 0.545-0.666); other person 0.462; mixed-people runs with each other 0.582; mixed with a person 0.521
+  person recognised from the other run: 98% (chance 2%)
+  spectrum of one run per person, share of variance: 0.050 0.038 0.035 0.033 0.030 0.027 0.026 0.026 0.025 0.024 (flat would be 0.019)
+  other people               length² inside the first 1/2/4/8/16/32 directions: 0.016 0.022 0.034 0.047 0.061 0.074
+  same people, other clips   length² inside the first 1/2/4/8/16/32 directions: 0.023 0.033 0.052 0.075 0.099 0.126
+  mixed-people runs          length² inside the first 1/2/4/8/16/32 directions: 0.019 0.023 0.031 0.039 0.047 0.052
+54 people, leave one out; shuffled = features given to the wrong people
+ridge 0.01  cosine +0.115 (shuffled -0.001, highest +0.014)  explained -38.109% (shuffled -55.624%)
+ridge 0.1   cosine +0.123 (shuffled +0.000, highest +0.011)  explained -24.610% (shuffled -39.009%)
+ridge 1     cosine +0.142 (shuffled +0.002, highest +0.020)  explained -2.607% (shuffled -10.874%)
+ridge 10    cosine +0.143 (shuffled +0.002, highest +0.021)  explained +1.969% (shuffled -0.903%)
+
+## 2026-12-23 CREMA-D pilot (tuning only): main model alone, beam 10, 24 test clips each
+n=0  base            8 people                                                                                           WER 15.5% loss 2.437
+n=5  ord             8 people  vs base: WER -0.1 [-3.0 2.9] loss -0.177 [-0.384 -0.001]                                               WER 15.4% loss 2.260
+n=20 ord             8 people  vs base: WER -0.8 [-5.2 3.7] loss -0.317 [-0.556 -0.086]                                               WER 14.7% loss 2.121
+
+## 2026-12-23 averaging the weights of runs: cohort tuning people S02 S04 S06, main model alone, beam 10, 50 test clips each (the 5-clip arms were stopped early); loss per token
+n=0  base            3 people                                                                                           WER 15.8% loss per token 0.297
+n=5  ord             2 people  vs base: WER -0.2 [-1.1 0.7] loss -0.008 [-0.020 0.002]                                               WER 11.6% loss per token 0.243
+n=5  ord1            2 people  vs base: WER -0.2 [-1.5 0.8] loss -0.003 [-0.011 0.004]  vs ord: WER +0.0 [-1.6 1.3] loss +0.005 [-0.002 0.013]   WER 11.6% loss per token 0.247
+n=20 avg2            3 people  vs base: WER -1.1 [-3.0 0.7] loss +0.001 [-0.027 0.035]  vs ord: WER -0.3 [-1.7 1.6] loss -0.005 [-0.011 0.000]   WER 14.8% loss per token 0.299
+n=20 long            3 people  vs base: WER -1.3 [-3.8 0.7] loss +0.006 [-0.022 0.038]  vs ord: WER -0.5 [-2.6 1.5] loss -0.001 [-0.020 0.017]   WER 14.6% loss per token 0.303
+n=20 ord             3 people  vs base: WER -0.8 [-3.3 1.3] loss +0.007 [-0.021 0.039]                                               WER 15.0% loss per token 0.304
+n=20 ord1            3 people  vs base: WER -0.1 [-2.2 2.1] loss -0.003 [-0.028 0.025]  vs ord: WER +0.8 [-1.4 3.4] loss -0.009 [-0.021 0.001]   WER 15.8% loss per token 0.295
+n=20 tail            3 people  vs base: WER -0.5 [-2.8 1.7] loss +0.007 [-0.020 0.038]  vs ord: WER +0.4 [0.0 0.9] loss +0.001 [-0.001 0.003]   WER 15.4% loss per token 0.305
+
+## the same on CREMA-D, stopped after 2 people for the new arms (the lines above gave loss per clip; from here on it is per token)
+n=0  base            8 people                                                                                           WER 15.5% loss per token 0.280
+n=5  avg2            2 people  vs base: WER +1.4 [-0.7 3.9] loss -0.013 [-0.039 0.011]  vs ord: WER +2.8 [0.0 9.2] loss +0.003 [-0.016 0.024]   WER 14.7% loss per token 0.224
+n=5  long            2 people  vs base: WER -1.0 [-9.5 4.5] loss -0.022 [-0.075 0.026]  vs ord: WER +0.3 [-3.5 3.7] loss -0.006 [-0.024 0.008]   WER 12.2% loss per token 0.215
+n=5  ord             8 people  vs base: WER -0.1 [-3.0 2.9] loss -0.020 [-0.044 -0.000]                                               WER 15.4% loss per token 0.260
+n=5  ord1            2 people  vs base: WER +0.7 [-2.1 3.3] loss -0.009 [-0.026 0.008]  vs ord: WER +2.1 [-1.0 8.0] loss +0.007 [-0.027 0.046]   WER 14.0% loss per token 0.228
+n=5  tail            2 people  vs base: WER -1.0 [-8.1 2.9] loss -0.018 [-0.059 0.021]  vs ord: WER +0.3 [-2.1 3.2] loss -0.002 [-0.004 0.001]   WER 12.2% loss per token 0.219
+n=20 avg2            2 people  vs base: WER -1.0 [-7.7 4.2] loss -0.040 [-0.097 0.016]  vs ord: WER -1.7 [-8.8 4.7] loss -0.011 [-0.033 0.012]   WER 12.2% loss per token 0.197
+n=20 long            2 people  vs base: WER -1.7 [-10.5 3.8] loss -0.054 [-0.132 0.010]  vs ord: WER -2.4 [-10.2 5.1] loss -0.025 [-0.054 -0.001]   WER 11.5% loss per token 0.183
+n=20 ord             8 people  vs base: WER -0.8 [-5.2 3.7] loss -0.036 [-0.063 -0.010]                                               WER 14.7% loss per token 0.244
+n=20 ord1            2 people  vs base: WER -2.8 [-8.3 0.7] loss -0.038 [-0.097 0.024]  vs ord: WER -3.5 [-12.3 5.6] loss -0.009 [-0.039 0.022]   WER 10.5% loss per token 0.199
+n=20 tail            2 people  vs base: WER +1.4 [-9.1 11.1] loss -0.025 [-0.092 0.027]  vs ord: WER +0.7 [-1.1 3.8] loss +0.003 [-0.002 0.009]   WER 14.7% loss per token 0.212
+
+== 2026-12-23 11:01 install guard, INTERIM: 4 people (S02 S03 S04 S06), main model alone, beam 10, 20 clips: 8 models, 50 clips: 4 of 8 models
+S02_n20_lr0.0001_s0    test: WER  -0.7 loss +0.044   40 spare clips: WER  +2.6 loss +0.010
+S02_n20_lr0.0001_s1    test: WER  -0.6 loss +0.029   40 spare clips: WER  +0.5 loss +0.016
+S02_n50_lr0.0001_s0    test: WER  -0.8 loss +0.018   40 spare clips: WER  -1.4 loss -0.016
+S03_n20_lr0.0001_s0    test: WER  -1.6 loss -0.013   40 spare clips: WER  -5.3 loss -0.019
+S03_n20_lr0.0001_s1    test: WER  -2.8 loss -0.059   40 spare clips: WER  -5.7 loss -0.047
+S03_n50_lr0.0001_s0    test: WER  -2.6 loss -0.094   40 spare clips: WER  -5.7 loss -0.048
+S04_n20_lr0.0001_s0    test: WER  +0.5 loss -0.007   40 spare clips: WER  +0.7 loss -0.015
+S04_n20_lr0.0001_s1    test: WER  +0.0 loss -0.015   40 spare clips: WER  +0.3 loss -0.009
+S04_n50_lr0.0001_s0    test: WER  -0.6 loss -0.020   40 spare clips: WER  -0.4 loss -0.019
+S06_n20_lr0.0001_s0    test: WER  -2.5 loss -0.021   40 spare clips: WER  -1.8 loss +0.003
+S06_n20_lr0.0001_s1    test: WER  +0.5 loss -0.028   40 spare clips: WER  -2.4 loss -0.014
+S06_n50_lr0.0001_s0    test: WER  -1.1 loss -0.047   40 spare clips: WER  -4.2 loss -0.060
+
+20 clips trained on, 8 models (2 worse by test loss, 2 by test WER)
+   3 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+   3 held back  today's: WER at most +0.5          by loss: worse kept  13%, better dropped  18% | by WER:  17%,  18% | gain on test: WER -0.72 loss -0.0098
+   3 held back  WER not higher                     by loss: worse kept  13%, better dropped  18% | by WER:  17%,  18% | gain on test: WER -0.72 loss -0.0099
+   3 held back  WER lower                          by loss: worse kept   4%, better dropped  39% | by WER:  10%,  35% | gain on test: WER -0.52 loss -0.0089
+   3 held back  loss lower                         by loss: worse kept  11%, better dropped  25% | by WER:  17%,  27% | gain on test: WER -0.55 loss -0.0079
+   3 held back  loss lower by 0.005                by loss: worse kept  10%, better dropped  30% | by WER:  15%,  30% | gain on test: WER -0.51 loss -0.0074
+   3 held back  loss lower by 0.01                 by loss: worse kept   9%, better dropped  34% | by WER:  14%,  32% | gain on test: WER -0.48 loss -0.0070
+   3 held back  loss lower and WER at most +0.5    by loss: worse kept   7%, better dropped  32% | by WER:  13%,  33% | gain on test: WER -0.49 loss -0.0082
+   6 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+   6 held back  today's: WER at most +0.5          by loss: worse kept   8%, better dropped  20% | by WER:  15%,  22% | gain on test: WER -0.72 loss -0.0116
+   6 held back  WER not higher                     by loss: worse kept   9%, better dropped  20% | by WER:  15%,  21% | gain on test: WER -0.73 loss -0.0113
+   6 held back  WER lower                          by loss: worse kept   4%, better dropped  31% | by WER:  12%,  29% | gain on test: WER -0.63 loss -0.0109
+   6 held back  loss lower                         by loss: worse kept   9%, better dropped  24% | by WER:  17%,  28% | gain on test: WER -0.54 loss -0.0090
+   6 held back  loss lower by 0.005                by loss: worse kept   8%, better dropped  28% | by WER:  16%,  31% | gain on test: WER -0.52 loss -0.0087
+   6 held back  loss lower by 0.01                 by loss: worse kept   7%, better dropped  32% | by WER:  14%,  33% | gain on test: WER -0.49 loss -0.0083
+   6 held back  loss lower and WER at most +0.5    by loss: worse kept   4%, better dropped  33% | by WER:  13%,  35% | gain on test: WER -0.50 loss -0.0098
+  10 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+  10 held back  today's: WER at most +0.5          by loss: worse kept   6%, better dropped  20% | by WER:  14%,  22% | gain on test: WER -0.74 loss -0.0126
+  10 held back  WER not higher                     by loss: worse kept   7%, better dropped  20% | by WER:  15%,  21% | gain on test: WER -0.75 loss -0.0126
+  10 held back  WER lower                          by loss: worse kept   5%, better dropped  27% | by WER:  12%,  25% | gain on test: WER -0.70 loss -0.0121
+  10 held back  loss lower                         by loss: worse kept   8%, better dropped  22% | by WER:  18%,  28% | gain on test: WER -0.56 loss -0.0102
+  10 held back  loss lower by 0.005                by loss: worse kept   6%, better dropped  27% | by WER:  16%,  32% | gain on test: WER -0.51 loss -0.0098
+  10 held back  loss lower by 0.01                 by loss: worse kept   5%, better dropped  32% | by WER:  14%,  35% | gain on test: WER -0.48 loss -0.0095
+  10 held back  loss lower and WER at most +0.5    by loss: worse kept   3%, better dropped  32% | by WER:  12%,  34% | gain on test: WER -0.54 loss -0.0110
+  15 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+  15 held back  today's: WER at most +0.5          by loss: worse kept   7%, better dropped  16% | by WER:  16%,  19% | gain on test: WER -0.79 loss -0.0134
+  15 held back  WER not higher                     by loss: worse kept   6%, better dropped  20% | by WER:  14%,  21% | gain on test: WER -0.77 loss -0.0133
+  15 held back  WER lower                          by loss: worse kept   4%, better dropped  24% | by WER:  12%,  24% | gain on test: WER -0.75 loss -0.0132
+  15 held back  loss lower                         by loss: worse kept   6%, better dropped  19% | by WER:  20%,  29% | gain on test: WER -0.56 loss -0.0116
+  15 held back  loss lower by 0.005                by loss: worse kept   5%, better dropped  25% | by WER:  18%,  33% | gain on test: WER -0.52 loss -0.0110
+  15 held back  loss lower by 0.01                 by loss: worse kept   3%, better dropped  31% | by WER:  15%,  36% | gain on test: WER -0.48 loss -0.0105
+  15 held back  loss lower and WER at most +0.5    by loss: worse kept   2%, better dropped  28% | by WER:  14%,  34% | gain on test: WER -0.56 loss -0.0121
+  20 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+  20 held back  today's: WER at most +0.5          by loss: worse kept   7%, better dropped  15% | by WER:  16%,  19% | gain on test: WER -0.80 loss -0.0139
+  20 held back  WER not higher                     by loss: worse kept   5%, better dropped  19% | by WER:  14%,  21% | gain on test: WER -0.79 loss -0.0138
+  20 held back  WER lower                          by loss: worse kept   4%, better dropped  22% | by WER:  13%,  22% | gain on test: WER -0.78 loss -0.0136
+  20 held back  loss lower                         by loss: worse kept   5%, better dropped  16% | by WER:  21%,  30% | gain on test: WER -0.56 loss -0.0127
+  20 held back  loss lower by 0.005                by loss: worse kept   3%, better dropped  22% | by WER:  19%,  34% | gain on test: WER -0.52 loss -0.0124
+  20 held back  loss lower by 0.01                 by loss: worse kept   2%, better dropped  30% | by WER:  16%,  37% | gain on test: WER -0.47 loss -0.0115
+  20 held back  loss lower and WER at most +0.5    by loss: worse kept   1%, better dropped  27% | by WER:  14%,  33% | gain on test: WER -0.58 loss -0.0130
+  40 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:  25%,   0% | gain on test: WER -0.89 loss -0.0087
+  40 held back  today's: WER at most +0.5          by loss: worse kept   0%, better dropped  12% | by WER:  12%,  25% | gain on test: WER -0.79 loss -0.0169
+  40 held back  WER not higher                     by loss: worse kept   0%, better dropped  25% | by WER:  12%,  25% | gain on test: WER -0.79 loss -0.0151
+  40 held back  WER lower                          by loss: worse kept   0%, better dropped  25% | by WER:  12%,  25% | gain on test: WER -0.79 loss -0.0151
+  40 held back  loss lower                         by loss: worse kept   0%, better dropped  12% | by WER:  25%,  38% | gain on test: WER -0.42 loss -0.0152
+  40 held back  loss lower by 0.005                by loss: worse kept   0%, better dropped  12% | by WER:  25%,  38% | gain on test: WER -0.42 loss -0.0152
+  40 held back  loss lower by 0.01                 by loss: worse kept   0%, better dropped  25% | by WER:  25%,  38% | gain on test: WER -0.42 loss -0.0133
+  40 held back  loss lower and WER at most +0.5    by loss: worse kept   0%, better dropped  25% | by WER:  12%,  38% | gain on test: WER -0.48 loss -0.0142
+
+50 clips trained on, 4 models (1 worse by test loss, 0 by test WER)
+   3 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+   3 held back  today's: WER at most +0.5          by loss: worse kept  18%, better dropped  13% | by WER:   0%,  20% | gain on test: WER -1.05 loss -0.0303
+   3 held back  WER not higher                     by loss: worse kept  18%, better dropped  14% | by WER:   0%,  21% | gain on test: WER -1.04 loss -0.0301
+   3 held back  WER lower                          by loss: worse kept   9%, better dropped  35% | by WER:   0%,  50% | gain on test: WER -0.74 loss -0.0230
+   3 held back  loss lower                         by loss: worse kept  15%, better dropped  16% | by WER:   0%,  26% | gain on test: WER -0.96 loss -0.0284
+   3 held back  loss lower by 0.005                by loss: worse kept  15%, better dropped  18% | by WER:   0%,  29% | gain on test: WER -0.93 loss -0.0278
+   3 held back  loss lower by 0.01                 by loss: worse kept  13%, better dropped  22% | by WER:   0%,  33% | gain on test: WER -0.88 loss -0.0266
+   3 held back  loss lower and WER at most +0.5    by loss: worse kept  12%, better dropped  23% | by WER:   0%,  36% | gain on test: WER -0.84 loss -0.0258
+   6 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+   6 held back  today's: WER at most +0.5          by loss: worse kept  19%, better dropped  15% | by WER:   0%,  21% | gain on test: WER -1.06 loss -0.0307
+   6 held back  WER not higher                     by loss: worse kept  18%, better dropped  14% | by WER:   0%,  21% | gain on test: WER -1.07 loss -0.0311
+   6 held back  WER lower                          by loss: worse kept  14%, better dropped  23% | by WER:   0%,  34% | gain on test: WER -0.93 loss -0.0282
+   6 held back  loss lower                         by loss: worse kept  16%, better dropped  13% | by WER:   0%,  21% | gain on test: WER -1.04 loss -0.0308
+   6 held back  loss lower by 0.005                by loss: worse kept  15%, better dropped  15% | by WER:   0%,  24% | gain on test: WER -1.00 loss -0.0299
+   6 held back  loss lower by 0.01                 by loss: worse kept  14%, better dropped  17% | by WER:   0%,  28% | gain on test: WER -0.96 loss -0.0291
+   6 held back  loss lower and WER at most +0.5    by loss: worse kept  13%, better dropped  21% | by WER:   0%,  34% | gain on test: WER -0.90 loss -0.0278
+  10 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  10 held back  today's: WER at most +0.5          by loss: worse kept  20%, better dropped  12% | by WER:   0%,  17% | gain on test: WER -1.12 loss -0.0321
+  10 held back  WER not higher                     by loss: worse kept  20%, better dropped  12% | by WER:   0%,  17% | gain on test: WER -1.13 loss -0.0324
+  10 held back  WER lower                          by loss: worse kept  17%, better dropped  16% | by WER:   0%,  24% | gain on test: WER -1.06 loss -0.0313
+  10 held back  loss lower                         by loss: worse kept  18%, better dropped   9% | by WER:   0%,  16% | gain on test: WER -1.11 loss -0.0327
+  10 held back  loss lower by 0.005                by loss: worse kept  16%, better dropped  12% | by WER:   0%,  21% | gain on test: WER -1.05 loss -0.0318
+  10 held back  loss lower by 0.01                 by loss: worse kept  14%, better dropped  14% | by WER:   0%,  25% | gain on test: WER -1.02 loss -0.0314
+  10 held back  loss lower and WER at most +0.5    by loss: worse kept  14%, better dropped  17% | by WER:   0%,  28% | gain on test: WER -0.99 loss -0.0302
+  15 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  15 held back  today's: WER at most +0.5          by loss: worse kept  23%, better dropped   6% | by WER:   0%,   9% | gain on test: WER -1.22 loss -0.0343
+  15 held back  WER not higher                     by loss: worse kept  21%, better dropped   9% | by WER:   0%,  13% | gain on test: WER -1.19 loss -0.0338
+  15 held back  WER lower                          by loss: worse kept  19%, better dropped  13% | by WER:   0%,  19% | gain on test: WER -1.13 loss -0.0330
+  15 held back  loss lower                         by loss: worse kept  19%, better dropped   5% | by WER:   0%,  11% | gain on test: WER -1.18 loss -0.0346
+  15 held back  loss lower by 0.005                by loss: worse kept  17%, better dropped   8% | by WER:   0%,  17% | gain on test: WER -1.12 loss -0.0336
+  15 held back  loss lower by 0.01                 by loss: worse kept  15%, better dropped  11% | by WER:   0%,  21% | gain on test: WER -1.08 loss -0.0333
+  15 held back  loss lower and WER at most +0.5    by loss: worse kept  17%, better dropped  10% | by WER:   0%,  18% | gain on test: WER -1.11 loss -0.0332
+  20 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  20 held back  today's: WER at most +0.5          by loss: worse kept  24%, better dropped   5% | by WER:   0%,   6% | gain on test: WER -1.25 loss -0.0347
+  20 held back  WER not higher                     by loss: worse kept  23%, better dropped   7% | by WER:   0%,   9% | gain on test: WER -1.22 loss -0.0344
+  20 held back  WER lower                          by loss: worse kept  21%, better dropped  10% | by WER:   0%,  14% | gain on test: WER -1.19 loss -0.0339
+  20 held back  loss lower                         by loss: worse kept  20%, better dropped   3% | by WER:   0%,   7% | gain on test: WER -1.22 loss -0.0353
+  20 held back  loss lower by 0.005                by loss: worse kept  18%, better dropped   6% | by WER:   0%,  13% | gain on test: WER -1.17 loss -0.0349
+  20 held back  loss lower by 0.01                 by loss: worse kept  16%, better dropped   8% | by WER:   0%,  17% | gain on test: WER -1.13 loss -0.0347
+  20 held back  loss lower and WER at most +0.5    by loss: worse kept  19%, better dropped   7% | by WER:   0%,  13% | gain on test: WER -1.18 loss -0.0346
+  40 held back  install always                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  today's: WER at most +0.5          by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  WER not higher                     by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  WER lower                          by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  loss lower                         by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  loss lower by 0.005                by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  loss lower by 0.01                 by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+  40 held back  loss lower and WER at most +0.5    by loss: worse kept  25%, better dropped   0% | by WER:   0%,   0% | gain on test: WER -1.29 loss -0.0355
+
+attention loss as trained, per token: start, then the change after pass 1-5, and half way back
+S02_n20_lr0.0001_s0                 20 clips  test 0.413 +0.018 +0.031 +0.044 +0.043 +0.044 +0.013  pass 5 [+0.014 +0.078] | spare 0.313 +0.010 -0.002
+S02_n20_lr0.0001_s1                 20 clips  test 0.413 -0.006 +0.028 +0.033 +0.029 +0.029 +0.003  pass 5 [+0.002 +0.057] | spare 0.313 +0.016 -0.003
+S02_n50_lr0.0001_s0                 50 clips  test 0.413 +0.012 +0.023 +0.023 +0.023 +0.018 -0.008  pass 5 [-0.023 +0.062] | spare 0.313 -0.016 -0.023
+S03_n20_lr0.0001_s0                 20 clips  test 0.414 -0.003 -0.007 -0.006 -0.012 -0.013 -0.014  pass 5 [-0.033 +0.004] | spare 0.734 -0.019 -0.013
+S03_n20_lr0.0001_s1                 20 clips  test 0.414 -0.008 -0.054 -0.058 -0.058 -0.059 -0.016  pass 5 [-0.135 -0.011] | spare 0.734 -0.047 -0.021
+S03_n50_lr0.0001_s0                 50 clips  test 0.414 -0.014 -0.028 -0.052 -0.092 -0.094 -0.036  pass 5 [-0.175 -0.037] | spare 0.734 -0.048 -0.033
+S04_n20_lr0.0001_s0                 20 clips  test 0.255 -0.001 -0.004 -0.005 -0.007 -0.007 -0.007  pass 5 [-0.026 +0.009] | spare 0.284 -0.015 -0.012
+S04_n20_lr0.0001_s1                 20 clips  test 0.255 -0.006 -0.014 -0.016 -0.015 -0.015 -0.011  pass 5 [-0.029 -0.003] | spare 0.284 -0.009 -0.007
+S04_n50_lr0.0001_s0                 50 clips  test 0.255 -0.000 -0.004 -0.013 -0.016 -0.020 -0.017  pass 5 [-0.039 -0.003] | spare 0.284 -0.019 -0.015
+S06_n20_lr0.0001_s0                 20 clips  test 0.291 -0.009 -0.015 -0.016 -0.020 -0.021 -0.017  pass 5 [-0.041 -0.001] | spare 0.408 +0.003 -0.010
+S06_n20_lr0.0001_s1                 20 clips  test 0.291 -0.007 -0.012 -0.028 -0.027 -0.028 -0.021  pass 5 [-0.052 -0.005] | spare 0.408 -0.014 -0.011
+S06_n50_lr0.0001_s0                 50 clips  test 0.291 +0.005 -0.017 -0.034 -0.047 -0.047 -0.029  pass 5 [-0.084 -0.015] | spare 0.408 -0.060 -0.048
+
+plain negative log likelihood, per token: start, then the change after pass 1-5, and half way back
+S02_n20_lr0.0001_s0                 20 clips  test 0.518 +0.020 +0.031 +0.045 +0.044 +0.045 +0.012  pass 5 [+0.012 +0.082] | spare 0.397 +0.010 -0.003
+S02_n20_lr0.0001_s1                 20 clips  test 0.518 -0.008 +0.029 +0.033 +0.029 +0.028 +0.001  pass 5 [-0.003 +0.060] | spare 0.397 +0.015 -0.005
+S02_n50_lr0.0001_s0                 50 clips  test 0.518 +0.009 +0.022 +0.021 +0.022 +0.016 -0.011  pass 5 [-0.028 +0.065] | spare 0.397 -0.018 -0.026
+S03_n20_lr0.0001_s0                 20 clips  test 0.510 -0.003 -0.009 -0.008 -0.014 -0.016 -0.017  pass 5 [-0.038 +0.004] | spare 0.879 -0.024 -0.016
+S03_n20_lr0.0001_s1                 20 clips  test 0.510 -0.009 -0.061 -0.064 -0.064 -0.065 -0.018  pass 5 [-0.149 -0.012] | spare 0.879 -0.055 -0.025
+S03_n50_lr0.0001_s0                 50 clips  test 0.510 -0.016 -0.032 -0.057 -0.100 -0.102 -0.040  pass 5 [-0.193 -0.040] | spare 0.879 -0.055 -0.038
+S04_n20_lr0.0001_s0                 20 clips  test 0.337 -0.002 -0.003 -0.005 -0.007 -0.007 -0.008  pass 5 [-0.029 +0.011] | spare 0.371 -0.015 -0.012
+S04_n20_lr0.0001_s1                 20 clips  test 0.337 -0.007 -0.016 -0.018 -0.018 -0.017 -0.013  pass 5 [-0.034 -0.003] | spare 0.371 -0.009 -0.007
+S04_n50_lr0.0001_s0                 50 clips  test 0.337 +0.000 -0.003 -0.014 -0.018 -0.022 -0.019  pass 5 [-0.044 -0.004] | spare 0.371 -0.019 -0.016
+S06_n20_lr0.0001_s0                 20 clips  test 0.374 -0.011 -0.016 -0.017 -0.021 -0.022 -0.018  pass 5 [-0.044 +0.000] | spare 0.512 +0.005 -0.011
+S06_n20_lr0.0001_s1                 20 clips  test 0.374 -0.009 -0.016 -0.031 -0.031 -0.032 -0.023  pass 5 [-0.060 -0.006] | spare 0.512 -0.014 -0.012
+S06_n50_lr0.0001_s0                 50 clips  test 0.374 +0.005 -0.019 -0.036 -0.051 -0.050 -0.032  pass 5 [-0.092 -0.014] | spare 0.512 -0.066 -0.052
+
+CTC loss, per token: start, then the change after pass 1-5, and half way back
+S02_n20_lr0.0001_s0                 20 clips  test 1.043 +0.026 +0.060 +0.085 +0.081 +0.081 +0.016  pass 5 [+0.002 +0.156] | spare 0.725 +0.016 -0.015
+S02_n20_lr0.0001_s1                 20 clips  test 1.043 -0.019 +0.059 +0.043 +0.035 +0.032 -0.017  pass 5 [-0.049 +0.108] | spare 0.725 +0.011 -0.024
+S02_n50_lr0.0001_s0                 50 clips  test 1.043 +0.033 +0.088 +0.038 +0.053 +0.038 -0.029  pass 5 [-0.060 +0.147] | spare 0.725 -0.055 -0.052
+S03_n20_lr0.0001_s0                 20 clips  test 0.802 +0.004 +0.016 +0.012 +0.004 +0.002 -0.020  pass 5 [-0.038 +0.041] | spare 1.457 +0.004 -0.014
+S03_n20_lr0.0001_s1                 20 clips  test 0.802 -0.015 -0.055 -0.052 -0.051 -0.049 -0.029  pass 5 [-0.121 +0.014] | spare 1.457 -0.067 -0.023
+S03_n50_lr0.0001_s0                 50 clips  test 0.802 -0.000 -0.031 -0.065 -0.099 -0.106 -0.049  pass 5 [-0.206 -0.015] | spare 1.457 -0.100 -0.065
+S04_n20_lr0.0001_s0                 20 clips  test 0.609 -0.008 -0.004 -0.006 -0.007 -0.008 -0.014  pass 5 [-0.054 +0.039] | spare 0.589 +0.008 -0.008
+S04_n20_lr0.0001_s1                 20 clips  test 0.609 -0.005 -0.024 -0.038 -0.035 -0.034 -0.026  pass 5 [-0.069 -0.001] | spare 0.589 +0.012 -0.005
+S04_n50_lr0.0001_s0                 50 clips  test 0.609 +0.048 -0.015 -0.029 -0.017 -0.036 -0.031  pass 5 [-0.085 +0.013] | spare 0.589 +0.034 -0.005
+S06_n20_lr0.0001_s0                 20 clips  test 0.814 -0.023 -0.037 -0.042 -0.051 -0.058 -0.047  pass 5 [-0.122 +0.002] | spare 0.977 +0.019 -0.013
+S06_n20_lr0.0001_s1                 20 clips  test 0.814 -0.022 -0.027 -0.072 -0.070 -0.066 -0.043  pass 5 [-0.138 -0.008] | spare 0.977 +0.035 -0.009
+S06_n50_lr0.0001_s0                 50 clips  test 0.814 +0.029 -0.064 -0.052 -0.075 -0.077 -0.058  pass 5 [-0.178 +0.026] | spare 0.977 -0.120 -0.098
+
+=== 23 Dec, 14:20 UTC. Data fault found by r6/objective, confirmed here: 3 of S03's 20 recorded clips and 9 of 76 others show a background object instead of the mouth for part of the sentence (S03 test clips are clean). S03 results above this line were trained on them; S03 is being run again without them. S02 S04 S06 use the same clips as before.
+Both models, two people finished:
+S02 seed 0: original WER 19.7; change on test, 14 clips +2.1, 20 clips +0.8; on the 6 held clips -1.1 -> install; passes with 6 of 40 spare clips 57% of the time
+S02 seed 1: original WER 19.7; change on test, 14 clips +0.3, 20 clips -0.7; on the 6 held clips -1.1 -> install; passes with 6 of 40 spare clips 61% of the time
+S04 seed 0: original WER 7.5; change on test, 14 clips +0.6, 20 clips +0.6; on the 6 held clips -1.2 -> install; passes with 6 of 40 spare clips 77% of the time
+S04 seed 1: original WER 7.5; change on test, 14 clips +0.9, 20 clips -0.2; on the 6 held clips +2.4 -> reject; passes with 6 of 40 spare clips 94% of the time
+
+4 pairs of runs, 2 people; change of WER in points: against the original | against 20 clips unchecked
+  20 clips, unchecked           +0.15 [-1.91, +2.07] | +0.00 [+0.00, +0.00]
+  14 clips, unchecked           +0.98 [-0.74, +2.96] | +0.83 [-0.45, +2.37]
+  check, install the 14         +0.75 [-0.72, +2.89] | +0.60 [-0.84, +2.36]
+  check, then train on all 20   +0.19 [-1.82, +1.99] | +0.04 [-0.57, +0.67]
+
+=== 23 Dec: why S03's crops left the mouth (eval/r6_subspace_facejump.py, docs/research/r6_face_jump.md)
+12 clips left the mouth. Largest jump of the mouth in mouth widths, as the tracker was | staying with one face:
+  S03_R013_0014381  2.49 | 2.49
+  S03_R017_0017625  4.10 | 0.08
+  S03_R017_0018450  4.10 | 0.07
+  S03_R017_0032441  3.96 | 0.06
+  S03_R017_0042619  4.04 | 0.11
+  S03_R017_0044509  4.04 | 0.12
+  S03_R017_0049857  4.06 | 0.08
+  S03_R017_0050693  3.91 | 0.06
+  S03_R017_0052266  4.66 | 0.10
+  S03_R017_0054077  4.63 | 0.10
+  S03_R017_0054577  4.28 | 4.38
+  S03_R017_0056287  4.41 | 0.07
+
+738 other clips; a limit that catches all 12 also stops:
+  jump       0 of them (99% of them are under 0.25, highest [0.44 0.77 1.09 2.01]; the 12: from 2.49)
+  size       9 of them (99% of them are under 0.10, highest [0.14 0.15 0.22 0.29]; the 12: from 0.10)
+  turn     697 of them (99% of them are under 0.51, highest [0.77 0.87 0.96 1.2 ]; the 12: from 0.05)
+  misfit    42 of them (99% of them are under 0.16, highest [0.22 0.26 0.27 0.29]; the 12: from 0.13)
+jump over 1.0: {'S02_R005_0050300': 2.01, 'S06_R033_0036223': 1.09}
+
+=== 23 Dec, 14:40 UTC. S03 is run again on the repaired crops (r6/cohort 89f1c65, list 6a090578e159) with all its own 20 recorded clips; the run on replaced clips was stopped before any result. Language-model weight 0.3 for all people of the two-model comparison (the app now uses 0.15).
+
+=== 23 Dec: the sign from saved crops alone (eval/r6_subspace_cropjump.py)
+cohort  738 clips  50/90/99/100%: [0.11 0.23 0.6  1.05]  lowest 0.02
+bad      12 clips  50/90/99/100%: [0.67 0.72 1.06 1.1 ]  lowest 0.58
+webcam  183 clips  50/90/99/100%: [0.07 0.22 0.67 0.86]  lowest 0.01
+limit 0.40: cohort 16 of 738, bad 12 of 12, webcam 4 of 183
+limit 0.45: cohort 14 of 738, bad 12 of 12, webcam 3 of 183
+limit 0.50: cohort 12 of 738, bad 12 of 12, webcam 3 of 183
+limit 0.55: cohort 9 of 738, bad 12 of 12, webcam 3 of 183
+limit 0.60: cohort 8 of 738, bad 10 of 12, webcam 3 of 183
+limit 0.70: cohort 5 of 738, bad 2 of 12, webcam 2 of 183
+(1.05, 'cohort', 'S06_R031_0079004')
+(1.0, 'cohort', 'S02_R005_0049390')
+(1.0, 'cohort', 'S02_R005_0042853')
+(0.86, 'webcam', 'fosdem21-etebase-109621')
+(0.84, 'cohort', 'S02_R005_0050300')
+(0.79, 'cohort', 'S06_R033_0036223')
+(0.75, 'webcam', 'fosdem21-tee-hls-123230')
+(0.65, 'webcam', 'fosdem21-mariadb-buildbot-the-journey-of-a-reinvention-102810')
+(0.64, 'cohort', 'S03_R014_0032052')
+(0.63, 'cohort', 'S06_R031_0078064')
+(0.61, 'cohort', 'S06_R034_0062490')
+(0.59, 'cohort', 'S06_R033_0067131')
+(0.54, 'cohort', 'S04_R019_0035494')
+(0.54, 'cohort', 'S02_R005_0023763')
+(0.5, 'cohort', 'S03_R016_0049474')
+(0.5, 'cohort', 'S03_R016_0024902')
+(0.47, 'cohort', 'S06_R031_0039169')
+(0.43, 'cohort', 'S06_R031_0066558')
+(0.4, 'webcam', 'fosdem21-foss-for-historians-052041')
+(0.4, 'cohort', 'S06_R031_0067656')
+landmark jump (the app's check, limit 1.0) on the 183 webcam clips: 50/90/99/100% 0.15 0.29 0.57 0.64
+
+=== 23 Dec, 16:00 UTC: the check with 6 held clips, both models, all four people, two seeds (S03 on repaired crops; weight 0.3)
+S02 seed 0: original WER 19.7; change on test, 14 clips +2.1, 20 clips +0.8; on the 6 held clips -1.1 -> install; passes with 6 of 40 spare clips 57% of the time
+S02 seed 1: original WER 19.7; change on test, 14 clips +0.3, 20 clips -0.7; on the 6 held clips -1.1 -> install; passes with 6 of 40 spare clips 61% of the time
+S03 seed 0: original WER 12.8; change on test, 14 clips -0.4, 20 clips -1.7; on the 6 held clips -4.0 -> install; passes with 6 of 40 spare clips 92% of the time
+S03 seed 1: original WER 12.8; change on test, 14 clips -2.0, 20 clips -2.6; on the 6 held clips +1.0 -> reject; passes with 6 of 40 spare clips 75% of the time
+S04 seed 0: original WER 7.5; change on test, 14 clips +0.6, 20 clips +0.6; on the 6 held clips -1.2 -> install; passes with 6 of 40 spare clips 77% of the time
+S04 seed 1: original WER 7.5; change on test, 14 clips +0.9, 20 clips -0.2; on the 6 held clips +2.4 -> reject; passes with 6 of 40 spare clips 94% of the time
+S06 seed 0: original WER 12.4; change on test, 14 clips +0.5, 20 clips -0.2; on the 6 held clips -1.5 -> install; passes with 6 of 40 spare clips 62% of the time
+S06 seed 1: original WER 12.4; change on test, 14 clips -1.1, 20 clips -0.2; on the 6 held clips -1.5 -> install; passes with 6 of 40 spare clips 64% of the time
+
+8 pairs of runs, 4 people; change of WER in points: against the original | against 20 clips unchecked
+  20 clips, unchecked           -0.51 [-2.45, +1.31] | +0.00 [+0.00, +0.00]
+  14 clips, unchecked           +0.13 [-1.74, +1.80] | +0.64 [-0.82, +1.79]
+  check, install the 14         +0.26 [-0.84, +1.63] | +0.77 [-0.83, +2.17]
+  check, then train on all 20   -0.16 [-1.52, +1.27] | +0.35 [-0.23, +1.43]
+loss per token, 14 clips against 0: +0.0134 [-0.0018, +0.0305]
+loss per token, 20 clips against 0: +0.0028 [-0.0202, +0.0297]
+loss per token, 14 clips against 20: +0.0105 [-0.0024, +0.0247]
+(mean over both models, people and seeds; people and sentences resampled)
+
+=== 23 Dec, 16:45 UTC: install rules and cross-check, S02 S04 S06 with 20 and 50 clips (S03's old runs are left out, new ones are running); main model, beam 10
+S02_n20_lr0.0001_s0    test: WER  -0.7 loss +0.044   40 spare clips: WER  +2.6 loss +0.010
+S02_n20_lr0.0001_s1    test: WER  -0.6 loss +0.029   40 spare clips: WER  +0.5 loss +0.016
+S02_n50_lr0.0001_s0    test: WER  -0.8 loss +0.018   40 spare clips: WER  -1.4 loss -0.016
+S02_n50_lr0.0001_s1    test: WER  -1.0 loss +0.003   40 spare clips: WER  -3.2 loss -0.040
+S04_n20_lr0.0001_s0    test: WER  +0.5 loss -0.007   40 spare clips: WER  +0.7 loss -0.015
+S04_n20_lr0.0001_s1    test: WER  +0.0 loss -0.015   40 spare clips: WER  +0.3 loss -0.009
+S04_n50_lr0.0001_s0    test: WER  -0.6 loss -0.020   40 spare clips: WER  -0.4 loss -0.019
+S04_n50_lr0.0001_s1    test: WER  +0.3 loss -0.015   40 spare clips: WER  +0.1 loss -0.028
+S06_n20_lr0.0001_s0    test: WER  -2.5 loss -0.021   40 spare clips: WER  -1.8 loss +0.003
+S06_n20_lr0.0001_s1    test: WER  +0.5 loss -0.028   40 spare clips: WER  -2.4 loss -0.014
+S06_n50_lr0.0001_s0    test: WER  -1.1 loss -0.047   40 spare clips: WER  -4.2 loss -0.060
+S06_n50_lr0.0001_s1    test: WER  -0.2 loss -0.035   40 spare clips: WER  -5.8 loss -0.056
+20 clips trained on, 6 models (2 worse by test loss, 2 by test WER)
+   3 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+   3 held back  today's: WER at most +0.5          by loss: worse kept  17%, better dropped  17% | by WER:  23%,  18% | gain on test: WER -0.36 loss -0.0031
+   3 held back  loss lower                         by loss: worse kept  15%, better dropped  23% | by WER:  22%,  26% | gain on test: WER -0.22 loss -0.0020
+   6 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+   6 held back  today's: WER at most +0.5          by loss: worse kept  12%, better dropped  24% | by WER:  20%,  25% | gain on test: WER -0.31 loss -0.0042
+   6 held back  loss lower                         by loss: worse kept  12%, better dropped  24% | by WER:  23%,  29% | gain on test: WER -0.19 loss -0.0029
+  10 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+  10 held back  today's: WER at most +0.5          by loss: worse kept   9%, better dropped  25% | by WER:  19%,  27% | gain on test: WER -0.31 loss -0.0053
+  10 held back  loss lower                         by loss: worse kept  10%, better dropped  22% | by WER:  25%,  31% | gain on test: WER -0.16 loss -0.0039
+  15 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+  15 held back  today's: WER at most +0.5          by loss: worse kept  10%, better dropped  20% | by WER:  21%,  25% | gain on test: WER -0.33 loss -0.0060
+  15 held back  loss lower                         by loss: worse kept   8%, better dropped  19% | by WER:  26%,  33% | gain on test: WER -0.13 loss -0.0047
+  20 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+  20 held back  today's: WER at most +0.5          by loss: worse kept   9%, better dropped  20% | by WER:  21%,  25% | gain on test: WER -0.35 loss -0.0067
+  20 held back  loss lower                         by loss: worse kept   7%, better dropped  17% | by WER:  28%,  36% | gain on test: WER -0.09 loss -0.0057
+  40 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  33%,   0% | gain on test: WER -0.46 loss +0.0004
+  40 held back  today's: WER at most +0.5          by loss: worse kept   0%, better dropped  17% | by WER:  17%,  33% | gain on test: WER -0.33 loss -0.0105
+  40 held back  loss lower                         by loss: worse kept   0%, better dropped  17% | by WER:  33%,  50% | gain on test: WER +0.17 loss -0.0082
+50 clips trained on, 6 models (2 worse by test loss, 1 by test WER)
+   3 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+   3 held back  today's: WER at most +0.5          by loss: worse kept  27%, better dropped  15% | by WER:  10%,  14% | gain on test: WER -0.48 loss -0.0137
+   3 held back  loss lower                         by loss: worse kept  22%, better dropped  11% | by WER:  14%,  19% | gain on test: WER -0.42 loss -0.0143
+   6 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+   6 held back  today's: WER at most +0.5          by loss: worse kept  27%, better dropped  16% | by WER:   9%,  14% | gain on test: WER -0.48 loss -0.0135
+   6 held back  loss lower                         by loss: worse kept  25%, better dropped   8% | by WER:  14%,  15% | gain on test: WER -0.46 loss -0.0151
+  10 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+  10 held back  today's: WER at most +0.5          by loss: worse kept  29%, better dropped  15% | by WER:   9%,  11% | gain on test: WER -0.51 loss -0.0137
+  10 held back  loss lower                         by loss: worse kept  27%, better dropped   7% | by WER:  14%,  11% | gain on test: WER -0.49 loss -0.0155
+  15 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+  15 held back  today's: WER at most +0.5          by loss: worse kept  32%, better dropped  11% | by WER:  10%,   5% | gain on test: WER -0.54 loss -0.0144
+  15 held back  loss lower                         by loss: worse kept  29%, better dropped   4% | by WER:  15%,   7% | gain on test: WER -0.51 loss -0.0158
+  20 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+  20 held back  today's: WER at most +0.5          by loss: worse kept  33%, better dropped  10% | by WER:  10%,   4% | gain on test: WER -0.55 loss -0.0143
+  20 held back  loss lower                         by loss: worse kept  30%, better dropped   2% | by WER:  16%,   5% | gain on test: WER -0.52 loss -0.0161
+  40 held back  install always                     by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+  40 held back  today's: WER at most +0.5          by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+  40 held back  loss lower                         by loss: worse kept  33%, better dropped   0% | by WER:  17%,   0% | gain on test: WER -0.56 loss -0.0159
+cross-check S02 20 clips: WER -2.6 loss +0.016, 677 s; full runs on the test clips (WER/loss): -0.7/+0.044 -0.6/+0.029
+cross-check S02 50 clips: WER -0.8 loss +0.003, 1554 s; full runs on the test clips (WER/loss): -0.8/+0.018 -1.0/+0.003
+cross-check S03 20 clips: WER -0.6 loss -0.004, 824 s; full runs on the test clips (WER/loss): 
+cross-check S03 50 clips: WER -2.2 loss -0.035, 1931 s; full runs on the test clips (WER/loss): 
+cross-check S04 20 clips: WER +0.0 loss -0.000, 603 s; full runs on the test clips (WER/loss): +0.5/-0.007 +0.0/-0.015
+cross-check S04 50 clips: WER -1.0 loss -0.002, 1586 s; full runs on the test clips (WER/loss): -0.6/-0.020 +0.3/-0.015
+cross-check S06 20 clips: WER -0.8 loss +0.008, 598 s; full runs on the test clips (WER/loss): -2.5/-0.021 +0.5/-0.028
+cross-check S06 50 clips: WER -1.4 loss -0.024, 1636 s; full runs on the test clips (WER/loss): -1.1/-0.047 -0.2/-0.035
+
+== 2026-12-23 18:47 UTC  learning rate and number of clips, main model alone, 2 seeds averaged. INTERIM: S03's cells at 3e-5 and 50 clips are still running
+20 clips lr 0.0001             against untrained          loss -0.009 [-0.039 +0.024] | WER -0.93 [-2.48 +0.78] | S02 +0.036 S03 -0.040 S04 -0.011 S06 -0.024
+20 clips lr 3e-05              against untrained          loss -0.008 [-0.019 +0.003] | WER -0.49 [-2.21 +0.88] | S02 +0.001 S04 -0.009 S06 -0.016
+50 clips lr 0.0001             against untrained          loss -0.014 [-0.043 +0.015] | WER -0.57 [-2.25 +0.97] | S02 +0.011 S04 -0.017 S06 -0.041
+50 clips lr 3e-05              against untrained          loss -0.014 [-0.028 -0.000] | WER -0.57 [-2.46 +1.26] | S02 -0.007 S04 -0.012 S06 -0.023
+20 clips lr 3e-05              against 20 clips lr 0.0001 loss -0.010 [-0.035 +0.011] | WER -0.05 [-1.38 +1.25] | S02 -0.036 S04 +0.002 S06 +0.009
+50 clips lr 3e-05              against 50 clips lr 0.0001 loss +0.001 [-0.019 +0.019] | WER +0.00 [-1.10 +1.14] | S02 -0.017 S04 +0.005 S06 +0.018
+50 clips lr 0.0001             against 20 clips lr 0.0001 loss -0.017 [-0.035 -0.001] | WER -0.13 [-1.46 +1.15] | S02 -0.026 S04 -0.006 S06 -0.017
+50 clips lr 3e-05              against 20 clips lr 3e-05  loss -0.006 [-0.014 +0.002] | WER -0.08 [-1.00 +0.94] | S02 -0.008 S04 -0.003 S06 -0.008
+20 clips lr 0.0001 half way back against 20 clips lr 0.0001 loss +0.000 [-0.021 +0.022] | S02 -0.028 S03 +0.022 S04 +0.002 S06 +0.006
+50 clips lr 0.0001 half way back against 50 clips lr 0.0001 loss -0.003 [-0.021 +0.015] | S02 -0.019 S04 +0.001 S06 +0.013
+
+== 2026-12-23 20:48 UTC  the same, now with 5 and all clips (one seed, loss only); S03 still lacks 50 clips at 3e-5 seed 1, 5 and all
+5 clips lr 0.0001              against untrained          loss +0.012 [-0.016 +0.046] | S02 +0.049 S04 -0.002 S06 -0.016
+20 clips lr 0.0001             against untrained          loss -0.009 [-0.039 +0.025] | WER -0.93 [-2.50 +0.81] | S02 +0.036 S03 -0.040 S04 -0.011 S06 -0.024
+20 clips lr 3e-05              against untrained          loss -0.009 [-0.018 -0.000] | WER -0.59 [-1.94 +0.51] | S02 +0.001 S03 -0.013 S04 -0.009 S06 -0.016
+50 clips lr 0.0001             against untrained          loss -0.037 [-0.087 +0.003] | WER -1.39 [-3.29 +0.48] | S02 +0.011 S03 -0.096 S04 -0.017 S06 -0.041
+50 clips lr 3e-05              against untrained          loss -0.014 [-0.028 -0.000] | WER -0.57 [-2.40 +1.25] | S02 -0.007 S04 -0.012 S06 -0.023
+all clips lr 0.0001            against untrained          loss -0.053 [-0.090 -0.024] | S02 -0.037 S04 -0.037 S06 -0.087
+all clips lr 3e-05             against untrained          loss -0.032 [-0.058 -0.012] | S02 -0.026 S04 -0.016 S06 -0.056
+all clips lr 0.0001            against 50 clips lr 0.0001 loss -0.039 [-0.058 -0.018] | S02 -0.048 S04 -0.020 S06 -0.046
+all clips lr 3e-05             against all clips lr 0.0001 loss +0.021 [+0.004 +0.037] | S02 +0.011 S04 +0.021 S06 +0.031
+all clips lr 0.0001 half way back against all clips lr 0.0001 loss +0.011 [-0.005 +0.030] | S02 -0.001 S04 +0.009 S06 +0.028
+20 clips lr 3e-05              against 20 clips lr 0.0001 loss +0.000 [-0.025 +0.026] | WER +0.33 [-0.87 +1.43] | S02 -0.036 S03 +0.027 S04 +0.002 S06 +0.009
+50 clips lr 3e-05              against 50 clips lr 0.0001 loss +0.001 [-0.021 +0.020] | WER +0.00 [-1.14 +1.16] | S02 -0.017 S04 +0.005 S06 +0.018
+50 clips lr 0.0001             against 20 clips lr 0.0001 loss -0.028 [-0.054 -0.007] | WER -0.46 [-1.58 +0.77] | S02 -0.026 S03 -0.056 S04 -0.006 S06 -0.017
+50 clips lr 3e-05              against 20 clips lr 3e-05  loss -0.006 [-0.014 +0.002] | WER -0.08 [-1.03 +0.97] | S02 -0.008 S04 -0.003 S06 -0.008
+20 clips lr 0.0001 half way back against 20 clips lr 0.0001 loss +0.000 [-0.020 +0.022] | S02 -0.028 S03 +0.022 S04 +0.002 S06 +0.006
+50 clips lr 0.0001 half way back against 50 clips lr 0.0001 loss +0.013 [-0.014 +0.047] | S02 -0.019 S03 +0.054 S04 +0.001 S06 +0.013
+
+== 2026-12-23 23:10 UTC  FINAL: all four people complete, the five test clips taken off the list left out; then the common start (mean of 12 mixed-people pairs, Lombard Grid) against none
+5 clips lr 0.0001              against untrained          loss +0.006 [-0.013 +0.032] | S02 +0.042 S03 -0.004 S04 -0.003 S06 -0.016
+20 clips lr 0.0001             against untrained          loss -0.010 [-0.040 +0.022] | WER -0.95 [-2.53 +0.72] | S02 +0.035 S03 -0.040 S04 -0.014 S06 -0.024
+20 clips lr 3e-05              against untrained          loss -0.009 [-0.018 -0.000] | WER -0.61 [-1.87 +0.56] | S02 +0.001 S03 -0.013 S04 -0.010 S06 -0.016
+50 clips lr 0.0001             against untrained          loss -0.038 [-0.087 +0.002] | WER -1.46 [-3.35 +0.42] | S02 +0.007 S03 -0.096 S04 -0.017 S06 -0.041
+50 clips lr 3e-05              against untrained          loss -0.021 [-0.034 -0.008] | WER -1.16 [-2.67 +0.54] | S02 -0.011 S03 -0.034 S04 -0.014 S06 -0.023
+all clips lr 0.0001            against untrained          loss -0.057 [-0.084 -0.033] | S02 -0.039 S03 -0.061 S04 -0.041 S06 -0.087
+all clips lr 3e-05             against untrained          loss -0.031 [-0.050 -0.016] | S02 -0.027 S03 -0.026 S04 -0.017 S06 -0.056
+all clips lr 0.0001            against 50 clips lr 0.0001 loss -0.018 [-0.051 +0.025] | S02 -0.046 S03 +0.035 S04 -0.024 S06 -0.046
+all clips lr 3e-05             against all clips lr 0.0001 loss +0.025 [+0.010 +0.039] | S02 +0.012 S03 +0.035 S04 +0.024 S06 +0.031
+all clips lr 0.0001 half way back against all clips lr 0.0001 loss +0.016 [+0.002 +0.030] | S02 +0.001 S03 +0.026 S04 +0.011 S06 +0.028
+20 clips lr 3e-05              against 20 clips lr 0.0001 loss +0.001 [-0.024 +0.025] | WER +0.34 [-0.91 +1.42] | S02 -0.034 S03 +0.027 S04 +0.003 S06 +0.009
+50 clips lr 3e-05              against 50 clips lr 0.0001 loss +0.018 [-0.013 +0.059] | WER +0.30 [-0.84 +1.33] | S02 -0.018 S03 +0.062 S04 +0.003 S06 +0.018
+50 clips lr 0.0001             against 20 clips lr 0.0001 loss -0.028 [-0.054 -0.006] | WER -0.51 [-1.64 +0.72] | S02 -0.027 S03 -0.056 S04 -0.003 S06 -0.017
+50 clips lr 3e-05              against 20 clips lr 3e-05  loss -0.011 [-0.020 -0.003] | WER -0.55 [-1.50 +0.50] | S02 -0.011 S03 -0.020 S04 -0.004 S06 -0.008
+20 clips lr 0.0001 half way back against 20 clips lr 0.0001 loss +0.001 [-0.021 +0.022] | S02 -0.027 S03 +0.022 S04 +0.003 S06 +0.006
+50 clips lr 0.0001 half way back against 50 clips lr 0.0001 loss +0.014 [-0.013 +0.049] | S02 -0.017 S03 +0.054 S04 +0.001 S06 +0.013
+0 clips lr 0.0001 start mix    against untrained          loss +0.069 [+0.049 +0.095] | S02 +0.092 S03 +0.073 S04 +0.054 S06 +0.052
+0 clips lr 0.0001 half way back start mix against untrained          loss +0.017 [+0.009 +0.026] | S02 +0.022 S03 +0.021 S04 +0.017 S06 +0.007
+5 clips lr 0.0001 start mix    against 5 clips lr 0.0001  loss +0.036 [+0.018 +0.055] | S02 +0.040 S03 +0.040 S04 +0.054 S06 +0.011
+20 clips lr 0.0001 start mix   against 20 clips lr 0.0001 loss +0.022 [+0.012 +0.034] | WER -0.15 [-1.07 +0.74] | S02 +0.031 S03 +0.016 S04 +0.022 S06 +0.019
+20 clips lr 0.0001 start mix   against untrained          loss +0.012 [-0.023 +0.051] | WER -1.10 [-2.68 +0.65] | S02 +0.066 S03 -0.024 S04 +0.009 S06 -0.005
+20 clips lr 0.0001 half way back start mix against 20 clips lr 0.0001 half way back loss +0.007 [+0.003 +0.012] | S02 +0.008 S03 +0.008 S04 +0.008 S06 +0.005

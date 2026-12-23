@@ -55,4 +55,28 @@ look like a badly turned head: median turn 0.21 to 0.36 (speaker: under 0.04), s
 camera directly" message would appear. Median misfit over 0.10 together with a median turn over 0.20 holds for 11 of 11 and for 0 of 738, but
 that pair of limits was fitted to one object after seeing the numbers. It is not in the app.
 
+**Clips saved earlier (not in the app; code in commits 701877a and 15fcb6c).** They hold only the 96x96 crops. `crop_jump` is the largest change between two neighbouring crops: one
+minus their correlation at 24x24. The limit, 0.55, was set on the cohort, before the webcam clips were looked at
+(`eval/r6_subspace_cropjump.py`; signs tried: 5).
+
+| | clips | half are under | 99% are under | over 0.55 |
+|---|---|---|---|---|
+| the faulty clips | 12 | 0.67 | 1.06 | **12** (lowest 0.58) |
+| other cohort clips, 4 people | 738 | 0.11 | 0.60 | **9** |
+| webcams, 35 people (openbench dev) | 183 | 0.07 | 0.67 | **3** (1.6%) |
+
+- Cohort, 9 flagged: a hand or an object over the mouth, a black frame, the crop on the cheek; in one a shadow.
+- Webcams, 3 flagged: two hands that come close to or partly cover the mouth, and one skip in the video with the mouth in view. None left the
+  mouth, so for "does this clip show the mouth?" these are false alarms.
+- The distance to the clip's median picture does not work: a limit that catches all 12 also stops 180 of 738.
+
+So it is good enough for a question, not for a decision. In the version tried, Hush says before training "2 of your clips may not show your mouth all the time". Pressing t again
+leaves them out of that training, a uses all; `python -m hush.train --fit` asks in the terminal, and `--odd-clips leave` or `use` answers in advance.
+Nothing is deleted. It was not added: no gain is shown, and with this rate of false alarms many people would be asked at every training. Only recorded clips and corrections are looked at, not voice clips or clips from normal use. Limits: the margin to the faulty
+clips is thin (0.58 against 0.55) and they all come from one object; a clip that is on an object throughout is not found; whether leaving such clips
+out lowers word errors is not settled: r6/objective measured suspect clips removed against as many ordinary ones removed, S02 and S03, three seeds, both models: -0.8 points
+[-2.3, +0.4], loss the same. Its suspect clips also include some with doubtful timing, so it is not a test of this sign alone.
+
+The landmark check that is already in the app holds on webcams: of the same 183 clips none reaches its limit of 1.0 (99% under 0.57, highest 0.64).
+
 **For the cohort.** Its crops are unchanged (`stay` is off unless a caller sets it). S03's 12 clips should be left out or rebuilt.

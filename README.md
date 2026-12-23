@@ -317,7 +317,7 @@ well. Those 20 clips are about 2 minutes of speech. Training on all their clips 
 average to 36% (one run per person). Training and test came from the same recording, so expect less on another day
 (`docs/research/r6_objective.md`, `docs/research/r6_cohort.md`). On nine people filmed with good cameras and tested on other
 days, 20 clips gave no certain gain, and 93 to 169 clips took wrong words from 14.6% to 12.2%. In our test on clear video (below), 12-20 clips barely helped, and 31 clips cut
-errors by 24%. More data kept helping, so aim for 100+ over a few short sessions, in the place and light where you
+errors by 24%. More clips helped more than any training setting we tried (`docs/research/r6_subspace.md`), so aim for 100+ over a few short sessions, in the place and light where you
 will use Hush.
 
 ### Voice training (optional, opt-in)
