@@ -24,7 +24,7 @@ rows = []
 base = [[], []]; look = {n: [[], []] for n in norms}
 for i, s in enumerate(spk):
     pool, test = split(D[s]); src, sp = (D[spk[(i + 1) % len(spk)]], None) if a.other else (D[s], None)
-    mem = (split(src)[0] if a.other else pool)[:a.n]
+    said = {D[s][k]['text'] for k in test}; mem = [k for k in (split(src)[0] if a.other else pool) if src[k]['text'] not in said][:a.n]
     for j in (1, 2):
         y = targets(D[s], test, P, j); lp = heads.logp(P, j, cat(D[s], test, f'{P}{j}'))
         base[j - 1].append((lp.gather(1, y[:, None])[:, 0], y, lp.argmax(1) == y, torch.full_like(y, i)))

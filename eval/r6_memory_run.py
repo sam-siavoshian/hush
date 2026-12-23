@@ -1,6 +1,7 @@
 """Word error rate with the memory: beam search as in the app (two models, beam 20, 8-bit) from cached encoder outputs.
   python eval/r6_memory_run.py grid s10,s11 configs.json --n 5,20,50 --out FILE.jsonl [--shard 0/4] [--tests 30]
-configs.json: {name: {"h": {k,temp,lam,gate,width,dim}, "e": {...}, "out": {lam,scale,dim}, "ctc": {...}, "aff": {lam,scale,dim}, "src": "own|other"}}
+configs.json: {name: {"h": {k,temp,lam,gate,width,dim}, "e": {...}, "out": {lam,scale,dim}, "ctc": {...}, "aff": {lam,scale,dim}, "src": "own|other",
+"bias": true (the app's word list, filled with the words of the memory sentences), "hold": ["RED"] (no memory sentence contains these words)}}
 "base" (no memory) is always run once. Resumable: what is in FILE is skipped.
 """
 import sys, os, argparse, json, time, copy, types, gc
@@ -20,7 +21,7 @@ class Lab:
             self.full.append(types.SimpleNamespace(decoder=copy.deepcopy(m.decoder), ctc=copy.deepcopy(m.ctc), sos=m.sos, eos=m.eos))
             _quantize(m.decoder)
         self.outs = [wrap(m) for m in self.rec.models()]
-        self.rec.quantize = True; self.rec.set_vocabulary([])
+        self.rec.quantize = True; self.rec.set_vocabulary([]); self.words = []
 
     def white(self, part, j, dim):
         k = (part, j, dim)
@@ -37,7 +38,8 @@ class Lab:
 
     def learn(self, clips, c, passes=1):
         """Build the memory c from clips [{text, y, e1, e2, h1, ...}]. -> seconds per sentence"""
-        self.clear(); t0 = time.time()
+        self.clear(); t0 = time.time(); words = sorted({w for r in clips for w in r['text'].split()}) if c.get('bias') else []
+        if words != self.words: self.rec.set_vocabulary(words); self.words = words
         for j, (m, (dec, ctc)) in enumerate(zip(self.full, self.outs), 1):
             H, E = [r[f'h{j}'] for r in clips], [r[f'e{j}'] for r in clips]; A = [r[f'a{j}'] for r in clips]; Y = [r['y'] for r in clips]
             if 'aff' in c:
@@ -83,7 +85,8 @@ def main():
             todo = [k for k in test if (s, name, m, k) not in done]
             if not todo: continue
             src = d if c.get('src', 'own') == 'own' else load(a.kind, spk[(spk.index(s) + 1) % len(spk)])
-            sec = lab.learn([src[k] for k in (pool if src is d else split(src)[0])[:m]], c); t = time.time(); rows = []
+            said = {d[k]['text'] for k in test}; mem = [k for k in (pool if src is d else split(src)[0]) if src[k]['text'] not in said and not set(src[k]['text'].split()) & set(c.get('hold', []))]
+            sec = lab.learn([src[k] for k in mem[:m]], c); t = time.time(); rows = []
             for k in todo:
                 h = (lab.read(d[k]) or [dict(text='')])[0]['text']
                 rows.append(dict(spk=s, config=name, n=m, clip=k, ref=d[k]['text'], hyp=h, err=errors(d[k]['text'], h), words=len(d[k]['text'].split())))
