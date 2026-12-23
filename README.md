@@ -366,7 +366,8 @@ the reading it is surer of and offers the other one as the first alternative. On
 on): 51.7% -> 48.2% of words wrong (-3.5, 95% interval -6.2 to -0.7), and 76.4% -> 70.1% where Hush was unsure the first time.
 Typed text is replaced only if Hush can see that it still stands right before the cursor (macOS; it reads the text before the
 cursor for that, and keeps nothing). That part has not been tried on a real Mac yet; where it cannot see the text, it only
-offers. Details: `docs/research/r6_retake.md`.
+offers. On the same actors it noticed 220 of 300 repeats and took a different sentence for a repeat in 1 of 900 cases. Details:
+`docs/research/r6_retake.md`.
 
 Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you
