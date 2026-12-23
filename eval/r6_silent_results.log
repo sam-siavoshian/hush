@@ -45,3 +45,5 @@ dev guide 2.0 ctc 0.1 lm 0.0: WER 100.0%  vs first -14.5 [-25.1, -5.6]  best of 
 dev guide 1.0 ctc 0.1 lm 0.15: WER 106.4%  vs first -8.1 [-18.7, +2.2]  best of 10 98.3%  words written/said 180/173
 dev guide 2.0 ctc 0.1 lm 0.3: WER 104.6%  vs first -9.8 [-21.3, +0.6]  best of 10 97.1%  words written/said 170/173
 dev guide 1.0 ctc 0.3 lm 0.0: WER 103.5%  vs first -11.0 [-20.0, -3.4]  best of 10 97.7%  words written/said 176/173
+SSR guided REPORT (103 clips, 885 words, two models, beam 20, frozen): app 111.4%; LM off 105.6% (-5.8 [-9.9, -1.8]); guided g=1 + LM off 96.3% (-15.1 [-20.1, -10.6]); guided minus LM off -9.4 [-13.6, -5.5]
+  words right: app 13.6 [10.5, 17.0], LM off 16.4 [13.4, 19.7], guided 13.4 [10.5, 16.5]; by chance 5.1/5.2/2.8; guided minus app -0.1 [-2.8, +2.5]; words written 1031/1007/862. The WER gain is fewer wrong words, not more right ones
