@@ -356,6 +356,10 @@ result (it stays until you do; typed after a newer sentence, it lands after that
 To fix one word: `Tab` selects the next word Hush doubts (underlined in orange), `,` and `.` select the word
 to the left or right, `x` swaps it for the next other guess, `e` lets you type it (Enter keeps it, Esc cancels).
 Only the text from that word on is retyped, and the fixed sentence is saved as training data, like `1`-`3` and `t`.
+After a fix, Hush reads the rest of the sentence again, now knowing the words up to it, and offers new guesses for the
+words after it, usually within a second or so. It never changes those words by itself. Measured with a simulated user on
+200 LRS3 sentences the settings were not chosen on: 13% fewer key presses to put the sentences right (95% interval 6 to 22;
+`docs/research/r6_lattice.md`). `--no-reread` turns it off.
 
 Tips that matter a lot for accuracy:
 - Face the camera, with your face lit from the front and about 40-70 cm away. The preview tells you

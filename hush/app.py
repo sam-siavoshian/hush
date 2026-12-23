@@ -160,8 +160,14 @@ class Typist:
 CONTEXT_GAP_S = 600  # a pause this long (seconds) between sentences ends their use as context
 
 
+class Reread:
+    """A job for the worker: read the rest of this sentence again (its words up to the last fix are settled)."""
+    def __init__(self, target): self.target = target
+
+
 class Hush:
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
+    choosing = 0.0   # until this time the user is choosing a word in the app window: nothing on the screen may change
     take = None      # the current take's TakeStream
     held = None      # training mode: the frames since a start that was refused (see step); [] once given up on
     typing = None    # the preview window: the letters typed so far for the selected word (e), None when not typing
@@ -342,6 +348,10 @@ class Hush:
         while True:
             frames = self.jobs.get()
             try:
+                if isinstance(frames, Reread):
+                    try: self._read_rest(frames.target)
+                    except Exception: import traceback; traceback.print_exc()      # the old guesses are still there
+                    continue
                 self._process(frames)
             except Exception as e:
                 import traceback; traceback.print_exc(); self.status = 'ready'; self.say(f'error: {e}')
@@ -380,8 +390,12 @@ class Hush:
             try: self.stages.append(self.rec.describe())
             except Exception: pass  # only a report
             return out
-        nbests = [read(s, e) for s, e in bounds if e - s >= 10]
-        nbests = [nb for nb in nbests if nb and nb[0]['text']]
+        nbests, encs = [], []
+        for s, e in bounds:
+            if e - s < 10: continue
+            nb = read(s, e)
+            if nb and nb[0]['text']: nbests.append(nb); encs.append(getattr(self.rec, 'last_enc', None))
+        self.take_enc = encs[0] if len(nbests) == 1 else None
         if not nbests:
             return None
         if len(nbests) == 1:
@@ -428,6 +442,7 @@ class Hush:
         result = dict(text=text, alts=alts, crops=crops, conf=conf)
         result['cands'] = [(self._words(h['text']), h['score']) for h in nbest] if '. ' not in nbest[0]['text'] else []
         result['words'] = self._word_edit(result, text)
+        result['enc'] = self.take_enc if getattr(self.a, 'reread', True) else None   # to read the rest again after a word fix
         took = time.time() - t0
         result['timing'] = f'{len(crops) / 25:.1f}s of video, read in {took:.1f}s'
         waited = t0 - getattr(frames, 'queued', t0)
@@ -504,7 +519,8 @@ class Hush:
         target = self._word_target()
         if target is None or target['words'].sel is None:
             return self.say('Select a word first: Tab, or , and .', 3)
-        if target['words'].cycle():
+        with self.lock: changed = target['words'].cycle()
+        if changed:
             self._apply_words(target)
         else:
             self.say('No other guess for this word: e types it', 3)
@@ -516,7 +532,8 @@ class Hush:
             self.typing = None
         elif k in (13, 10):
             typed, self.typing = self.typing, None
-            if target['words'].put(typed):
+            with self.lock: changed = target['words'].put(typed)
+            if changed:
                 self._apply_words(target, typed=True)
         elif k in (8, 127):
             self.typing = self.typing[:-1]
@@ -529,20 +546,22 @@ class Hush:
             return self.say('Select a word first: Tab, or , and .', 3)
         self.typing = ''
 
-    def word_fix(self, target, slot, text):
+    def word_fix(self, target, slot, text, was=None):
         """Put text in one slot of a result's words: for a front end where a word is picked by pointing at it (the
         app window) instead of with Tab and x. One of the slot's guesses is a guess; anything else was typed, as
-        with e. Returns whether the sentence changed."""
+        with e. was: the word the user saw there; the change is refused if another stands there now (the rest was just
+        read again). Returns whether the sentence changed."""
         if target is None or target is not self._word_target():
             return False
         we = target['words']
-        if not 0 <= slot < len(we.slots):
-            return False
         text = ' '.join(str(text).split())
-        typed = text not in [we.slots[slot]['top']] + we.slots[slot]['alts']
-        we.sel = slot
-        changed = we.put(text)
-        we.sel = None
+        with self.lock:
+            if not 0 <= slot < len(we.slots) or (was is not None and was != next((w['text'] for w in self.word_view(target, True) if w['slot'] == slot), None)):
+                return False
+            typed = text not in [we.slots[slot]['top']] + we.slots[slot]['alts']
+            we.sel = slot
+            changed = we.put(text)
+            we.sel = None
         if changed:
             self._apply_words(target, typed=typed)
         return changed and target.get('words') is not None
@@ -552,16 +571,16 @@ class Hush:
         text is the word as the sentence has it (capital letter on the first, the full stop on the last, '_' for an
         empty slot), changed whether it is no longer the first guess, alts what it can be swapped for, best first
         ('' = no word)."""
-        we = target['words']; idx = we.shown(emptied)
-        filled = [i for i in idx if we.slots[i]['cur']]
+        we = target['words']; slots = we.slots; idx = we.shown(emptied, slots)
+        filled = [i for i in idx if slots[i]['cur']]
         end = target['text'][-1:] if target['text'][-1:] in '.?!' else ''
         out = []
         for i in idx:
-            word = we.slots[i]['cur'] or '_'
+            word = slots[i]['cur'] or '_'
             if filled and i == filled[0]: word = word[:1].upper() + word[1:]
             if filled and i == filled[-1]: word += end
-            s = we.slots[i]
-            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i)))
+            s = slots[i]
+            out.append(dict(slot=i, text=word, flag=s['flag'], changed=s['cur'] != s['top'], alts=we.others(i, slots)))
         return out
 
     def _apply_words(self, target, typed=False):
@@ -580,6 +599,30 @@ class Hush:
             target['edited'] = True; target['typed_word'] = target.get('typed_word', False) or typed
         if not pending:   # an unsure sentence is saved when Enter types it (accept_pending)
             self._learn_from_words(target)
+        if target.get('enc') is not None:
+            self.jobs.put(Reread(target))
+
+    def _read_rest(self, target):
+        """After a word fix: read the words after it again, knowing the ones before it (hush/refix.py). The sentence
+        stays as it is; the other guesses for its words, and the other sentences, are the new ones. Runs in the worker.
+        Dropped when the user has gone on meanwhile. Returns whether there are new guesses."""
+        from hush.adapt import normalize_text
+        we = target.get('words'); part = we.settled() if we is not None else None
+        busy = lambda: (self.recording or self.typing is not None or time.time() < self.choosing or target is not self._word_target()
+                        or target.get('words') is not we)
+        if part is None or busy(): return False
+        before = we.words(); words, rest, banned = part
+        head, rest, banned = (normalize_text(' '.join(ws)).split() for ws in (words, rest, banned))
+        hyps, now = self.rec.read_on(target['enc'], head, rest, wordnet.DEPTH)
+        texts, scores = wordnet.rest_after([(h['text'].split(), h['score']) for h in hyps], head, rest, banned, now)
+        n = len(self._words(' '.join(head)))   # back to words as they are typed: write the whole sentence, drop the settled part
+        ends = [part[1]] + [self._words(' '.join(head + t))[n:] for t in texts[1:]]
+        with self.lock:
+            if busy() or we.words() != before or len(texts) < 2: return False
+            we.set_rest(ends, scores)
+            target['cands'] = [(words + t, s) for t, s in zip(ends, scores)]
+            target['alts'] = [t for t in dict.fromkeys(self._sentence(w) for w, _ in target['cands'][1:]) if t != target['text']]
+        return True
 
     def _learn_from_words(self, target):
         if not self.a.learn: return
@@ -919,6 +962,8 @@ def parse_args(argv=None):
     ap.add_argument('--no-accel', action='store_true', help='always run the video encoders with plain PyTorch (see hush/accel.py)')
     ap.add_argument('--no-stream', action='store_true',
                     help='read the video only after the take ends, not while you mouth (same results, slower; see hush/stream.py)')
+    ap.add_argument('--no-reread', dest='reread', action='store_false',
+                    help='after you fix a word, keep the old guesses for the words after it (default: read the rest again and offer new ones, see hush/refix.py)')
     ap.add_argument('--copy', action='store_true', help='copy to clipboard instead of typing')
     ap.add_argument('--keep-history', action='store_true', help='save clips + outputs to ~/.hush/history')
     ap.add_argument('--no-preview', action='store_true')

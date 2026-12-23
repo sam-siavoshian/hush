@@ -184,6 +184,11 @@ class HushUI(happ.Hush):
         super()._type_result(result)
         self.hub.on_result(result, copied=self.typist.copied)
 
+    def _read_rest(self, target):
+        new = super()._read_rest(target)
+        if new: self.hub.on_reread(target)
+        return new
+
 
 # ---------------------------------------------------------------- the hub: state shared by the window and the bar
 class Hub:
@@ -201,7 +206,7 @@ class Hub:
         self.windows = 0      # open hub pages (the bar doesn't count)
         self.history = load_json(HISTORY_FILE, [])
         self.results = {}     # id -> the app's result dict (with the clip), this session only
-        self.lock = threading.RLock()
+        self.lock = threading.RLock(); self.chose_at = 0.0
         s = load_json(SETTINGS_FILE, {})
         a.handsfree = a.handsfree or bool(s.get('handsfree', False))
         a.copy = a.copy or bool(s.get('copy', False))
@@ -289,6 +294,18 @@ class Hub:
         self.done_until = time.time() + 1.6
         if copied:
             self.on_message('Copied. Paste it where you want it.')
+
+    def _keep_fix(self, rid, result, again=False):
+        with self.lock:
+            h = next((x for x in self.history if x['id'] == rid), None)
+            if h is not None:
+                h['text'] = result['text']; h['alts'] = result['alts'][:3]; h['fixed'] = True
+                h['again'] = again   # alts were made knowing the fix: worth showing
+                save_json(HISTORY_FILE, self.history)
+
+    def on_reread(self, result):
+        """After a word fix the rest was read again: the page offers the new sentences."""
+        self._keep_fix(result.get('ui_id'), result, again=True)
 
     # ---------- what the page sees
     def face(self):
@@ -385,7 +402,7 @@ class Hub:
                 return 'That sentence is gone. Mouth it again.'
             old = h['text']
             h['alts'] = [old] + [x for x in h['alts'] if x != text][:2]
-            h['text'] = text; h['fixed'] = True
+            h['text'] = text; h['fixed'] = True; h['again'] = False
             save_json(HISTORY_FILE, self.history)
             result = self.results.get(rid)
         if result is not None and self.app is not None:
@@ -395,7 +412,16 @@ class Hub:
                 self.app._learn_words(text)
         return None
 
-    def fix_word(self, rid, slot, text):
+    def choosing(self, on, at=None):
+        """The page: a word's menu or text field opened or closed. at: when, by the page's clock; requests can overtake
+        each other, and only the latest counts."""
+        at = at if isinstance(at, (int, float)) else self.chose_at
+        with self.lock:
+            if self.app is not None and at >= self.chose_at:
+                self.chose_at = at
+                self.app.choosing = time.time() + 60 if on else 0.0      # ends by itself if the page goes away
+
+    def fix_word(self, rid, slot, text, was=None, at=None):
         """One word of the last sentence swapped for another guess or for typed text (hush.app.Hush.word_fix: the
         same change, retyping and training pair as Tab / x / e in the preview window)."""
         app = self.app
@@ -407,13 +433,10 @@ class Hub:
             slot = int(slot)
         except (TypeError, ValueError):
             return 'Couldn’t change that word. Pick it again.'
-        if not app.word_fix(result, slot, str(text)[:60]):
+        self.choosing(False, at)
+        if not app.word_fix(result, slot, str(text)[:60], was if isinstance(was, str) else None):
             return 'Couldn’t change that word. Pick another guess or type it.'
-        with self.lock:
-            h = next((x for x in self.history if x['id'] == rid), None)
-            if h is not None:
-                h['text'] = result['text']; h['alts'] = result['alts'][:3]; h['fixed'] = True
-                save_json(HISTORY_FILE, self.history)
+        self._keep_fix(rid, result)
         if app.typist.copied:
             self.on_message('Copied. Paste it over the old sentence.')
         return None
@@ -605,7 +628,9 @@ def make_handler(hub, port):
                 elif path == '/api/history/use':
                     err = hub.use_text(str(d.get('id')), d.get('text', ''))
                 elif path == '/api/history/word':
-                    err = hub.fix_word(str(d.get('id')), d.get('slot'), d.get('text', ''))
+                    err = hub.fix_word(str(d.get('id')), d.get('slot'), d.get('text', ''), d.get('was'), d.get('at'))
+                elif path == '/api/history/choosing':
+                    hub.choosing(bool(d.get('on')), d.get('at'))
                 elif path == '/api/history/remove':
                     hub.remove_history(str(d.get('id')))
                 elif path == '/api/vocab/add':

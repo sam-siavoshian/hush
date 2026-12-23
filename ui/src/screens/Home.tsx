@@ -77,7 +77,7 @@ export function Home({ state }: { state: State }) {
 }
 
 function SentenceRow({ s, latest, onFix }: { s: Sentence; latest: boolean; onFix: () => void }) {
-  const showAlts = (latest || s.unsure) && s.alts.length > 0 && !s.fixed;
+  const showAlts = (latest || s.unsure) && s.alts.length > 0 && (!s.fixed || (latest && s.again));
   return (
     <ListRow
       title={s.words ? <Words s={s} words={s.words} /> : s.text}
@@ -134,9 +134,13 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
   const row = useRef<HTMLSpanElement>(null);
   const firstStop = (words.find(doubted) ?? words[0])?.slot;
 
-  const fix = async (slot: number, text: string) => {
+  // While you are choosing or typing a word, the words stay as they are.
+  const choosing = (on: boolean) => void act("history/choosing", { on, at: Date.now() }).catch(() => undefined);
+  const fix = async (slot: number, text: string, seen: string) => {
+    const at = Date.now();
     try {
-      await act("history/word", { id: s.id, slot, text });
+      // was: if Hush changed the words meanwhile, it refuses instead of changing the wrong one
+      await act("history/word", { id: s.id, slot, text, was: seen, at });
     } catch (e) {
       toastManager.add({ type: "error", title: (e as Error).message });
     }
@@ -169,12 +173,13 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
             onDone={(text) => {
               typingNext.current = null;
               setTyping(null);
-              if (text !== null) void fix(w.slot, text);
+              choosing(false);
+              if (text !== null) void fix(w.slot, text, w.text);
               focusWord(w.slot);
             }}
           />
         ) : (
-          <Menu key={w.slot}>
+          <Menu key={w.slot} onOpenChange={(open) => choosing(open || typingNext.current !== null)}>
             <MenuTrigger
               render={
                 <InlineButton
@@ -195,7 +200,7 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
                   {w.alts.length ? (w.text === "_" ? "A word may be missing" : "Did you say") : "No other guess"}
                 </MenuGroupLabel>
                 {w.alts.map((alt) => (
-                  <MenuItem key={alt} onClick={() => void fix(w.slot, alt)}>
+                  <MenuItem key={alt} onClick={() => void fix(w.slot, alt, w.text)}>
                     {alt || (w.text === "_" ? "No word here" : "Remove this word")}
                   </MenuItem>
                 ))}
@@ -205,6 +210,7 @@ function Words({ s, words }: { s: Sentence; words: Word[] }) {
                 onClick={() => {
                   typingNext.current = w.slot;
                   setTyping(w.slot);
+                  choosing(true);
                 }}
               >
                 <PencilIcon aria-hidden="true" />
