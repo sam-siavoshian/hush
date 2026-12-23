@@ -20,16 +20,36 @@ def pick(n, k0, k1, phase=0.0, stride=1, fps=25.0):
     return ix[np.clip(np.floor(t * RATE / stride + .5).astype(int), 0, len(ix) - 1)]
 
 
+def sharpness(F):
+    """energy of the Laplacian of the middle of each crop: falls with motion blur and focus, rises with noise"""
+    import cv2
+    return np.array([cv2.Laplacian(f[16:80, 16:80], cv2.CV_32F).var() for f in F])
+
+
+def sharpest(F, i):
+    """for each chosen frame, the sharpest of itself and its two neighbours, never going back in time"""
+    v = sharpness(F); out = []
+    for a in i:
+        near = [b for b in (a, a - 1, a + 1) if 0 <= b < len(F) and (not out or b > out[-1])] or [a]
+        out.append(max(near, key=lambda b: v[b]))
+    return np.array(out)
+
+
 def stream(c, name):
     """One 25 fps clip (T, 96, 96) of sentence c. Names: p0, p.5, p.333 (phase in ticks, from all 60 frames);
     h0, h.5 (the same from a 30 fps camera: every second frame); app60, app30 (hush.roi.mouth_crops itself);
-    r15:0 (camera of 15 fps, nearest frame); suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
+    r15:0 (camera of 15 fps, nearest frame); s = sharpest of the nearest frame and its neighbours; jp0, jh0 (60 / 30 fps
+    camera that loses one frame in ten), jp15/! the same with stamps up to 15 ms late; suffix /x2 = crop moved 2 px, /b = each frame averaged with the one before."""
     s = seg(c['seg']); base, *mod = name.split('/'); F = s['full']; n = len(F)
     if base in ('app60', 'app30'): x = s[base][c['k0']:c['k1']]
     elif base[0] in 'ph': i = pick(n, c['k0'], c['k1'], float(base[1:]), 2 if base[0] == 'h' else 1); x = F[i]
     elif base[0] == 'r':
         r, ph = base[1:].split(':'); t = (np.arange(c['k0'], c['k1']) + float(ph)) / 25; g = np.round(np.arange(0, n / RATE, 1 / float(r)) * RATE).astype(int); g = g[g < n]
         i = g[np.abs(t[:, None] * RATE - g[None]).argmin(1)]; x = F[i]
+    elif base == 's': i = sharpest(F, pick(n, c['k0'], c['k1'])); x = F[i]
+    elif base[0] == 'j':   # webcam with uneven gaps: every frame up to N ms late, one in ten lost; the true times are known
+        rng = np.random.default_rng(c['k0']); tm = np.arange(n) / RATE; st = 1 if base[1] == 'p' else 2; ix = np.arange(0, n, st); ix = ix[rng.random(len(ix)) > .1]
+        tm = tm[ix] + (rng.random(len(ix)) * float(base[2:]) / 1000 if '!' in mod else 0); i = ix[np.abs((np.arange(c['k0'], c['k1']) / 25)[:, None] - tm[None]).argmin(1)]; x = F[i]
     for m in mod:
         if m == 'b': x = ((F[i].astype(np.uint16) + F[np.maximum(i - 1, 0)] + 1) // 2).astype(np.uint8)
         elif m[0] in 'xy': x = np.roll(x, int(m[1:]), axis=2 if m[0] == 'x' else 1)

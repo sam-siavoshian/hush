@@ -57,8 +57,9 @@ if __name__ == '__main__':
             if w['segs']:
                 wav = np.load(f'{D}/win/{k}.wav.npy')
                 if len(wav) > 16000:
-                    S, info = m.transcribe(wav.astype(np.float32) / 32768, beam_size=2, word_timestamps=True, condition_on_previous_text=False, language=None)
-                    ws = [(x.start, x.end, x.word, x.probability) for s in S for x in (s.words or [])]
+                    S, info = m.transcribe(wav[16000:16000 * 31 - 160].astype(np.float32) / 32768, beam_size=1,   # one 30 s pass of the encoder
+                                            word_timestamps=True, condition_on_previous_text=False, language=None)
+                    ws = [(x.start + 1, x.end + 1, x.word, x.probability) for s in S for x in (s.words or [])]
                     if info.language == 'en' and info.language_probability > .8:
                         for s in sentences(ws):
                             t = ''.join(x[2] for x in s).strip(); b, e = s[0][0], s[-1][1]
