@@ -22,7 +22,7 @@ SAME_FACE, SAME_VOICE, KNOWN = 0.42, 0.45, 0.42
 def sound(p): return np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', p, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(np.float32)
 
 
-def track(p):
+def track(p, every=1):
     """landmarks per picture (30 a second at most), the pictures, times"""
     import cv2
     from hush.landmarks import FaceLandmarks68
@@ -30,7 +30,7 @@ def track(p):
     while True:
         ok, f = v.read()
         if not ok: break
-        if i % k == 0: L.append(fl.track(cv2.cvtColor(f, cv2.COLOR_BGR2RGB), 1000 * i / fps)[0]); F.append(f)
+        if i % k == 0: L.append(fl.track(cv2.cvtColor(f, cv2.COLOR_BGR2RGB), 1000 * i / fps)[0]); F.append(f if len(F) % every == 0 else None)
         i += 1
     fl.close(); return L, F, fps / k
 
@@ -70,6 +70,8 @@ def follows(Y, E, bank, rng, n=400):
     """Does this mouth follow this sound? Y: mouth openings of one person (list of stretches), E: openings predicted from the sound of the
     same stretches, bank: predictions from other people's sound. Best lag of the mean curve against the same for swapped sound.
     Returns correlation, lag in ms, share of swapped sounds that do as well (small = this is the person talking)."""
+    
+    if not Y: return 0.0, 0, 1.0
     w = np.array([len(y) for y in Y], float); w /= w.sum(); c = sum(a * curve(e, y) for a, e, y in zip(w, E, Y)); N = []
     for _ in range(n):
         d = 0
@@ -77,7 +79,7 @@ def follows(Y, E, bank, rng, n=400):
             e = bank[rng.integers(len(bank))]
             while len(e) < len(y) + 1: e = np.concatenate([e, bank[rng.integers(len(bank))]])
             i = rng.integers(len(e) - len(y)); d = d + a * curve(e[i:i + len(y)], y)
-        N.append(d.max())
+        N.append(np.max(d))
     return float(c.max()), int(LAGS[c.argmax()] * 40), float((np.array(N) >= c.max()).mean())
 
 
@@ -124,8 +126,8 @@ def stretch(job):
     os.makedirs(f'{B}/stretch', exist_ok=True); tmp = out[:-4] + '.mp4'
     r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-user_agent', UA, '-ss', f'{t0}', '-t', f'{t1 - t0}', '-i', src['media'], '-map', '0:v:0', '-map', '0:a:0', '-vf', "scale=-2:'min(720,ih)'", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-c:a', 'aac', '-ar', '16000', '-ac', '1', '-y', tmp], capture_output=True, text=True)
     if r.returncode: return 'FAILED ' + r.stderr[-150:]
-    L, F, fps = track(tmp); ok = sum(l is not None for l in L) > 20
-    if ok: np.savez(out, t=[t0, t1], ap=opening(L, fps), snd=sound(tmp).astype(np.int16), emb=np.mean([embed(F[i], L[i]) for i in np.linspace(0, len(F) - 1, 5).astype(int) if L[i] is not None], 0))
+    L, F, fps = track(tmp, 25); ok = sum(l is not None for l in L) > 20
+    if ok: np.savez(out, t=[t0, t1], ap=opening(L, fps), snd=sound(tmp).astype(np.int16), emb=np.mean([embed(F[i], L[i]) for i in range(0, len(F), 25) if L[i] is not None], 0))
     os.remove(tmp); return 'ok' if ok else 'no face'
 
 
@@ -141,13 +143,13 @@ def stretches():
             else: S.append([u, v])
         J += [(src[r], round(u, 2), round(v, 2)) for u, v in S]
     print(len(J), 'stretches,', round(sum(v - u for _, u, v in J) / 60), 'minutes', flush=True)
-    with get_context('spawn').Pool(3) as p: print(collections.Counter(x[:60] for x in p.imap(stretch, J)))
+    with get_context('spawn').Pool(2, maxtasksperchild=6) as p: print(collections.Counter(x[:60] for x in p.imap(stretch, J)))
 
 
 def check():
     from multiprocessing import get_context
     K = jload(f'{B}/checks.json', {}); C = [c for c in map(jload, sorted(glob.glob(f'{B}/clip/*.json'))) if not c.get('drop') and c['mouth_px'] >= MOUTH and c['id'] not in K]
-    with get_context('spawn').Pool(3) as p:
+    with get_context('spawn').Pool(2, maxtasksperchild=40) as p:
         for n, (c, r) in enumerate(zip(C, p.imap(measure, [f'{DATA}/clips/{c["id"]}.mp4' for c in C]))):
             K[c['id']] = r
             if n % 20 == 0: jdump(f'{B}/checks.json', K)
@@ -217,7 +219,46 @@ def choose():
     by, drop, note = group()
     for k, n in sorted(note.items(), key=lambda x: x[1]['recs']): print(k, n)
     print(dict(drop)); print(len(by), 'people', sum(map(len, by.values())), 'clips;', sum(len(v) >= 2 for v in by.values()), 'with 2 or more,', sum(len(v) >= 4 for v in by.values()), 'with 4 or more')
-    jdump(f'{B}/groups.json', {str(k): [c['id'] for c in v] for k, v in by.items()}); sheet({str(k): [c['id'] for c in v] for k, v in by.items()}, f'{B}/sheet')
+    G = {str(k): [c['id'] for c in v] for k, v in by.items()}; jdump(f'{B}/groups.json', G); sheet(G, f'{B}/sheet')
+
+
+def final():
+    """After the look at the sheets and the texts: build/by_eye.json {clip: why it is left out}. At most EACH clips of a person, spread evenly over what is left."""
+    E, G, out = jload(f'{B}/by_eye.json'), jload(f'{B}/groups.json'), {}; print(collections.Counter(E[i] for v in G.values() for i in v if i in E))
+    for k, v in G.items():
+        v = sorted(i for i in v if i not in E)
+        if v: out[k] = [v[i] for i in sorted(set(np.linspace(0, len(v) - 1, min(EACH, len(v))).round().astype(int)))]
+    jdump(f'{B}/private_set.json', out); sheet(out, f'{B}/final'); print(len(out), 'people', sum(map(len, out.values())), 'clips', collections.Counter(len(v) for v in out.values()))
+    for v in out.values():
+        for i in v: print(i, '|', jload(f'{B}/clip/{i}.json')['text'])
+
+
+LICENCE = {'State of the Map 2021': ('OpenStreetMap Foundation', 'CC BY 3.0 or later', 'https://2021.stateofthemap.org/calls/general'),
+           'DebConf20': ('Debian', 'MIT (Expat)', 'https://debconf20.debconf.org/cfp/ and https://meetings-archive.debian.net/pub/debian-meetings/LICENSE'),
+           'DebConf21': ('Debian', 'MIT (Expat)', 'https://debconf21.debconf.org/cfp/ and https://meetings-archive.debian.net/pub/debian-meetings/LICENSE')}
+# speakers who are not in the schedule entry of the talk but introduce themselves in it, hashed like everybody else
+ALSO = ['aa4a4d120875', '7be36348ef79', '7bbc0ea35ab8']
+
+
+def publish():
+    """The public list: talk, times, text, licence. No names, no pictures. And the talks whose published speakers are not in the set."""
+    from eval.r6_outside_sources import words
+    from eval.openbench import code
+    P = jload(f'{B}/private_set.json'); T = {t['key']: t for t in jload(f'{B}/private_talks.json')}; K = jload(f'{B}/checks.json'); G = jload(f'{B}/groups.json'); R = []
+    first = sorted(P, key=lambda k: min(P[k]))
+    for n, k in enumerate(first, 1):
+        for i in P[k]:
+            c = jload(f'{B}/clip/{i}.json'); t = T[c['rec']]; o, l, a = LICENCE[t['source']]
+            R.append(dict(id=i, speaker=f'out{n:02d}', organiser=o, event=t['source'], date=t['date'], talk=c['rec'], media=t['media'], page=t['page'], start=c['start'], end=c['end'], text=normalize(c['text']), written=c['text'],
+                          licence=l, licence_stated_at=a, mouth_px=c['mouth_px'], fps=c['fps'], live_fps=c['live_fps'], yaw=c['yaw']))
+    R.sort(key=lambda c: c['id']); open('eval/outside.jsonl', 'w').write(''.join(json.dumps(c, ensure_ascii=False) + '\n' for c in R))
+    seen = {i.rsplit('-', 1)[0] for k in P for i in G[k]}; who = {words(n) for r in seen for n in T[r]['names']}; big = {s['key'] for s in jload(f'{B}/sources.json')}
+    free = [t for t in T.values() if t['key'] not in seen and not any(words(n) in who or code(words(n)) in ALSO for n in t['names'])]
+    with open('eval/outside_unused.txt', 'w') as f:
+        f.write('# Talks of the same three events that the outside test set does not use and whose published speakers are not in it (nor in FOSDEM 2021/2022).\n# "large": a face of 200 px or more was seen. Moderators and people asking questions are not published and can still be in the set: compare faces before training.\n')
+        f.write(''.join(f"{t['key']} {'large' if t['key'] in big else 'small'} {t['media']}\n" for t in sorted(free, key=lambda t: t['key'])))
+    for o in sorted({c['organiser'] for c in R}): r = [c for c in R if c['organiser'] == o]; print(o, len({c['speaker'] for c in r}), 'speakers', len({c['talk'] for c in r}), 'talks', len(r), 'clips', sum(len(c['text'].split()) for c in r), 'words', round(sum(c['end'] - c['start'] for c in r) / 60, 1), 'min')
+    print(len({c['speaker'] for c in R}), 'speakers', len(R), 'clips; unused talks', len(free), 'with a large face', sum(t['key'] in big for t in free))
 
 
 def sheet(groups, out, per=6, rows=6):
@@ -235,4 +276,4 @@ def sheet(groups, out, per=6, rows=6):
     for n in range(0, len(P), rows): cv2.imwrite(f'{out}_{n // rows}.png', np.concatenate(P[n:n + rows]))
 
 
-if __name__ == '__main__': dict(calibrate=calibrate, check=check, stretches=stretches, dev_faces=dev_faces, choose=choose)[sys.argv[1]]()
+if __name__ == '__main__': dict(calibrate=calibrate, check=check, stretches=stretches, dev_faces=dev_faces, choose=choose, final=final, publish=publish)[sys.argv[1]]()
