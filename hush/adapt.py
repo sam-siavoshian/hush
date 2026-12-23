@@ -279,6 +279,7 @@ def adapt_models(rec, pairs, device='cpu', first=None, **fit):
             rec.model = main; model.to('cpu')
         out[key] = {k: v.detach().cpu() for k, v in sd.items()}
     rec._set_voting(rec.model2 is not None)
+    rec._weights_changed()      # hush/beam.py keeps copies of decoder weights, which mode='all' trains
     return out
 
 

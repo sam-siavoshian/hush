@@ -1,0 +1,19 @@
+# r6_scout results log
+2026-12-23 Lombard Grid front, 60 plain clips, 20 speakers (seed 1), Zenodo 3736465 CC BY 4.0; digits spelled out; CPU 4 cores shared with other jobs
+hush WER 77.2 s/clip 3.81
+    BIN RED WITH P ZERO AGAIN | MY FRIEND WITH ME I GIVE YOU AGAIN
+    LAY RED WITH U THREE AGAIN | I READ WITH YOU THREE AGAIN
+    SET WHITE BY Y EIGHT SOON | I DID WHAT IN MY WORK I DID
+    BIN GREEN AT P FOUR PLEASE | BUT YOU CANNOT BE FOR OPENING IT
+    BIN RED BY I FIVE AGAIN | BEING READ BY HIGH FIVE AGAIN
+    SET WHITE WITH Z FIVE NOW | THAT'S WHITE WITH TEN FIVE NOW
+exp_22_2_large lip+face beam 10 WER 68.6 s/clip 1.41
+first 30 clips, beam 5, digits not normalised: lip+face 75.0 (0.62 s/clip), lip 76.1 (0.45), face 82.2 (0.45)
+timing, 4 s of random frames, 4 threads: base encode 1.03 s search 0.36 s; large encode 0.98 s search 0.09 s (beam 10, output 'thank you')
+checkpoints sha256:
+ceaaf364ab47cda05dddc05dc109752cede57c989d7f9481b765e29e227cbf25  exp_22_2_large.pt
+fe8c8ecab633bd4e3e490924e2bc917420b4d18d7309a5cd612902ccc842853b  exp_22_base.pt
+USR 2.0 huge and large, Google Drive, 2026-12-23 04:37 UTC: Quota exceeded
+same 60 clips, beam 10, after the script was tidied: flare lip only WER 66.4 (0.50 s/clip, 4 cores)
+FLARE Large, tidied script, 4 cores alone: flare both 60 clips, WER 68.6%, 0.66 s per clip
+FLARE Base, tidied script, 4 cores alone: flare both 60 clips, WER 65.8%, 0.60 s per clip

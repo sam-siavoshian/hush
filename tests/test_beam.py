@@ -104,3 +104,11 @@ def test_personal_language_model_and_unknown_scorers():
     from espnet.nets.scorers.length_bonus import LengthBonus
     bs.scorers['length_bonus'] = LengthBonus(V)
     assert not FastBeamSearch.supports(bs)     # the caller then uses espnet's search
+
+
+def test_pace_hardly_ever_tries_a_way_that_crawls():
+    p = Pace(); shared = 0
+    for i in range(1000):
+        side = p.side_by_side(); shared += not side
+        p.note(side, 0.02 if side else 3.0, 10)
+    assert shared == 1

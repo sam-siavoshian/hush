@@ -290,28 +290,32 @@ class Pace:
     """Which of two ways to run a step is faster, measured on the real steps of real sentences. A check at start-up
     gets this wrong: on an idle 4-core machine splitting every product over the cores wins by a fifth, but in the app
     the camera thread keeps one core busy, every split product waits for that core, and running the networks side by
-    side is more than twice as fast. Both ways give the same numbers, so they can take turns: evenly at first, then
-    one step in TRY goes to the slower way, to notice when the load changes."""
-    TRY, KEEP = 24, 0.8
+    side is more than twice as fast. Both ways give the same numbers, so they can take turns: a few steps each at first,
+    then a step now and then goes to the slower way, to notice when the load changes: one in TRY if it is about as fast,
+    one in 10 TRY if it takes ten times as long, so trying never costs more than about 1/TRY of the time. (With other
+    programs on every core, a split step took 3 s instead of 0.02.)"""
+    TRY, KEEP, HOPELESS = 24, 0.8, 5
 
     def __init__(self):
         self.cost, self.count = {True: 0.0, False: 0.0}, {True: 0, False: 0}
-        self.steps = 0
+        self.since = 0                             # steps since the slower way was tried
 
     def side_by_side(self):
-        self.steps += 1
-        if min(self.count.values()) < 4:
-            return self.count[True] <= self.count[False]
-        best = self.cost[True] < self.cost[False]
-        return best if self.steps % self.TRY else not best
+        a, b = self.cost[True], self.cost[False]
+        if min(self.count.values()) < 4 and not (self.count[False] and self.count[True] > 1 and b > self.HOPELESS * a):
+            return self.count[True] <= self.count[False] + 1
+        best = a < b; self.since += 1
+        if self.since < self.TRY * max(a, b) / max(min(a, b), 1e-12):
+            return best
+        self.since = 0
+        return not best
 
     def note(self, side, seconds, size):
         """A step of this size (its time is proportional to it) took so long."""
         c = seconds / size
         n = self.count[side] = self.count[side] + 1
-        if n == 1: return                          # the first step of a way starts its threads
-        c = min(c, 3 * self.cost[side]) if n > 2 else c
-        self.cost[side] = c if n == 2 else self.KEEP * self.cost[side] + (1 - self.KEEP) * c
+        if n > 2: c = self.KEEP * self.cost[side] + (1 - self.KEEP) * min(c, 3 * self.cost[side])
+        self.cost[side] = c                        # the second step replaces the first, which starts the threads
 
 
 class FastBeamSearch:
@@ -369,14 +373,17 @@ class FastBeamSearch:
             side = self.pace.side_by_side() if parallel is None else parallel
             t = time.perf_counter()
             if side:
-                torch.set_num_threads(self.threads.threads)
-                try: out = self.threads.run(jobs)
-                finally: torch.set_num_threads(before)
+                out = self.threads.run(jobs)
             else:
+                if parallel is not False: torch.set_num_threads(before)
                 out = [f() for f in jobs]
+                if parallel is not False: torch.set_num_threads(self.threads.threads)
             self.pace.note(side, time.perf_counter() - t, 10 + n)   # a step costs about 10 hypotheses more than it scores
             return out
-        return self._search(x, nbest, prune, run)
+        if parallel is False: return self._search(x, nbest, prune, run)
+        torch.set_num_threads(self.threads.threads)       # also between the networks: small products, not worth sharing
+        try: return self._search(x, nbest, prune, run)
+        finally: torch.set_num_threads(before)
 
     def _search(self, x, nbest, prune, run):
         bs, w = self.bs, self.bs.weights
