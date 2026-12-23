@@ -455,6 +455,12 @@ class Hub:
 
 
 # ---------------------------------------------------------------- the server
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], ConnectionError):      # the window closed or reloaded: nothing went wrong
+            super().handle_error(request, client_address)
+
+
 def make_handler(hub, port):
     allowed_hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
 
@@ -639,7 +645,7 @@ def serve(hub, port=None):
     """Serve on 127.0.0.1 only: port 8765 if free (so the window's address stays the same), else another."""
     for p in ([port] if port is not None else [8765, 8766, 8767, 0]):
         try:
-            httpd = ThreadingHTTPServer(('127.0.0.1', p), None)
+            httpd = Server(('127.0.0.1', p), None)
             break
         except OSError:
             continue
