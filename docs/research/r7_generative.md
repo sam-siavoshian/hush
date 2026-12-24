@@ -87,9 +87,10 @@ read on the whole plan (K = 0, 1, 2, 5, 10; N = 5, 10, 25, 50; K=2 with N=50) wi
 
 The full matrix raises the likelihood of the silent clips by far the most and makes the reading worse for 7 of 10 people. `zb` is kept. **Ways 4 to 6, named 12:20 UTC before running:** `zb` with pull 100, with pull 1000,
 and with 10 steps instead of 30.
+Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.68 and 17.96, mean 18.3. Both behind `zb` with 30 steps and pull 10 (17.3). Way 6, pull 100, is running.
 
 **6. Features straight from pixels hold almost nothing about the words of a new person.** The chosen reader on 64 numbers from pixels (`px64`): 78.6% wrong, guessing is about 81%. So the control planned for b and c
-may have nothing to measure; 32 numbers are being trained, 128 follow, and if none reads clearly better than guessing, the control is reported as not possible rather than as passed.
+may have nothing to measure. 32 numbers (`px32`): 78.8%, no better. 128 follow, and if none reads clearly better than guessing, the control is reported as not possible rather than as passed.
 
 ## The model
 
