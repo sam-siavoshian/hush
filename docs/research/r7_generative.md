@@ -73,6 +73,8 @@ planted prior every arm is worse (*far* 26.1%), as it should be on clips that br
   side. The part "use" of the verdict (plain error of the best reader of each side) stays, but if *short* wins it, that is a statement about short views.
 - **Same way of choosing on both sides** (agreed with r6/subspace 11:45 UTC, after I had seen my own rule-breaking tuning numbers, no opponent's): the best readers are named by preposition errors at 90%
   on ALL sentences of the tuning people, not only the rule-breaking ones. For *far* against *long* it cannot matter; my best of all (*far* or *short*, a near tie) is named this way.
+- **The outcomes as a program, written before the freeze and before any reading of a test person** (`eval/r7_generative_test.py`, with tests): it lists the readings, writes the exchange file and gives the outcome of D and R by the rules above. One detail it fixes: errors are averaged over the rules a clip
+  breaks and the seeds first, then over a person's clips, then over people, as r6/subspace does; averaging the four rules per person first, as in the tables here, can differ in the last digit.
 - **Exchange after both have read the test people:** one value per recording, key person_voice_number (place in the sorted list of the person's codes), never the code itself.
 - My arms are final: *far* `window=0 mix=4 far=0`, *short* `window=0 mix=4`. *long* reads too badly to compete; its last runs are finished only for the table. **No new variants of b.** What
   is still added: seeds 1 and 2 of *far* and *short* at 90% and their controls, and shares 50% and 100% with one seed.
