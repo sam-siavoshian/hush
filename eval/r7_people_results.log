@@ -1,0 +1,175 @@
+# r7 people, 2026-12-24. Every line printed by the script named above it.
+## r7_people_curve_report.py
+S03  96  x 75.4  y 12.5
+S03  40  x 75.5  y 10.8
+S03  28  x 75.0  y 13.6
+S03  20  x 74.7  y 20.0
+S03  14  x 73.7  y 37.5
+S03  10  x 71.5  y 57.2
+S03   7  x 69.0  y 86.4
+S03   5  x 65.3  y 117.2
+S04  96  x 77.5  y 9.1
+S04  40  x 77.8  y 9.5
+S04  28  x 77.6  y 9.8
+S04  20  x 77.1  y 12.0
+S04  14  x 76.0  y 16.4
+S04  10  x 72.8  y 34.4
+S04   7  x 71.5  y 67.5
+S04   5  x 69.3  y 110.1
+S04   4  x 60.1  y 105.4
+S07  96  x 78.1  y 4.2
+S07  40  x 78.3  y 4.5
+S07  28  x 78.3  y 5.0
+S07  20  x 78.2  y 3.9
+S07  14  x 78.0  y 4.7
+S07  10  x 76.8  y 9.8
+S07   7  x 75.1  y 14.5
+S07   5  x 71.9  y 38.0
+S07   4  x 62.3  y 115.1
+W01 untouched x 71.7  y 56.3
+W02 untouched x 67.0  y 74.7
+W03 untouched x 67.5  y 81.7
+W04 untouched x 73.4  y 13.3
+S02 untouched x 74.4  y 22.6
+S06 untouched x 74.2  y 10.8
+S08 untouched x 75.5  y 15.8
+S09 untouched x 75.2  y 21.0
+S10 untouched x 72.4  y 23.5
+S12 untouched x 73.9  y 18.7
+curve: slope 0.61, half at x=72.3, rms 8.6
+straight line rms 13.1
+distance from the curve [('W01', np.float64(-2.7)), ('W02', np.float64(-21.4)), ('W03', np.float64(-13.0)), ('W04', np.float64(-20.8)), ('S02', np.float64(0.8)), ('S06', np.float64(-12.7)), ('S08', np.float64(3.1)), ('S09', np.float64(6.2)), ('S10', np.float64(-24.9)), ('S12', np.float64(-9.0))]
+mean |distance| W01-W03 12.4
+## r7_people_map.py f 30
+f S02 929 no map 35.3 | without labels 23.9 | told 37.4 | map of another 21.4
+f S03 965 no map 34.9 | without labels 24.1 | told 34.3 | map of another 21.7
+f S04 1078 no map 41.6 | without labels 28.1 | told 43.4 | map of another 22.7
+f S06 1033 no map 33.8 | without labels 24.2 | told 37.7 | map of another 22.5
+f S07 1199 no map 40.2 | without labels 31.6 | told 46.0 | map of another 29.3
+f S08 1046 no map 38.4 | without labels 21.0 | told 36.0 | map of another 19.3
+f S09 1151 no map 31.6 | without labels 21.7 | told 34.4 | map of another 18.9
+f S10 973 no map 28.9 | without labels 16.5 | told 30.5 | map of another 16.0
+f S12 1010 no map 33.3 | without labels 16.5 | told 30.2 | map of another 19.3
+f W01 1051 no map 19.2 | without labels 15.4 | told 24.7 | map of another 12.3
+f W02 696 no map 20.0 | without labels 8.9 | told 21.4 | map of another 13.3
+f W03 404 no map 24.5 | without labels 13.4 | told 21.0 | map of another 14.3
+f W04 1025 no map 30.0 | without labels 22.1 | told 31.7 | map of another 20.8
+f without labels: -11.08 (-13.00 to -9.24)
+f told: +1.31 (-0.25 to +2.81)
+f map of another: -12.30 (-14.31 to -10.41)
+own against other map +1.22 (-0.22 to +2.51); share of the told gain -8.47
+## r7_people_map.py f 300
+f S02 929 no map 35.3 | without labels 31.0 | told 37.9 | map of another 29.1
+f S03 965 no map 34.9 | without labels 28.9 | told 34.0 | map of another 29.7
+f S04 1078 no map 41.6 | without labels 33.3 | told 44.4 | map of another 33.2
+f S06 1033 no map 33.8 | without labels 28.8 | told 37.8 | map of another 29.2
+f S07 1199 no map 40.2 | without labels 37.4 | told 43.8 | map of another 35.9
+f S08 1046 no map 38.4 | without labels 26.7 | told 39.5 | map of another 29.9
+f S09 1151 no map 31.6 | without labels 25.5 | told 35.1 | map of another 24.1
+f S10 973 no map 28.9 | without labels 22.9 | told 33.4 | map of another 22.3
+f S12 1010 no map 33.3 | without labels 18.5 | told 34.6 | map of another 27.1
+f W01 1051 no map 19.2 | without labels 16.4 | told 23.6 | map of another 16.4
+f W02 696 no map 20.0 | without labels 13.6 | told 23.7 | map of another 17.0
+f W03 404 no map 24.5 | without labels 17.1 | told 25.7 | map of another 19.2
+f W04 1025 no map 30.0 | without labels 26.2 | told 30.0 | map of another 26.4
+f without labels: -6.57 (-8.48 to -4.97)
+f told: +2.44 (+1.51 to +3.30)
+f map of another: -5.56 (-6.54 to -4.62)
+own against other map -1.01 (-2.62 to +0.28); share of the told gain -2.69
+## r7_people_map.py f 3000
+f S02 929 no map 35.3 | without labels 33.8 | told 35.8 | map of another 34.8
+f S03 965 no map 34.9 | without labels 33.0 | told 34.7 | map of another 34.0
+f S04 1078 no map 41.6 | without labels 40.6 | told 43.0 | map of another 41.3
+f S06 1033 no map 33.8 | without labels 32.1 | told 36.4 | map of another 33.2
+f S07 1199 no map 40.2 | without labels 38.6 | told 41.4 | map of another 39.6
+f S08 1046 no map 38.4 | without labels 38.6 | told 40.1 | map of another 37.5
+f S09 1151 no map 31.6 | without labels 32.4 | told 34.3 | map of another 30.9
+f S10 973 no map 28.9 | without labels 26.6 | told 30.3 | map of another 28.1
+f S12 1010 no map 33.3 | without labels 31.5 | told 34.4 | map of another 33.0
+f W01 1051 no map 19.2 | without labels 19.3 | told 22.1 | map of another 18.4
+f W02 696 no map 20.0 | without labels 20.7 | told 23.3 | map of another 19.6
+f W03 404 no map 24.5 | without labels 24.8 | told 26.2 | map of another 23.4
+f W04 1025 no map 30.0 | without labels 28.7 | told 29.9 | map of another 29.3
+f without labels: -0.85 (-1.41 to -0.28)
+f told: +1.55 (+0.96 to +2.12)
+f map of another: -0.67 (-0.80 to -0.54)
+own against other map -0.18 (-0.77 to +0.43); share of the told gain -0.55
+## r7_people_curve_report.py own
+S03 96 own ruler 74.9
+S03 20 own ruler 72.3
+S03 14 own ruler 71.1
+S03 10 own ruler 71.4
+S03 7 own ruler 72.3
+S03 5 own ruler 69.0
+S04 96 own ruler 87.0
+S04 20 own ruler 85.6
+S04 14 own ruler 83.7
+S04 10 own ruler 81.6
+S04 7 own ruler 79.2
+S04 5 own ruler 79.7
+S07 96 own ruler 86.4
+S07 20 own ruler 86.2
+S07 14 own ruler 85.9
+S07 10 own ruler 85.1
+S07 7 own ruler 83.8
+S07 5 own ruler 80.9
+## r7_people_share.py f
+f S02 929 [33.7 34.8 31.8 26.3 33.8 35.  33.  29.3]
+f S03 965 [30.5 30.3 28.6 26.9 30.7 32.  30.6 27.2]
+f S04 1078 [38.7 39.5 39.1 37.  40.7 40.1 39.  36.4]
+f S06 1033 [35.  35.  34.8 31.4 35.3 36.3 35.7 33.2]
+f S07 1199 [39.2 39.8 39.5 36.6 40.9 38.9 37.9 33.8]
+f S08 1046 [31.9 32.9 32.3 30.1 33.1 33.6 33.5 31. ]
+f S09 1151 [26.8 27.7 27.5 27.  28.8 27.9 27.3 25. ]
+f S10 973 [24.7 25.7 26.  23.  26.3 26.2 25.7 23.9]
+f S12 1010 [31.1 32.6 32.3 29.6 33.5 32.6 31.9 28.7]
+f W01 1051 [22.2 24.1 23.8 21.8 24.5 23.2 22.2 19.8]
+f W02 696 [20.8 23.3 23.7 21.7 22.6 24.2 23.3 21.2]
+f W03 404 [26.7 27.2 26.  22.8 26.5 27.1 25.9 21.9]
+f W04 1025 [27.9 30.  29.2 25.7 30.4 28.7 28.  24.1]
+f foreign            29.9  change +0.00 (+0.00 to +0.00)
+f own graph a0.5     31.0  change +1.04 (+0.63 to +1.46)
+f own graph a1       30.3  change +0.40 (-0.32 to +1.11)
+f own graph a2       27.7  change -2.26 (-3.44 to -1.20)
+f own graph a0.5 iterated 31.3  change +1.37 (+0.88 to +1.84)
+f other person's graph a0.5 31.2  change +1.27 (+0.83 to +1.71)
+f other person's graph a1 30.3  change +0.37 (-0.16 to +0.91)
+f other person's graph a2 27.4  change -2.59 (-3.49 to -1.74)
+## r7_people_shapes.py, f = first stage, own words of all days / other people's
+f S02 own 77.0 others 72.5 gap 4.5 (105 words) | wrong none 18.0 two 15.2
+f S03 own 75.3 others 73.2 gap 2.1 (111 words) | wrong none 11.2 two 9.2
+f S04 own 78.7 others 75.0 gap 3.7 (126 words) | wrong none 7.3 two 7.0
+f S06 own 75.7 others 71.5 gap 4.2 (131 words) | wrong none 11.5 two 7.8
+f S07 own 78.9 others 74.7 gap 4.1 (126 words) | wrong none 5.6 two 3.6
+f S08 own 74.5 others 72.3 gap 2.2 (122 words) | wrong none 17.7 two 15.0
+f S09 own 78.4 others 71.8 gap 6.6 (125 words) | wrong none 21.9 two 18.8
+f S10 own 75.5 others 70.3 gap 5.2 (124 words) | wrong none 19.6 two 16.9
+f S12 own 69.7 others 71.6 gap -1.9 (117 words) | wrong none 18.8 two 16.4
+f W01 own 84.4 others 72.4 gap 12.0 (164 words) | wrong none 57.5 two 29.2
+f W02 own 78.4 others 70.1 gap 8.3 (115 words) | wrong none 71.6 two 47.2
+f W03 own 75.9 others 69.3 gap 6.6 (99 words) | wrong none 85.6 two 57.2
+f W04 own 80.5 others 72.6 gap 7.9 (135 words) | wrong none 13.0 two 11.2
+f spearman own~none -0.02, others~none -0.79, gap~none 0.63, own~two -0.03
+## the same with SAMEREC=1 OWNONLY=1: own words of the same recording
+f S02 own 82.5 (59 words) | wrong none 18.0 two 15.2
+f S03 own 79.8 (63 words) | wrong none 11.2 two 9.2
+f S04 own 88.0 (82 words) | wrong none 7.3 two 7.0
+f S06 own 79.7 (83 words) | wrong none 11.5 two 7.8
+f S07 own 81.9 (94 words) | wrong none 5.6 two 3.6
+f S08 own 80.0 (79 words) | wrong none 17.7 two 15.0
+f S09 own 80.3 (71 words) | wrong none 21.9 two 18.8
+f S10 own 79.9 (71 words) | wrong none 19.6 two 16.9
+f S12 own 75.4 (76 words) | wrong none 18.8 two 16.4
+f W01 own 86.2 (159 words) | wrong none 57.5 two 29.2
+f W02 own 75.7 (103 words) | wrong none 71.6 two 47.2
+f W03 own 77.6 (97 words) | wrong none 85.6 two 57.2
+f W04 own 82.0 (148 words) | wrong none 13.0 two 11.2
+f spearman own~none -0.36, others~none nan, gap~none nan, own~two -0.35
+## r7_people_seed.py
+W03 words 306, wrong 80.1% {1: 'told 14, others gained -1, R -0.07', 3: 'told 43, others gained 2, R 0.05'} prefix kept 24
+W01 words 419, wrong 58.2% {1: 'told 8, others gained 3, R 0.38', 3: 'told 29, others gained -5, R -0.17'} prefix kept 24
+S09 words 391, wrong 21.0% {1: 'told 10, others gained 3, R 0.30', 3: 'told 22, others gained -1, R -0.05'} prefix kept 23
+S03:14 words 360, wrong 37.5% {1: 'told 8, others gained 9, R 1.12', 3: 'told 26, others gained 13, R 0.50'} prefix kept 25
+S04:7 words 317, wrong 67.5% {1: 'told 15, others gained 12, R 0.80', 3: 'told 48, others gained 17, R 0.35'} prefix kept 21
+W02 words 415, wrong 75.2% {1: 'told 8, others gained 1, R 0.12', 3: 'told 40, others gained 13, R 0.33'} prefix kept 22
+S10 words 392, wrong 23.5% {1: 'told 8, others gained 2, R 0.25', 3: 'told 19, others gained 15, R 0.79'} prefix kept 25
