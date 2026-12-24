@@ -208,6 +208,8 @@ No votes, no combinations. The relatives named are the ones I found; each questi
   differ reliably. They conclude that "a machine system is surely capable" of using it, and did not build one. **Closest relative of our result.**
 - *Timing alone* (`eval/r7_scout_timing.py`, Lombard Grid's own timings from the sound, no picture; pairs in the right order, 95% interval over 54 people): the letter's length gives B/P 86% (82 to 90) and D/T 83% (77 to 87); five
   timings together 92 and 96%. P lasts 41 ms longer than B on average, T 59 ms longer than D; one picture is 40 ms. The clip's length gives 49 and 47%, the order of recording 49 and 43%: no leak there.
+  **This does not explain what FLARE does.** I first thought so. The coordinator checked: among letters whose lengths differ by at most 20 ms it is still right in 72.9% (66.4 to 79.4), and within one letter longer recordings hardly look more like P or T to
+  it (53.1%, 48.2 to 58.1). How much of the length can be seen at all: `r7_lip_timing.md`.
 - *Machines:* B/P, D/T and Q/U are the most common confusions on [AVLetters](https://arxiv.org/abs/1904.01954) [part]. I found no test of voicing alone against chance.
 - *How much data it takes:* with 54 people and 4 recordings per letter, a true 55% would be shown in a third of studies, 60% in 88% (simulated). Pooling B/P and D/T helps.
 - *First experiment:* Lombard Grid, letters B/P and D/T, equal context. Train on 34 people, test on the others, with the picture front end and with plain pixels.
