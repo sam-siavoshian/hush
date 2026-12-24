@@ -28,4 +28,11 @@ script and settings, but it stops at the first clip on which a model no longer v
 
 Done 2026-12-24 on that machine, through the guard: 1295, 1172, 1121, all three the same.
 
+Two more arms, fixed by the coordinator on 2026-12-24 before opening and before any final number of r6/opentrain was known:
+- A: r6/opentrain's final Hush weights without FLARE, in its own final settings, against today.
+- B: the same weights + FLARE Large with nothing tuned (vote weight 0.9, 10 sentences a side, beam 20, `lm_weight=0.15`, 32-bit, repetition guard), against
+  FLARE's arm with the same number of Hush models (3 or 3b).
+- Both only if r6/opentrain names a final version and its dev counts are reproduced first. If nothing beat its own bar on dev it has no arm, and the sitting
+  has FLARE's arms alone. Arm 3 stays the one that counts for FLARE.
+
 Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.
