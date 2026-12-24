@@ -106,6 +106,19 @@ So length explains little or nothing of FLARE's 72%. Two things follow, both to 
 *Careful with the second:* the lengths come from an aligner that was told the text and hears the sound. It counts the puff of air to the P, so its first-sound lengths partly repeat the answer. Whether the *pictures* show the length is not known.
 First version of (a), corrected the same minute: ties had counted as "no". Intervals here are not adjusted for the number of checks.
 
+*The unused cue is not there (r6/scout, `r7_lip_timing.md` on that branch, plan pushed first):* measured in the lips' outline instead of the sound, closing, rising and opening times order B/P in 49.4% (41.6 to 57.1) and D/T in 46.5% (39.1 to 53.9),
+while the smallest gap orders B/D in 96.5%. So the length is mostly in the sound, and a reader that measures these times would gain nothing. The outline comes from coarse landmarks: pressed and just-shut lips look the same to them.
+
+## Third question: at which moment? Plan, 2026-12-24 05:29 UTC, before the swap of timing has a result
+
+**A piece of film is taken from another recording** of the same person and voice and put into the clip at the same place relative to the lips' closure (frame 0, times moved as above), nothing blended. The donor has either the *same* letter or the
+*partner* letter, so cuts and small jumps are the same in both. Pieces, in frames of 40 ms: **before** (-6 to -2), **closure** (-1 to 0), **release** (1 to 3), **vowel** (4 to 9), and **all four** together as a check.
+Number per piece: share of pairs ordered rightly with same-letter donors minus with partner donors; FLARE Large, B/P and D/T together, foreign mean subtracted, one donor of each kind (the first by hash), intervals over people.
+
+- *Check:* "all four" must be clearly above zero, else the test says nothing.
+- *A piece carries the difference* if its interval at 98.75% (four pieces) lies above zero. If none does, the difference is spread or the test too weak, and that is what will be said.
+- The sceptic's bet: the release. Mine: the release, and the closure less.
+
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.

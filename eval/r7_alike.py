@@ -4,7 +4,9 @@
   python eval/r7_alike.py score hush|flare [--jobs 4]
   python eval/r7_alike.py table
   python eval/r7_alike.py swap [--jobs 4]      # second question, timing or shape (align.zip too): the letter gets the timing of another recording
-  python eval/r7_alike.py swaptable"""
+  python eval/r7_alike.py swaptable
+  python eval/r7_alike.py piece [--jobs 4]     # third question, at which moment: short pieces of film from another recording
+  python eval/r7_alike.py piecetable"""
 import hashlib, json, os, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -194,6 +196,47 @@ def swaptable():
         a, b, c = rate(f); print(f'by length alone, {k:10s} voicing {line(c, .95)}   B/P {line(a, .975)}   D/T {line(b, .975)}')
 
 
+PIECES = dict(before=(-6, -2), closure=(-1, 0), release=(1, 3), vowel=(4, 9), all=(-6, 9))      # frames from the closure, both ends included
+
+
+def graft(x, i, y, k, T, piece):
+    """clip x of recording i with a piece of clip y of recording k, both placed by the middle of the consonant; None if it does not fit"""
+    a, b = (int((T[n][1] + T[n][2]) / 2 * 25) for n in (i, k)); lo, hi = PIECES[piece]; f = [n for n in range(lo, hi + 1) if 0 <= a + n < len(x) and 0 <= b + n < len(y)]
+    if len(f) < hi - lo + 1: return None
+    out = x.copy(); out[a + lo:a + hi + 1] = y[b + lo:b + hi + 1]; return out
+
+
+def piece(jobs):
+    import torch
+    from hush.flare import Flare
+    T, N = donors(); C = {r[0]: r[3] for r in recordings()}; p = f'{OUT}/piece.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set(); todo = [i for i in N if i not in done]; torch.set_num_threads(1); m = Flare.load(os.environ['FLARE']).eval()
+    def work(j):
+        with open(p, 'a') as f, torch.no_grad():
+            for i in todo[j::jobs]:
+                x = np.load(f'{OUT}/crops/{i}.npy'); q, same, other = N[i]; row = dict(id=i)
+                for n in PIECES:
+                    g = [graft(x, i, np.load(f'{OUT}/crops/{k}.npy'), k, T, n) for k in (same[0], other[0])]
+                    if all(y is not None for y in g): row[n] = [dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0]))) for y in g]
+                f.write(json.dumps(row) + '\n'); f.flush()
+    fork(jobs, work)
+
+
+def piecetable():
+    D = load('flare'); W = {v['id']: v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and all(n in v for n in PIECES)}; print(len(W), 'recordings with all pieces')
+    def rate(n, which):
+        r = []
+        for p in ('bp', 'dt'):
+            g = lambda q: q[p[1]] - q[p[0]]; o = {}
+            for s in {D[i][0] for i in W}:
+                q = [[g(W[i][n][which]) - np.mean([g(z['flare']) for z in D[i][4]]) for i in W if D[i][0] == s and D[i][2] == x] for x in p]
+                if q[0] and q[1]: o[s] = float(np.mean([(b > a) + .5 * (b == a) for a in q[0] for b in q[1]]))
+            r.append(o)
+        return r + [{s: (r[0][s] + r[1][s]) / 2 for s in r[0] if s in r[1]}]
+    for n in PIECES:
+        a, b = rate(n, 0), rate(n, 1); d = [{s: u[s] - v[s] for s in u} for u, v in zip(a, b)]; l = .95 if n == 'all' else .9875
+        print(f'{n:8s} same letter {line(a[2], .95)}   partner {line(b[2], .95)}   difference {line(d[2], l)}   B/P {line(d[0], l)}   D/T {line(d[1], l)}')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]; n = int(a.pop(a.index('--jobs') + 1)) if '--jobs' in a else 4; a = [x for x in a if x != '--jobs']
-    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else table() if a[0] == 'table' else score(a[1], n)
+    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piecetable() if a[0] == 'piecetable' else table() if a[0] == 'table' else score(a[1], n)
