@@ -29,6 +29,19 @@ the sceptic after the plan's changes, still before any score was looked at):
 **Not shown:** that this holds inside words of fluent speech; that the voice itself is seen (at the start of a syllable English B and P differ more in the puff of air and in length than in the throat).
 **Not new:** that the picture differs: Abel et al. 2011 measured it for P, B and M with two talkers and expected machines to be able to use it (`r7_related.md` on r6/scout). FLARE's paper does not list this corpus as training data.
 Subtracting the foreign videos was needed: for Hush's models some foreign columns alone leave 50% (S/X 59.8%, D/T 60.1%), which is language and not sight.
+
+**A giveaway in the corpus, found by r6/activity, and the check:** the sentences are not random. After LAY come 51 T and 4 D among the scored sentences, after SET 4 T and 49 D; the other words alone, without video, order T against D
+rightly in 84%. Subtracting the foreign videos should cancel this, and the readers never saw the corpus, but it was checked: only pairs with the *same first word* (`eval/r7_alike_same_word.py`, 95% intervals over people):
+
+| same first word | FLARE Large | Hush main | Hush second |
+|---|---|---|---|
+| B/P, same person (224 pairs) | 75.0% (64.7 to 85.6) | 59.8% (49.5 to 70.3) | 76.8% (67.3 to 85.7) |
+| D/T, same person (140 pairs) | 75.0% (64.4 to 84.0) | 66.4% (50.0 to 81.0) | 80.0% (69.3 to 88.8) |
+| B/P, any two people (12,422 pairs) | 74.1% (67.3 to 80.7) | 66.5% (59.4 to 73.4) | 75.2% (69.5 to 80.7) |
+| D/T, any two people (6,786 pairs) | 71.2% (63.4 to 78.4) | 71.9% (64.5 to 79.0) | 75.6% (68.2 to 82.4) |
+
+It holds. Anybody who *trains* on Lombard Grid must handle this giveaway. The same team also found that the colour of the lips does not order P against B (49%).
+
 My guess (D/T at chance, B/P 55 to 60%) was wrong. Scores per recording: `eval/r7_alike_scores.json` (own video first, then the foreign ones).
 
 ## Changes to the plan, 2026-12-24 04:22 UTC, after the sceptic's attack; crops were being made, no clip had been scored
