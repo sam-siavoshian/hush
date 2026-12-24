@@ -92,6 +92,72 @@ because these texts are nothing like normal English.
 **Reported:** bits per sentence of 15.97, per person, per slot (letter given the command counts 4.64 - 0.35), beside words right in the slot; models ranked by bits and by words right. The bits are
 "from the video", which includes its length and timing, not only lip shapes.
 
+## Changes before any result, 2026-12-24 04:30 UTC
+
+After a review by the r7 sceptic (`r7_related.md` on r6/scout) and the coordinator. The first run of part A was stopped after its start and its files were deleted unread.
+
+1. **The replacement clips are the same mix for everybody:** the 8 nearest in length from studio and the 8 nearest from webcams, always of other people. Else webcam clips would get weaker replacements,
+   which disturb the language less, and "more guessing at webcams" could follow from that alone. Also reported: the 8 studio ones only and the 8 webcam ones only.
+2. **A guessable share is not a fault.** A perfect reader guesses too when it sees little. The fault would be *more* trust in language than the evidence supports. So the deciding number is now
+   **b**: rank words by a x log p(with video) - b x log p(without), a and b fitted. b = 0: language is used as it should be. b above 0: too much trust in language. Fitted for all, studio and webcam,
+   intervals over people.
+3. **The end criterion was too easy to pass** (any language model guesses more than 10%). New: *the shortcut is shown* only if b is above zero, interval included, at webcams for at least two of three models,
+   and stays so with studio-only and webcam-only replacements. The app's language model's share on the same words stands beside the guessable share.
+4. **Language errors get an expected value:** the share that would come out if the model's own probabilities were right. Only the excess counts.
+5. "First choice without the video" is taken from the common word list below, not from a free search.
+6. Part B also gets a reader that knows only the number of pictures, to show how much of the bits is length.
+
+## Part C. One yardstick for different systems: bits beyond a common language model
+
+### Definition
+
+For each word i of a true sentence, with the true words before it:
+
+- **L**, an outside language model, the same for all systems. It fixes the **list**: its 100 likeliest next words, plus one entry *anything else* that holds the rest. The list depends only on the words
+  before, never on a system or on the true word. A true word that is not in the list counts as *anything else*.
+- For each system m the probability of every entry with the video and without it (the 16-clip mixture of part A, the system's own belief). A word is all its pieces and its end, in the system's own
+  spelling, so the size of the pieces does not matter. *Anything else* is one minus the sum.
+- **Evidence** e(w) = log p_m(w | video, before) - log p_m(w | no video, before).
+- q(w) proportional to L(w)^a x exp(b x e(w)), times c for *anything else*; a, b, c fitted on other people. The reference L' is the same without evidence: L(w)^a', times c', fitted on the same people.
+- **Score = log2 q(true) - log2 L'(true)**, averaged over words. Unit: bits per word. Because the words before are always the true ones, the scores of a sentence add up to that of the whole sentence.
+
+### Why this one
+
+- *The plain mix* (system x L) credits a system for its own language model: 1.16 bits where the truth is 0.38 in the sceptic's toy. It is reported as a warning, not as the measure.
+- *Whole sentences over a common list of candidates* would avoid word boundaries. But the true sentence is mostly not in any list, the list's length caps the bits, and whoever makes the list favours itself.
+  Word by word, the list comes from L alone and the truth is always in it, if only as *anything else*.
+
+### My own attack on it
+
+1. **It is not purely "information in the video".** On average the score is what the video tells, plus what the system corrects in L', minus what is lost by a poor q. Dividing by the system's own belief and
+   fitting L' the same way should remove the middle part; check 2 below tests that.
+2. **The belief without video is an estimate** from 16 clips, and no system was trained for it. An error there enters as noise or as language. Checked with 8 studio, 8 webcam, still and blank.
+3. **Anything else** hides which rare word was seen. All systems lose there, but one that is good at rare words loses more. Reported: the share of true words in the list, and the score on listed words alone.
+4. **A lower bound only.** A badly calibrated system gets fewer bits than it sees. One a, b, c per system repairs scale, not shape.
+5. **The words before are given.** Real reading has to live with its own mistakes. That is left out on purpose: it is what words wrong measures.
+6. **Few people:** 55. Everything is paired and drawn over people.
+
+### Checks, in this order, before any comparison of systems
+
+| | Check | Passes if |
+|---|---|---|
+| 1 | another person's clip, a still picture or blank instead of the video | bits at most 0.05 and interval not above 0.1 |
+| 2 | a stronger language model G inside the system: p_m x G^0.5 with and without video, L being weaker than G | bits move by at most 5%; the plain mix is shown beside it |
+| 3 | video blurred with 1.5, 3 and 6 pixels (of 96) | bits fall at every step, interval of each difference below zero |
+| 4 | Lombard Grid | bits stay under the entropy, on the same kind of q |
+| 5 | outside model of three strengths: word frequencies alone, Qwen2.5-0.5B, Qwen2.5-1.5B (Apache-2.0) | bits may fall, the order of the systems stays |
+
+L is Qwen2.5-1.5B where nothing else is said; in check 2 it is the 0.5B one and G the 1.5B one. The list is always that of the 1.5B model. L's words are those it writes as one piece, plus common short forms
+(it's, don't); others are *anything else*. That makes L a little weaker than it could be, the same for all.
+
+If check 1 or 2 fails, no systems are compared.
+
+### Then the deciding question
+
+Do bits predict something words wrong cannot? The plan's test is the order of systems on Grid's unusual texts. With three to five systems that is an anecdote, and it cannot be done per person: Grid's people
+and the benchmark's people are different. **Proposed beside it, on the same people:** split every person's words by L into expected and unexpected (at the middle). Predict errors on the *unexpected* words of a
+person and system from (i) its words wrong on the expected words, (ii) its bits on the expected words, (iii) both. The measure is worth something only if (iii) beats (i) on left-out people.
+
 ## Results
 
 None yet.
