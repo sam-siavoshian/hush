@@ -47,11 +47,31 @@ One reading per method, fixed beforehand. Nobody else reads it without asking th
 | when | method | fixed in commit | by | result |
 |---|---|---|---|---|
 | 2026-12-23 | `main`, both models, weight 0.15, 32-bit | a2cc2e5 | r6/speed | 51.9% (42.2 to 61.5) |
-| released 2026-12-24, once | r6/opentrain's recipe, c25 | 5883d0f (r6/opentrain) | r6/opentrain | to come |
 | 2026-12-23 | FLARE, PRIMARY (main model + FLARE) | 8a30efe (r6/flare) | r6/flare | 46.5% (37.8 to 55.1) |
 | 2026-12-23 | FLARE, SECONDARY (both Hush models + FLARE) | 8a30efe (r6/flare) | r6/flare | 44.5% (35.8 to 52.8) |
+| 2026-12-24 | r6/opentrain's recipe, c25 (both Hush models trained on open video) | 5883d0f (r6/opentrain) | r6/opentrain | 45.7% (37.2 to 53.6); without one speaker 46.8% (38.6 to 54.8) |
+
+**The set is used up.** Every planned reading is done; no further method is to be judged or chosen on it.
 
 Before a reading on another machine: `python eval/r6_outside_read.py crops` must say that the mouth crops are the same as here.
+
+## r6/opentrain's recipe: 6.5 points fewer words wrong
+
+Read once by r6/opentrain with c25 (both models trained further on open video; fixed in 5883d0f), on crops equal to those here in all 94 clips. Scored here again from its errors per clip (92b36b6 on
+r6/opentrain). Its untrained pair makes the same number of errors as `main` here in 94 of 94 clips.
+
+| change against `main` | words wrong | change | speakers better / worse / same |
+|---|---|---|---|
+| **Without speaker out26: 91 clips, 25 speakers** (decided beforehand to be the one that counts) | 53.3 to 46.8% | **-6.5 (-9.9 to -3.8)** | 19 / 3 / 3 |
+| All 94 clips, 26 speakers | 51.9 to 45.7% | -6.2 (-9.5 to -3.5) | 19 / 3 / 4 |
+| Debian (19) | 52.7 to 45.5% | -7.2 (-11.8 to -3.6) | |
+| OpenStreetMap (all 7) | 50.1 to 46.3% | -3.8 (-7.1 to -1.0) | |
+
+- By the rule written beforehand the gain holds: the whole interval lies below zero. So what was learned mostly from FOSDEM also helps on webcams of other conferences.
+- Why out26 is out: one of its clips is a little over the limit of the face check against the training people (0.51, limit 0.50). r6/opentrain wrote this down before the reading (6005ff2). It is probably another person,
+  and leaving it out changes little.
+- Whole sentences right go from 8 to 6 of 94: fewer words are wrong, but not more sentences are perfect. Nearly every second word is still wrong.
+- Not a comparison with FLARE: c25 and FLARE were not read together, and this set must not be used to choose between them.
 
 ## FLARE as a further reader: 5.4 points fewer words wrong
 
