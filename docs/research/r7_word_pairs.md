@@ -86,7 +86,7 @@ The result about ends is almost only about T and D. Per place, 40 lip words at t
 
 **Two guards, because the first version assumed the full set:** every stored line carries the mark of its choice of words, and the table refuses a file made for another choice or a file that is not finished. An outside choice could have paired scores with the wrong words without a sound.
 
-## First table: void, and why (24 December, 07:25 UTC)
+## First table: void, and why (24 December, 07:10 UTC)
 
 r6/opentrain read the table once (FLARE, 800 starts and 800 ends). Main 89.3% and 91.8%, controls 99.7%, but the null "own video with only the tested word hidden" is at 76.9% (69.7 to 83.2) and 80.2% (74.2 to 85.2) instead of 50%. **By the rule written beforehand: void, for starts and ends. Nothing is concluded about fluent speech, and 89% must not be quoted.**
 
