@@ -142,6 +142,9 @@ so the coordinator asked for it from this side. Same split and features, front e
 - For the paired comparison both sides exchange values per recording with sentences numbered, not spelled.
 - Rehearsed on tuning people: readings through the new program are equal to the stored ones for a, b and the HMM's c (one reading each).
 
+- Noted 24 December, 16:45 UTC, by r6/silent: the report of test T1 gives results of Hush's main model, another reader, on all 54 people of this corpus together, the ten test people among them, as averages and ranges without names.
+  Nothing here was chosen with it. The test people are unread by every reader of this test, but not by every model.
+
 ## What will be reported
 
 Every variant, failed ones too. Counts only: no video, no features. All models are for research.
