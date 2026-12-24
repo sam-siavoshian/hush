@@ -24,6 +24,10 @@ class Reader:
             out[-1].append(int(t))
         return out
 
+    def pieces(self, word):
+        """All pieces of one word."""
+        return [t for w in self.split(word) for t in w]
+
     def word(self, ids):
         return '' if ids == [self.end] else ''.join(self.symbols[i] for i in ids).replace('\u2581', '').upper()
 
@@ -40,6 +44,7 @@ class HushReader(Reader):
         self.lm = r.beam_search.scorers['lm']
 
     def ids(self, text): return self.tok(text)
+    def pieces(self, word): return super().pieces('TO MORROW' if word.upper() == 'TOMORROW' else word.upper())      # as their training text has it
     def encode(self, crops): return self.m.encoder(self.rec.normalize(crops).unsqueeze(0), None)[0]
 
     def logp(self, mem, rows, lm=False):
@@ -110,3 +115,68 @@ def ctc_prefix(lp, ids):
             nb2[t + 1] = np.logaddexp(new[t], nb2[t] + lp[t, c]); b2[t + 1] = np.logaddexp(b2[t], nb2[t]) + blank[t]
         nb, b = nb2, b2
     return np.array(out)
+
+
+# ---------------------------------------------------------------- many words after every prefix at once
+def _net(rd):
+    if getattr(rd, 'net', None) is None:
+        if isinstance(rd, FlareReader):
+            from hush.flare_search import FlareNet
+            rd.net = FlareNet(rd.m.decoder)
+        else:
+            from hush.beam import network
+            rd.net = network(rd.m.decoder)
+        assert rd.net is not None
+    return rd.net
+
+
+def _embed(net, tokens, pos):
+    """Like net.embed, for pieces at different places."""
+    net.embed(tokens[:1], int(pos.max()))      # makes the table of places long enough
+    if hasattr(net, 'places'): return net.dec.embed_tokens.weight[tokens] + net.places[pos]
+    emb, pe = net.dec.embed[0], net.dec.embed[1]; return emb(tokens) * pe.xscale + pe.pe[0, pos]
+
+
+def words_table(rd, mem, W, lists):
+    """W: the pieces of each word of a sentence. lists[i]: words (as pieces) to try after W[0..i-1].
+    -> list of arrays: log p(word | words before, a new word starts), as words_after gives, but every shared piece is computed once."""
+    net = _net(rd); line = [t for w in W for t in w]; at = np.cumsum([0] + [len(w) for w in W]).tolist()
+    tokens, pos = [rd.end] + line, list(range(len(line) + 1)); up = [-1] + list(range(len(line)))        # nodes 0..n: the true sentence
+    node, level = {}, [list(range(len(tokens)))]
+    for i, L in enumerate(lists):                      # one node per different beginning of a word
+        for w in L:
+            if w == [rd.end]: continue
+            for k in range(1, len(w) + 1): node.setdefault((i, tuple(w[:k])), None)
+    deep = {}
+    for i, w in node: deep.setdefault(len(w), []).append((i, w))
+    for d in sorted(deep):
+        new = []
+        for i, w in deep[d]:
+            node[i, w] = len(tokens); new.append(len(tokens)); up.append(at[i] if d == 1 else node[i, w[:-1]]); tokens.append(w[-1]); pos.append(at[i] + d)
+        level.append(new)
+    T, P = torch.tensor(tokens), torch.tensor(pos); see = torch.zeros(len(tokens), len(tokens), dtype=torch.bool)
+    for n in range(len(tokens)):
+        if up[n] >= 0: see[n] = see[up[n]]
+        see[n, n] = True
+    net.start(mem[0]); stop = torch.empty(len(tokens)).double(); keep = {}; want = {}
+    for (i, w) in node: want.setdefault(at[i] if len(w) == 1 else node[i, w[:-1]], set()).add(w[-1])
+    ends = {at[i] for i, L in enumerate(lists) if [rd.end] in L}
+    for nodes in level:
+        if not nodes: continue
+        a, b = nodes[0], nodes[-1] + 1; mask = torch.zeros(b - a, b).masked_fill_(~see[a:b, :b], -math.inf); x = _embed(net, T[a:b], P[a:b])
+        for l in net.layers: x = l.step(x, mask, None)
+        for c in range(a, b, 256):
+            lp = torch.log_softmax(net.out(net.norm(x[c - a:c - a + 256])).double(), -1); stop[c:min(c + 256, b)] = lp[:, rd.stop].logsumexp(-1)
+            for n in range(c, min(c + 256, b)):
+                for t in want.get(n, ()): keep[n, t] = float(lp[n - c, t])
+                if n in ends: keep[n, rd.end] = float(lp[n - c, rd.end])
+    net.stop(); out = []
+    for i, L in enumerate(lists):
+        r = []
+        for w in L:
+            s, n = -float(stop[at[i]]), at[i]
+            if w == [rd.end]: r.append(s + keep[n, rd.end]); continue
+            for k in range(len(w)): s += keep[n, w[k]]; n = node[i, tuple(w[:k + 1])]
+            r.append(s + float(stop[n]))
+        out.append(np.array(r))
+    return out

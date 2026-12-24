@@ -35,3 +35,31 @@ def test_ctc_prefix_against_all_paths():
             s = [c for i, c in enumerate(path) if c and (i == 0 or path[i - 1] != c)]
             if s[:len(ids)] == ids: p += math.exp(sum(lp[t, c] for t, c in enumerate(path)))
         assert abs(math.exp(ctc_prefix(lp, ids)[-1]) - p) < 1e-9
+
+
+def test_table_equals_word_by_word():
+    """The shared computation of many words against the plain one, on a small random decoder of the kind Hush uses."""
+    from espnet.nets.pytorch_backend.transformer.decoder import Decoder
+    from espnet.nets.pytorch_backend.transformer.mask import subsequent_mask
+    from eval.r7_bits_lib import words_table
+    torch.manual_seed(0); dec = Decoder(odim=6, attention_dim=16, attention_heads=2, linear_units=32, num_blocks=2, dropout_rate=0., positional_dropout_rate=0.).eval()
+    class Small(Toy):
+        m = type('M', (), dict(decoder=dec))
+        def logp(self, mem, rows, lm=False):
+            L = max(map(len, rows)) + 1; x = torch.tensor([[5] + r + [5] * (L - 1 - len(r)) for r in rows]); return dec(x, subsequent_mask(L)[None], mem.expand(len(x), -1, -1), None)[0].log_softmax(-1)
+    rd = Small(); mem = torch.randn(1, 7, 16); W = [[1, 2], [3], [1, 4, 0]]; words = [[1], [3], [1, 2], [1, 2, 4], [3, 0], [5]]
+    with torch.no_grad():
+        A = words_table(rd, mem, W, [words + [w] for w in W])
+        for i, w in enumerate(W): B = words_after(rd, mem, [[t for v in W[:i] for t in v]] * 7, words + [w]).numpy(); assert abs(A[i] - B).max() < 1e-5
+
+
+def test_yardstick_on_invented_readers():
+    """Bits are found where there are some; none where the video says nothing, also if the reader knows more language than the outside model."""
+    from eval.r7_bits_report import newton, scored, with_rest, add
+    r = np.random.default_rng(0); N, V = 3000, 101; nl = lambda x: x - add(x, 1)[:, None]
+    L = nl(r.normal(0, 2, (N, V))); P = nl(L + r.normal(0, 1, (N, V))); t = (P + r.gumbel(size=P.shape)).argmax(1); who = np.array([str(i % 30) for i in range(N)])
+    x = r.normal(size=(N, V)); x[np.arange(N), t] += 1.5; see = 1.5 * x; base = scored([L], t, who)[0]; true = (nl(P + see) - P)[np.arange(N), t].mean() / np.log(2)
+    bits = lambda own, none: (scored([L, own - none], t, who)[0] - base).mean()
+    assert abs(bits(nl(L + see), L) - true) < 0.15 and abs(bits(nl(P + see), P) - true) < 0.15          # both readers see the same
+    blind = nl(P + 1.5 * r.normal(size=(N, V))); assert bits(blind, P) < 0.02
+    assert (scored([L, P], t, who)[0] - base).mean() > 0.1          # the plain mix would credit language alone

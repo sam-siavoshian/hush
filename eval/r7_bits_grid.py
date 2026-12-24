@@ -53,17 +53,23 @@ def crops(jobs):
 
 def one(rd, x, code, mems, own, flare):
     """Per slot: log p of each of its words after the true words before it, with the video and by the mixture without it. {way: [[...]] }"""
-    import torch
-    from eval.r7_bits_lib import words_after
-    out = dict(video=[], mixture=[]); before = []; logw = torch.zeros(len(mems)).double()
-    for i, (slot, c) in enumerate(zip(SLOTS, code)):
-        forms = [(k, w) for k, v in slot.items() for w in ([v, k] if flare and i == 4 and k != 'z' else [v, '0'] if flare and i == 4 else [v])]
-        W = [[t for w in rd.split(f) for t in w] for _, f in forms]; pre = [before] * len(W); P = words_after(rd, own, pre, W)
-        M = torch.stack([words_after(rd, m, pre, W) for m in mems], 1)
-        own_of = {k: [j for j, (a, _) in enumerate(forms) if a == k] for k in slot}
-        for n, v in (('video', P), ('mixture', (M + logw.log_softmax(0)).logsumexp(1))): out[n].append([float(v[own_of[k]].logsumexp(0)) for k in slot])
-        j = max(own_of[c], key=lambda j: float(P[j])); before = before + W[j]; logw = logw + M[j]      # go on in the spelling the model prefers
+    add = lambda v: np.logaddexp.reduce(v, 0)
+    forms = [[(k, w) for k, v in s.items() for w in ([v, k if k != 'z' else '0'] if flare and i == 4 else [v])] for i, s in enumerate(SLOTS)]      # FLARE writes digits: both spellings
+    lists = [[rd.pieces(w) for _, w in f] for f in forms]; true = [[j for j, (k, _) in enumerate(f) if k == c] for f, c in zip(forms, code)]
+    def go(last): W = [lists[i][t[last if len(t) > 1 else 0]] for i, t in enumerate(true)]; return W, table_rows(rd, own, W, lists)
+    W, P = go(0)
+    if flare and P[4][true[4][1]] > P[4][true[4][0]]: W, P = go(1)      # go on in the spelling the model prefers
+    used = [lists[i].index(W[i]) for i in range(6)]; M = [table_rows(rd, m, W, lists) for m in mems]; logw = np.zeros(len(mems)); out = dict(video=[], mixture=[])
+    for i, s in enumerate(SLOTS):
+        m = np.stack([q[i] for q in M]); mix = add(m + (logw - add(logw))[:, None])
+        for n, v in (('video', P[i]), ('mixture', mix)): out[n].append([float(add(v[[j for j, (a, _) in enumerate(forms[i]) if a == k]])) for k in s])
+        logw = logw + m[:, used[i]]
     return out
+
+
+def table_rows(rd, mem, W, lists):
+    from eval.r7_bits_lib import words_table
+    return words_table(rd, mem, W, lists)
 
 
 def read(name, out, jobs):
