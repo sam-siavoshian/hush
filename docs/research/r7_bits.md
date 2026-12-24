@@ -270,3 +270,33 @@ with blur). Check 4 waits for its Grid reading. With 4, 8, 16 clips: 2.63, 2.63,
 
 It passes in none of the four. Bits do beat words wrong alone in the first row, where the same outside model picks the expected words and is inside the bits; that gain is gone in the other three. The verdict still waits for FLARE,
 BRAVEn and ViSpeR. In free reading, main gets 37.8% of the true words wrong (10.5 extra words per 100), second 35.2% (9.1); not the app's accuracy.
+
+### All three of my models, 2026-12-24 10:40 UTC (BRAVEn and ViSpeR still to come)
+
+**1. The yardstick does not rank systems whose gap is a few percent.** Bits per word beyond the outside model, same 3,297 words, 55 people:
+
+| Outside model | Hush main | Hush second | FLARE Large | Main - FLARE | Second - FLARE |
+|---|---|---|---|---|---|
+| Word frequencies | 3.388 | 3.322 | 3.458 | -0.071 [-0.159, 0.021] | -0.136 [-0.244, -0.028] |
+| Qwen2.5-0.5B | 2.683 | 2.736 | 2.787 | -0.105 [-0.178, -0.028] | -0.052 [-0.136, 0.042] |
+| Qwen2.5-1.5B | 2.591 | 2.654 | 2.703 | -0.112 [-0.185, -0.037] | -0.049 [-0.126, 0.039] |
+| Words wrong after the true words | 28.0% | 25.8% | 25.4% | 2.6 [0.9, 4.3] points | 0.5 [-1.1, 2.0] points |
+
+FLARE is first with every outside model, but the two Hush models change places, so check 5 stays failed. Every gap is under the 5% below which nothing is claimed. Which pairs come out as different also depends on the outside
+model. FLARE passes checks 1 to 3 (at most 0.006 bits without real video; +0.5% and +0.6%, harder at most +2.6%; 2.70, 2.65, 2.47, 1.83 bits with blur).
+
+**2. The deciding test, my three models together.** Needed: at least 0.03 in both columns, both intervals above zero.
+
+| Errors counted | Expected words chosen by | Bits + words wrong, over words wrong | over words wrong + own log-probability |
+|---|---|---|---|
+| after the true words | outside model | 0.085 [0.014, 0.158] | 0.005 [-0.100, 0.121] |
+| after the true words | word frequency | 0.010 [-0.017, 0.040] | -0.031 [-0.075, 0.006] |
+| free reading | outside model | -0.002 [-0.033, 0.018] | -0.011 [-0.052, 0.026] |
+| free reading | word frequency | 0.000 [-0.007, 0.008] | -0.024 [-0.069, 0.006] |
+
+It passes in none of the four. The verdict waits for the other two systems, as written. In free reading FLARE gets 32.4% of the true words wrong (9.2 extra words per 100), against 35.2% and 37.8%.
+
+**3. FLARE does lean a little too much on language, about as much as 7% planted extra would look.** b on all clips: **0.07 [0.03, 0.13]** (8 webcam clips as the replacement 0.08 [0.04, 0.13], 8 studio clips 0.04 [0.00, 0.09]).
+It sits mostly in studio clips, 0.19 [0.07, 0.33], the opposite of "language takes over when little is seen". At webcams it is 0.05 [-0.01, 0.10] with the mixture (1,000 draws; 200 draws gave 0.00 as lower end), and with studio clips alone the interval includes zero (0.02 [-0.03, 0.07]). So FLARE does not meet the rule for the shortcut at webcams either,
+and the claim stays closed: none of the three models shows it there. The count of overturned errors shows no excess (-0.2 points [-2.6, 2.2]), but that count is blunt. The Hush models have b = 0.02 and 0.00 on all clips.
+With 10%, 30%, 50% more of its own language planted, FLARE's b is 0.15, 0.29, 0.38. The limits are as before: true earlier words given; training by likelihood pushes b towards 0.
