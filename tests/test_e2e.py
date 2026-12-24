@@ -377,8 +377,8 @@ def test_a_second_unsure_result_says_which_one_it_replaced(home, streams):
 
 
 # ------------------------------------------------------------------------------------------------ word-level fixes
-WORD_LIST = [('WE CHANGED THE ECONOMICS FOR THE BAD GUYS', -5.0), ('WE CHANGE THE ECONOMICS FOR THE BAD GUYS', -6.0),
-             ('WE CHANGED THE ECONOMICS OF THE BAD GUYS', -7.0), ('WE CHANGED THE ECONOMICS FOR THE BAD GUY', -8.0)]
+WORD_LIST = [('WE CHANGED THE CALENDAR FOR THE NEW GUYS', -5.0), ('WE CHANGE THE CALENDAR FOR THE NEW GUYS', -6.0),
+             ('WE CHANGED THE CALENDAR OF THE NEW GUYS', -7.0), ('WE CHANGED THE CALENDAR FOR THE NEW GUY', -8.0)]
 
 
 class Words(Rec):
@@ -411,15 +411,15 @@ def test_tab_and_x_fix_one_word_and_retype_only_from_that_word(home, streams):
         cam.at(s[0]['off'] + 0.45, lambda: marks.update(n=len(r.screen.log)), wait=r.typed_count(1))
         keys(cam, s[0]['off'] + 0.5, [9, 'x'], r.typed_count(1))              # Tab: "changed" is in doubt; x: "change"
     r = run(home, streams['three'], script=script, recognizer=Words)
-    assert r.screen.text == 'We change the economics for the bad guys. '
+    assert r.screen.text == 'We change the calendar for the new guys. '
     assert r.app.rec.asked >= wordnet.DEPTH
     typed = [s for _, s, _ in r.screen.typed()]
-    assert typed == ['We changed the economics for the bad guys. ', ' the economics for the bad guys. ']
-    assert backspaces(r, marks['n']) == len('d the economics for the bad guys. ')   # "We change" was never touched
+    assert typed == ['We changed the calendar for the new guys. ', ' the calendar for the new guys. ']
+    assert backspaces(r, marks['n']) == len('d the calendar for the new guys. ')   # "We change" was never touched
     fixes = files(home, 'calib')
-    assert [open(f).read() for f in fixes] == ['We change the economics for the bad guys']
+    assert [open(f).read() for f in fixes] == ['We change the calendar for the new guys']
     assert files(home, 'auto') == []                  # the clip kept from use was moved, not doubled
-    assert r.app.history == ['We change the economics for the bad guys.']
+    assert r.app.history == ['We change the calendar for the new guys.']
     assert r.app.last['words_ms'] < 50                # building the slots is not felt
 
 
@@ -430,12 +430,12 @@ def test_several_word_fixes_and_a_typed_word_make_one_training_pair(home, stream
         keys(cam, s[0]['off'] + 0.5, seq, r.typed_count(1))
     r = run(home, streams['three'], script=script, recognizer=Words)
     # q, t, c and space were letters of the word, not quit / teach / copy-only / start recording
-    assert r.screen.text == 'We change the economics of the bad quiet tactics. '
+    assert r.screen.text == 'We change the calendar of the new quiet tactics. '
     assert len(r.takes) == 1 and r.questions == [] and not r.app.typist.copy_only
     fixes = files(home, 'calib')
-    assert [open(f).read() for f in fixes] == ['We change the economics of the bad quiet tactics']
+    assert [open(f).read() for f in fixes] == ['We change the calendar of the new quiet tactics']
     assert files(home, 'auto') == []
-    assert r.app.history == ['We change the economics of the bad quiet tactics.']
+    assert r.app.history == ['We change the calendar of the new quiet tactics.']
 
 
 def test_esc_cancels_a_typed_word_and_the_old_keys_work_after_word_fixes(home, streams):
@@ -448,7 +448,7 @@ def test_esc_cancels_a_typed_word_and_the_old_keys_work_after_word_fixes(home, s
                9, 'x']                        # and its words can be fixed: "changed" is still in doubt in it
         keys(cam, s[0]['off'] + 0.5, seq, r.typed_count(1))
     r = run(home, streams['three'], script=script, recognizer=Words)
-    assert r.screen.text == 'We change the economics of the bad guys. '
+    assert r.screen.text == 'We change the calendar of the new guys. '
     fixes = files(home, 'calib')
     assert len(fixes) == 1 and open(fixes[0]).read() + '. ' == r.screen.text
     assert any('Select a word first' in m for _, m in r.messages)
@@ -465,9 +465,9 @@ def test_word_fixes_on_an_unsure_sentence_are_typed_and_saved_on_enter(home, str
                wait=lambda: r.app.pending is not None and r.app.pending.get('edited'))
         cam.key_at(s[0]['off'] + 0.8, 13, wait=lambda: 'text' in seen)
     r = run(home, streams['three'], script=script, recognizer=UnsureWords)
-    assert seen == dict(text='', pending='We change the economics for the bad guys.', fixes=[])   # nothing typed before Enter
-    assert r.screen.text == 'We change the economics for the bad guys. ' and r.app.pending is None
-    assert [open(f).read() for f in files(home, 'calib')] == ['We change the economics for the bad guys']
+    assert seen == dict(text='', pending='We change the calendar for the new guys.', fixes=[])   # nothing typed before Enter
+    assert r.screen.text == 'We change the calendar for the new guys. ' and r.app.pending is None
+    assert [open(f).read() for f in files(home, 'calib')] == ['We change the calendar for the new guys']
 
 
 def test_no_learn_saves_no_word_fix(home, streams):
@@ -475,7 +475,7 @@ def test_no_learn_saves_no_word_fix(home, streams):
         ptt(r, cam, s[:1])
         keys(cam, s[0]['off'] + 0.5, [9, 'x'], r.typed_count(1))
     r = run(home, streams['three'], argv=['--no-learn'], script=script, recognizer=Words)
-    assert r.screen.text == 'We change the economics for the bad guys. '
+    assert r.screen.text == 'We change the calendar for the new guys. '
     assert files(home, 'auto') == [] and files(home, 'calib') == []
 
 
@@ -771,14 +771,14 @@ def test_the_app_window_fixes_one_word_and_copies_the_sentence(home, streams, mo
         cam.at(s[0]['off'] + 0.5, lambda: fix(r), wait=r.typed_count(1))
     r = window(home, streams['three'], script)
     assert ('changed', True, ['change']) in seen['words'] and ('We', False, []) in seen['words']
-    assert seen['fixed'] == (200, 'We change the economics for the bad guys.', 'Copied. Paste it over the old sentence.')
+    assert seen['fixed'] == (200, 'We change the calendar for the new guys.', 'Copied. Paste it over the old sentence.')
     # no key reached the other app, in Hush's window or after it was left: the fixed sentence is on the clipboard
-    assert r.screen.text == 'We changed the economics for the bad guys. ' and len(r.screen.log) == seen['log']
-    assert clips == ['We change the economics for the bad guys. ']
-    assert [open(f).read() for f in files(home, 'calib')] == ['We change the economics for the bad guys']
+    assert r.screen.text == 'We changed the calendar for the new guys. ' and len(r.screen.log) == seen['log']
+    assert clips == ['We change the calendar for the new guys. ']
+    assert [open(f).read() for f in files(home, 'calib')] == ['We change the calendar for the new guys']
     assert files(home, 'auto') == []
-    assert r.app.history == ['We change the economics for the bad guys.']
-    assert r.hub.history[-1]['text'] == 'We change the economics for the bad guys.' and r.hub.history[-1]['fixed']
+    assert r.app.history == ['We change the calendar for the new guys.']
+    assert r.hub.history[-1]['text'] == 'We change the calendar for the new guys.' and r.hub.history[-1]['fixed']
 
 
 def test_the_app_window_saves_no_word_fix_with_no_learn(home, streams):
@@ -789,5 +789,5 @@ def test_the_app_window_saves_no_word_fix_with_no_learn(home, streams):
         ptt(r, cam, s[:1])
         cam.at(s[0]['off'] + 0.5, lambda: fix(r), wait=r.typed_count(1))
     r = window(home, streams['three'], script, argv=['--no-learn'])
-    assert r.screen.text == 'We change the economics for the bad guys. '      # the window was not in front: typed at once
+    assert r.screen.text == 'We change the calendar for the new guys. '      # the window was not in front: typed at once
     assert files(home, 'auto') == [] and files(home, 'calib') == []

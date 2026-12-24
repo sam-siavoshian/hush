@@ -1,0 +1,72 @@
+{
+"xlivebg": [
+0.07,
+0.03,
+12
+],
+"raku_dynamic_language_features": [
+0.015,
+0.04,
+12
+],
+"safety_opensource_ada_heap_manipulation": [
+0.055,
+0.04,
+12
+],
+"perl_in_2025": [
+-0.055,
+0.025,
+12
+],
+"microwatt_grows_up": [
+0.24,
+0.04,
+12
+],
+"javaversionalmanac": [
+-0.045,
+0.04,
+4
+],
+"matrix_communities": [
+0.36,
+0.035,
+12
+],
+"gotailscale": [
+0,
+9,
+0
+],
+"greatcloudmigrationnetworkmeshauto": [
+0.025,
+0.035,
+12
+],
+"qaops": [
+0.205,
+0.05,
+12
+],
+"rpi4_vulkan": [
+0.115,
+0.045,
+12
+],
+"applicationcentricdeploymentwithforemankatello": [
+0.085,
+0.04,
+12
+],
+"improving_the_developer_experience_of_infrastructure_as_code_and_gitops": [
+0.138,
+0.02,
+12
+],
+"concurrencydebugging": [
+-0.19,
+0.03,
+12
+]
+}
