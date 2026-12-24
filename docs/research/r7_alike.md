@@ -28,9 +28,19 @@ the sceptic after the plan's changes, still before any score was looked at):
 **In words:** letter names that count as look-alikes can be told apart from silent video well above chance by lip readers that were never trained for it. The three share training data and are not three independent proofs.
 **Where it is seen (FLARE only):** in clearly spoken letter names FLARE takes the difference (B/P and D/T together) mainly from the 360 ms that begin at the release of the consonant. With that piece of film from the partner letter FLARE follows the partner;
 with everything before it from the partner it does not ("Two halves", at the end of the third question). That the part before is empty is not shown. Length of the sounds explains a small part at most.
-**Repeated on GRID** with 33 other people and another camera, FLARE: it orders B/P and D/T rightly in **82.5%** of pairs (80.2 to 84.7), every single person above 50%, with the words on both sides of the letter exactly balanced (foreign videos alone 51.6%). It is not merely the length of the letter: 80.9% when both
-are equally long within one picture, 75.7% (70.4 to 80.8) when length points to the wrong letter, 85.6% when it points to the right one. Plan pushed before any scoring, checks of length added after; attacked by r6/scout. Whether GRID clips were among FLARE's web training videos is not known.
-The number cannot be compared with Lombard Grid's, since the recordings were chosen differently. Hush's two models follow (`r7_alike_grid.md` on r6/corrector, r6/scout's `r7_related.md`).
+**Repeated on GRID** with 33 other people and another camera (`r7_alike_grid.md`; 5,807 clips, the words on both sides of the letter exactly balanced, plan pushed before any scoring, attacked by r6/scout). Share of B/P and D/T pairs in the right order, 95% intervals over people:
+
+| | FLARE (counts) | Hush main | Hush second |
+|---|---|---|---|
+| All pairs | **82.5%** (80.2 to 84.7) | 78.0% (75.3 to 80.7) | 78.8% (76.3 to 81.2) |
+| Both letters equally long, within one picture | 80.9% (78.5 to 83.4) | 76.7% (73.7 to 79.7) | 77.2% (74.2 to 80.0) |
+| Length points to the wrong letter (28 people) | 75.7% (70.4 to 80.8) | 73.9% (68.1 to 79.7) | 71.6% (64.8 to 77.7) |
+| Length points to the right letter | 85.6% (83.3 to 87.9) | 80.6% (78.0 to 83.1) | 82.7% (80.3 to 85.2) |
+| Foreign videos alone | 51.6% | 49.7% | 46.9% |
+
+It is not merely the length of the letter. The checks of length were added after the first result. The three readers share training data, so they are not three proofs. No reader's paper names GRID; whether clips of it were among the web videos they learned from is not known.
+The numbers cannot be compared with Lombard Grid's, since the recordings were chosen differently. The scores per clip are on branch r6/corrector.
+
 **Not shown:** that this holds inside words of fluent speech (tried on 1,600 words of real talks and **not decided**: there language favours the right word in 95 to 97% of the sentences, and the numbers came from the correction for language, not from the picture; r6/scout, `r7_word_pairs.md`); that the voice itself is seen (at the start of a syllable English B and P differ more in the puff of air and in length than in the throat).
 **Not new:** that the picture differs: Abel et al. 2011 measured it for P, B and M with two talkers and expected machines to be able to use it (`r7_related.md` on r6/scout). FLARE's paper does not list this corpus as training data.
 Subtracting the foreign videos was needed: for Hush's models some foreign columns alone leave 50% (S/X 59.8%, D/T 60.1%), which is language and not sight.
