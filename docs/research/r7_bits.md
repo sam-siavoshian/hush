@@ -75,8 +75,11 @@ that includes zero or lies below it. If the four ways of taking the video away d
 
 - Each slot alone is even: 2, 2, 2, 4.64, 3.32 and 2 bits, together 15.97.
 - But the command and the letter depend on each other: 0.35 bits (by chance 0.02). Two other pairs are just over chance (0.07 and 0.01).
-- So 15.97 would make the bound too high. Used instead, both computed by the script: (i) **strict:** the collision entropy, from how often two different people got the same sentence. It
-  is never above the true entropy and assumes nothing about slots; its lower 95% end is taken. (ii) *likely:* 15.97 less those three dependences.
+- So 15.97 would make the bound too high. Used instead: *strict*, 15.97 less the measured dependence of all fifteen pairs, chance part included; *likely*, 15.97 less only those three.
+  What neither covers is a dependence of three or more slots at once that shows in no pair; the script tests this for the four small slots.
+
+*Changed before any clip was read:* the first version of this plan took the entropy from how often two people got the same sentence. That is invalid here. Two pairs of people were given identical lists
+of 50, and otherwise the corpus avoids repeats on purpose (1 other match, where chance alone would give dozens).
 
 **The bound.** Information from the video about the text is at least H(text) minus the model's average surprise, -log2 q(sentence | video), for *any* q that sums to one over the
 grammar. Here q is made slot by slot: after the true words before, the model's scores of the slot's 4, 4, 4, 25, 10 or 4 words are divided by their sum. A product of such steps sums
