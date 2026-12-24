@@ -64,6 +64,9 @@ Every opponent is built **twice: with a view of the whole sentence, and with a s
 
 **4** opponents x 2 views = 8. That is 72 trainings for the main rule. The planted prior is given exactly. Settings (w, width of view) are chosen on all sentences of the tuning people, where the rule is broken as often as in free speech
 (3 in 4). That tells the opponents how the test differs from their training, which favours them.
+*A slip in our code, found 24 December, 11:40 UTC, before anything was named or tested:* it chose w and the width of the view by errors on the rule-breaking sentences alone. That rewards never answering what the rule says, right or wrong. It now uses all
+sentences, as written above, and the two best readers are named by the same number. The width stays the same (7 frames), and so does the best reader with the whole view among those finished; w changes. The planted-rule numbers of the tuning people were
+already seen when this was corrected.
 
 Every reader is read twice, with the uniform prior (the one that counts) and with the planted prior, as r6/objective does.
 

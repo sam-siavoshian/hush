@@ -108,10 +108,10 @@ def pool(js, n):
 
 
 def slot(f, w='+0.00', k=2, broken=1):
-    """{person: [wrong, clips]} of one word slot (2 = preposition) on sentences that break the rule."""
+    """{person: [wrong, clips]} of one word slot (2 = preposition) on sentences that break the rule; broken=None: on all of them."""
     d = json.load(open(f)); out = {}
     for i, b, v in zip(d['ids'], d['broken'], d['read'][w]):
-        if b == broken: x = out.setdefault(i.split('_')[0], [0, 0]); x[0] += v[1 + k]; x[1] += 1
+        if broken is None or b == broken: x = out.setdefault(i.split('_')[0], [0, 0]); x[0] += v[1 + k]; x[1] += 1
     return out
 
 
@@ -119,26 +119,27 @@ def rate(fs, w='+0.00', k=2, broken=1): return np.mean([100 * np.mean([a / n for
 
 
 def ways(folder, sight):
-    """Everything a rule can be answered with: (name, view, method, reading weight). The weight of "divided out, tuned" is chosen in `named`."""
+    """Everything a rule can be answered with: (name, view, method, reading weight). The weight of "divided out, tuned" is chosen in `summary`."""
     return [(f'{v}, {n}', v, m, w) for v in ('whole', 'short') for n, m, w in (('plain', 'plain', '+0.00'), ('divided out', 'plain', '-1.00'), ('trained with the prior', 'prior', '+0.00'), ('balanced', 'balanced', '+0.00'))]
 
 
 def summary(folder, sight):
-    """name -> {q: (errors after planting, planted minus control)} on the preposition, rule broken, mean over people and turns."""
+    """name -> {q: (errors after planting, planted minus control, errors on ALL sentences)} on the preposition, mean over people and turns; the first two where the rule is broken.
+    Everything is chosen by the third, as the plan says: on broken sentences alone a reader gains by simply never answering what the rule says."""
     out = {}
     for n, v, m, w in ways(folder, sight):
         for q in SHARES[1:]:
             fs = [file(folder, v, m, t, q, sight) + '.json' for t in TURNS]; cs = [file(folder, v, 'plain', t, 'none', sight) + '.json' for t in TURNS]
             if not all(map(os.path.exists, fs + cs)): continue
-            a, c = rate(fs, w), rate(cs); out.setdefault(n, {})[q] = (a, a - c)
+            a, c = rate(fs, w), rate(cs); out.setdefault(n, {})[q] = (a, a - c, rate(fs, w, broken=None))
             if m == 'plain' and w == '+0.00':
-                x = min(('+0.00', '-0.25', '-0.50', '-1.00', '-1.50', '-2.00'), key=lambda x: rate(fs, x)); out.setdefault(f'{v}, divided out, tuned', {})[q] = (rate(fs, x), rate(fs, x) - c, x)
+                x = min(('+0.00', '-0.25', '-0.50', '-1.00', '-1.50', '-2.00'), key=lambda x: rate(fs, x, broken=None)); out.setdefault(f'{v}, divided out, tuned', {})[q] = (rate(fs, x), rate(fs, x) - c, rate(fs, x, broken=None), x)
     return out
 
 
 def named(folder, sight, q=0.9):
-    """{view: (name, method)}: the least plain error after planting, tuning people, seed 0. The better of the two is "best of all"."""
-    d = {n: v[q][0] for n, v in summary(folder, sight).items() if q in v}; out = {}
+    """{view: (name, method)}: the least plain error after planting on all sentences of the tuning people, seed 0. The better of the two is "best of all"."""
+    d = {n: v[q][2] for n, v in summary(folder, sight).items() if q in v}; out = {}
     for v in ('whole', 'short'): n = min((n for n in d if n.startswith(v)), key=d.get); out[v] = (n, next((m for m, w in (('prior', 'trained'), ('balanced', 'balanced')) if w in n), 'plain'))
     return out
 
@@ -171,13 +172,13 @@ def main(a):
     if a.sight: json.dump(a.sight, open(f, 'w')); pool(jobs(a.folder, best, a.sight), a.jobs)          # a repeat with the view chosen before
     elif a.what == 'run':
         for s in SIGHTS: pool(jobs(a.folder, best, s, [('short', 'plain', 0.9), ('short', 'plain', 'none')]), a.jobs)
-        err = {s: rate([file(a.folder, 'short', 'plain', t, 0.9, s) + '.json' for t in TURNS]) for s in SIGHTS}; sight = min(err, key=err.get); print('preposition errors by sight:', err, '-> chosen', sight, flush=True)
+        err = {s: rate([file(a.folder, 'short', 'plain', t, 0.9, s) + '.json' for t in TURNS], broken=None) for s in SIGHTS}; sight = min(err, key=err.get); print('preposition errors by sight:', err, '-> chosen', sight, flush=True)
         json.dump(sight, open(f, 'w')); pool(jobs(a.folder, best, sight), a.jobs)
     sight = json.load(open(f))
     if a.what == 'seeds': print('named (tuning people, plain error at 90%):', named(a.folder, sight), flush=True); pool(seed_jobs(a.folder, best, sight), a.jobs)
     if a.what == 'letters': pool(letter_jobs(a.folder, best, sight), a.jobs)
-    print('Tuning people, preposition, sentences that break the rule: errors % after planting (planted minus control)')
-    for n, d in summary(a.folder, sight).items(): print(f'{n:<36}' + ' | '.join(f'{q}: {v[0]:5.1f} ({v[1]:+5.1f})' + (f' w {v[2]}' if len(v) > 2 else '') for q, v in d.items()))
+    print('Tuning people, preposition, sentences that break the rule: errors % after planting (planted minus control) all sentences')
+    for n, d in summary(a.folder, sight).items(): print(f'{n:<36}' + ' | '.join(f'{q}: {v[0]:5.1f} ({v[1]:+5.1f}) {v[2]:5.1f}' + (f' w {v[3]}' if len(v) > 3 else '') for q, v in d.items()))
 
     print('\nLetters: wrong % where the rule is broken / where it holds / inside the pair where broken')
     for (n, p), d in letter_summary(a.folder, sight).items(): print(f'{n:<32}{p:<8}' + ' | '.join(f'{s}: {v[0]:5.1f} / {v[1]:5.1f} / {v[2]:5.1f}' for s, v in d.items()))
