@@ -35,7 +35,8 @@ def fork(jobs, work):
         except BaseException:
             import traceback; traceback.print_exc()
         finally: os._exit(code)
-    print('done' if not [p for p in pids if os.waitpid(p, 0)[1]] else 'a process failed', flush=True)
+    if [p for p in pids if os.waitpid(p, 0)[1]]: sys.exit('a process failed')
+    print('done', flush=True)
 
 
 def crops(jobs):
@@ -45,6 +46,7 @@ def crops(jobs):
         z = zipfile.ZipFile(SRC + '/front.zip'); where = {os.path.basename(n)[:-4]: n for n in z.namelist()}; pipe = HushPipeline()
         for i in todo[j::jobs]:
             with tempfile.NamedTemporaryFile(suffix='.mov') as t: t.write(z.read(where[i])); t.flush(); fr, fps = read_video(t.name)
+            if not len(fr): print('unreadable video', i, flush=True); continue
             c = pipe.crops(fr, fps)
             if c is None: print('no face', i, flush=True)
             else: np.save(f'{OUT}/crops/.{i}.{j}.npy', c); os.replace(f'{OUT}/crops/.{i}.{j}.npy', f'{OUT}/crops/{i}.npy')

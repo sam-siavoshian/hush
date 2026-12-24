@@ -6,7 +6,7 @@ D/T most (Petridis et al. 2019, arXiv 1904.01954), which is not a test against c
 the sceptic after the plan's changes, still before any score was looked at):
 - Jerger et al. 2009 (https://pmc.ncbi.nlm.nih.gov/articles/PMC2612128/, the pilot in footnote 1): 20 adults sorted silent videos of words with B, D, P or T at the start into voiced or not, 65.0% right. That is about 71% on the scale used here
   (share of pairs in the right order), if both kinds spread alike and nobody favours an answer. But these were whole words from a short list, so whoever recognised the word knew the answer.
-- Hnath-Chisolm and Kishon-Rabin 1988 (abstract only): six people; all contrasts except voicing at the start of a syllable were partly visible.
+- Hnath-Chisolm and Kishon-Rabin 1988 (https://pubmed.ncbi.nlm.nih.gov/3220185/, abstract only): six people; all contrasts except voicing at the start of a syllable were partly visible.
 
 *Correction:* the first version of this page cited Files et al. 2015 for these pairs. They did not test P/B or D/T, but other sounds of one lip group.
 
@@ -20,6 +20,9 @@ the sceptic after the plan's changes, still before any score was looked at):
 4. **What a yes would mean:** letter *names*, spoken clearly, at the start of a stressed syllable. It would not show that "bat" and "pat" can be told apart in fluent speech. Plain voice stands beside loud.
 5. The three readers share training data, so three yeses are not three proofs. Q/U is the more telling control; B/D is easy and only shows that the pipeline works.
 6. If the answer is yes, the next question is time or shape (the same letters after random small changes of speed).
+
+7. *04:50 UTC:* some videos of the archive are broken and stopped two or more of the cropping processes, so a first scoring ran on 1,520 of 2,111 clips. It was stopped before any table was made and its files are thrown away unread;
+   broken videos are now skipped and counted, and everything is scored again. Nothing else changed.
 
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
