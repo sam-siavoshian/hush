@@ -62,6 +62,24 @@ s = log p(sentence with the second letter of the pair) - log p(sentence with the
 The calculation was tried on invented scores first (`tests/test_r7_halves_grid.py`): with nothing to find it says "could have shown nothing"; with "after" planted it says AFTER and the control passes; with "upto" planted, BEFORE; with the partner
 halves empty, "not settled"; with the partner's late film also turning the order, the control fails.
 
+## r6/scout's attack and the answers, 2026-12-24 16:40 UTC, before any score
+
+r6/scout (end of `docs/research/r7_related.md` on r6/scout 0b20eb8; counts from file names and word times, `eval/r7_scout_halves_check.py`) found the plan sound and asked for two changes and three rules. All are taken; they hold over anything above.
+
+1. **Donor cell per half.** The letter lasts 5 to 6 frames and is over before frame 9 in 98 to 100% of clips, so "after" also replaces the start of the digit. For **"after", "late" and the curve** the donors' cell now has the **same digit** after the letter
+   (exists for 80% of clips, else any cell as before); for **"upto"** it has the **same word before** (exists for all). First by hash; twin and partner from one cell as before. So each clip has two donor cells.
+2. **Late control without the floor of 10:** it starts at the first frame after the letter ends (moved word times) in the clip and both of its "after" donors, 9 frames long. Mostly frames 7 to 15 (5 to 9 at the start), so it also covers
+   frames that "after" replaces and asks whether the turn comes from the next word.
+3. **Is frame 0 the same place for B and P?** (pictures only, `check`): most closed frame minus frame 0, mean B +0.60, P +0.43; per person B minus P **+0.17 frames (-0.03 to +0.38)**, 33 people. Described. The main table is shown
+   a second time with only the clips whose own closure **and** both donors' closures lie within one frame of frame 0 (about 56% of the variants). **If only the full table says AFTER, the verdict is "not settled".**
+4. **A word for failure:** "after" from the partner wholly **over** 50%, with its twin over 50%, reads **"Lombard Grid's result is not repeated"** (a planted case is in the tests).
+5. The number of clips per variant and letter is printed; grafts that do not fit are counted there.
+
+**Wording:** frame 0 is the most closed frame, not the release: the halves are "up to the closure" and "from just after the closure". A turn includes the moment the letter ends and the digit begins, so this test does **not** exclude the letter's
+length; the tables with equal lengths in `r7_alike_grid.md` speak to that.
+
+The table was run once on invented random rows for the real clips (all variants fit: B 659, P 660 each; with random scores every twin holds 50%, so "could have shown nothing"); the invented file was deleted.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.

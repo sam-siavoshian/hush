@@ -44,3 +44,8 @@ def test_graft_places_frames():
     z = T.graft(x, 10, y, 12, 1, 3)
     assert list(z[:, 0, 0][9:15]) == [0, 0, 13, 14, 15, 0]
     assert T.graft(x, 2, y, 12, -6, 0) is None
+
+
+def test_failure_has_a_word():
+    v = T.verdict(*invented(lambda n, w: .8), 'flare')[0]
+    assert v.startswith('NOT REPEATED'), v

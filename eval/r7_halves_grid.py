@@ -97,16 +97,42 @@ def check():
     for i in ids:
         if i.split('_')[1][3] in 'bp':
             f, _ = frame0(Wd, o, i); d = opening(i); k = closure(d, f)
-            if k is not None: r.append(k - f)
-    r = np.array(r); m = float(np.median(r)); ok2 = abs(m) <= 1
+            if k is not None: r.append((i, i.split('_')[1][3], k - f))
+    r = np.array([v for _, _, v in r]); m = float(np.median(r)); ok2 = abs(m) <= 1
     print(f'  tested B and P: most closed frame minus frame 0: median {m:+.1f}, within one frame {100 * np.mean(np.abs(r) <= 1):.0f}%, n {len(r)}')
+    D = place_bp(); print('  B and P apart (r6/scout rule 3; described): mean most closed frame minus frame 0, B', f"{np.mean(D['b']):+.2f}", 'P', f"{np.mean(D['p']):+.2f};",
+                          'per person B minus P', fmt_d(interval({w: np.mean(v['b']) - np.mean(v['p']) for w, v in D['by'].items() if v['b'] and v['p']}, .95)))
     print('CHECK', 'PASSES: scoring may start' if ok1 and ok2 else 'FAILS: nothing is scored')
     return ok1 and ok2
 
 
+def place(Wd=None, o=None):
+    """{id: most closed frame minus frame 0} for every B, P, D, T clip (pictures only)"""
+    if Wd is None:
+        Wd = words(); o = offsets(lateness(Wd, [i for i in Wd if os.path.exists(f'{OUT}/crops/{i}.npy')]))
+    out = {}
+    for i in Wd:
+        if i.split('_')[1][3] in 'bpdt' and os.path.exists(f'{OUT}/crops/{i}.npy'):
+            f = frame0(Wd, o, i)[0]; k = closure(opening(i), f)
+            if k is not None: out[i] = k - f
+    return out
+
+
+def place_bp():
+    P = place(); D = dict(b=[], p=[], by={})
+    for i, v in P.items():
+        l = i.split('_')[1][3]
+        if l in 'bp': D[l].append(v); D['by'].setdefault(i.split('_')[0], dict(b=[], p=[]))[l].append(v)
+    return D
+
+
+def fmt_d(x): return f'{x[0]:+.2f} frames ({x[1]:+.2f} to {x[2]:+.2f}), {x[3]} people'
+
+
 # ------------------------------------------------------------------ donors and grafts
 def donors(Wd, o, cells=None, pairs=('bp', 'dt')):
-    """{id: (twin, partner)}: both from the SAME other cell of the same person, chosen by hash among the person's cells; only the letters of pairs.
+    """{id: {'upto': (twin, partner), 'after': (twin, partner)}}: twin and partner from ONE other cell of the same person; for "upto" a cell with the same word before the letter,
+    for "after" (and late and curve) one with the same digit after it, else any (r6/scout's change 1); the first by hash. Only the letters of pairs.
     cells: use only each person's first N cells by the existing hash order (r7_alike_grid.chosen)."""
     import r7_alike_grid as G
     C = {}; order = {}
@@ -119,7 +145,9 @@ def donors(Wd, o, cells=None, pairs=('bp', 'dt')):
             for l, i in by[c].items():
                 if not any(l in q for q in pairs): continue
                 q = PARTNER[l]; other = sorted((d for d in keep[p] if d != c and l in by[d] and q in by[d]), key=lambda d: H('donor', i, d))
-                if other: out[i] = (by[other[0]][l], by[other[0]][q])
+                if not other: continue
+                same = lambda k: [d for d in other if d[k] == c[k]] or other      # cell = word before (0) + digit after (1)
+                out[i] = {h: (by[same(k)[0]][l], by[same(k)[0]][q]) for h, k in (('upto', 0), ('after', 1))}
     return out
 
 
@@ -130,12 +158,12 @@ def graft(x, f, y, g, lo, hi):
 
 
 def variants(Wd, o, i, ks, part):
-    """{name: (lo, hi)} of the grafts for clip i with donors ks (twin, partner); the same frames for both donors.
-    main: the two halves and the late control (9 frames from frame 10, or from the first frame after the letter ends in the clip and in both donors, whichever is later);
+    """{name: (lo, hi, donors)} of the grafts for clip i; ks: its donors {'upto': (twin, partner), 'after': ...}; the same frames for twin and partner.
+    main: the two halves and the late control (9 frames from the first frame after the letter ends in the clip and in both donors; r6/scout's change 2, no floor);
     curve: the film from frame 3, 5, 7 to 9."""
-    if part == 'curve': return {f'from{s}': (s, 9) for s in CURVE}
-    s = max([10] + [e - f for f, e in (frame0(Wd, o, k) for k in (i,) + tuple(ks))])
-    return dict(HALVES, late=(s, s + LATE - 1))
+    if part == 'curve': return {f'from{s}': (s, 9, ks['after']) for s in CURVE}
+    s = max([1] + [e - f for f, e in (frame0(Wd, o, k) for k in (i,) + tuple(ks['after']))])
+    return dict(upto=HALVES['upto'] + (ks['upto'],), after=HALVES['after'] + (ks['after'],), late=(s, s + LATE - 1, ks['after']))
 
 
 # ------------------------------------------------------------------ scoring
@@ -155,13 +183,12 @@ def reader(name):
 
 
 def rows(i, Wd, o, N, part, enc, sc):
-    """one output row: for every variant, [twin, partner] each {key: {letter: log p}}; a variant that does not fit in all three clips is left out"""
+    """one output row: for every variant, [twin, partner] each {key: {letter: log p}}; donors and frames kept; a variant that does not fit in all three clips is left out"""
     from r7_alike import text
-    c = i.split('_')[1]; l = c[3]; q = sorted({l, PARTNER[l]}); t = [text(c, x) for x in q]; x = np.load(f'{OUT}/crops/{i}.npy'); f = frame0(Wd, o, i)[0]; row = dict(id=i)
-    D = [(np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0]) for k in N[i]]
-    for n, (lo, hi) in variants(Wd, o, i, N[i], part).items():
-        z = [graft(x, f, y, g, lo, hi) for y, g in D]
-        if all(v is not None for v in z): row[n] = [{key: dict(zip(q, v)) for key, v in sc(enc(v), t).items()} for v in z]
+    c = i.split('_')[1]; l = c[3]; q = sorted({l, PARTNER[l]}); t = [text(c, x) for x in q]; x = np.load(f'{OUT}/crops/{i}.npy'); f = frame0(Wd, o, i)[0]; row = dict(id=i, donors={}, frames={})
+    for n, (lo, hi, ks) in variants(Wd, o, i, N[i], part).items():
+        z = [graft(x, f, np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0], lo, hi) for k in ks]
+        if all(v is not None for v in z): row[n] = [{key: dict(zip(q, v)) for key, v in sc(enc(v), t).items()} for v in z]; row['donors'][n] = list(ks); row['frames'][n] = [lo, hi]
     return row
 
 
@@ -220,8 +247,9 @@ def verdict(R, F, letter, key, pair='bp', level=.975):
     over, under = lambda n, w: I[n, w][1] > .5, lambda n, w: I[n, w][2] < .5
     blind = [n for n in ('upto', 'after') if not over(n, 0)]
     if blind: v = 'could have shown nothing (twin not wholly over 50%: ' + ', '.join(blind) + ')'
-    elif under('after', 1) and over('upto', 1): v = 'AFTER: the letter followed is the one after the release'
-    elif under('upto', 1) and over('after', 1): v = 'BEFORE: the letter followed is the one up to the release'
+    elif under('after', 1) and over('upto', 1): v = 'AFTER: the letter followed is the one from just after the closure'
+    elif under('upto', 1) and over('after', 1): v = 'BEFORE: the letter followed is the one up to the closure'
+    elif over('after', 1): v = "NOT REPEATED: Lombard Grid's result is not repeated (after from the partner wholly over 50%)"      # r6/scout's rule 4
     else: v = 'not settled'
     d = {p: a - b for p, a in rates(R, F, letter, pair, 'late', 0, key).items() for q, b in rates(R, F, letter, pair, 'late', 1, key).items() if p == q}
     c = I['late', 1][1] > .5; dl = interval(d, .95)
@@ -244,17 +272,26 @@ def table():
     for name, keys in (('flare', dict(flare='FLARE Large (decides)')), ('hush', dict(decoder2='Hush second (second reader, own yes or no)', decoder='Hush main (described)'))):
         p = f'{OUT}/halves_{name}_main.jsonl'
         if not os.path.exists(p): continue
-        R = {v['id']: v for v in map(json.loads, open(p))}
+        R = {v['id']: v for v in map(json.loads, open(p))}; P = place()
         for key, title in keys.items():
             F, letter = stored(name, key)
             for pair in ('bp', 'dt'):
                 RR = {i: r for i, r in R.items() if letter.get(i, '') in pair}
                 if not RR: continue
-                v, ctl, I, dl = verdict(RR, F[pair], letter, key, pair, .975 if pair == 'bp' else .95)
+                lv = .975 if pair == 'bp' else .95; v, ctl, I, dl = verdict(RR, F[pair], letter, key, pair, lv)
                 print(f'\n{title}, {pair.upper()}{" (decides)" if pair == "bp" else " (described only, 95%)"}: {len(RR)} clips')
+                print('  clips per variant and letter (r6/scout rule 5):', '; '.join(f"{n} " + ', '.join(f"{x.upper()} {sum(1 for i, r in RR.items() if n in r and letter[i] == x)}" for x in pair) for n in ('upto', 'after', 'late')))
                 for n in ('upto', 'after', 'late'):
                     print(f'  {n:6s} from the twin {fmt(I[n, 0])}   from the partner {fmt(I[n, 1])}')
                 print(f'  late: twin minus partner {100 * dl[0]:+.1f} points ({100 * dl[1]:+.1f} to {100 * dl[2]:+.1f}), 95%')
+                # r6/scout rule 3: only clips whose own closure and both donors' closures lie within one frame of frame 0
+                Q = {i: {k: w for k, w in r.items() if k not in ('upto', 'after', 'late') or all(abs(P.get(z, 9)) <= 1 for z in [i] + r['donors'][k])} for i, r in RR.items()}
+                v2, ctl2, I2, _ = verdict(Q, F[pair], letter, key, pair, lv)
+                print('  only clips with recipient, twin and partner closed within one frame of frame 0:', '; '.join(f"{n} " + ', '.join(f"{x.upper()} {sum(1 for i, r in Q.items() if n in r and letter[i] == x)}" for x in pair) for n in ('upto', 'after')))
+                for n in ('upto', 'after', 'late'):
+                    print(f'    {n:6s} from the twin {fmt(I2[n, 0])}   from the partner {fmt(I2[n, 1])}')
+                print(f'    -> {v2}')
+                if v.startswith('AFTER') and not v2.startswith('AFTER'): v = 'not settled (AFTER only in the full table, not where frame 0 is sure; r6/scout rule 3)'
                 print(f'  -> {v}' if pair == 'bp' else f'  (as the rule would read: {v})'); print(f'  control: {ctl}')
             pc = f'{OUT}/halves_{name}_curve.jsonl'
             if os.path.exists(pc):
