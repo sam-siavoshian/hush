@@ -228,8 +228,45 @@ model are to be read with the other list as well: a difference between systems s
 the outside model, words wrong plus bits explain 0.171 [0.048, 0.300] more than words wrong alone, and 0.080 [-0.089, 0.280] more than words wrong plus the model's own log-probability. Chosen by word frequency: 0.023
 [-0.014, 0.066] and -0.040 [-0.103, 0.014]. So this model alone does not pass. The verdict waits for all systems.
 
-**Free reading, fixed at 08:05 UTC before any such run.** The plan left open what "free reading" is. It is this, for every system alike: the system's own attention decoder, without CTC head, app language model or beam. It picks
+**Free reading, fixed at 08:01 UTC before any such run.** The plan left open what "free reading" is. It is this, for every system alike: the system's own attention decoder, without CTC head, app language model or beam. It picks
 the likeliest next word (piece by piece, the same routine as "right after the true words before"), adds it to what it has read, and goes on until it chooses the end, or until it has one word per 5 pictures (5 words a second).
 The reading is lined up with the true words with the fewest changes; on ties a replaced word comes before a missing one, and that before an extra one. A true word is wrong if it is replaced or missing. Extra words are
 reported, not used. In the repeat of the deciding test, words wrong come from the free reading on both sides, in (i), (iii), (iv) and in what is predicted; bits and log-probability stay as they are. The pass mark is the same.
 This is not the app's accuracy, which has a beam, two models and a language model.
+
+### Second model, 2026-12-24 09:00 UTC (two of my three models; FLARE is still being read)
+
+**1. The shortcut claim ends here.** It needed b above zero at webcams, interval included, for at least two of three models. Two have now missed it, so FLARE cannot change that.
+
+| b at webcams (0 = no fault) | Mixture | Studio clips only | Webcam clips only |
+|---|---|---|---|
+| Hush second | -0.01 [-0.06, 0.04] | -0.03 [-0.07, 0.02] | -0.01 [-0.06, 0.04] |
+| Hush main | 0.01 [-0.03, 0.05] | | |
+
+As for the main model, this holds with the true earlier words given, and training by likelihood itself pushes b towards 0. On all clips the second model has b = 0.00 [-0.04, 0.05]; with 10%, 30%, 50% more of its own language
+planted, the test finds 0.09 [0.05, 0.14], 0.22 [0.19, 0.26], 0.32 [0.29, 0.36]. The second model is right after the true words at 74.2% (studio 88.6, webcam 68.0); the guessable share of its right words is 11.5% [10.4, 12.6]
+(app's language model 10.4%); 94.7% [93.9, 95.4] of the bits its right words needed came from the video.
+
+**2. The yardstick cannot rank these two models.** Bits per word beyond the outside model, main minus second, on the same words:
+
+| Outside model | Main | Second | Main - second |
+|---|---|---|---|
+| Word frequencies | 3.388 | 3.322 | +0.065 [-0.004, 0.129] |
+| Qwen2.5-0.5B | 2.683 | 2.736 | -0.053 [-0.095, -0.006] |
+| Qwen2.5-1.5B | 2.591 | 2.654 | -0.063 [-0.105, -0.016] |
+
+The order turns with the outside model, so **check 5 fails** as written, though the first interval includes zero. The difference (2.4%) is also below the 5% under which nothing was to be claimed. Plain words wrong does tell them
+apart: the main model makes 2.2 [1.1, 3.2] points more errors after the true words. Checks 1 to 3 pass for the second model (0.00 bits without real video; +0.9% and +1.1%, harder at most +3.1%; 2.65, 2.58, 2.39, 1.74 bits
+with blur). Check 4 waits for its Grid reading. With 4, 8, 16 clips: 2.63, 2.63, 2.65.
+
+**3. The deciding test, both models together (interim).** Extra share of the variance explained on left-out people; needed: at least 0.03 in both columns, both intervals above zero.
+
+| Errors counted | Expected words chosen by | Bits + words wrong, over words wrong | over words wrong + own log-probability |
+|---|---|---|---|
+| after the true words | outside model | 0.153 [0.051, 0.273] | 0.045 [-0.105, 0.217] |
+| after the true words | word frequency | 0.007 [-0.017, 0.034] | -0.042 [-0.105, 0.006] |
+| free reading | outside model | 0.004 [-0.040, 0.036] | -0.009 [-0.065, 0.039] |
+| free reading | word frequency | -0.002 [-0.009, 0.004] | -0.027 [-0.079, 0.013] |
+
+It passes in none of the four. Bits do beat words wrong alone in the first row, where the same outside model picks the expected words and is inside the bits; that gain is gone in the other three. The verdict still waits for FLARE,
+BRAVEn and ViSpeR. In free reading, main gets 37.8% of the true words wrong (10.5 extra words per 100), second 35.2% (9.1); not the app's accuracy.
