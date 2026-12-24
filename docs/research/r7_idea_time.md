@@ -101,15 +101,26 @@ The "even chance" row was added after seeing the first two. Lists of 10 only; wi
 
 ## What the numbers are good for
 
-**When is a word settled?** (`eval/r7_time_settle.py`; one word a clip, all words before it given)
+**When is a word settled?** (`eval/r7_time_settle.py`; one word a clip, all words before it given, 247 words, 55 people)
 
-*Still running; the numbers follow in the next commit.*
+| Video shown up to the end of the word plus | 0 s | 0.2 s | 0.4 s | 0.8 s | the whole clip |
+|---|---|---|---|---|---|
+| Bits still missing for the true word, mean | 3.91 | 2.64 | 2.20 | 1.94 | 1.70 |
+| ... median | 2.87 | 1.02 | 0.67 | 0.47 | 0.27 |
 
+| True word against its 20 strongest rivals, whole clip | Bits missing | True word first |
+|---|---|---|
+| Knowing only the words before | 1.51 | 72.5% |
+| Knowing the later words too | 0.69 | 90.7%, +18.2 points (+12.6 to +24.7) |
+
+- **The lips are done with a word soon after it ends.** Of the 2.21 bits (1.70 to 2.75) that waiting brings, 77% are there after 0.4 s and 89% after 0.8 s. The first 0.2 s hold most, but part of that is only the rough word times and the cut in the video.
+- **Later words settle half of the doubt that is left.** They take away 0.81 of the 1.51 bits left (0.51 to 1.17).
+  This is an upper limit: the later words were the true ones, and part of the gain is only seeing where the word stops. Beam search already uses its own later words.
 
 **The errors are local.** After a wrong word, the video puts the reader back on track almost at once. So methods that only repair consequences (reading again from a better start, breaking chains of errors) have little to win here;
 what is missing is evidence at the word itself. That agrees with `r6_judge.md` and `r6_five.md`, where more language and more votes gave nothing.
 
 ## How to repeat it
 
-`eval/r7_time_*.py`, each with its call at the top; tests in `tests/test_r7_time.py`. Counts without texts: `eval/r7_time_cascade_counts.json`, `eval/r7_time_tipping_counts.json`. Word times came from
-faster-whisper small.en on the clips' sound; Hush's readings are the ten best sentences of beam search. Machine: 4 cores, 15 GB; about 1.5 hours for everything, several scripts side by side.
+`eval/r7_time_*.py`, each with its call at the top; tests in `tests/test_r7_time.py`. Counts without texts: `eval/r7_time_cascade_counts.json`, `eval/r7_time_tipping_counts.json`, `eval/r7_time_settle_counts.json`. Word times came from
+faster-whisper small.en on the clips' sound; Hush's readings are the ten best sentences of beam search. Machine: 4 cores, 15 GB; about 45 minutes for everything, several scripts side by side.
