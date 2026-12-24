@@ -135,3 +135,6 @@ T1 and T2 start now. T3 starts with a small model at once, because it is the lik
 
 Not a lower number by itself. A claim others can use: *recognisers trained as p(text | signal) learn to guess, here is how much, and here is a model that cannot.* It would have to hold for three
 model families, on public data, with strong baselines, and ideally in a second field (speech in noise, handwriting). Most such bets fail. A clean failure is published here like everything else.
+
+**Two rules learned the hard way on 2026-12-24.** Three corrections by a fitted slope failed in one day, each because noise flattens the slope and the rest shows up as an effect. So: (1) choose a comparison that needs no correction (the same texts scored on both kinds of clips, so that language drops out);
+(2) keep a control in every test that hides exactly the thing claimed, and try the calculation beforehand on invented scores with realistic noise, once with nothing to find and once with something planted.
