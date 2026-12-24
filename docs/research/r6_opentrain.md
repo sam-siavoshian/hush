@@ -9,7 +9,10 @@ other speakers agree, and each was read under a rule written down before:
 | other events than the training video (read once) | 25 | 53.3% | **46.8%** | -6.5 (-9.9 to -3.7) |
 | open benchmark, dev (read twice, no longer fresh) | 35 | 49.9% | **44.4%** | -5.5 (-8.8 to -2.6) |
 
-- **Clear studio video stays as it was:** 9.8 to 9.7% on the report half (-0.7 to +0.5), 13.5 to 13.7% on dev (-1.9 to +2.0). The dev interval alone does not exclude a harm of more than 1 point.
+- **The sealed test confirms it, for the recipe:** 43 people nobody had looked at, 28.6 to 26.2%, -2.4 points (-5.2 to -0.4); webcam 49.8 to 43.9% (-11.3 to -1.7). It read the weights r6/openbench had trained again, not this file, and was one of three questions
+  judged without a correction (`docs/research/r7_sealed.md` on main).
+- **Beside FLARE a gain is not confirmed:** -0.6 points (-2.4 to +0.9) in the same test.
+- **Clear studio video stays about as it was:** 9.8 to 9.7% on the report half (-0.7 to +0.5), 13.5 to 13.7% on dev (-1.9 to +2.0). In the sealed test +0.6 (-0.3 to +1.5). A small harm is not excluded.
 - **Small mouths do not gain.** At 40 to 60 pixels it got worse by 1.5 points on the report half (+0.2 to +3.3; 24 clips, 12 people) and by 0.6 on dev (-1.9 to +4.5). One of ten groups shown, so perhaps chance.
 - **It is still poor.** About every second word on a webcam is wrong. Whole sentences right went from 8 to 6 of 94 outside.
 - **No case for renting a GPU for this recipe.** Most of the gain is there after one hour of video, and 7.2 hours were no better than 4.7.

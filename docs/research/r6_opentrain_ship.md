@@ -49,6 +49,21 @@ A new personal model records which start it came from; without that record it co
 | dev, studio | 20 | 13.5% | 13.7% | +0.2 (-1.9 to +2.0) |
 
 **Small mouths do not gain:** at 40 to 60 pixels it got worse by 1.5 points on the report half (+0.2 to +3.3, 24 clips) and by 0.6 on dev (-1.9 to +4.5). That is one of ten groups shown and may be chance.
+### The sealed test
+
+222 sentences by 43 people nobody had looked at, read once by r6/openbench on 2026-12-24 (`docs/research/r7_sealed.md` on main):
+
+| | People | Before | With the webcam weights | Change |
+|---|---|---|---|---|
+| **all (the number that counts)** | 43 | 28.6% | 26.2% | **-2.4 (-5.2 to -0.4), confirmed** |
+| webcam | 19 | 49.8% | 43.9% | -5.9 (-11.3 to -1.7) |
+| studio or field | 24 | 10.3% | 10.9% | +0.6 (-0.3 to +1.5), no gain |
+| all, when FLARE votes too | 43 | 25.3% | 24.7% | -0.6 (-2.4 to +0.9), **not confirmed** |
+
+- This read the *recipe trained a second time* on another machine, not this file (1160 and 1169 wrong words on dev).
+- Three questions were asked, each judged alone at 95%. With a strict correction for three, this one might not hold.
+- So the weights are for people who read with Hush's own two models and have no personal model. With `--three-models` a gain is not shown.
+
 Not tested: mouthing without voice, phones, the 8-bit decoders on these sets (on my own clips: 55.7 to 51.1%).
 
 ## Licences
