@@ -134,13 +134,14 @@ class Reader(nn.Module):
 
     def total(self, x, T, z, word_logp=None, pair=None):
         """log sum over all sentences of p(text) p(x | text, z). word_logp: (words,) or (B, words), default uniform in every slot.
-        pair: (slot a, slot b, table of log p(word of b | word of a) - log p(word of b)), a prior that ties b to a; with `far` a must be that slot."""
-        h = self.state_vectors(); lp = self.g.uniform.to(x.dtype) if word_logp is None else word_logp; lp = lp.expand(len(x), -1); a = self.far if pair is None else pair[0]
+        pair: (slot a, slot b, table of log p(word of b | word of a) - log p(word of b)), a prior that ties b to a; with `far` a must be that slot.
+        Several such ties of the same slot a: a list of them."""
+        h = self.state_vectors(); lp = self.g.uniform.to(x.dtype) if word_logp is None else word_logp; lp = lp.expand(len(x), -1); ties = [] if pair is None else pair if isinstance(pair, list) else [pair]; a = ties[0][0] if ties else self.far
         if a is None: return self.sweep(self.emissions(x, h.expand(len(x), -1, -1), z), h, T, lp)
-        assert self.far in (None, a); out = []; e = self.emissions(x, h.expand(len(x), -1, -1), z) if self.far is None else None
+        assert self.far in (None, a) and all(t[0] == a for t in ties); out = []; e = self.emissions(x, h.expand(len(x), -1, -1), z) if self.far is None else None
         for k, w in enumerate(self.g.slots[a]):                      # one pass for each word of slot a
             other = (self.g.slot_of == a) & (torch.arange(lp.shape[1]) != self.g.word_at[a, w]); q = torch.where(other, torch.full_like(lp, -INF), lp)
-            if pair is not None: q = q + torch.zeros(lp.shape[1], dtype=lp.dtype).index_put((torch.tensor([self.g.word_at[pair[1], v] for v in self.g.slots[pair[1]]]),), pair[2][k].to(lp.dtype))
+            for _, b, tab in ties: q = q + torch.zeros(lp.shape[1], dtype=lp.dtype).index_put((torch.tensor([self.g.word_at[b, v] for v in self.g.slots[b]]),), tab[k].to(lp.dtype))
             ek = e if self.far is None else self.emissions(x, (h + self.e_far.weight[k]).expand(len(x), -1, -1), z); out.append(self.sweep(ek, h, T, q))
         return torch.logsumexp(torch.stack(out), 0)
 

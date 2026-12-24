@@ -73,6 +73,7 @@ def test_a_state_that_knows_a_far_word():
         for q in (m, model(window=1)):       # a prior that ties the second word to the first, with and without far
             one = torch.stack([q.loglik(x, L, [s], z)[0] for s in S]); got = q.total(x, L, z, pair=(0, 1, cond + math.log(3)))[0]
             assert torch.allclose(got, torch.logsumexp(one + torch.tensor(tied).double(), 0), atol=1e-9)
+        two = m.total(x, L, z, pair=[(0, 1, cond), (0, 1, torch.full((2, 3), .5).double())]); assert torch.allclose(two, m.total(x, L, z, pair=(0, 1, cond + .5)))
     p = m.word_posterior(x, L, z)[0]; assert abs(float(p[m.g.slot_of == 0].sum()) - 1) < 1e-9 and abs(float(p[m.g.slot_of == 1].sum()) - 1) < 1e-9
 
 
@@ -103,3 +104,9 @@ def test_fast_sum_equals_the_plain_one_on_the_real_grammar():
         assert torch.allclose(m.total(x, T, z), m.total_square(x, T, z), atol=1e-8)
         p = m.word_posterior(x, T, z); assert all(torch.allclose(p[:, m.g.slot_of == i].sum(1), torch.ones(3).double()) for i in range(6))
         assert torch.allclose(p[1:2], m.word_posterior(x[1:2, :21], T[1:2], z[1:2]), atol=1e-9)
+
+
+def test_natural_tie_is_a_proper_prior():
+    import r7_generative_train as TR
+    a, b, t = TR.natural({('s1', 'lbat1n'), ('s2', 'lbat1n'), ('s1', 'sbad2n')}); p = torch.exp(t) / 25
+    assert (a, b) == (0, 3) and torch.allclose(p.sum(1), torch.ones(4).double()) and abs(float(p[1].max()) - 3 / 27) < 1e-12

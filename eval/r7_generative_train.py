@@ -67,6 +67,14 @@ def read(model, rs, dim, z=None, pair=None, size=16):
     return [out[r['id']] for r in rs]
 
 
+def natural(sentences):
+    """The corpus' own tie of the letter to the first word, for the second reading: log p(letter | first word) - log p(uniform letter); sentences: {(person, code)}, each once,
+    plus 1 in every cell (agreed with r6/subspace)."""
+    A, B = list(G.SLOTS[0]), list(G.SLOTS[3]); n = torch.ones(len(A), len(B), dtype=torch.float64)
+    for _, c in sentences: n[A.index(c[0]), B.index(c[3])] += 1
+    return (0, 3, torch.log(n / n.sum(1, keepdim=True)) + np.log(len(B)))
+
+
 def wer(rows):
     return round(100 * float(np.mean([r[1] for r in rows])), 2)
 

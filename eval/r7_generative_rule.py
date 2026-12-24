@@ -30,8 +30,9 @@ if __name__ == '__main__':
             want = set(S.train_sentences4(set(train), turn, q)); rs = [r for s in G.people('train') for r in G.items(s) if (s, r['code']) in want]
             fit = TR.train(m, rs, c, a.seed, log=lambda *x, **y: None); torch.save(dict(model=m.state_dict(), cfg=c, z=fit['z'], clips=len(rs), last=fit['curve'][-1]), n + '.pt')
         res = dict(arm=a.arm, cfg=c, turn=turn, q=q, seed=a.seed, clips=torch.load(n + '.pt', weights_only=False)['clips'], people={})
+        own = TR.natural(S.train_sentences4(set(train), turn, q)); priors = dict(uniform=None, letter=own) | ({} if q == 'none' else dict(planted=(0, 2, table(turn, q)), both=[(0, 2, table(turn, q)), own]))
         for s in G.people(a.group):
-            rs = [r for r in G.items(s) if not S.holds4(r['code'], turn)]; res['people'][s] = {name: [r[1] for r in TR.read(m, rs, c['dim'], pair=pair)] for name, pair in (('uniform', None), ('planted', (0, 2, table(turn, q))))[:1 if q == 'none' else 2]}
+            rs = [r for r in G.items(s) if not S.holds4(r['code'], turn)]; res['people'][s] = {name: [r[1] for r in TR.read(m, rs, c['dim'], pair=pair)] for name, pair in priors.items()}
         res['minutes'] = round((time.time() - t0) / 60, 1); json.dump(res, open(f'{n}_{a.group}.json', 'w'))
         e = lambda name, w: round(100 * float(np.mean([np.mean([x[w] for x in p[name]]) for p in res['people'].values()])), 1)
         print(a.arm, 'turn', turn, 'share', q, 'clips', res['clips'], {name: dict(preposition=e(name, 2), others=round(float(np.mean([e(name, w) for w in (0, 1, 3, 4, 5)])), 1)) for name in list(res['people'].values())[0]}, res['minutes'], 'min', flush=True)
