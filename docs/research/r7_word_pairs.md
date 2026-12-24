@@ -1,0 +1,55 @@
+# Look-alike words in fluent speech: which data, how many, and how to keep language out
+
+One page for the coordinator, 2026-12-24. Paper only: no video was read. Counts from `eval/r7_word_pairs.py`, which prints numbers and no texts.
+
+**Question.** Finished lip readers tell the letter names B/P and D/T apart in 72% of the pairs. Do they also tell *bill* from *pill* and *feed* from *feet* in ordinary talk?
+
+## How many words are needed
+
+Simulated with people of different strength, intervals over people, 95%:
+
+| People x words | Half width | Shown if the truth is 55% | 60% | 70% |
+|---|---|---|---|---|
+| 40 x 3 = 120 | 10 points | 18% of studies | 49% | 95% |
+| 55 x 4 = 220 | 7 | 26% | 73% | 100% |
+| **55 x 8 = 440, or 100 x 5 = 500** | **5** | 52% | 96% | 100% |
+| 100 x 8 = 800 | 4 | 68% | 100% | 100% |
+
+So **about 500 words for +-5 points**, and for each position (start, end) separately. More people help more than more words of the same people.
+
+## Which data hold them
+
+A usable word becomes *another common word* when only the voicing of its first or last stop changes. Small words (to/do, but, at, good/could ...) are kept apart: they are weakly spoken.
+
+| Set | Words | Start, full words | End, full words | Small words, start / end |
+|---|---|---|---|---|
+| open benchmark, dev (counted) | 3,320 | **71** (33 speakers) | **96** (39 speakers) | 216 / 110 |
+| r6/opentrain, 36 held-out talks, 559 clips | about 7,200 | about 150 | about 210 | 470 / 240 |
+| **r6/opentrain, all 3,341 clips** | about 43,000 | **about 920** | **about 1,240** | 2,800 / 1,420 |
+
+The two lower rows are *estimates*: dev's rate per clip applied to the number of clips. The texts are on r6/opentrain's machine; the script gives the true count there in seconds (`PYTHONPATH` with the packages `cmudict` and `wordfreq`; its input needs
+`speaker`, `text`, `kind`). Counted with partners of at least Zipf 3.0; at 3.5 dev keeps 61 and 77.
+
+**Proposal: all clips of r6/opentrain.** The readers under test are finished and never saw our split, so "training" and "held-out" mean nothing to them. Only that set is large enough. Leave out what other studies hold in reserve. Dev and report stay untouched.
+
+## Keeping language out
+
+1. **Do not look for sentences where language does not decide.** That would throw away most words and favour odd sentences. Compare *evidence* instead, as in the letter test: e = log p(sentence | own video) - mean of log p(sentence | 8 foreign videos), for the true
+   sentence and for the one with the partner word; s = e(voiceless) - e(voiced).
+2. **Never count "the true word wins".** A reader that likes T would look good, because T-words are more common. Count pairs across sentences: is s higher where the voiceless word was *said*? Such pairs within one kind of place only (B/P with B/P).
+   Few people have both kinds (14 of 33 in dev), so pairs must go across people, after taking off each person's mean from foreign videos.
+3. **Check that it worked:** (a) the same number with one foreign video in place of the own one must be 50%; (b) three groups by how strongly an outside language model prefers one word: the result must not depend on the group.
+
+## What to fix before anyone looks
+
+- **Two main numbers: start and end, full words**, each at 97.5%. Small words, sounds and webcam against studio are shown, not decisive.
+- **Expect less than 72%.** Letter names are clear and stressed. In English the start of a word carries the puff of air only when stressed. The [1988 study with people](https://pubmed.ncbi.nlm.nih.gov/3220185/) (abstract) found voicing visible at the end, not at the start.
+- **Leave out ends where T and D merge:** before a vowel in the next word ("feed it", "feet are") both often become the same quick tap. After S there is no contrast (spill): the script's swap needs the stop to be the first sound, so these are not counted.
+- **Positive control:** pairs with another place, same method (big/dig, pie/tie). If these are not clearly above 80%, the videos are too poor and nothing is concluded.
+- **Few lip sounds at the end:** in dev 90 of the 96 end words are T/D. So the end result is about T/D only.
+- **Seen in training?** FLARE learned from web video. Talks from FOSDEM's own server are unlikely to be in it, but talks are also put on video sites. Show the result for the oldest and the newest talks apart.
+- **Texts** come from sound recognisers that agreed. Their mistakes are about sound, not lips, so they lower the number but cannot raise it.
+
+**Cost.** Per usable word 2 texts x 9 videos. Texts share the video's encoding, and foreign encodings can be reused, so it is about one reading of each clip plus cheap scoring.
+
+**What would be known afterwards.** If yes: the textbook limit of lip reading does not hold for machines in real speech, and part of today's errors is not forced by the lips. If the interval holds 50% at +-5 points: the letter result is about clear letter names, and we say so.
