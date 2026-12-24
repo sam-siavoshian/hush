@@ -3,6 +3,8 @@
 Plan, 2026-12-24, written and pushed before any grafted clip was scored. Nothing below has been read but GRID's word times, the crops' mouth openness (for the check, run after this plan is pushed), and the time per clip (3 clips per reader, scores thrown away unread).
 Code: `eval/r7_halves_grid.py`; tests on invented scores: `tests/test_r7_halves_grid.py`.
 
+**Times.** Times written earlier in this document were ahead of the commits that contain them (by 1 to 45 minutes); each was replaced by its commit and the commit's time (UTC) in 2ffcefd and the commit after it. The order of the steps was not affected: every plan and rule was pushed before what it governs was computed.
+
 ## The claim under attack
 
 `docs/research/r7_alike.md` on main, "Two halves, result": on Lombard Grid (53 people, 824 clips) FLARE Large follows the letter that comes **after** the release (frames 1 to 9 from the closure), not the one before it (-6 to 0).
@@ -28,7 +30,7 @@ and its distance from the word's start. Frame 0 = int((letter start + offset) x 
 2. On the tested B and P themselves: the most closed frame within -4 to +8 of frame 0 lies at frame 0 with a **median within one frame**.
 Both are reported with the share of words within one frame. D and T: the tongue's release cannot be seen; frame 0 there means "the same offset after the word's start", nothing more.
 
-**Check, result, 16:25 UTC (after the plan was pushed; no reader run): passes.** 5,807 recordings, 6,975 closed-lip words in 33 people. The closure comes 40 ms after the word's start (median over people; 0 to 80 ms by person).
+**Check, result (commit 2080fb8, 16:23:44 UTC; run at 16:23:36, after the plan was pushed in 5d22533 at 16:23:31; no reader run): passes.** 5,807 recordings, 6,975 closed-lip words in 33 people. The closure comes 40 ms after the word's start (median over people; 0 to 80 ms by person).
 Held-out median residual, frames: bin 0, place 0, blue 0, by +1 (the edge of the rule), please 0; within one frame 65 to 80% of the words. The tested B and P (1,316): most closed at frame 0 (median 0), within one frame 78%.
 
 ## What is scored
@@ -62,7 +64,7 @@ s = log p(sentence with the second letter of the pair) - log p(sentence with the
 The calculation was tried on invented scores first (`tests/test_r7_halves_grid.py`): with nothing to find it says "could have shown nothing"; with "after" planted it says AFTER and the control passes; with "upto" planted, BEFORE; with the partner
 halves empty, "not settled"; with the partner's late film also turning the order, the control fails.
 
-## r6/scout's attack and the answers, 2026-12-24 16:40 UTC, before any score
+## r6/scout's attack and the answers (commit 19c5794, 2026-12-24 16:26:50 UTC), before any score
 
 r6/scout (end of `docs/research/r7_related.md` on r6/scout 0b20eb8; counts from file names and word times, `eval/r7_scout_halves_check.py`) found the plan sound and asked for two changes and three rules. All are taken; they hold over anything above.
 
@@ -80,9 +82,9 @@ length; the tables with equal lengths in `r7_alike_grid.md` speak to that.
 
 The table was run once on invented random rows for the real clips (all variants fit: B 659, P 660 each; with random scores every twin holds 50%, so "could have shown nothing"); the invented file was deleted.
 
-## Result, main test (B/P), 2026-12-24 19:15 UTC
+## Result, main test (B/P) (commit e4fb056, 2026-12-24 19:16:18 UTC)
 
-Scored 16:28 to 19:15 UTC, all 20 cells, 1,319 B/P clips in 33 people, by the rules above, unchanged. Share of pairs ordered by the clips' own letter, mean over people, 97.5% intervals by drawing people.
+Scored from 16:27:04 UTC (the scores file's creation time; 14 seconds after 19c5794 was committed) to 19:15 (`date -u` in the run's log); all 20 cells, 1,319 B/P clips in 33 people, by the rules above, unchanged. Share of pairs ordered by the clips' own letter, mean over people, 97.5% intervals by drawing people.
 Grafts that fit: upto B 657, P 655; after B 658, P 657; late B 658, P 657 (the few left out run past the clip's edge).
 
 | Reader | Half | From the twin | From the partner |
@@ -119,7 +121,7 @@ it never comes near 50%. Most of what tells B from P to these readers lies in fr
 What this does **not** show: silent mouthing, fluent speech, or what in the picture it is (opening, lips, voicing, a different length; frames 1 to 9 also hold the letter's end and the digit's start, so the letter's length is not excluded).
 Letter names spoken clearly, aloud; one sentence frame; the three readers share training data, so Hush's second model is a second reader, not an independent proof. D/T and the curve follow below when scored.
 
-## Follow-up A: the letter's length (rule written and pushed before it is computed), 2026-12-24 19:18 UTC
+## Follow-up A: the letter's length (rule written and pushed before it is computed; commit 3f442d3, 2026-12-24 19:18:03 UTC)
 
 Asked by the coordinator after the B/P result. No new reading: the stored "after" scores only (`python eval/r7_halves_grid.py length`; tests on invented scores in `tests/test_r7_halves_grid.py`).
 
@@ -133,7 +135,7 @@ Asked by the coordinator after the B/P result. No new reading: the stored "after
   If the order still turns there, that is the strongest form.
 - What it still does not exclude: length measured in the sound is not the length the mouth shows; and a donor's matched length says nothing about how far its mouth opens.
 
-**Result A, 19:18 UTC (rule above, unchanged).** By GRID's times P is the longer letter: mean 5.67 frames against B 5.17 (median 5.75 against 5.0; 660 and 659 clips).
+**Result A (commit 265ee93, 19:18:32 UTC; rule above, unchanged).** The rule was pushed 29 seconds before this result was committed. It was computed on stored scores, first at 19:18:08, after the push; it had not been computed before by anyone in this work (the length tables of `r7_alike_grid.md` are on whole clips, not on grafts). By GRID's times P is the longer letter: mean 5.67 frames against B 5.17 (median 5.75 against 5.0; 660 and 659 clips).
 With lengths matched: clips B 253, P 278; 1,883 pairs; 33 people.
 
 | Reader | From the twin | From the partner | Verdict |
@@ -146,7 +148,7 @@ Wrong way, described (95%; clips B 178, P 171: the partner donor's letter is the
 Hush main 66.9 / 32.1% (25.7 to 39.1). The order still turns where the partner's length points the other way: the strongest form, described.
 So the turn from frames 1 to 9 is **not merely** the letter's length as GRID's sound-based times measure it. Not excluded: a length the mouth shows that the sound times miss, and how far the mouth opens.
 
-## Follow-up B: what in the picture, plan (before any region is scored), 2026-12-24 19:20 UTC
+## Follow-up B: what in the picture, plan (before any region is scored; commit f6baf4c, 2026-12-24 19:20:59 UTC)
 
 Asked by the coordinator; goes to r6/scout for one attack, and is scored only after D/T and the curve. Code: `score <reader> regions`, then `regions` (`eval/r7_halves_grid.py`); tests on invented scores in `tests/test_r7_halves_grid.py`.
 
