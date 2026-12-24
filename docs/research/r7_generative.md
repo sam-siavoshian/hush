@@ -89,8 +89,9 @@ The full matrix raises the likelihood of the silent clips by far the most and ma
 and with 10 steps instead of 30.
 Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.68 and 17.96, mean 18.3. Both behind `zb` with 30 steps and pull 10 (17.3). Way 6, pull 100: 17.23 and 17.73, mean 17.5. **Chosen by the rule written before: `zb`, 30 steps, pull 10** (six ways tried; pull 10 and 100 are as good as equal). It is now read on the whole plan with three seeds.
 
-**6. The control on pixel features is not possible with this reader.** The chosen reader on features straight from pixels (PCA, no network that ever saw text) reads new people near guessing (about 81% wrong): 78.6% with 64 numbers (`px64`), 78.8% with 32 (`px32`).
-There is nothing for b and c to measure on them. This is no passed control: whether the results depend on features from a network trained on text stays open. 128 numbers were planned and not run, because the tests that count need the machine.
+**6. On pixel features the generative reader hardly reads new people.** The chosen reader on features straight from pixels (PCA, no network that ever saw text): 78.6% wrong with 64 numbers (`px64`), 78.8% with 32 (`px32`); guessing is about 81%.
+*Corrected 24 December 2026, 16:40 UTC:* until then this place said that the control was not possible and that the features hold almost nothing about the words of a new person. That was wrong. A plain discriminative reader of r6/subspace reads new people from the same 64 numbers
+far better than a limit it had fixed beforehand (its number stays with it until both sides are frozen). So the near-guessing is a fact about this reader and not about the features. The control is open again: first a search for a plain mistake, then at most three named changes, then b and c on pixels.
 
 ## The model
 
