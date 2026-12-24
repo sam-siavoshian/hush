@@ -17,12 +17,17 @@ def table(turn, q):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--arm', required=True); ap.add_argument('--set', nargs='*'); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--turns', default='0,1,2,3')
-    ap.add_argument('--shares', default='none,0.9'); ap.add_argument('--part', default='0/1'); ap.add_argument('--group', default='tune'); a = ap.parse_args(); torch.set_num_threads(1)
+    ap.add_argument('--shares', default='none,0.9'); ap.add_argument('--part', default='0/1'); ap.add_argument('--group', default='tune'); ap.add_argument('--kept', action='store_true', help='read the sentences that KEEP the rule, uniform words, trained models only (to choose the best reader on all sentences)'); a = ap.parse_args(); torch.set_num_threads(1)
     if a.group == 'test' and not os.path.exists(f'{TR.OUT}/FROZEN'): sys.exit('test people are read once, after the freeze')
     c = TR.parse(a.set); TR.CFG.update(dim=c['dim'], kind=c['kind']); train = {(r['id'].split('_')[0], r['code']): None for s in G.people('train') for r in G.items(s)}
     jobs = [(int(t), q if q == 'none' else float(q)) for q in a.shares.split(',') for t in a.turns.split(',')]; i, k = map(int, a.part.split('/')); os.makedirs(TR.OUT, exist_ok=True)
     for turn, q in jobs[i::k]:
         n = f'{TR.OUT}/b_{a.arm}_t{turn}_q{q}_s{a.seed}'
+        if a.kept:
+            if os.path.exists(f'{n}_{a.group}_kept.json') or not os.path.exists(n + '.pt'): continue
+            m = TR.build(c); m.load_state_dict(torch.load(n + '.pt', weights_only=False)['model'])
+            res = dict(arm=a.arm, turn=turn, q=q, seed=a.seed, people={s: dict(uniform=[r[1] for r in TR.read(m, [r for r in G.items(s) if S.holds4(r['code'], turn)], c['dim'], size=4)]) for s in G.people(a.group)})
+            json.dump(res, open(f'{n}_{a.group}_kept.json', 'w')); print('kept', a.arm, turn, q, a.seed, round(100 * float(np.mean([np.mean([x[2] for x in p['uniform']]) for p in res['people'].values()])), 1), flush=True); continue
         if os.path.exists(f'{n}_{a.group}.json'): continue
         torch.manual_seed(a.seed * 10 + turn); m = TR.build(c); t0 = time.time()
         if os.path.exists(n + '.pt'): m.load_state_dict(torch.load(n + '.pt', weights_only=False)['model'])

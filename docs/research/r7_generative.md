@@ -67,6 +67,9 @@ planted prior every arm is worse (*far* 26.1%), as it should be on clips that br
 - **"Immune by construction" is judged apart from that, by *far*'s own rise on the test people:** interval wholly above zero = refuted there too; otherwise not decided there, with the interval.
 - ***short* is no evidence for the generative idea.** A reader that cannot learn the rule is immune for a trivial reason. Its fair partner is an equally short-sighted opponent; the two are shown side by
   side. The part "use" of the verdict (plain error of the best reader of each side) stays, but if *short* wins it, that is a statement about short views.
+- **Same way of choosing on both sides** (agreed with r6/subspace 11:45 UTC, after I had seen my own rule-breaking tuning numbers, no opponent's): the best readers are named by preposition errors at 90%
+  on ALL sentences of the tuning people, not only the rule-breaking ones. For *far* against *long* it cannot matter; my best of all (*far* or *short*, a near tie) is named this way.
+- **Exchange after both have read the test people:** one value per recording, key person_voice_number (place in the sorted list of the person's codes), never the code itself.
 - My arms are final: *far* `window=0 mix=4 far=0`, *short* `window=0 mix=4`. *long* reads too badly to compete; its last runs are finished only for the table. **No new variants of b.** What
   is still added: seeds 1 and 2 of *far* and *short* at 90% and their controls, and shares 50% and 100% with one seed.
 
