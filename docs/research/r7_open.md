@@ -1,6 +1,78 @@
 # T3: does a model that explains the video know something the vote does not? (open vocabulary)
 
-Status: plan, written on 2026-12-24 before any model of this study was trained. Part of `r7_explain.md`.
+Status: finished on 2026-12-24, stopped by its own rule. Part of `r7_explain.md`. The plan below was pushed before anything was trained; every change is dated and was
+pushed before the results it led to. Numbers: `eval/r7_open_results.log`.
+
+## Result
+
+**Where the vote is wrong, this generative model prefers the better sentence no more often than a coin: 49.7% [41.1, 58.1]** (145 pairs, 55 speakers in the set,
+open benchmark dev, read once). Corrected for what it likes without the video: 51.0% [42.7, 59.2]. The rule asked for both intervals above 50%, so the
+open-vocabulary part ends here and the value beside the vote was not tested.
+
+| open benchmark dev | vote wrong: better sentence against the chosen one (145) | vote right: its sentence against the best rival (46) |
+|---|---|---|
+| **generative model, raw** | **49.7% [41.1, 58.1]** | 47.8% [29.7, 65.1] |
+| generative model, corrected | 51.0% [42.7, 59.2] | 50.0% [30.8, 64.9] |
+| phoneme reader (CTC), same features | 46.9% [36.3, 57.6] | 50.0% [37.5, 61.4] |
+| duration alone | 50.7% [42.1, 59.2] | 56.5% [44.1, 70.6] |
+| FLARE's part of the vote* | 33.8% [24.8, 43.5] | 82.6% [72.2, 92.6] |
+
+\* The parts of the vote helped to choose the vote's sentence, so they start behind in the first column and ahead in the second.
+
+- 258 clips, 212 read wrong; for 145 of them the list holds a sentence with fewer wrong words.
+- **Ten variants were trained, one met the condition** (tell the true text from a stranger's sentence of equal length in 95% of the pairs), and it was chosen, and the choice pushed, before the benchmark was opened.
+- **Raw generative scores follow the length of the sentence:** the better sentence wins in 25.0% of the pairs when it has fewer phonemes (60 pairs), 46.7% when as many (15), 71.4% when more (70).
+- Of the phonemes that tell the two sentences apart, the best path passes over 31%.
+
+**What it means.** Both small models tell unrelated sentences apart (generative 95.9%, reader 99.3%, tuning clips), and both are at chance on near misses. So the limit seen here is the
+setup, not the direction of the model. The result holds for a model of this size, on these features (32 directions of a front-end that sees five
+frames), trained on 4.7 hours; it says nothing about generative evidence in general, nor whether such evidence would be new. Up to 58% is not excluded.
+
+## What others can use: a free exact sum unlearns the sounds
+
+The same model (`ctx1`), trained again with the same seed and measured after every pass on held-out clips (1,085 pairs of true text and stranger's sentence, intervals over 36 talks,
+changes paired). In passes 1 to 8 the sum runs only over alignments near the reader's path; from pass 9 on over all.
+
+| pass | log likelihood a frame | true text wins | change |
+|---|---|---|---|
+| 1 | -38.82 | 58.0% [53.4, 62.5] | |
+| 2 | -38.13 | 65.4% [60.4, 70.3] | +7.5 [+2.6, +12.1] |
+| 3 | -37.78 | 71.3% [66.9, 75.6] | +5.9 [+1.9, +10.2] |
+| 4 | -37.62 | 74.1% [69.9, 77.9] | +2.8 [-0.5, +5.9] |
+| 5 | -37.45 | 72.6% [67.9, 77.0] | -1.5 [-4.4, +1.8] |
+| 6 | -37.37 | 75.0% [70.8, 79.2] | +2.4 [-0.7, +5.6] |
+| 7 | -37.32 | 76.1% [71.3, 80.5] | +1.1 [-2.0, +4.2] |
+| 8 | -37.22 | 76.0% [71.5, 80.4] | -0.1 [-3.3, +3.2] |
+| **9, free** | -37.05 | **62.1% [57.1, 67.4]** | **-13.9 [-18.4, -8.9]** |
+| 10, free | -37.00 | 62.9% [58.1, 67.5] | +0.7 [-2.8, +4.1] |
+| 11, free | -36.93 | 58.7% [54.2, 63.4] | -4.1 [-7.7, -0.5] |
+| 12, free | -36.87 | 61.8% [57.7, 66.0] | +3.1 [-1.6, +7.7] |
+
+The likelihood of the held-out clips rises in every pass, also where the hearing falls. Likely reason: most of what changes in these features from frame to frame is not
+speech, and likelihood rewards whatever explains it; a free alignment lets the states serve that. Two more things that decided how well the models hear:
+
+- **No look at the previous frames:** 95.9% against 77.2% for the same model with them (`noar`, `g12`), although its likelihood is far lower (-44.4 against -37.2).
+- **Little text per state:** with up to four states on each side the model learned the clips by heart: 100% on its training clips, 64.7% on others.
+
+So do not choose or stop such a model by its likelihood; test whether it hears. (Shown for models that look at previous frames; `noar` was trained with the guide only.)
+
+## Limits
+
+- One training run per variant; the intervals hold the choice of speakers, not of the training seed. The pass kept is the best on every fifth tuning clip, a fifth of which are also in the 1,085 pairs.
+- The guide comes from the phoneme reader, which was trained on the same clips. Scores do not use it.
+- In `two` some training clips could not follow the guide at all (its training loss shows it); they were not left out, so that variant may be a little worse than it could be.
+- The lists come from the vote with FLARE large, whose weights were trained partly on non-commercial data: used for research here, nothing of it is in this repository.
+- The one reading was started twice: the first start was cut off by a time limit before it printed any share.
+- Not yet repeated by a second session. The forward sum alone was compared with r6/objective's own code (equal within 0.001).
+
+## Cost and sources
+
+4 processor cores, 16 GB. Features of all clips about 50 minutes; 25 to 90 minutes a variant (two at a time), about five hours in all; most memory 1.3 GB. Lists of the vote: about an hour.
+Texts, lists, features and weights stay outside git. Sources: FOSDEM talks (CC BY 2.0 BE), CMUdict (BSD), open benchmark (its page gives the licences), FLARE large (labelled MIT by its authors, see above).
+
+To repeat: `eval/r7_open.py` with `feats`, `ctc`, `lda`, `train noar --context 1 --guide 12 --epochs 12 --ar 0`, `tune noar`, `ask noar LISTS`; for the table of passes `train steps --context 1 --guide 8 --epochs 12 --keep`, `passes steps`.
+
+# The plan and its changes, as they were written
 
 ## Question
 

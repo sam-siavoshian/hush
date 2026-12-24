@@ -1,0 +1,417 @@
+# Round 7, T3 (docs/research/r7_open.md). Counts and shares only. Tuning = 36 held-out talks; open = open benchmark dev, read once.
+
+===== flat start (base) and the phoneme reader
+base 632148 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -38.3446, 'dev': -38.6241, 'minutes': 5.0}
+{'ep': 2, 'train': -36.2953, 'dev': -37.9246, 'minutes': 8.0}
+{'ep': 3, 'train': -35.6793, 'dev': -37.5702, 'minutes': 10.9}
+{'ep': 4, 'train': -35.3126, 'dev': -37.3311, 'minutes': 13.8}
+{'ep': 5, 'train': -35.0736, 'dev': -37.1908, 'minutes': 16.7}
+{'ep': 6, 'train': -34.9123, 'dev': -37.0913, 'minutes': 19.9}
+{'ep': 7, 'train': -34.7845, 'dev': -37.0431, 'minutes': 23.0}
+{'ep': 8, 'train': -34.6761, 'dev': -36.9256, 'minutes': 25.7}
+{'ep': 9, 'train': -34.5919, 'dev': -36.8919, 'minutes': 28.5}
+{'ep': 10, 'train': -34.517, 'dev': -36.882, 'minutes': 31.6}
+{'ep': 11, 'train': -34.4415, 'dev': -36.8243, 'minutes': 34.6}
+{'ep': 12, 'train': -34.3694, 'dev': -36.771, 'minutes': 37.6}
+{'ep': 13, 'train': -34.3172, 'dev': -36.7364, 'minutes': 40.4}
+{'ep': 14, 'train': -34.2621, 'dev': -36.7258, 'minutes': 43.2}
+{'ep': 15, 'train': -34.2103, 'dev': -36.7, 'minutes': 46.0}
+{'ep': 16, 'train': -34.1609, 'dev': -36.6675, 'minutes': 48.7}
+{'ep': 17, 'train': -34.113, 'dev': -36.6716, 'minutes': 51.3}
+{'ep': 18, 'train': -33.9486, 'dev': -36.5791, 'minutes': 54.1}
+{'ep': 19, 'train': -33.8982, 'dev': -36.5771, 'minutes': 56.8}
+{'ep': 20, 'train': -33.8662, 'dev': -36.5888, 'minutes': 59.5}
+{'ep': 21, 'train': -33.7747, 'dev': -36.5344, 'minutes': 62.3}
+{'ep': 22, 'train': -33.7448, 'dev': -36.5462, 'minutes': 65.1}
+{'ep': 23, 'train': -33.689, 'dev': -36.5142, 'minutes': 67.7}
+{'ep': 24, 'train': -33.6805, 'dev': -36.5093, 'minutes': 70.4}
+{'ep': 25, 'train': -33.668, 'dev': -36.5088, 'minutes': 72.9}
+{'ep': 26, 'train': -33.6409, 'dev': -36.5125, 'minutes': 75.7}
+{'ep': 27, 'train': -33.6207, 'dev': -36.504, 'minutes': 78.3}
+{'ep': 28, 'train': -33.6107, 'dev': -36.5112, 'minutes': 81.0}
+{'ep': 29, 'train': -33.6084, 'dev': -36.5088, 'minutes': 83.5}
+{'ep': 30, 'train': -33.6039, 'dev': -36.5071, 'minutes': 86.1}
+600274 numbers
+phoneme reader (CTC): epoch 7, tuning loss 2.767 a phoneme
+  raw                                 535 pairs  45.1% [39.7, 50.7]
+  corrected                           535 pairs  45.1% [39.7, 50.7]
+  foreign videos                        0 pairs  nan%
+  first text shorter, raw             253 pairs  81.2% [77.4, 84.9]
+  first text shorter, corrected       253 pairs  81.2% [77.4, 84.9]
+  equal length, raw                    42 pairs  33.3% [18.6, 48.9]
+  equal length, corrected              42 pairs  33.3% [18.6, 48.9]
+  first text longer, raw              240 pairs  9.2% [5.0, 13.9]
+  first text longer, corrected        240 pairs  9.2% [5.0, 13.9]
+base: epoch 27, tuning likelihood -36.504 a frame; true text against the reading
+  raw                                 535 pairs  46.4% [41.5, 51.1]
+  corrected                           535 pairs  46.7% [43.1, 50.8]
+  foreign videos                     4280 pairs  49.4%
+  first text shorter, raw             253 pairs  19.0% [15.2, 22.7]
+  first text shorter, corrected       253 pairs  49.0% [43.0, 55.3]
+  equal length, raw                    42 pairs  38.1% [22.6, 54.3]
+  equal length, corrected              42 pairs  45.2% [30.2, 60.4]
+  first text longer, raw              240 pairs  76.7% [71.4, 82.3]
+  first text longer, corrected        240 pairs  44.6% [39.1, 51.3]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 33%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: -1.4 [-9.7, +7.0]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +1.2 [-7.6, +10.2]
+
+===== guided start (gbase)
+gbase 632148 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -38.7286, 'dev': -38.7013, 'minutes': 1.4}
+{'ep': 2, 'train': -36.7375, 'dev': -37.9682, 'minutes': 2.8}
+{'ep': 3, 'train': -36.0798, 'dev': -37.5933, 'minutes': 4.3}
+{'ep': 4, 'train': -35.7095, 'dev': -37.3674, 'minutes': 5.8}
+{'ep': 5, 'train': -35.4789, 'dev': -37.2341, 'minutes': 8.2}
+{'ep': 6, 'train': -35.3171, 'dev': -37.1565, 'minutes': 9.6}
+{'ep': 7, 'train': -35.1713, 'dev': -37.1031, 'minutes': 11.2}
+{'ep': 8, 'train': -35.0567, 'dev': -37.0035, 'minutes': 12.6}
+{'ep': 9, 'train': -34.6495, 'dev': -36.8911, 'minutes': 14.7}
+{'ep': 10, 'train': -34.5394, 'dev': -36.872, 'minutes': 16.9}
+{'ep': 11, 'train': -34.4513, 'dev': -36.8076, 'minutes': 19.0}
+{'ep': 12, 'train': -34.3677, 'dev': -36.7389, 'minutes': 21.3}
+{'ep': 13, 'train': -34.3066, 'dev': -36.7184, 'minutes': 23.5}
+{'ep': 14, 'train': -34.2327, 'dev': -36.6946, 'minutes': 25.8}
+{'ep': 15, 'train': -34.1838, 'dev': -36.6679, 'minutes': 28.1}
+{'ep': 16, 'train': -34.125, 'dev': -36.6467, 'minutes': 30.5}
+{'ep': 17, 'train': -34.0663, 'dev': -36.6528, 'minutes': 32.7}
+{'ep': 18, 'train': -33.8816, 'dev': -36.5531, 'minutes': 34.7}
+{'ep': 19, 'train': -33.8265, 'dev': -36.5472, 'minutes': 36.8}
+{'ep': 20, 'train': -33.7932, 'dev': -36.5611, 'minutes': 38.9}
+{'ep': 21, 'train': -33.6812, 'dev': -36.497, 'minutes': 40.9}
+{'ep': 22, 'train': -33.6499, 'dev': -36.5123, 'minutes': 43.0}
+{'ep': 23, 'train': -33.5918, 'dev': -36.4958, 'minutes': 45.0}
+{'ep': 24, 'train': -33.5692, 'dev': -36.4871, 'minutes': 47.1}
+{'ep': 25, 'train': -33.5588, 'dev': -36.49, 'minutes': 49.1}
+{'ep': 26, 'train': -33.5341, 'dev': -36.4848, 'minutes': 51.2}
+{'ep': 27, 'train': -33.5246, 'dev': -36.4914, 'minutes': 53.5}
+{'ep': 28, 'train': -33.4991, 'dev': -36.4881, 'minutes': 55.7}
+{'ep': 29, 'train': -33.4963, 'dev': -36.488, 'minutes': 57.8}
+  true text against strangers        1085 pairs  64.7% [60.6, 68.6]
+gbase: epoch 26, tuning likelihood -36.485 a frame; true text against the reading
+  raw                                 535 pairs  51.6% [45.8, 56.9]
+  corrected                           535 pairs  51.6% [48.0, 55.6]
+  foreign videos                     4280 pairs  49.9%
+  first text shorter, raw             253 pairs  27.7% [20.8, 34.6]
+  first text shorter, corrected       253 pairs  51.4% [45.2, 57.1]
+  equal length, raw                    42 pairs  47.6% [28.3, 66.7]
+  equal length, corrected              42 pairs  50.0% [32.4, 67.4]
+  first text longer, raw              240 pairs  77.5% [72.5, 82.7]
+  first text longer, corrected        240 pairs  52.1% [46.8, 58.6]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 34%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +3.8 [-5.2, +12.5]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +6.4 [-3.7, +16.0]
+
+===== little text per state
+ctx0 271700 numbers; 2757 clips 421476 frames
+ctx1 320852 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -38.9333, 'dev': -39.0261, 'strangers': 62.8, 'minutes': 2.2}
+{'ep': 1, 'train': -38.8137, 'dev': -38.8214, 'strangers': 62.1, 'minutes': 2.2}
+{'ep': 2, 'train': -37.1346, 'dev': -38.3516, 'strangers': 66.0, 'minutes': 4.3}
+{'ep': 2, 'train': -36.8756, 'dev': -38.1324, 'strangers': 67.4, 'minutes': 4.4}
+{'ep': 3, 'train': -36.5997, 'dev': -38.0551, 'strangers': 62.8, 'minutes': 6.5}
+{'ep': 3, 'train': -36.2941, 'dev': -37.782, 'strangers': 73.3, 'minutes': 6.6}
+{'ep': 4, 'train': -36.3239, 'dev': -37.8576, 'strangers': 61.6, 'minutes': 9.0}
+{'ep': 4, 'train': -35.9809, 'dev': -37.6049, 'strangers': 74.3, 'minutes': 9.1}
+{'ep': 5, 'train': -36.1264, 'dev': -37.6594, 'strangers': 63.7, 'minutes': 11.2}
+{'ep': 5, 'train': -35.7715, 'dev': -37.4522, 'strangers': 74.3, 'minutes': 11.3}
+{'ep': 6, 'train': -35.9847, 'dev': -37.6159, 'strangers': 65.5, 'minutes': 13.4}
+{'ep': 6, 'train': -35.6161, 'dev': -37.3762, 'strangers': 78.2, 'minutes': 13.5}
+{'ep': 7, 'train': -35.8707, 'dev': -37.5733, 'strangers': 65.3, 'minutes': 15.6}
+{'ep': 7, 'train': -35.4878, 'dev': -37.3181, 'strangers': 81.6, 'minutes': 15.8}
+{'ep': 8, 'train': -35.7872, 'dev': -37.4483, 'strangers': 66.4, 'minutes': 17.8}
+{'ep': 8, 'train': -35.3839, 'dev': -37.2236, 'strangers': 80.9, 'minutes': 18.0}
+{'ep': 9, 'train': -35.1678, 'dev': -37.3109, 'strangers': 59.1, 'minutes': 21.3}
+{'ep': 9, 'train': -34.8635, 'dev': -37.0497, 'strangers': 65.5, 'minutes': 21.4}
+{'ep': 10, 'train': -35.0623, 'dev': -37.254, 'strangers': 54.7, 'minutes': 24.7}
+{'ep': 10, 'train': -34.7386, 'dev': -37.0044, 'strangers': 66.2, 'minutes': 24.8}
+{'ep': 11, 'train': -34.9853, 'dev': -37.2007, 'strangers': 54.3, 'minutes': 28.2}
+{'ep': 11, 'train': -34.654, 'dev': -36.9311, 'strangers': 59.8, 'minutes': 28.3}
+{'ep': 12, 'train': -34.9127, 'dev': -37.1461, 'strangers': 56.1, 'minutes': 31.7}
+{'ep': 12, 'train': -34.5801, 'dev': -36.88, 'strangers': 65.7, 'minutes': 31.8}
+{'ep': 13, 'train': -34.8656, 'dev': -37.1155, 'strangers': 56.1, 'minutes': 35.3}
+{'ep': 13, 'train': -34.5254, 'dev': -36.839, 'strangers': 64.1, 'minutes': 35.3}
+  true text against strangers        1085 pairs  66.7% [62.9, 70.1]
+ctx0: epoch 8, tuning likelihood -37.448 a frame; true text against the reading
+  raw                                 535 pairs  46.7% [41.5, 51.8]
+  corrected                           535 pairs  49.9% [46.6, 53.1]
+  foreign videos                     4280 pairs  47.5%
+  first text shorter, raw             253 pairs  23.7% [18.6, 29.2]
+  first text shorter, corrected       253 pairs  53.4% [47.3, 59.1]
+  equal length, raw                    42 pairs  45.2% [35.1, 56.1]
+  equal length, corrected              42 pairs  52.4% [37.0, 66.7]
+  first text longer, raw              240 pairs  71.2% [66.0, 76.3]
+  first text longer, corrected        240 pairs  45.8% [39.7, 51.5]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 31%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: -1.0 [-9.7, +7.3]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +1.6 [-7.6, +10.6]
+  true text against strangers        1085 pairs  76.4% [72.1, 80.2]
+ctx1: epoch 7, tuning likelihood -37.318 a frame; true text against the reading
+  raw                                 535 pairs  49.9% [44.1, 56.0]
+  corrected                           535 pairs  53.8% [49.9, 57.8]
+  foreign videos                     4280 pairs  47.9%
+  first text shorter, raw             253 pairs  26.9% [20.1, 35.0]
+  first text shorter, corrected       253 pairs  56.9% [48.0, 65.5]
+  equal length, raw                    42 pairs  40.5% [27.9, 53.1]
+  equal length, corrected              42 pairs  38.1% [23.5, 50.0]
+  first text longer, raw              240 pairs  75.8% [69.3, 82.1]
+  first text longer, corrected        240 pairs  53.3% [47.1, 59.5]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 31%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +2.1 [-6.7, +11.1]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +4.8 [-5.0, +14.8]
+
+===== last round
+eigenvalues [0.282 0.063 0.029 0.012 0.008 0.006 0.005 0.004]
+g12 320852 numbers; 2757 clips 421476 frames
+lda 320852 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -36.5876, 'dev': -37.3807, 'strangers': 66.7, 'minutes': 2.2}
+{'ep': 1, 'train': -38.8137, 'dev': -38.8214, 'strangers': 62.1, 'minutes': 2.2}
+{'ep': 2, 'train': -34.374, 'dev': -36.8157, 'strangers': 71.0, 'minutes': 4.3}
+{'ep': 2, 'train': -36.8756, 'dev': -38.1324, 'strangers': 67.4, 'minutes': 4.4}
+{'ep': 3, 'train': -33.8962, 'dev': -36.5769, 'strangers': 72.4, 'minutes': 6.5}
+{'ep': 3, 'train': -36.2941, 'dev': -37.782, 'strangers': 73.3, 'minutes': 6.6}
+{'ep': 4, 'train': -33.637, 'dev': -36.4283, 'strangers': 78.9, 'minutes': 8.7}
+{'ep': 4, 'train': -35.9809, 'dev': -37.6049, 'strangers': 74.3, 'minutes': 8.9}
+{'ep': 5, 'train': -33.4706, 'dev': -36.3512, 'strangers': 80.7, 'minutes': 11.0}
+{'ep': 5, 'train': -35.7715, 'dev': -37.4522, 'strangers': 74.3, 'minutes': 11.2}
+{'ep': 6, 'train': -33.3473, 'dev': -36.2965, 'strangers': 83.9, 'minutes': 13.3}
+{'ep': 6, 'train': -35.6161, 'dev': -37.3762, 'strangers': 78.2, 'minutes': 13.5}
+{'ep': 7, 'train': -33.2559, 'dev': -36.2296, 'strangers': 83.2, 'minutes': 15.6}
+{'ep': 7, 'train': -35.4878, 'dev': -37.3181, 'strangers': 81.6, 'minutes': 15.8}
+{'ep': 8, 'train': -33.1771, 'dev': -36.1799, 'strangers': 82.1, 'minutes': 17.8}
+{'ep': 8, 'train': -35.3839, 'dev': -37.2236, 'strangers': 80.9, 'minutes': 18.1}
+{'ep': 9, 'train': -33.1179, 'dev': -36.18, 'strangers': 82.5, 'minutes': 20.1}
+{'ep': 9, 'train': -35.2999, 'dev': -37.1747, 'strangers': 79.5, 'minutes': 20.4}
+{'ep': 10, 'train': -33.0579, 'dev': -36.1263, 'strangers': 83.0, 'minutes': 22.3}
+{'ep': 10, 'train': -35.2237, 'dev': -37.1517, 'strangers': 83.0, 'minutes': 22.7}
+{'ep': 11, 'train': -33.0121, 'dev': -36.1251, 'strangers': 84.4, 'minutes': 24.6}
+{'ep': 11, 'train': -35.1579, 'dev': -37.0866, 'strangers': 82.5, 'minutes': 25.1}
+{'ep': 12, 'train': -32.9642, 'dev': -36.1, 'strangers': 80.9, 'minutes': 27.0}
+{'ep': 12, 'train': -35.0964, 'dev': -37.0566, 'strangers': 78.4, 'minutes': 27.4}
+noar 302420 numbers; 2757 clips 421476 frames
+noperson 311556 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -43.4041, 'dev': -44.9209, 'strangers': 91.7, 'minutes': 2.3}
+{'ep': 1, 'train': -38.931, 'dev': -38.9483, 'strangers': 62.3, 'minutes': 2.4}
+{'ep': 2, 'train': -42.7218, 'dev': -44.6347, 'strangers': 93.8, 'minutes': 4.7}
+{'ep': 2, 'train': -37.1351, 'dev': -38.4152, 'strangers': 69.2, 'minutes': 4.9}
+{'ep': 3, 'train': -42.512, 'dev': -44.5004, 'strangers': 94.0, 'minutes': 7.1}
+{'ep': 3, 'train': -36.7011, 'dev': -38.1864, 'strangers': 66.9, 'minutes': 7.3}
+{'ep': 4, 'train': -42.4056, 'dev': -44.4857, 'strangers': 94.3, 'minutes': 9.5}
+{'ep': 4, 'train': -36.404, 'dev': -37.9436, 'strangers': 70.3, 'minutes': 9.8}
+{'ep': 5, 'train': -42.3381, 'dev': -44.449, 'strangers': 93.6, 'minutes': 11.9}
+{'ep': 5, 'train': -36.1954, 'dev': -37.7863, 'strangers': 72.4, 'minutes': 12.2}
+{'ep': 6, 'train': -42.2798, 'dev': -44.4175, 'strangers': 95.2, 'minutes': 14.2}
+{'ep': 6, 'train': -36.0472, 'dev': -37.7117, 'strangers': 75.4, 'minutes': 14.6}
+{'ep': 7, 'train': -42.2243, 'dev': -44.4024, 'strangers': 94.0, 'minutes': 16.5}
+{'ep': 7, 'train': -35.9299, 'dev': -37.6545, 'strangers': 74.9, 'minutes': 16.9}
+{'ep': 8, 'train': -42.1667, 'dev': -44.374, 'strangers': 92.2, 'minutes': 18.7}
+{'ep': 8, 'train': -35.8432, 'dev': -37.6039, 'strangers': 71.5, 'minutes': 19.3}
+{'ep': 9, 'train': -42.1328, 'dev': -44.3636, 'strangers': 93.8, 'minutes': 21.1}
+{'ep': 9, 'train': -35.7616, 'dev': -37.5381, 'strangers': 76.3, 'minutes': 21.7}
+{'ep': 10, 'train': -42.0942, 'dev': -44.354, 'strangers': 93.3, 'minutes': 23.4}
+{'ep': 10, 'train': -35.689, 'dev': -37.507, 'strangers': 74.0, 'minutes': 24.0}
+{'ep': 11, 'train': -42.0507, 'dev': -44.3488, 'strangers': 93.8, 'minutes': 25.8}
+{'ep': 11, 'train': -35.6202, 'dev': -37.4744, 'strangers': 77.5, 'minutes': 26.4}
+{'ep': 12, 'train': -42.0233, 'dev': -44.3401, 'strangers': 95.2, 'minutes': 28.1}
+{'ep': 12, 'train': -35.5688, 'dev': -37.4195, 'strangers': 74.3, 'minutes': 28.7}
+two 370100 numbers; 2757 clips 421476 frames
+k64 363924 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -78.3887, 'dev': -79.5597, 'strangers': 62.5, 'minutes': 3.7}
+{'ep': 1, 'train': -2.3726143010841444e+24, 'dev': -38.0726, 'strangers': 58.9, 'minutes': 4.9}
+{'ep': 2, 'train': -74.9356, 'dev': -78.339, 'strangers': 63.0, 'minutes': 7.3}
+{'ep': 2, 'train': -2.372614341787463e+24, 'dev': -37.3401, 'strangers': 71.5, 'minutes': 10.1}
+{'ep': 3, 'train': -73.8639, 'dev': -77.7486, 'strangers': 66.2, 'minutes': 11.3}
+{'ep': 4, 'train': -73.3347, 'dev': -77.4667, 'strangers': 66.7, 'minutes': 15.6}
+{'ep': 3, 'train': -2.3726143373232281e+24, 'dev': -36.9569, 'strangers': 77.9, 'minutes': 15.7}
+{'ep': 5, 'train': -72.9483, 'dev': -77.1208, 'strangers': 71.3, 'minutes': 19.6}
+{'ep': 4, 'train': -2.3726143341720034e+24, 'dev': -36.7246, 'strangers': 80.0, 'minutes': 21.1}
+{'ep': 6, 'train': -72.6819, 'dev': -76.9926, 'strangers': 71.5, 'minutes': 23.5}
+{'ep': 5, 'train': -2.372614299508532e+24, 'dev': -36.5464, 'strangers': 76.6, 'minutes': 26.3}
+{'ep': 7, 'train': -72.4679, 'dev': -76.9254, 'strangers': 69.4, 'minutes': 27.2}
+{'ep': 8, 'train': -72.2864, 'dev': -76.6855, 'strangers': 69.9, 'minutes': 30.8}
+{'ep': 6, 'train': -2.3726143065112536e+24, 'dev': -36.4822, 'strangers': 77.9, 'minutes': 31.3}
+{'ep': 9, 'train': -72.1478, 'dev': -76.6251, 'strangers': 70.1, 'minutes': 34.5}
+{'ep': 7, 'train': -2.372614317277938e+24, 'dev': -36.3895, 'strangers': 79.5, 'minutes': 36.2}
+{'ep': 10, 'train': -72.0325, 'dev': -76.6037, 'strangers': 74.7, 'minutes': 38.2}
+{'ep': 8, 'train': -2.3726143220923088e+24, 'dev': -36.2575, 'strangers': 76.6, 'minutes': 41.3}
+{'ep': 11, 'train': -71.9013, 'dev': -76.4962, 'strangers': 71.3, 'minutes': 41.9}
+{'ep': 12, 'train': -71.8083, 'dev': -76.4211, 'strangers': 68.7, 'minutes': 45.7}
+{'ep': 9, 'train': -2.3726144510299186e+24, 'dev': -36.2203, 'strangers': 79.8, 'minutes': 46.5}
+{'ep': 10, 'train': -2.372614368310271e+24, 'dev': -36.2127, 'strangers': 78.4, 'minutes': 51.4}
+{'ep': 11, 'train': -2.3726144463030816e+24, 'dev': -36.1398, 'strangers': 78.6, 'minutes': 56.5}
+{'ep': 12, 'train': -2.3726143058985153e+24, 'dev': -36.1104, 'strangers': 77.9, 'minutes': 61.8}
+  true text against strangers        1085 pairs  82.4% [78.7, 86.0]
+lda: epoch 11, tuning likelihood -36.125 a frame; true text against the reading
+  raw                                 535 pairs  49.7% [44.9, 54.6]
+  corrected                           535 pairs  52.7% [48.5, 57.1]
+  foreign videos                     4280 pairs  47.6%
+  first text shorter, raw             253 pairs  31.2% [25.9, 36.2]
+  first text shorter, corrected       253 pairs  52.6% [45.3, 59.2]
+  equal length, raw                    42 pairs  45.2% [31.8, 60.0]
+  equal length, corrected              42 pairs  52.4% [37.8, 67.5]
+  first text longer, raw              240 pairs  70.0% [63.2, 77.2]
+  first text longer, corrected        240 pairs  52.9% [46.8, 58.8]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 33%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +2.0 [-6.0, +10.2]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +4.6 [-3.9, +13.0]
+  true text against strangers        1085 pairs  77.2% [72.4, 81.3]
+g12: epoch 10, tuning likelihood -37.152 a frame; true text against the reading
+  raw                                 535 pairs  46.7% [41.4, 52.3]
+  corrected                           535 pairs  51.0% [46.5, 55.8]
+  foreign videos                     4280 pairs  48.1%
+  first text shorter, raw             253 pairs  21.3% [15.3, 27.4]
+  first text shorter, corrected       253 pairs  51.0% [43.5, 57.7]
+  equal length, raw                    42 pairs  38.1% [25.6, 50.0]
+  equal length, corrected              42 pairs  47.6% [31.5, 62.2]
+  first text longer, raw              240 pairs  75.0% [68.9, 81.3]
+  first text longer, corrected        240 pairs  51.7% [43.9, 59.3]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 29%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: -1.0 [-9.0, +7.6]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +1.6 [-7.9, +11.6]
+  true text against strangers        1085 pairs  95.9% [93.5, 97.7]
+noar: epoch 6, tuning likelihood -44.418 a frame; true text against the reading
+  raw                                 535 pairs  48.0% [43.5, 52.6]
+  corrected                           535 pairs  46.9% [42.9, 51.2]
+  foreign videos                     4280 pairs  48.2%
+  first text shorter, raw             253 pairs  31.6% [26.5, 36.7]
+  first text shorter, corrected       253 pairs  44.7% [39.9, 49.8]
+  equal length, raw                    42 pairs  42.9% [30.8, 55.3]
+  equal length, corrected              42 pairs  45.2% [32.6, 59.0]
+  first text longer, raw              240 pairs  66.2% [59.9, 73.1]
+  first text longer, corrected        240 pairs  49.6% [42.5, 57.4]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 34%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +0.3 [-6.3, +6.9]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +2.9 [-4.8, +9.8]
+  true text against strangers        1085 pairs  76.2% [72.1, 79.9]
+noperson: epoch 11, tuning likelihood -37.474 a frame; true text against the reading
+  raw                                 535 pairs  49.2% [44.6, 53.5]
+  corrected                           535 pairs  50.8% [46.8, 54.9]
+  foreign videos                     4280 pairs  48.3%
+  first text shorter, raw             253 pairs  24.1% [18.1, 29.6]
+  first text shorter, corrected       253 pairs  52.6% [43.6, 61.4]
+  equal length, raw                    42 pairs  40.5% [26.2, 53.8]
+  equal length, corrected              42 pairs  33.3% [17.6, 48.8]
+  first text longer, raw              240 pairs  77.1% [71.5, 82.2]
+  first text longer, corrected        240 pairs  52.1% [45.0, 59.2]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 34%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +1.4 [-6.6, +9.6]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +4.0 [-5.1, +12.8]
+  true text against strangers        1085 pairs  69.8% [65.7, 73.7]
+k64: epoch 10, tuning likelihood -76.604 a frame; true text against the reading
+  raw                                 535 pairs  50.1% [45.1, 54.8]
+  corrected                           535 pairs  52.9% [48.2, 57.6]
+  foreign videos                     4280 pairs  47.4%
+  first text shorter, raw             253 pairs  20.6% [14.7, 26.7]
+  first text shorter, corrected       253 pairs  56.9% [48.6, 64.6]
+  equal length, raw                    42 pairs  57.1% [43.2, 70.5]
+  equal length, corrected              42 pairs  57.1% [41.7, 70.2]
+  first text longer, raw              240 pairs  80.0% [75.8, 84.4]
+  first text longer, corrected        240 pairs  47.9% [40.9, 56.2]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 30%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: +2.3 [-6.0, +10.4]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +5.0 [-4.3, +13.6]
+  true text against strangers        1085 pairs  77.3% [72.7, 81.5]
+two: epoch 4, tuning likelihood -36.725 a frame; true text against the reading
+  raw                                 535 pairs  47.5% [42.7, 52.0]
+  corrected                           535 pairs  49.2% [46.0, 52.1]
+  foreign videos                     4280 pairs  48.9%
+  first text shorter, raw             253 pairs  25.7% [18.8, 32.7]
+  first text shorter, corrected       253 pairs  51.0% [43.9, 57.0]
+  equal length, raw                    42 pairs  52.4% [36.4, 69.6]
+  equal length, corrected              42 pairs  50.0% [30.2, 71.0]
+  first text longer, raw              240 pairs  69.6% [63.7, 74.9]
+  first text longer, corrected        240 pairs  47.1% [40.4, 53.7]
+  phonemes that tell the two texts apart: 9150, passed over by the best path: 14%
+  the same pairs, judged by others
+  duration alone                    47.8% [42.7, 53.0]   generative minus this: -0.3 [-9.0, +7.9]
+  phoneme reader (CTC)              45.1% [39.7, 50.7]   generative minus this: +2.3 [-6.7, +11.1]
+
+===== open benchmark dev, once, chosen variant noar
+noar 258 clips 55 speakers; 212 read wrong
+0 pairs with the same phonemes left out
+THE QUESTION: vote wrong; the better sentence against the chosen one
+  raw                                 145 pairs  49.7% [41.1, 58.1]
+  corrected                           145 pairs  51.0% [42.7, 59.2]
+  foreign videos                     1160 pairs  48.9%
+  first text shorter, raw              60 pairs  25.0% [15.0, 36.0]
+  first text shorter, corrected        60 pairs  46.7% [34.0, 61.2]
+  equal length, raw                    15 pairs  46.7% [20.0, 73.3]
+  equal length, corrected              15 pairs  46.7% [21.4, 71.4]
+  first text longer, raw               70 pairs  71.4% [61.1, 82.1]
+  first text longer, corrected         70 pairs  55.7% [43.9, 68.2]
+  phonemes that tell the two texts apart: 943, passed over by the best path: 31%
+  the same pairs, judged by others
+  duration alone                    50.7% [42.1, 59.2]   generative minus this: -1.0 [-15.2, +13.0]
+  phoneme reader (CTC)              46.9% [36.3, 57.6]   generative minus this: +2.8 [-13.5, +18.6]
+  the same pairs, judged by parts of the vote (they helped to choose, so on the first pairs they start behind)
+  decoder                           21.4% [15.2, 27.7]   generative minus this: +28.3 [+17.4, +38.3]
+  ctc                               30.3% [22.4, 38.3]   generative minus this: +19.3 [+7.6, +31.0]
+  decoder2                          29.7% [21.9, 37.6]   generative minus this: +20.0 [+8.3, +31.0]
+  ctc2                              29.7% [21.7, 37.4]   generative minus this: +20.0 [+8.8, +31.2]
+  lm                                37.2% [29.7, 44.8]   generative minus this: +12.4 [+0.0, +24.1]
+  flare                             33.8% [24.8, 43.5]   generative minus this: +15.9 [+2.1, +28.7]
+  vote without language model       5.5% [2.0, 10.0]   generative minus this: +44.1 [+34.9, +52.9]
+CONTROL: vote right; its sentence against the best rival
+  raw                                  46 pairs  47.8% [29.7, 65.1]
+  corrected                            46 pairs  50.0% [30.8, 64.9]
+  foreign videos                      368 pairs  53.0%
+  first text shorter, raw              19 pairs  42.1% [17.6, 63.2]
+  first text shorter, corrected        19 pairs  68.4% [35.7, 88.5]
+  equal length, raw                     8 pairs  50.0% [12.5, 87.5]
+  equal length, corrected               8 pairs  25.0% [0.0, 62.5]
+  first text longer, raw               19 pairs  52.6% [23.1, 80.0]
+  first text longer, corrected         19 pairs  42.1% [21.1, 64.7]
+  phonemes that tell the two texts apart: 91, passed over by the best path: 52%
+  the same pairs, judged by others
+  duration alone                    56.5% [44.1, 70.6]   generative minus this: -8.7 [-34.5, +13.0]
+  phoneme reader (CTC)              50.0% [37.5, 61.4]   generative minus this: -2.2 [-21.4, +14.6]
+  the same pairs, judged by parts of the vote (they helped to choose, so on the first pairs they start behind)
+  decoder                           73.9% [60.0, 85.5]   generative minus this: -26.1 [-48.4, -4.5]
+  lm                                65.2% [50.0, 80.5]   generative minus this: -17.4 [-46.2, +9.8]
+  decoder2                          71.7% [60.7, 85.7]   generative minus this: -23.9 [-47.1, -3.8]
+  ctc                               67.4% [51.6, 80.4]   generative minus this: -19.6 [-42.6, +1.7]
+  ctc2                              67.4% [56.4, 80.6]   generative minus this: -19.6 [-44.1, +2.1]
+  flare                             82.6% [72.2, 92.6]   generative minus this: -34.8 [-57.4, -13.5]
+  vote without language model       97.8% [91.9, 100.0]   generative minus this: -50.0 [-68.3, -32.7]
+
+===== hearing after every pass
+steps 320852 numbers; 2757 clips 421476 frames
+{'ep': 1, 'train': -38.8137, 'dev': -38.8216, 'strangers': 62.1, 'minutes': 32.9}
+{'ep': 2, 'train': -36.8755, 'dev': -38.1346, 'strangers': 67.1, 'minutes': 41.4}
+{'ep': 3, 'train': -36.2937, 'dev': -37.7845, 'strangers': 73.1, 'minutes': 43.1}
+{'ep': 4, 'train': -35.9775, 'dev': -37.6189, 'strangers': 73.3, 'minutes': 44.8}
+{'ep': 5, 'train': -35.7714, 'dev': -37.4519, 'strangers': 77.7, 'minutes': 46.4}
+{'ep': 6, 'train': -35.6165, 'dev': -37.3725, 'strangers': 77.0, 'minutes': 48.1}
+{'ep': 7, 'train': -35.4872, 'dev': -37.3171, 'strangers': 80.9, 'minutes': 49.8}
+{'ep': 8, 'train': -35.3827, 'dev': -37.2241, 'strangers': 78.9, 'minutes': 51.3}
+{'ep': 9, 'train': -34.8581, 'dev': -37.0544, 'strangers': 64.4, 'minutes': 53.5}
+{'ep': 10, 'train': -34.737, 'dev': -36.9964, 'strangers': 67.1, 'minutes': 56.0}
+{'ep': 11, 'train': -34.6496, 'dev': -36.9327, 'strangers': 58.6, 'minutes': 58.6}
+{'ep': 12, 'train': -34.5774, 'dev': -36.8712, 'strangers': 62.5, 'minutes': 61.1}
+pass  1  likelihood -38.822  strangers 58.0% [53.4, 62.5] 
+pass  2  likelihood -38.135  strangers 65.4% [60.4, 70.3]   change +7.5 [+2.6, +12.1]
+pass  3  likelihood -37.785  strangers 71.3% [66.9, 75.6]   change +5.9 [+1.9, +10.2]
+pass  4  likelihood -37.619  strangers 74.1% [69.9, 77.9]   change +2.8 [-0.5, +5.9]
+pass  5  likelihood -37.452  strangers 72.6% [67.9, 77.0]   change -1.5 [-4.4, +1.8]
+pass  6  likelihood -37.372  strangers 75.0% [70.8, 79.2]   change +2.4 [-0.7, +5.6]
+pass  7  likelihood -37.317  strangers 76.1% [71.3, 80.5]   change +1.1 [-2.0, +4.2]
+pass  8  likelihood -37.224  strangers 76.0% [71.5, 80.4]   change -0.1 [-3.3, +3.2]
+pass  9  likelihood -37.054  strangers 62.1% [57.1, 67.4]   change -13.9 [-18.4, -8.9]
+pass 10  likelihood -36.996  strangers 62.9% [58.1, 67.5]   change +0.7 [-2.8, +4.1]
+pass 11  likelihood -36.933  strangers 58.7% [54.2, 63.4]   change -4.1 [-7.7, -0.5]
+pass 12  likelihood -36.871  strangers 61.8% [57.7, 66.0]   change +3.1 [-1.6, +7.7]
+
+===== single checks with throwaway scripts (strangers' sentences, 250 clips drawn at random)
+flat start, tuning clips: generative 60.2 [55.5, 64.9], phoneme reader 99.3 [98.4, 99.9], 969 pairs
+guided start, tuning clips: generative 64.6 [60.1, 68.9]; training clips: generative 100.0, phoneme reader 98.8 [97.3, 99.9], 994 pairs
+best path of the flat start against the reader's, 69 tuning clips: median 5.0 states away; a straight line 3.4; guided start at the end 4.0
