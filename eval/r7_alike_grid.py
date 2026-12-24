@@ -144,15 +144,16 @@ def value(q, what):
     return q[0] - np.mean(q[1:]) if what == 'main' else q[1] - np.mean(q[2:]) if what == 'null' else q[0] if what == 'own' else np.mean(q[1:])
 
 
-def person_rates(S, pair, what='main', match='all', half=None, by=None):
+def person_rates(S, pair, what='main', match='all', half=None, by=None, keep=None):
     """{person: share of pairs (one recording of each letter of the pair, same person) ordered right}. match: all pairs (main; the cells balance both neighbours),
-    first = same first word, cell = same cell. half: only cells whose hash is even/odd. by: a function of the id that replaces the score (clip length, letter length)."""
+    first = same first word, cell = same cell. half: only cells whose hash is even/odd. by: a function of the id that replaces the score (clip length, letter length).
+    keep: a function of (id of the first letter's recording, id of the second's) that says whether the pair counts (added after the result, for the length check)."""
     a, b = pair; out = {}; key = dict(all=lambda c: 0, first=lambda c: c[0], cell=cell)[match]
     for p in sorted({v[0] for v in S.values()}):
         R = [(i, v) for i, v in S.items() if v[0] == p and v[2] in pair and len(v[4][pair]) > 2 and (half is None or int(H('half', p, cell(v[1])), 16) % 2 == half)]
         x = lambda i, v: by(i) if by else value(v[4][pair], what)
-        A = [(key(v[1]), x(i, v)) for i, v in R if v[2] == a]; B = [(key(v[1]), x(i, v)) for i, v in R if v[2] == b]
-        o = [(y > z) + .5 * (y == z) for ka, z in A for kb, y in B if ka == kb and z is not None and y is not None]
+        A = [(key(v[1]), x(i, v), i) for i, v in R if v[2] == a]; B = [(key(v[1]), x(i, v), i) for i, v in R if v[2] == b]
+        o = [(y > z) + .5 * (y == z) for ka, z, ia in A for kb, y, ib in B if ka == kb and z is not None and y is not None and (keep is None or keep(ia, ib))]
         if o: out[p] = float(np.mean(o))
     return out
 
@@ -244,6 +245,27 @@ def table():
             print('  do people differ:', spread(S)); print('  ', per_person(S))
 
 
+def lengths():
+    """Added after the main result was read (coordinator's request, 2026-12-24 10:08 UTC): does the reader do more than time the letter?
+    The letter word's length by GRID's word times (1000 units = 40 ms = one picture); the voiceless letter (P, T) is usually the longer.
+    (a) pairs whose two letters differ in length by at most one picture; (b) pairs in which the voiced letter (B, D) is the longer by more than one picture."""
+    T = letter_length(); FR = 1000
+    close = lambda ia, ib: ia in T and ib in T and abs(T[ib] - T[ia]) <= FR
+    wrong = lambda ia, ib: ia in T and ib in T and T[ia] - T[ib] > FR
+    usual = lambda ia, ib: ia in T and ib in T and T[ib] - T[ia] > FR
+    for f, ks in (('flare', dict(flare='FLARE Large')), ('hush', dict(decoder='Hush main', decoder2='Hush second'))):
+        if not os.path.exists(f'{OUT}/{f}.jsonl'): continue
+        for k, name in ks.items():
+            S = scores(f, k); print(f'\n{name}: {len(S)} recordings, {len({v[0] for v in S.values()})} people')
+            for t, kp in (('all pairs', None), ('(a) lengths within one picture', close), ('(b) length points the wrong way', wrong), ('(c) length points the usual way', usual)):
+                G = {}
+                for i, v in S.items(): G.setdefault((v[0], v[2]), []).append(i)
+                n = sum(1 for p in {v[0] for v in S.values()} for pr in ('bp', 'dt') for ia in G.get((p, pr[0]), []) for ib in G.get((p, pr[1]), []) if kp is None or kp(ia, ib))
+                r = mean2(person_rates(S, 'bp', keep=kp), person_rates(S, 'dt', keep=kp)) if kp else mean2(person_rates(S, 'bp'), person_rates(S, 'dt'))
+                print(f'  {t:40s} {interval(r)}; {n} pairs')
+            print('  ', 'pairs: one B with one P (or D with T) of the same person, any cells')
+
+
 def public():
     """Numbers only: per recording person, first word, letter, frames and the scores s of each reader (own video first, then the foreign ones)."""
     out = {}
@@ -259,11 +281,12 @@ def public():
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['list', 'chosen', 'crops', 'score', 'table', 'public']); ap.add_argument('what', nargs='?')
+    ap.add_argument('step', choices=['list', 'chosen', 'crops', 'score', 'table', 'lengths', 'public']); ap.add_argument('what', nargs='?')
     ap.add_argument('--jobs', type=int, default=3); ap.add_argument('--people', type=int, default=len(PEOPLE)); a = ap.parse_args()
     if a.step == 'list': do_list()
     elif a.step == 'chosen': do_chosen()
     elif a.step == 'crops': crops(a.jobs, a.people)
     elif a.step == 'score': patched().score(a.what, a.jobs)
     elif a.step == 'table': table()
+    elif a.step == 'lengths': lengths()
     else: public()

@@ -78,3 +78,52 @@ of the same person whose letter is from another family (B P D T are one family; 
 - GRID's videos are older and of lower resolution (360x288, MPEG-1) than Lombard Grid's.
 
 My guess, before anything: FLARE about 65% on the main number (lower than Lombard because of the picture), people differ (a) weakly.
+
+## Result (written after scoring; FLARE first, Hush's two models when they finish)
+
+Plan 2 ("Plan 2, 2026-12-24 07:40 UTC" above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,806 cropped (2 of s15 have no face found, skipped), 5,807 scored
+by FLARE (one recording appears twice in the choice as its own sentence; counted once per pair). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main.
+
+| | FLARE Large (counts) | Hush main | Hush second | Lombard Grid: FLARE / main / second |
+|---|---|---|---|---|
+| **MAIN: voicing, B/P and D/T, own minus foreign** | **82.5%** (80.2 to 84.7), 33 people | running | running | 72.2% / 68.8% / 74.3% |
+| B/P (97.5%) | 82.5% (79.4 to 85.5) | | | 74.8% / 66.0% / 73.0% |
+| D/T (97.5%) | 82.4% (78.5 to 86.5) | | | 69.5% / 71.5% / 75.5% |
+| same first word only | 84.1% (81.0 to 87.0), 22 people | | | 75.0% / 59.8% / 76.8% (B/P); 75.0% / 66.4% / 80.0% (D/T) |
+| same cell only (word before and digit after the same) | 85.1% (82.5 to 87.6) | | | |
+| null: one foreign minus the other foreign (must hold 50%) | 49.7% (47.6 to 51.7) | | | 49.3% / 51.7% / 51.2% |
+| own video alone | 84.6% (82.4 to 86.9) | | | |
+| foreign videos alone | 51.6% (50.1 to 53.0) | | | |
+| clip length alone (must hold 50%) | 50.2% (49.9 to 50.6) | | | |
+| B/D, M/N (visibly different) | 100%, 100% | | | 100% |
+| Q/U | 96.3% | | | 89.9% / 77.8% / 72.9% |
+| S/X | 95.8% | | | 93.5% / 90.1% / 94.6% |
+
+- **Giveaway check:** within one letter, s against the naive-Bayes odds from other people's first word and colour: Spearman -0.100 (-0.146 to -0.056). The reader does not lean on GRID's grammar; if anything slightly against it.
+- **People differ?** (a) split-half Spearman +0.33 (-0.03 to +0.65): not decided. (b) All 33 people have their own 95% interval wholly above 50%.
+- My guess (65%) was too low; GRID gives a larger number than Lombard Grid, not a smaller one.
+
+### Length of the letter (asked after the result was read, coordinator 10:08 UTC; `lengths` in the script)
+
+The letter word's length by GRID's word times orders voicing in 73.2% of pairs by itself (description; the voiceless letter is usually the longer). Does the reader do more than time the letter? All pairs of one B with one P
+(or D with T) of the same person, any cells; one picture = 40 ms = 1000 units of the word times.
+
+| pairs | FLARE Large | Hush main | Hush second |
+|---|---|---|---|
+| all | 82.5% (80.2 to 84.7), 33 people, 26,380 pairs | running | running |
+| (a) the two letters' lengths within one picture | **80.9%** (78.5 to 83.4), 33 people, 15,365 pairs | | |
+| (b) length points the wrong way (B or D longer by more than one picture) | **75.7%** (70.4 to 80.8), 28 people, 1,716 pairs | | |
+| (c) length points the usual way | 85.6% (83.3 to 87.9), 33 people, 9,299 pairs | | |
+
+(b) stays well above 50%: FLARE does not merely time the letter. Length helps a little ((c) against (b)), as it did on Lombard Grid (main's check (b): 72.9% within 20 ms).
+
+### Training data, checked by GRID's own name (after the result)
+
+- **FLARE Large:** paper arXiv 2610.19559, section 4.1 and appendix B ("Experimental Setup Details"): pre-training on LRS2, LRS3, VoxCeleb2-English, AVSpeech-English and AVYT-talking (Nguyen, Pham and Waibel,
+  Interspeech 2025), 4,966 hours; fine-tuning on LRS3 or the same hours; Whisper-Large-v2 as teacher (sound only); trained from scratch, not started from AV-HuBERT (AV-HuBERT is a compared method and one of the teachers tried in the design study);
+  tested on LRS2, LRS3 and WildVSR. The word "GRID" does not occur in the paper. Model card (huggingface.co/Anony94/FLARE-checkpoints, README, MIT): lists checkpoints only, no data.
+- **Hush main** (`LRS3_V_WER19.1`): the 19.1% visual model of Auto-AVSR (arXiv 2303.14307, table 4: LRW, LRS2, LRS3, VoxCeleb2, AVSpeech, 3,448 hours; table 2: started from a model pre-trained on LRW).
+  Its transcripts came from sound-only recognisers trained on LibriSpeech, LRS2, LRS3, TED-LIUM 3, Voxforge and Common Voice. GRID is not named in the paper.
+- **Hush second** (`vsr_trlrs2lrs3vox2avsp_base`, Auto-AVSR model zoo README): LRS2, LRS3, VoxCeleb2, AVSpeech, 3,291 hours.
+- **But:** the same authors' toolkit (Visual_Speech_Recognition_for_Multiple_Languages, README "Model zoo") ships separate models trained **on GRID** and on Lombard GRID. Hush uses neither; they are other checkpoints.
+- Whether any GRID clip sits inside the scraped YouTube sets (VoxCeleb2, AVSpeech, AVYT-talking) or in Whisper's data is **not stated**. GRID is studio recordings distributed as a corpus, so it is unlikely, but it cannot be excluded from the papers.
