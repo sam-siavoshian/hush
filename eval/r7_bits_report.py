@@ -133,9 +133,17 @@ def bolted(S, G, lam, view=0):
 
 def strengthen(S, G, L, i, view, base, mean):
     """Check 2."""
-    e = with_rest(S.own[i]) - with_rest(S.without()); a0 = scored([L, e], S.t, S.speaker)[0] - base; p0 = scored([L, with_rest(S.own[i])], S.t, S.speaker)[0] - base; print(f'check 2, a stronger language model inside, video {view} (outside: the small one): without it {mean(a0)}, plain mix {mean(p0)}')
+    e = with_rest(S.own[i]) - with_rest(S.without()); a0 = scored([L, e], S.t, S.speaker)[0] - base; p0 = scored([L, with_rest(S.own[i])], S.t, S.speaker)[0] - base; print(f'check 2, a stronger language model inside, video {view} : without it {mean(a0)}, plain mix {mean(p0)}')
     for lam in (0.25, 0.5, 1.0):
         o, n = bolted(S, G, lam, i); x = scored([L, o - n], S.t, S.speaker)[0] - base; y = scored([L, o], S.t, S.speaker)[0] - base; print(f'  G^{lam:g}: {mean(x)}, change {mean(x - a0)} ({100 * (x - a0).mean() / a0.mean():+.1f}%); plain mix {mean(y)}, change {mean(y - p0)}')
+
+
+def harder(lists, *folders):
+    """Check 2 with a far weaker outside model (word frequencies) and the 1.5B model bolted on. Added after check 2 as planned had passed too easily."""
+    lists = json.load(open(lists))
+    for f in folders:
+        S = System(f, lists); W = people(S.speaker, S.webcam); one = np.ones(len(S.t)); base = scored([S.outside['zipf']], S.t, S.speaker)[0]; print(f'\n=== {S.name}, harder check 2')
+        for i, view in ((0, 'sharp'), (5, 'blurred by 3 pixels'), (6, 'blurred by 6 pixels')): strengthen(S, S.outside['big'], S.outside['zipf'], i, view, base, lambda x: show(ratio(x, one, W), 1, 3))
 
 
 def beyond(lists, *folders):

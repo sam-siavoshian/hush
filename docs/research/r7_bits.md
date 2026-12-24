@@ -177,4 +177,30 @@ and the benchmark's people are different. It is shown as such. **The deciding te
 
 ## Results
 
-None yet.
+**Interim, 2026-12-24 06:50 UTC: Hush's main model only. Two models are still being read, so nothing is concluded yet.** All numbers: `eval/r7_bits_results.log`.
+
+| Hush's main model | All | Studio | Webcam |
+|---|---|---|---|
+| Right after the true words before | 72.0% | 86.0% | 66.1% |
+| Bits right words needed that came from the video | 94.5% [93.6, 95.2] | 96.8% | 93.0% |
+| Guessable share of right words | 9.8% [8.9, 10.7] | 8.9% | 10.4% |
+| the same for the app's language model | 10.5% | 9.2% | 11.2% |
+| **b, too much trust in language (0 = none)** | **0.02 [-0.01, 0.06]** | 0.06 [-0.03, 0.14] | 0.01 [-0.03, 0.05] |
+| Errors where language overturned the lips, beyond an ideal reader | -0.3 points [-2.5, 1.6] | 1.8 [-3.1, 6.8] | -0.6 [-3.0, 1.4] |
+
+**This model shows no language shortcut.** It leans on language as much as the evidence calls for, at webcams too. The lift does grow at webcams (+1.6 points [0.8, 2.4]), but that is what an ideal reader does
+as well. Limits: words are scored after the *true* words before; training by likelihood pushes a model towards b = 0, so this may hold for all such models on texts like their training texts.
+
+**Checks for the yardstick, main model**
+
+| Check | Result | Passed |
+|---|---|---|
+| 1. Other person's clip, still, blank | 0.00 bits each, largest upper limit 0.001 | yes |
+| 2. Stronger language model inside, sharp / blurred | +0.9% / +1.0% at G^0.5 | yes, but too easily: the plain mix hardly moved either |
+| 2, harder, *added after seeing that*: word frequencies outside, the 1.5B model inside | +2.2% sharp, +2.4% and +3.4% blurred; at most +4.3% for G^1 | yes, with a small bonus for language left |
+| 3. Blur 1.5, 3, 6 pixels | 2.59, 2.53, 2.34, 1.66 bits, every step down | yes |
+| 4. Lombard Grid | 13.2 [12.9, 13.5] of 15.4 bits | yes |
+| 5. Outside models | 3.39 (word frequencies), 2.68 (0.5B), 2.59 (1.5B) | order needs a second system |
+
+Bits beyond the outside model: 2.59 [2.37, 2.79] per word, of 3.91 that the outside model still needs; studio 3.15, webcam 2.35. With 4, 8, 16 clips: 2.53, 2.57, 2.59, though only 3.1 of the 16 clips carry
+the weight on average. The plain mix would say more: 4.38 instead of 3.39 with word frequencies outside.

@@ -71,7 +71,7 @@ def read(name, lists, folder, jobs, first=0, rd=None):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'report', 'beyond', 'decide']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'report', 'beyond', 'harder', 'decide']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
     if a.what == 'read': sys.exit(0 if read(*a.files, a.jobs, a.first) else 1)
     from eval import r7_bits_report as r
     getattr(r, a.what)(*a.files)
