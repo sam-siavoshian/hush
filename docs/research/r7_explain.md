@@ -1,4 +1,36 @@
-# Round 7: a lip reader that has to explain what it sees
+# Round 7: do lip readers read lips?
+
+## Change of course, 2026-12-24, before any result
+
+**The model below is a revival, not a new principle.** Almajai, Cox, Harvey and Lan (ICASSP 2016) read lips by p(lip features | phoneme, person) with Gaussian HMMs times a language model, with a linear transform per person
+fitted by likelihood. Thangthai's thesis (University of East Anglia, 2018) fits that transform for new speakers from the first reading, without text. Links and what was read: `r7_related.md` on r6/scout. A neural version may still
+be useful, and its comparison goes on in the small (T2, with Gaussian HMM + fMLLR as a required opponent), but it does not carry the round any more.
+
+**What carries it now: has lip reading become better at reading lips?** On the standard test (LRS3) the error of published systems fell to 12.8% within a few years. Part of that may be better sight and part better guessing: larger
+language models, more text, longer context. The usual number, words wrong, cannot tell the two apart. Our own hint: FLARE with a 7B language model is far better alone in its paper (13.2 against 15.9%), but beside a vote that
+has language already we could not find any gain (`r6_judge.md`).
+
+*The measure.* Give every system the same strong outside language model and ask how much the system's evidence from the video still lowers that model's uncertainty about the true words, in bits per word.
+What language could supply is then worth nothing; only sight counts. To be defined exactly, and tested on cases with a known answer, before any comparison:
+- a system fed with foreign or blank video must score about 0 bits;
+- a system with a stronger language model bolted on must not score more;
+- blurring the video step by step must lower the score step by step;
+- on random sentences with known entropy (Lombard Grid) it must respect the strict bound.
+
+*The comparison.* Open lip readers of several years and families, on the same clips: words wrong beside bits seen. Then per condition (studio, webcam, unfamiliar people) and per sound.
+
+*What would be known afterwards that is not known now:* how much of the progress is sight; how many bits the lips give at best so far, and how many a sentence needs; and whether the field's number rewards guessing.
+The measure is not tied to lips: speech in noise and image-language models have the same problem.
+
+*It fails if* the measure does not pass its four checks; or if bits and words wrong rank systems and conditions alike everywhere: then the old number was good enough, and we say so.
+
+*Unknown:* whether somebody has measured this already for lips. The sceptic looks for it now.
+
+---
+
+*Below: the first plan as it was written, with its corrections. Read it as history where it disagrees with the above.*
+
+# First plan: a lip reader that has to explain what it sees
 
 Written on 2026-12-24 before any number of this round exists. This is a bet on a new kind of model, not another vote.
 
