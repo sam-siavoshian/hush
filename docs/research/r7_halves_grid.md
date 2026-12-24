@@ -80,6 +80,45 @@ length; the tables with equal lengths in `r7_alike_grid.md` speak to that.
 
 The table was run once on invented random rows for the real clips (all variants fit: B 659, P 660 each; with random scores every twin holds 50%, so "could have shown nothing"); the invented file was deleted.
 
+## Result, main test (B/P), 2026-12-24 19:15 UTC
+
+Scored 16:28 to 19:15 UTC, all 20 cells, 1,319 B/P clips in 33 people, by the rules above, unchanged. Share of pairs ordered by the clips' own letter, mean over people, 97.5% intervals by drawing people.
+Grafts that fit: upto B 657, P 655; after B 658, P 657; late B 658, P 657 (the few left out run past the clip's edge).
+
+| Reader | Half | From the twin | From the partner |
+|---|---|---|---|
+| **FLARE Large** (decides) | upto (-6 to 0) | 73.3% (69.3 to 77.0) | 69.2% (65.2 to 73.0) |
+| | after (1 to 9) | 69.2% (65.2 to 73.2) | **38.2% (33.3 to 43.1)** |
+| | late (control) | 78.4% (75.3 to 81.6) | 78.6% (75.1 to 82.0) |
+| **Hush second** (own yes or no) | upto | 69.7% (65.4 to 73.8) | 64.4% (59.7 to 69.0) |
+| | after | 66.0% (61.7 to 70.2) | **37.3% (33.0 to 41.5)** |
+| | late | 72.0% (68.4 to 75.7) | 71.5% (66.8 to 75.9) |
+| Hush main (described) | upto | 70.8% (67.2 to 74.4) | 65.0% (61.0 to 69.0) |
+| | after | 66.2% (62.8 to 69.7) | 35.9% (32.2 to 39.4) |
+| | late | 69.8% (66.0 to 73.5) | 71.5% (66.6 to 76.4) |
+
+Late, twin minus partner (95%): FLARE -0.1 points (-1.9 to +1.7), Hush second +0.5 (-2.4 to +3.5), Hush main -1.7 (-3.7 to +0.4). The partner's film after the letter has ended does not move the order.
+
+Only clips whose own closure and both donors' closures lie within one frame of frame 0 (r6/scout rule 3; upto B 364, P 371; after B 348, P 381; 30 to 32 people):
+
+| Reader | upto, twin / partner | after, twin / partner | late, twin / partner |
+|---|---|---|---|
+| FLARE Large | 72.8 / 70.2 (65.4 to 74.7) | 67.5 / **37.2 (31.2 to 43.3)** | 78.3 / 79.1 |
+| Hush second | 68.8 / 65.3 (59.8 to 70.4) | 65.4 / **39.8 (33.6 to 46.9)** | 70.4 / 71.4 |
+| Hush main | 69.8 / 65.0 (60.0 to 70.2) | 66.4 / 36.9 (31.8 to 42.0) | 70.3 / 72.9 |
+
+**Verdicts, by the rule fixed before scoring:**
+- **FLARE Large: AFTER.** The 40 ms frames from just after the closure (1 to 9) decide which of B and P it reads; the frames up to the closure do not. Same in the restricted table. Control passes.
+- **Hush second: AFTER**, its own yes, by the same rule, full and restricted table. Control passes.
+- Hush main (described): the same picture, AFTER by the rule.
+- So Lombard Grid's result **is repeated** on GRID with 33 other people, and here B/P alone clears the bar (on Lombard Grid it missed by a hair).
+
+Described, not part of the rule: the partner's half up to the closure is not empty. It lowers the order by 4 to 5 points against the twin for every reader (FLARE 73.3 to 69.2, Hush second 69.7 to 64.4), and 2.6 to 4.8 in the restricted table;
+it never comes near 50%. Most of what tells B from P to these readers lies in frames 1 to 9 from the closure, a little before it.
+
+What this does **not** show: silent mouthing, fluent speech, or what in the picture it is (opening, lips, voicing, a different length; frames 1 to 9 also hold the letter's end and the digit's start, so the letter's length is not excluded).
+Letter names spoken clearly, aloud; one sentence frame; the three readers share training data, so Hush's second model is a second reader, not an independent proof. D/T and the curve follow below when scored.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
