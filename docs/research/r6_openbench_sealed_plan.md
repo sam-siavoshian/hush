@@ -35,4 +35,14 @@ Two more arms, fixed by the coordinator on 2026-12-24 before opening and before 
 - Both only if r6/opentrain names a final version and its dev counts are reproduced first. If nothing beat its own bar on dev it has no arm, and the sitting
   has FLARE's arms alone. Arm 3 stays the one that counts for FLARE.
 
+How A and B get here (decided by the coordinator on 2026-12-24, before any final number): the weights do not leave r6/opentrain's machine. This machine trains the
+final recipe again from the public videos, and the two arms are called "the recipe, trained again".
+1. It starts only when r6/opentrain has named its final version and the coordinator has confirmed it.
+2. From r6/opentrain: code, settings, seeds, and clip lists with links and times only. The texts are made again here with its transcription step; many texts
+   that differ from its count are reported.
+3. Check on dev, 32-bit, without FLARE: within 50 wrong words of r6/opentrain's own version (of 3,320; 1.5 points), and fewer than today's 1295. If not, there is
+   no second training: A and B drop out and "did not repeat" is reported with both numbers.
+4. Anything in its lists from report or sealed talks or speakers, or from State of the Map 2021, DebConf 20 or DebConf 21: stop.
+5. The weights stay on this machine and are not published. Whether anything trained on conference video goes into Hush is for the project's owner to decide.
+
 Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.
