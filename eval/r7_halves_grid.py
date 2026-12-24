@@ -23,7 +23,7 @@ def _box(r0, r1, c0, c1):
 
 
 # follow-up B: regions of the 96x96 crop, fixed boxes chosen from the mean crop and where it moves over time (400 crops by hash, before any region was scored)
-LIPS = _box(36, 56, 18, 78)                             # rows of the lips and the opening (motion over 8 grey levels at rows 38 to 54, columns 22 to 72), with a margin
+LIPS = _box(36, 56, 18, 78)                             # the mouth (lips and what shows between them; r6/scout 4): rows of the lips and the opening (motion over 8 grey levels at rows 38 to 54, columns 22 to 72), with a margin
 BELOW = _box(56, 96, 0, 96)                             # from the lower lip's edge to the bottom of the crop (jaw and chin)
 REGIONS = dict(lips=LIPS, below=BELOW, rest=~(LIPS | BELOW))   # rest: cheeks, the upper lip's area up to the nose, the sides of the mouth's rows
 LATE = 9                                              # the control: 9 frames, starting at frame 10 or at the first frame after both letters end, whichever is later
@@ -173,7 +173,9 @@ def variants(Wd, o, i, ks, part):
     curve: the film from frame 3, 5, 7 to 9."""
     if part == 'curve': return {f'from{s}': (s, 9, ks['after']) for s in CURVE}
     if part == 'regions':     # follow-up B: frames 1 to 9, only the region from the donor (r_), or everything but the region (x_)
-        return {f'{w}_{g}': HALVES['after'] + (ks['after'], m if w == 'r' else ~m) for g, m in REGIONS.items() for w in ('r', 'x')}
+        v = {f'{w}_{g}': HALVES['after'] + (ks['after'], m if w == 'r' else ~m) for g, m in REGIONS.items() for w in ('r', 'x')}
+        v['blank'] = HALVES['after'] + (('blank',),)      # r6/scout 1: frames 1 to 9 all the clip's own frame 0, no donor: what the rest of the clip knows
+        return v
     s = max([1] + [e - f for f, e in (frame0(Wd, o, k) for k in (i,) + tuple(ks['after']))])
     return dict(upto=HALVES['upto'] + (ks['upto'],), after=HALVES['after'] + (ks['after'],), late=(s, s + LATE - 1, ks['after']))
 
@@ -199,7 +201,7 @@ def rows(i, Wd, o, N, part, enc, sc):
     from r7_alike import text
     c = i.split('_')[1]; l = c[3]; q = sorted({l, PARTNER[l]}); t = [text(c, x) for x in q]; x = np.load(f'{OUT}/crops/{i}.npy'); f = frame0(Wd, o, i)[0]; row = dict(id=i, donors={}, frames={})
     for n, (lo, hi, ks, *m) in variants(Wd, o, i, N[i], part).items():
-        z = [graft(x, f, np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0], lo, hi, *m) for k in ks]
+        z = [graft(x, f, np.repeat(x[f:f + 1], len(x), 0), f, lo, hi) if k == 'blank' else graft(x, f, np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0], lo, hi, *m) for k in ks]
         if all(v is not None for v in z): row[n] = [{key: dict(zip(q, v)) for key, v in sc(enc(v), t).items()} for v in z]; row['donors'][n] = list(ks); row['frames'][n] = [lo, hi]
     return row
 
@@ -360,20 +362,45 @@ LEVEL_B = 1 - .05 / TESTS                               # each interval at 99.17
 
 
 def region_verdict(R, F, letter, key, pair='bp', level=LEVEL_B):
-    """{region: (verdict, intervals)}: r_ = only the region from the donor, x_ = everything but the region; [twin, partner] each."""
-    out = {}
+    """{region: (verdict, intervals)}: r_ = only the region from the donor, x_ = everything but the region; [twin, partner] each.
+    "Over 50%" claims (test b, and the first half of "does not carry it") also need the partner's order wholly ABOVE blank (frames 1 to 9 all the clip's own frame 0),
+    as a paired difference per person at the same level (r6/scout 1): else the reader may only be falling back on the rest of the clip."""
+    out = {}; blank = rates(R, F, letter, pair, 'blank', 0, key)
     for g in REGIONS:
         I = {(w, d): interval(rates(R, F, letter, pair, f'{w}_{g}', d, key), level) for w in 'rx' for d in (0, 1)}
+        D = {w: interval({p: v - blank[p] for p, v in rates(R, F, letter, pair, f'{w}_{g}', 1, key).items() if p in blank}, level) for w in 'rx'}
+        I['blank', 0] = interval(blank, level)
         over, under = lambda w, d: I[w, d][1] > .5, lambda w, d: I[w, d][2] < .5
+        above = lambda w: D[w][1] > 0
         t1 = ('could have shown nothing' if not over('r', 0) else under('r', 1))
-        t2 = ('could have shown nothing' if not over('x', 0) else over('x', 1))
-        if t1 is True and t2 is True: v = 'CARRIES THE LETTER: from the partner it turns the order, and everything else from the partner does not'
-        elif t1 is True: v = 'TURNS IT, NOT ALONE: from the partner it turns the order, but everything else from the partner is not wholly over 50% either'
-        elif t2 is True: v = 'NEEDED, NOT ENOUGH: everything else from the partner leaves the order, but the region alone does not turn it'
+        t2 = ('could have shown nothing' if not over('x', 0) else (over('x', 1) and above('x')))
+        if t1 is True and t2 is True: v = 'OUTWEIGHS ALL THE REST, BOTH WAYS: from the partner it turns the order; with everything else from the partner it holds its own letter, above blank'
+        elif t1 is True: v = 'TURNS IT; whether it also holds it is not shown'
+        elif t2 is True: v = 'HOLDS IT, DOES NOT TURN IT: with everything else from the partner it holds its own letter, above blank; from the partner alone it does not turn it'
         elif 'could have shown nothing' in (t1, t2): v = 'could have shown nothing (a twin not wholly over 50%)'
-        elif over('r', 1) and under('x', 1): v = 'DOES NOT CARRY IT: from the partner it leaves the order, and everything else from the partner turns it'
+        elif over('r', 1) and above('r') and under('x', 1): v = 'DOES NOT CARRY IT: from the partner it leaves the order (above blank), and everything else from the partner turns it'
         else: v = 'not settled'
-        out[g] = (v, I)
+        out[g] = (v, I, D)
+    return out
+
+
+def leavers(per=20, limit=8, mid=46):
+    """r6/scout 3, pictures only: per person, the rows (mean over columns 18 to 77) where the crops move by more than `limit` grey levels over time,
+    from the person's first `per` B/P crops by hash. {person: (mouth band: the run of such rows through the mouth's middle row `mid`, or None; any such row outside 36 to 55)}"""
+    import r7_alike_grid as G
+    by = {}
+    for i, p, _, c in G.chosen():
+        if c[3] in 'bp' and os.path.exists(f'{OUT}/crops/{i}.npy'): by.setdefault(p, []).append(i)
+    out = {}
+    for p, ids in by.items():
+        m = np.mean([np.load(f'{OUT}/crops/{i}.npy').astype(np.float32).std(0)[:, 18:78].mean(1) for i in sorted(ids, key=lambda i: H('rows', i))[:per]], 0) > limit
+        band = None
+        if m[mid]:
+            a = b = mid
+            while a > 0 and m[a - 1]: a -= 1
+            while b < len(m) - 1 and m[b + 1]: b += 1
+            band = (a, b)
+        out[p] = (band, bool(m[:36].any() or m[56:].any()))
     return out
 
 
@@ -384,17 +411,30 @@ def mismatch(Wd, o, i, k):
 
 
 def regions():
-    Wd, o, _ = setup(pairs=('bp',)); M = {}
+    Wd, o, _ = setup(pairs=('bp',)); M = {}; Lv = leavers()
+    out = {p for p, (r, _) in Lv.items() if r is None or r[0] < 36 or r[1] > 55}; other = {p for p, (_, x) in Lv.items() if x}
+    print('mouth band (rows moving by more than 8 grey levels, through row 46), per person:', '; '.join(f'{p} {r[0]}-{r[1]}' if r else f'{p} none' for p, (r, _) in sorted(Lv.items())))
+    print(f'{len(out)} of {len(Lv)} people: mouth band leaves rows 36 to 55 (the rule); {len(other)} have some other moving row outside 36 to 55 (described)')
     for name, keys in (('flare', dict(flare='FLARE Large (decides)')), ('hush', dict(decoder2='Hush second (own yes or no)', decoder='Hush main (described)'))):
         p = f'{OUT}/halves_{name}_regions.jsonl'
         if not os.path.exists(p): continue
         R = {v['id']: v for v in map(json.loads, open(p))}
         for key, title in keys.items():
             F, letter = stored(name, key); RR = {i: r for i, r in R.items() if letter.get(i, '') in 'bp'}
-            print(f'\n{title}, B/P, frames 1 to 9, {len(RR)} clips, intervals {100 * LEVEL_B:.2f}% ({TESTS} tests):')
-            for g, (v, I) in region_verdict(RR, F['bp'], letter, key).items():
-                print(f'  {g:5s} only it from the donor: twin {fmt(I["r", 0])}  partner {fmt(I["r", 1])}')
-                print(f'  {"":5s} all but it from the donor: twin {fmt(I["x", 0])}  partner {fmt(I["x", 1])}\n  {"":5s} -> {v}')
+            V = region_verdict(RR, F['bp'], letter, key); W = region_verdict({i: r for i, r in RR.items() if i.split('_')[0] not in out}, F['bp'], letter, key) if out else V
+            U = region_verdict({i: r for i, r in RR.items() if i.split('_')[0] not in other}, F['bp'], letter, key)
+            print(f'\n{title}, B/P, frames 1 to 9, {len(RR)} clips, intervals {100 * LEVEL_B:.2f}% ({TESTS} tests); blank (frames 1 to 9 = own frame 0) {fmt(V["lips"][1]["blank", 0])}')
+            for g in REGIONS:
+                for tag, X in (('', V), ('  without the people whose mouth band leaves the box (the rule):', W), ('  described: without everyone with any other moving row outside 36 to 55:', U)):
+                    v, I, D = X[g]
+                    if tag: print(f'  {tag}')
+                    print(f'  {g:5s} only it from the donor: twin {fmt(I["r", 0])}  partner {fmt(I["r", 1])}; partner minus blank {100 * D["r"][0]:+.1f} ({100 * D["r"][1]:+.1f} to {100 * D["r"][2]:+.1f})')
+                    print(f'  {"":5s} all but it from the donor: twin {fmt(I["x", 0])}  partner {fmt(I["x", 1])}; partner minus blank {100 * D["x"][0]:+.1f} ({100 * D["x"][1]:+.1f} to {100 * D["x"][2]:+.1f})')
+                    print(f'  {"":5s} -> {v}')
+                v, w = V[g][0], W[g][0]
+                if v.split(':')[0] != w.split(':')[0] and not v.startswith(('not settled', 'could')):
+                    print(f'  {g}: verdict -> not settled (it does not hold without the {len(out)} people who leave the box; r6/scout 3)')
+                else: print(f'  {g}: verdict -> {v}')
             # the trap of mismatched opening (described, 95%): only clips whose partner differs in openness no more than the median twin does
             for i, r in RR.items():
                 if i not in M: M[i] = [mismatch(Wd, o, i, k) for k in r['donors']['r_lips']]

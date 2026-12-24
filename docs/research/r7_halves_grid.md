@@ -177,6 +177,22 @@ Bonferroni: each interval at **99.17%** (1 - 0.05/6), as 97.5% was 1 - 0.05/2 fo
 
 My guess: lips "turns it, not alone" or "carries the letter"; below and rest "not settled" or "does not carry it".
 
+### r6/scout's attack on B and the answers (written 19:24 UTC by `date -u`; no region scored)
+
+r6/scout (end of `docs/research/r7_related.md` on r6/scout 6e08bb2) asked for one change and three small ones. All are taken; they hold over anything above in B.
+
+1. **Test (b) was not safe against damage.** The frames up to the closure and after 9 stay the clip's own and know something (the partner's half up to the closure costs 4 to 5 points). A patch too odd to read could leave the reader falling back on that rest,
+   so the order would lie over 50% with the region doing nothing. **Added: "blank"**, frames 1 to 9 all the clip's own frame 0, no donor (13 readings per clip, not 12): what the rest of the clip knows.
+   (b) now needs "all but the region from the partner" wholly over 50% **and wholly above blank**, as a paired difference per person, at the same 99.17%. The same for the "over 50%" half of "does not carry it". Test (a) is unchanged: the partner's letter can only come from the partner's film.
+2. **Names.** (a) and (b): **"outweighs all the rest, both ways"**; (a) only: **"turns it; whether it also holds it is not shown"**; (b) only: **"holds it, does not turn it"**; "does not carry it" and "not settled" as before.
+3. **One box for 33 mouths** (pictures only, computed before any region is scored). Per person, from 20 B/P crops by hash, the rows moving by more than 8 grey levels (mean over columns 18 to 77). The run of such rows through the mouth's middle (row 46),
+   the **mouth band**, lies inside rows 36 to 55 for **all 33 people** (narrowest 43 to 48, widest 36 to 55; per person in the `regions` printout). So the rule's table without the people whose mouth leaves the box is the full table.
+   Other moving rows, apart from the mouth band, exist in 19 people: rows 3 to 24 (around the nose, inside "rest") in 19, and rows 84 to 95 (the chin's edge, inside "below") in 2. The table is also shown, described, without those 19.
+   The rule: a verdict on any region that does not hold without the people whose mouth band leaves the box is "not settled" (none leave, so it cannot bite here).
+4. **Word:** the "lips" region is **the mouth (lips and what shows between them: teeth, tongue)**.
+
+Cost with blank: about 2.4 h for FLARE and 3.7 h for Hush, in steps under 2 h. Tests on invented scores: falling back on the rest of the clip is not read as "holds it" (`test_regions_holding_only_by_falling_back_is_not_a_yes`).
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
