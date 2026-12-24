@@ -193,7 +193,7 @@ r6/scout (end of `docs/research/r7_related.md` on r6/scout 6e08bb2) asked for on
 
 Cost with blank: about 2.4 h for FLARE and 3.7 h for Hush, in steps under 2 h. Tests on invented scores: falling back on the rest of the clip is not read as "holds it" (`test_regions_holding_only_by_falling_back_is_not_a_yes`).
 
-## D/T, described only (95%; scored 19:16 to 21:53 UTC by the run's log; written 21:56 UTC)
+## D/T, described only (95%; scored 19:15 to 21:53 UTC by the run's log; written 21:56 UTC)
 
 1,320 D/T clips, 33 people. Grafts that fit: upto D 648, T 653; after D 651, T 656; late D 651, T 656. Frame 0 for D and T means only "the person's offset after the word's start": the tongue's release cannot be seen.
 
@@ -206,7 +206,7 @@ Cost with blank: about 2.4 h for FLARE and 3.7 h for Hush, in steps under 2 h. T
 Late, twin minus partner: FLARE -0.1 (-1.8 to +1.4), Hush second +1.7 (+0.1 to +3.4; the control still passes, the late film moves it by 1.7 points), Hush main +1.8 (-0.3 to +4.0).
 **As the rule would read: "not settled"** for all three. The full table looks like B/P (AFTER), but r6/scout's rule 3 asks the same of the clips whose recipient, twin and partner close their **lips** within one frame of frame 0;
 for D and T few do (D 54, T 53 clips, 13 to 14 people), and there the intervals are wide (FLARE after from the partner 43.0%, 23.3 to 63.5). The closure of the lips is not the place of a D or a T, so that table says little here; the rule is kept as written.
-Described: with D or T from the partner in frames 1 to 9 the order turns in the full table for all three readers, by 27 to 33 points against the twin.
+Described: with D or T from the partner in frames 1 to 9 the order turns in the full table for all three readers, by 25 to 33 points against the twin.
 
 ## Order of work
 
