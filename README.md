@@ -61,7 +61,7 @@ Same model, same weights. The bugs that were fixed:
 - **Trained further on webcams.** The published models learned from TED talks. Hush adds 2 MB of its own (`hush/webcam_base.pt`), trained on
   5.7 hours of FOSDEM conference talks held at webcams and of NASA films. People it had never seen, at a webcam: 58.2% → 49.5% of words wrong
   (26 people, 95% interval of the change -14.1 to -4.3) and 53.3% → 46.8% (25 people of other conferences, -9.9 to -3.7). Studio video
-  stays as it was. Trained a second time from scratch, it gave the same gain. Details, limits and credits below.
+  stays as it was. It helps before you train Hush on your own face; after that no gain was left to see. Trained a second time from scratch, it gave the same gain. Details, limits and credits below.
 - **An optional third lip reader, FLARE** (`--flare`, off by default, experimental). In two one-time tests on people it had
   never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
   Mac. See "FLARE" below, also for its licence.
@@ -490,7 +490,9 @@ Everybody starts from it, and training on your own face starts from it too. What
 - **Who does not gain:** mouths that are small in the picture (40 to 60 pixels wide) were read no better, perhaps slightly worse (+1.5 points of words wrong,
   0.2 to 3.3; one of ten groups we looked at). So sit close enough.
 - **Not tested:** silent mouthing, phones, and FLARE voting together with it.
-- **If you trained Hush before this came,** your personal model reads exactly as it did. The gain comes only when you train again.
+- **Its gain is for people who have not trained Hush on themselves.** After 20 clips of personal training no gain was left to see: 34.4% → 34.3% of
+  words wrong (four people, 95% interval of the change -1.7 to +1.3; `docs/research/r6_webstart.md`).
+- **If you trained Hush before this came,** your personal model reads exactly as it did, and there is no need to train again because of it.
 - `HUSH_BASE_ADAPTER=off` in front of the command turns it off.
 - **Credits.** Trained on talks from FOSDEM 2021 and 2022 (© their speakers and FOSDEM, CC BY 2.0 BE) and on films from the NASA Image and Video
   Library (courtesy of NASA; NASA does not endorse Hush). No video, sound or text of them is in this repository, only numbers computed from them.
