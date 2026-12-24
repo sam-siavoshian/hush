@@ -175,7 +175,7 @@ What it does not show:
 - "Personal" includes everything the two talks of one person share: face and way of speaking, but also subject, words, and sometimes the same room.
 - Aloud, not mouthed.
 
-Checks: P03 has the same error count on 40 of 40 clips on two machines. All 920 readings match the frozen list. Setting tried: one. 8 random sentences read by eye: ordinary mistakes; none of the 507 readings on the first machine is empty. Test people per machine: P01 to P05, P08, P10, P14, P15 on the first; P06, P07 (r6/corrector, 2effc4c); P09, P11, P12, P13 (r6/retake, f057257). Two trainings and the lip features take about 19 minutes per person. Repeat the tables: `python eval/r6_days_run.py control`.
+Checks: P03 has the same error count on 40 of 40 clips on two machines. All 920 readings match the frozen list. Setting tried: one. 8 random sentences read by eye: ordinary mistakes; none of the 507 readings on the first machine is empty. Test people per machine: P01 to P05, P08, P10, P14, P15 on the first; P06, P07 (r6/corrector, 2effc4c); P09, P11, P12, P13 (r6/retake, f057257). Two trainings and the lip features take about 20 minutes per person. Repeat the tables: `python eval/r6_days_run.py control`.
 
 ## What this changes
 
