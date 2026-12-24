@@ -26,6 +26,8 @@ the sceptic after the plan's changes, still before any score was looked at):
 | B/D, M/N (visibly different) | 100% | 100%, 99.8% | 100% |
 
 **In words:** letter names that count as look-alikes can be told apart from silent video well above chance by lip readers that were never trained for it. The three share training data and are not three independent proofs.
+**Where it is seen (FLARE only):** in the 360 ms from the opening of the lips into the vowel. Put that piece of film from the partner letter into the clip and FLARE follows the partner; put everything before it from the partner and it does not ("Two halves", at the end
+of the third question). Length of the sounds explains a small part at most.
 **Not shown:** that this holds inside words of fluent speech; that the voice itself is seen (at the start of a syllable English B and P differ more in the puff of air and in length than in the throat).
 **Not new:** that the picture differs: Abel et al. 2011 measured it for P, B and M with two talkers and expected machines to be able to use it (`r7_related.md` on r6/scout). FLARE's paper does not list this corpus as training data.
 Subtracting the foreign videos was needed: for Hush's models some foreign columns alone leave 50% (S/X 59.8%, D/T 60.1%), which is language and not sight.
@@ -221,6 +223,19 @@ Only one half of the moment comes from the partner letter, the other stays the c
 - *Added 06:28 UTC on the sceptic's advice, before any half is scored:* the cut lies in the middle of the opening movement. If the news is in that movement both land near 50%; that reads "not settled, perhaps in the cut", never "both matter".
 - The same halves from the *twin* (same letter) are scored too. A half whose twin version is not itself wholly over 50% could not have shown anything, and is reported that way.
 - If this is not settled: one second round with the cut between frames -2 and -1, where the mouth is still closed. Nothing after that.
+
+**Two halves, result, 2026-12-24 06:58 UTC: settled in the first round.** 824 recordings, FLARE Large, share ordered by the clip's *own* letter (97.5%):
+
+| Half that comes from another recording | Same letter | Partner letter | B/P, partner | D/T, partner |
+|---|---|---|---|---|
+| up to the release (-6 to 0) | 66.5 (61.9 to 70.8) | 62.0 (57.5 to 66.3) | 62.9 (56.6 to 69.1) | 61.1 (53.9 to 68.0) |
+| **after it (1 to 9)** | 61.9 (56.8 to 66.8) | **42.5 (37.6 to 47.2)** | 43.8 (37.0 to 50.5) | 41.2 (34.2 to 48.3) |
+
+- Both halves could have shown something (same letter: wholly over 50%).
+- **The letter FLARE follows is the one after the release:** the 360 ms from the opening of the lips into the vowel (for D/T: from 40 ms after the marked place). With that half from the partner the order turns over to the partner's letter, which no bad fit can do.
+  Everything before it can be the partner's, and the clip is still read as its own letter.
+- For each pair alone D/T passes and B/P misses by a hair (50.5). The plan decides on both together.
+- Not said by this: which frames within the half matter most (release and vowel each help, neither is enough alone, see above), and what in the picture it is. It is one reader, FLARE; clear speech, spoken letters, aloud.
 
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
