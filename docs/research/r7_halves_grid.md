@@ -133,6 +133,19 @@ Asked by the coordinator after the B/P result. No new reading: the stored "after
   If the order still turns there, that is the strongest form.
 - What it still does not exclude: length measured in the sound is not the length the mouth shows; and a donor's matched length says nothing about how far its mouth opens.
 
+**Result A, 19:50 UTC (rule above, unchanged).** By GRID's times P is the longer letter: mean 5.67 frames against B 5.17 (median 5.75 against 5.0; 660 and 659 clips).
+With lengths matched: clips B 253, P 278; 1,883 pairs; 33 people.
+
+| Reader | From the twin | From the partner | Verdict |
+|---|---|---|---|
+| **FLARE Large** (decides) | 72.3% (65.8 to 78.6) | **41.0% (33.0 to 48.3)** | **not merely the letter's length** |
+| **Hush second** (own answer) | 67.7% (59.6 to 75.4) | **36.5% (27.6 to 45.8)** | **not merely the letter's length** |
+| Hush main (described) | 65.6% (58.9 to 72.7) | 32.5% (26.3 to 38.8) | the same, by the rule |
+
+Wrong way, described (95%; clips B 178, P 171: the partner donor's letter is the "wrong" length for a length reader): FLARE twin 66.0% (57.8 to 74.0), partner **39.8% (33.0 to 46.6)**; Hush second 59.1 / **40.7% (33.5 to 48.1)**;
+Hush main 66.9 / 32.1% (25.7 to 39.1). The order still turns where the partner's length points the other way: the strongest form, described.
+So the turn from frames 1 to 9 is **not merely** the letter's length as GRID's sound-based times measure it. Not excluded: a length the mouth shows that the sound times miss, and how far the mouth opens.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
