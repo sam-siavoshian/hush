@@ -12,6 +12,32 @@ TED. Everybody gets the same mouth crops (96x96, 25 pictures a second); nobody h
 
 34.3% is the best published result we know of on 24 December 2026.
 
+## Result, read once on 2026-12-24
+
+| All 2,854 clips, 48,179 words | Words wrong | Numbers left as written | Published |
+|---|---|---|---|
+| **Both Hush models + FLARE Large (the one that counts)** | **31.7% (30.7 to 32.6)** | **32.2% (31.2 to 33.1)** | |
+| Main model + FLARE (the app's `--flare`) | 33.3% (32.4 to 34.3) | 33.9% | |
+| Both Hush models | 34.1% (33.2 to 35.1) | 34.6% | |
+| FLARE Large alone | 36.8% (35.9 to 37.9) | 36.9% | 36.9% |
+| Auto-AVSR alone, no language model | 37.8% (36.9 to 38.8) | 38.4% (37.5 to 39.3) | 38.6% |
+
+**The vote is better than the best published result we know of, 34.3%, by the rule written below:** its whole interval is under 34.3%. FLARE alone reads 0.1 better here than published, which changes nothing.
+
+**Is the scoring fair?** With numbers left as written, both published models come out where their papers put them (36.9 against 36.9, 38.4 against 38.6). Writing numbers as words, as planned, makes
+Auto-AVSR 0.8 points better than published. So the stricter comparison is the column "numbers left as written": 32.2%, still under 34.3% with its whole interval. An independent
+tool (jiwer) counted the same errors on the 958 clips read on one machine (5,036 for the vote, 5,737 for FLARE). Drawing blocks of 50 neighbouring clips instead of single ones gives the same interval.
+
+**Where it helps.** The vote is 5.2 points better than FLARE alone (4.6 to 5.7): better on 1,310 clips, worse on 469. Short sentences stay hardest: 44% wrong up to 8 words, 26% from 25 words on.
+227 of 2,854 sentences come out without a mistake (FLARE alone: 158).
+
+**What it is not.** Not a better single model: three published models vote. Not a statement about silent mouthing, since everybody here speaks aloud. Not a record on LRS3, where the best published
+result is 12.8%. And only as good as our search of the literature: we looked at the FLARE, USR 2.0 and diffusion-model papers of 2026 and searched for others on that day.
+
+**What happened on the way.** Six parts were read on four machines; the ten common clips had the same counts on all of them. The check with Auto-AVSR alone was planned on 600 clips. They turned out
+harder than average (FLARE 39.2% there), so it was extended to all clips after the result was known; it does not touch the vote. Two of its processes ran out of memory and their clips were read afterwards.
+Counts per clip: `eval/wildvsr/counts.json`; the tables: `python eval/r6_wildvsr.py merge eval/wildvsr/counts.json`.
+
 ## Plan, written on 2026-12-24 before any model read a clip
 
 **Data.** From the authors' own link; 91,755,398 bytes, sha256 b853e1b9255b..., 2,854 clips, 48,037 words, 4.8 hours. CC BY-NC-ND 4.0: testing only. The clips, their
