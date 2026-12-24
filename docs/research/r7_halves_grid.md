@@ -119,7 +119,7 @@ it never comes near 50%. Most of what tells B from P to these readers lies in fr
 What this does **not** show: silent mouthing, fluent speech, or what in the picture it is (opening, lips, voicing, a different length; frames 1 to 9 also hold the letter's end and the digit's start, so the letter's length is not excluded).
 Letter names spoken clearly, aloud; one sentence frame; the three readers share training data, so Hush's second model is a second reader, not an independent proof. D/T and the curve follow below when scored.
 
-## Follow-up A: the letter's length (rule written and pushed before it is computed), 2026-12-24 19:40 UTC
+## Follow-up A: the letter's length (rule written and pushed before it is computed), 2026-12-24 19:18 UTC
 
 Asked by the coordinator after the B/P result. No new reading: the stored "after" scores only (`python eval/r7_halves_grid.py length`; tests on invented scores in `tests/test_r7_halves_grid.py`).
 
@@ -133,7 +133,7 @@ Asked by the coordinator after the B/P result. No new reading: the stored "after
   If the order still turns there, that is the strongest form.
 - What it still does not exclude: length measured in the sound is not the length the mouth shows; and a donor's matched length says nothing about how far its mouth opens.
 
-**Result A, 19:50 UTC (rule above, unchanged).** By GRID's times P is the longer letter: mean 5.67 frames against B 5.17 (median 5.75 against 5.0; 660 and 659 clips).
+**Result A, 19:18 UTC (rule above, unchanged).** By GRID's times P is the longer letter: mean 5.67 frames against B 5.17 (median 5.75 against 5.0; 660 and 659 clips).
 With lengths matched: clips B 253, P 278; 1,883 pairs; 33 people.
 
 | Reader | From the twin | From the partner | Verdict |
@@ -146,7 +146,7 @@ Wrong way, described (95%; clips B 178, P 171: the partner donor's letter is the
 Hush main 66.9 / 32.1% (25.7 to 39.1). The order still turns where the partner's length points the other way: the strongest form, described.
 So the turn from frames 1 to 9 is **not merely** the letter's length as GRID's sound-based times measure it. Not excluded: a length the mouth shows that the sound times miss, and how far the mouth opens.
 
-## Follow-up B: what in the picture, plan (before any region is scored), 2026-12-24 20:05 UTC
+## Follow-up B: what in the picture, plan (before any region is scored), 2026-12-24 19:20 UTC
 
 Asked by the coordinator; goes to r6/scout for one attack, and is scored only after D/T and the curve. Code: `score <reader> regions`, then `regions` (`eval/r7_halves_grid.py`); tests on invented scores in `tests/test_r7_halves_grid.py`.
 
