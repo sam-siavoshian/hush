@@ -97,28 +97,43 @@ clips and 20 recorded ones per person, the removed ones included. With all 450 t
 **On webcams that Hush reads badly, 20 recorded clips (2 minutes of speech) take away a quarter to almost half of the errors. Training on more
 clips of the same person adds less. How much of this is left on another day is not known: see the first point below.**
 
-Language-model weight 0.15, otherwise as above. The columns "none" and "20" were read by r6/objective (branch `r6/objective`, 95f36ad); "20" is the
-mean of three training runs. **"All, then 20" is ONE training run per person**; more runs follow. Three runs of the same training on 20 clips
-differed by up to 6 points for W02 and by 0.5 to 1.5 for the others, and the intervals do not contain that.
+Language-model weight 0.15, otherwise as above. The columns "none" and "20" were read by r6/objective (branch `r6/objective`, 95f36ad).
+"All, then 20" is new here (seeds 0 and 2 on this machine, seed 1 by r6/speed, 7dcd16d). Both are means of three training runs, and the errors of
+the three are averaged per clip before the intervals are drawn, so the intervals do not contain the differences between runs. Those are below.
 
-| | test clips | none | 20 (3 runs) | all, then 20 (1 run) | change none to 20 | change 20 to all |
+| | test clips | none | 20 | all, then 20 | change none to 20 | change 20 to all |
 |---|---|---|---|---|---|---|
-| W01 | 50 | 57.5 | 31.9 | 29.2 | -25.7 (-31.9 to -19.8) | -2.6 (-5.9 to +0.7) |
-| W02 | 40 | 71.6 | 54.1 | 47.2 | -17.5 (-24.4 to -10.9) | -6.9 (-10.8 to -3.3) |
-| W03 | 30 | 85.6 | 59.7 | 57.2 | -25.9 (-33.8 to -18.0) | -2.5 (-6.5 to +1.7) |
-| W04 | 47 | 13.0 | 12.1 | 11.2 | -1.0 (-2.7 to +0.8) | -0.9 (-2.2 to +0.5) |
-| **mean of the four** | 167 | **56.9** | **39.4** | **36.2** | **-17.5 (-20.6 to -14.6)** | **-3.2 (-4.9 to -1.6)** |
+| W01 | 50 | 57.5 | 31.9 | 27.2 | -25.7 (-31.9 to -19.8) | -4.6 (-7.4 to -2.1) |
+| W02 | 40 | 71.6 | 54.1 | 45.9 | -17.5 (-24.4 to -10.9) | -8.2 (-11.8 to -5.0) |
+| W03 | 30 | 85.6 | 59.7 | 56.2 | -25.9 (-33.8 to -18.0) | -3.5 (-8.3 to +1.0) |
+| W04 | 47 | 13.0 | 12.1 | 10.9 | -1.0 (-2.7 to +0.8) | -1.1 (-2.4 to +0.1) |
+| **mean of the four** | 167 | **56.9** | **39.4** | **35.1** | **-17.5 (-20.6 to -14.6)** | **-4.4 (-6.0 to -2.8)** |
 
-With the people drawn again too: none to 20 -27.2 to -6.1, 20 to all -6.5 to -0.4. The mean says little about any one person: they range from 13% to
+The single runs (seeds 0 / 1 / 2). An earlier version of this page had only the first run of "all, then 20", which is the worst of the three for
+every person:
+
+| | 20 | all, then 20 |
+|---|---|---|
+| W01 | 32.8 / 31.5 / 31.3 | 29.2 / 27.4 / 25.1 |
+| W02 | 57.1 / 54.3 / 50.9 | 47.2 / 47.0 / 43.5 |
+| W03 | 59.6 / 60.2 / 59.3 | 57.2 / 55.8 / 55.6 |
+| W04 | 11.8 / 12.1 / 12.3 | 11.2 / 10.5 / 11.1 |
+| mean | 40.3 / 39.5 / 38.5 | 36.2 / 35.2 / 33.8 |
+
+With the people drawn again too: none to 20 -27.2 to -6.1, 20 to all -7.8 to -1.3. For W03 and W04 alone the step from 20 clips to all is not
+certain. The mean says little about any one person: they range from 13% to
 86%. Only the test clips that both recognizers heard alike (46, 25, 23 and 38 clips):
 
-| | none | 20 (3 runs) | all, then 20 (1 run) |
+| | none | 20 | all, then 20 |
 |---|---|---|---|
-| W01 | 58.0 | 31.0 | 28.3 |
-| W02 | 71.2 | 54.8 | 46.6 |
-| W03 | 79.5 | 54.7 | 51.6 |
-| W04 | 11.1 | 9.9 | 8.7 |
-| **mean of the four** | **54.9** | **37.6** | **33.8** |
+| W01 | 58.0 | 31.0 | 25.9 |
+| W02 | 71.2 | 54.8 | 46.5 |
+| W03 | 79.5 | 54.7 | 50.8 |
+| W04 | 11.1 | 9.9 | 8.8 |
+| **mean of the four** | **54.9** | **37.6** | **33.0** |
+
+At language-model weight 0.3 the runs of "all, then 20" have a mean of 39.1 / 39.9 / 38.8, so there the first run is not the worst; the untrained
+and 20-clip readings were not made at that weight.
 
 How much speech the training used (pure speech, without pauses): W01 2.0 minutes in the 20 clips, 12.9 in all 130; W02 1.9 and 7.9 (78 clips); W03 1.9
 and 6.2 (58 clips); W04 2.2 and 9.0 (88 clips).
@@ -127,8 +142,9 @@ and 6.2 (58 clips); W04 2.2 and 9.0 (88 clips).
   For the NASA people, whose test clips are from other days, the 20 clips were not shown to help. That may be the reason for the difference, or
   it may be that they were read well from the start; these data cannot tell the two apart. r6/memory studies it.
 - **Without training, a home webcam can be far harder than an interview camera:** three of four people are at 57 to 86% of words wrong, the nine NASA people
-  at 6 to 22%. What makes the difference (light, compression, face size, beard, accent) was not studied; W01 and W02 have small faces, W03 a dark picture.
-- These four are for tuning. The eight reporting people have not been read by any lip model.
+  at 6 to 22%. What makes the difference (light, compression, face size, the way of speaking) was not studied; W01 and W02 have small faces, W03 a dark picture.
+- These four are for tuning. The eight reporting people (W05 to W12) were read once, on 2026-12-23, by r6/flare (`docs/research/r6_flare.md`): 20 clips took
+  Hush from 44.4% to 34.8% of words wrong there. "All, then 20" was not tried on them.
 
 ## Use
 
@@ -239,7 +255,7 @@ per person, speakers W01, W02, ...; `build webcam-tune`, `webcam-test` or `webca
   it), checked on key frames, so single clips may measure 48. This was in the code before any talk was cut, and is the same for everyone.
 - **The call with the host.** After the recorded talk many speakers answer questions in a video call, where the host can be heard over
   the speaker's picture. A talk ends for us where a second face stays in view. The test texts were also read for a host's words.
-- **Mouth motion** is compared with the person's own (at least 0.6 of the median). NASA's fixed limit called a man who was plainly speaking
+- **Mouth motion** is compared with the person's own (at least 0.6 of the median). NASA's fixed limit called a person who was plainly speaking
   a listener.
 - **Lag.** Between picture and sound, by letting the lip model align the text (r6/opentrain's method), on 12 clips. A steady lag of 0.06 s or
   more is corrected by cutting the picture again. This is all a lip model did before the list was frozen; step 4

@@ -9,7 +9,7 @@ FOSDEM 2021 online talks, video.fosdem.org, CC BY 2.0 BE; credit: the speaker na
 
 Same rules as for the NASA list (one face, the same person, mouth moving, two recognizers agree), with six differences. The talk ends for us
 where a second face stays in the picture: that is the video call with the host, whose voice can be heard over the speaker's picture. Mouth
-motion is compared with the person's own, because a smooth webcam picture moves less than NASA's (72 clips of a man plainly speaking fell
+motion is compared with the person's own, because a smooth webcam picture moves less than NASA's (72 clips of a person plainly speaking fell
 under the fixed limit). Speech is cut at
 pauses, the text is Parakeet's, and Whisper may differ in one word in ten. Split by time: test = last third of the talk, training = first two thirds, 30 s apart, because one recording per person is all
 there is. The lip model is not asked whether it can read a clip: on hard speakers that would keep the clips Hush reads well. It is used to
