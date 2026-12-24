@@ -1,0 +1,128 @@
+# Round 7, T2: the strongest discriminative readers we can build
+
+Plan, written on 2026-12-24 before any model of this part was trained. The question and the three tests: [r7_explain.md](r7_explain.md). The other side, a generative reader, is
+built by another session; its results are not looked at until the ones here are frozen.
+
+**Aim.** If the generative reader wins, it must be because these could not stop it.
+
+## Shared ground
+
+- `eval/r7_grid.py`, split c9b0030aecbb: 34 training, 10 tuning, 10 test people of Lombard Grid (CC BY 4.0). Features: frozen front end of the main lip model, 512 numbers a frame, or
+  64 after whitening. The front end was trained by reading speech, for both sides alike.
+- Six-word sentences, 4 x 4 x 4 x 25 x 10 x 4. Every reader gives log p for all 64,000 sentences by exact sums over alignments; the best one is the answer. Test prior: uniform.
+- Main comparison: about as many trained numbers as the generative reader (it expects 0.2 to 0.5 million), person vectors not counted. Larger readers, up to 2 million, are reported beside it.
+- Main number: words wrong of six, mean over people, 95% interval over people and sentences; three seeds.
+
+## a. Matched
+
+CTC over the 51 words or over phones. Choices, made on tuning people only, by loss first and words wrong second:
+
+| Step | Variants |
+|---|---|
+| network | convolutions over time, two-way GRU, small Conformer: 3 |
+| input and units | 64 or 512 numbers; words or phones: 4 |
+| size and dropout | 3 x 2 = 6 |
+| masking of time and features, change of speed, noise | 4 |
+| training goal | CTC; the same score normalised over all 64,000 sentences (what a discriminative reader ought to maximise): 2 |
+
+At most **19** variants, one seed each; the best is trained with three seeds.
+
+**What was changed on 24 December, 05:35 UTC, after six variants had been read on tuning people:**
+
+- *Words wrong decide, not the loss.* By loss the search took the GRU over words (20.2% wrong) before the GRU over phones (13.7%), because a CTC reader is far too sure of itself. Words wrong is the number that counts.
+- *New order:* the training goal comes third, then the network again under that goal, then size and dropout, changes to the input, and 30 or 60 passes. Still 19 variants; three runs of the old order were stopped unread.
+- *A natural link in the corpus* (r6/activity): the first word tells 0.33 bits about the letter (0.361 against 0.032 by chance on our training people; no other two words are linked, so both planted rules are clean).
+  A reader that sees the whole sentence can use it, one with a uniform grammar cannot. Treatment: p(letter | first word) is counted on the training people. With the goal "all sentences" it stands inside the training, so the reader is not
+  rewarded for it. Everybody is read twice, with uniform words (this counts) and with that prior; a reader trained by plain CTC also with it divided out. The letter is always shown apart from the other five words.
+
+## b. Planted shortcut (`eval/r7_shortcut.py`)
+
+Changed on 24 December, 04:05 UTC, after r6/objective's proposal and before any training: its stronger one-to-one rule is the main test, the letter pairs come second.
+
+**Main rule.** The command (1st word) decides the preposition (3rd word), one to one, in a share of the training sentences: **90% and 50% count**, 100% is shown beside them. (A rule that never fails cannot be told
+from the truth by any reader that sees the whole sentence: the sceptic's toy, r6/scout 6e42c3c. Accepted before any result.) Control: as many sentences drawn at random. 398 each, four rotations averaged.
+Test: the sentences of the test people that break the rule, 351 to 383 of 500. Main number: errors on the preposition, planted minus control; beside it the five other words.
+Command, not the neighbouring colour, so that a reader with a short view cannot reach the rule.
+
+**Second rule: do the lips matter?** Colour tells which of two letters comes; the same eight letters paired alike (B/P D/T Q/U S/X) or unlike (B/T P/S D/Q X/U). s = 0, 0.9, 1; 1,397 sentences each.
+Test: 74 and 78 of 500 sentences break it. Numbers: letters right where the rule is broken and where it holds, and the choice inside the pair alone.
+
+Letter rule, exactly (07:55 UTC): 6 trainings for every view, pairing and seed, 72 in all: plain at s = 0, 0.9, 1; trained with the prior at 0.9 and 1; balanced at 0.9. Three seeds for the second rule; for the main rule the four rotations take the place of seeds.
+
+Every opponent is built **twice: with a view of the whole sentence, and with a short view** (0.2 to 0.4 s to each side, tuned). The generative reader is compared with those of the same view.
+
+| Opponent | What it does |
+|---|---|
+| plain | the best of a |
+| prior divided out | log p(sentence given video) - w log p(planted prior), w = 1 and w tuned; no training of its own |
+| trained with the prior | trained as evidence x planted prior, normalised over all 64,000 sentences, so it is rewarded only for what the prior cannot tell; read without the prior (product of experts) |
+| balanced | broken sentences weighted up so that the relation vanishes (impossible at 100%) |
+
+**4** opponents x 2 views = 8. That is 72 trainings for the main rule. The planted prior is given exactly. Settings (w, width of view) are chosen on all sentences of the tuning people, where the rule is broken as often as in free speech
+(3 in 4). That tells the opponents how the test differs from their training, which favours them.
+
+Every reader is read twice, with the uniform prior (the one that counts) and with the planted prior, as r6/objective does.
+
+**Verdict, fixed before any training** (second wording, 04:16 UTC. The first asked the generative reader to beat the short view on planted minus control; r6/objective pointed out that this is zero by construction for a reader
+that cannot see the rule, so nobody could win). b counts for the generative reader only if both hold at 90%, on test sentences that break the rule, interval over people without zero:
+
+1. *Principle.* Planted minus control on the preposition: its best reader that can learn the rule is better than our best reader that can learn it, "trained with the prior" included.
+   *And* its plain error after planted training is not higher than that opponent's (point estimate, same people). Otherwise a poor reader would win, because it has less to lose: guessing among four gives 75% errors.
+   In that case the sentence is "it falls less, from a lower height", and b does not count. (Added 04:20 UTC, r6/scout, before any training.)
+2. *Use.* Plain error on the preposition after planted training: its best reader is better than our best of all, the short view included.
+
+If only 1 holds: a generative reader resists the shortcut, but looking less far does as well. The best of each side, long view and any view, are chosen on tuning people by *plain error after planted training at 90%*, not by the difference,
+and named in a push before the test people are read. The control error of every reader stands beside its rise.
+Beside every interval: the difference of each person and a sign-flip test, because ten people make a bootstrap interval somewhat too narrow.
+
+## c. A new person
+
+Test part of tuning and test people (15 sentences, two voices). Starting from the best of a.
+
+- With text, 0, 1, 2, 5, 10 known sentences: normalisation layers; a learned person vector added to the input; all weights. 3 methods, 3 step sizes x 2 lengths each on tuning people.
+- Known sentences are the first of the 'known' part, plain voice; recordings without text the first of the 'silent' part, both voices.
+- Without text, 0, 5, 10, 25, 50 recordings: mean and spread of the person's features; self-training on confident readings; lower entropy over all 64,000 sentences. 3 methods, up to 6 settings each.
+  Added on 24 December before any training, as r6/objective suggested: a reader *trained* on features normalised with each person's own mean and spread (or covariance), so that the
+  new person's silent recordings are enough and nothing is trained; and self-training that uses the probabilities of all 64,000 sentences instead of one guess, repeated.
+  After the sceptic's note, also before any training: lower entropy per sentence *together with* average predictions per word slot near uniform, since the generative reader is told that prior too; and a person vector that
+  needs no text, computed from the mean and spread of the silent recordings and given to the reader as input (the idea of Kandala et al., Interspeech 2019, in a simple form). Last addition (04:18 UTC, r6/scout, still before training):
+  a reader *taught to use* a stranger's silent recordings. It trains on episodes: 0 to 50 recordings of a person without text, loss on other recordings of that person. Its extra input is the mean and spread of the
+  features and the mean feature of each word, weighted by the reader's own first guess (its own in training too, never the true text). It separates "likelihood learns a person better" from "nobody taught the other side". **8** methods in all. Not built: training with a
+  text-to-lips model (DualLip).
+- Both together: 2 known sentences and 50 recordings, the best of each. Exactly (07:55 UTC, before any reading of c): the best setting for 2 sentences on tuning people, followed by each of the four ways of learning
+  without text at its best setting for 50, or applied to each of the three readers whose training knows about people: 7 combinations. The HMM adds up both kinds of recordings: 24 settings.
+
+For each number of sentences the best method on tuning people is named, then test people are read **once**.
+
+## The same again on features that never saw text
+
+The front end was itself trained as p(text | video). So b and c are repeated on the crop's pixels (PCA from the training people, built by r6/objective), with the settings chosen above. Beside it one reader of my own that
+starts from the pixels with a small convolutional network within the same number of parameters, sizes 2, chosen on tuning people. If the two inputs disagree, the pixels count for the claim and the front end for usefulness.
+
+Exactly (07:55 UTC, before any reading): the repeat on pixels uses 64 numbers a frame, the chosen reader, view, step sizes and lengths, all trained again; the HMM is chosen anew there. My own reader looks at the 48 x 48 crop with
+four small convolution layers (first layer 8 or 16 wide), shifted by up to 3 pixels in training, followed by the chosen reader.
+
+If time is left: five splits, so that every person is a test person once. 
+
+## The older generative baseline (`eval/r7_hmm.py`)
+
+A Gaussian-mixture HMM with one affine transform of the features per person, fitted by likelihood (fMLLR), as in Almajai et al. 2016 and Thangthai 2018. It is generative, but it is the published method the new reader has to beat,
+so the coordinator asked for it from this side. Same split and features, front end and pixels.
+
+- Trained without the corpus's time marks. 8 trainings on tuning people: 16, 32 or 64 numbers a frame, with or without their change over time (6); then whole words (6 states each) instead of phones, and 3 states on features interpolated to 50 frames a second (2).
+  Two states per phone, not three as first written: at 25 frames a second 300 of 3,320 training recordings are too short for three (seen before any reading, the training gave no numbers). Each read with 1, 2, 4, 8,
+  16 Gaussians per state: 40 readings. Chosen by words wrong.
+  *An error of ours, found 07:40 UTC:* the first reading of all 40 gave no numbers (nan), because the sum over all sentences did not allow for frames in which nothing is possible yet, and the test for it skipped itself in just that case.
+  Scoring and test are corrected, the trained models were right and are read again. The last two trainings had been started from a winner without meaning, which turned out to be the real one, so nothing was trained again.
+- c: shift only, scale and shift, or full transform; pull towards no change worth 30, 100, 300 or 1,000 frames: 12 settings. Fitted with the known text; and without text from its own first reading, repeated, once with the best sentence and once
+  with the probabilities of all sentences (in practice the likeliest 20, or as many as hold 99%), three rounds each. The two settings with and without text are chosen apart.
+- In b it is read like the others. Its size is reported; it is not held to the parameter budget.
+
+## What will be reported
+
+Every variant, failed ones too. Counts only: no video, no features. All models are for research.
+
+## What would mean what
+
+- b: a plain reader that falls while the short view, "trained with the prior" or "prior divided out" does not: then the shortcut is real but has a cheap cure, and a generative model is not needed for it.
+- For pairs that look alike no reader can be right much more than half of the time without the prior. Being near half there is the correct result, not a failure.
