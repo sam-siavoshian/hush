@@ -49,7 +49,16 @@ bound on Lombard Grid. **Not new:** the formula, the suspicion, and "large langu
 "Plain mix" multiplies the system's output with the outside model. The last column first divides the output by what the same system believes *without* the video. It was
 right in all 12 cases, also when a system trusted its language too much. The error of the plain mix is largest where the view is poor: webcams and silent speech.
 
-*Limit of the toy:* there the belief without video is exact. In a real system it is an estimate, and that estimate is now the weak spot.
+*The belief without video must be estimated,* here from K clips of other people, and that estimate is biased (`eval/r7_scout_mix_toy.py`, invented data; bits per word):
+
+| View, truth | System | 4 clips | 16 clips | 64 clips |
+|---|---|---|---|---|
+| clear, 2.85 | plain / more language | 1.85 / 1.89 | 2.46 / 2.58 | 2.76 / 2.92 |
+| poor, 1.25 | plain / more language | 0.92 / 1.01 | 1.15 / 1.29 | 1.22 / 1.41 |
+| very poor, 0.40 | plain / more language | 0.30 / 0.36 | 0.37 / 0.45 | 0.39 / 0.48 |
+
+Few clips punish systems that see well, and a bonus for language comes back; more clips cure the first, not the second. A free weight for the belief without video does not help: it
+gives the plain mix again. So small differences between systems must not be believed. The toy has no words before, which r6/silent uses to weight the clips; that may help.
 
 **Ways to a false result**
 
