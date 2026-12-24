@@ -200,7 +200,10 @@ No votes, no combinations. The relatives named are the ones I found; each questi
 
 **A. Are lookalike sounds really alike?** Textbooks say P, B and M cannot be told apart on the lips.
 - *People:* [Files et al. 2015](https://doi.org/10.3389/fpsyg.2015.00878) [part] found most pairs inside one lip group told apart above chance (d' 1.10; one talker, 12 people). **They did not test P/B or T/D**; an earlier
-  version of this document implied it. They cite others on voicing (not read by me): visible at the end of a syllable but not at the start (1988), and above chance in a pilot (2009).
+  version of this document implied it.
+- *People, on voicing itself:* two studies that seem to disagree. [Jerger et al. 2009](https://pmc.ncbi.nlm.nih.gov/articles/PMC2612128/) [the pilot in footnote 1 and the word list]: 20 adults, silent video, words starting with
+  B, D, P or T: **65.0% right on voiced or not (45 to 80%), 50% is chance**, after practice with feedback; 90.5% on lips or not. [Hnath-Chisolm & Kishon-Rabin 1988](https://pubmed.ncbi.nlm.nih.gov/3220185/)
+  [abstract]: six people; voicing was partly visible at the end of a word or syllable, **not at the start**.
 - *Machines:* B/P, D/T and Q/U are the most common confusions on [AVLetters](https://arxiv.org/abs/1904.01954) [part]. I found no test of voicing alone against chance.
 - *How much data it takes:* with 54 people and 4 recordings per letter, a true 55% would be shown in a third of studies, 60% in 88% (simulated). Pooling B/P and D/T helps.
 - *First experiment:* Lombard Grid, letters B/P and D/T, equal context. Train on 34 people, test on the others, with the picture front end and with plain pixels.
