@@ -1,6 +1,6 @@
 # T1, "Bits": how much do lip readers see, and how much do they guess?
 
-Test T1 of `r7_explain.md`. Everything down to "Results" was written and pushed on 2026-12-24 before any model had read a clip for it.
+Test T1 of `r7_explain.md`. **The outcome is under "Report".** Everything above it was written and pushed on 2026-12-24 before any model had read a clip for it.
 
 ## What arXiv 2606.07435 already shows, read in full
 
@@ -175,7 +175,75 @@ and the benchmark's people are different. It is shown as such. **The deciding te
   does not, and that will be the result.
 - The split uses the same L that is inside the bits. So it is repeated with a split by word frequency alone; if that changes the answer, the answer is "open".
 
-## Results
+## Report (24 December 2026; two rows still open)
+
+**Bits per word do not earn a place as a yardstick for lip readers.** For my three models they fail the test fixed beforehand in all four versions, and they cannot rank systems a few percent apart. **No model shows a language
+shortcut at webcams.** 258 clips of the open benchmark's dev part, 55 people, 3,297 words, people speaking aloud. Intervals are 95%, people drawn anew. Details and history are under "Results, in the order they came".
+
+### 1. The yardstick: bits per word beyond an outside language model
+
+| System | Outside: word frequencies | Qwen2.5-0.5B | Qwen2.5-1.5B | Words wrong, true words before | Words wrong, free reading |
+|---|---|---|---|---|---|
+| Hush main | 3.39 | 2.68 | 2.59 [2.37, 2.79] | 28.0% | 37.8% |
+| Hush second | 3.32 | 2.74 | 2.65 [2.42, 2.86] | 25.8% | 35.2% |
+| FLARE Large, lips only | 3.46 | 2.79 | 2.70 [2.47, 2.92] | 25.4% | 32.4% |
+| ViSpeR | open | | | | |
+| BRAVEn | open | | | | |
+
+- **It fails its own fifth check.** The two Hush models change places when the outside model is plain word frequencies. So bits seen must not be used to compare systems whose gap is a few percent.
+  All gaps here are under 5%, the size below which nothing was to be claimed.
+- It passes the others: no bits without a real video, at most 4.3% gained from a strong language model hidden inside a system, and fewer bits with every step of blur. On Lombard Grid, where the randomness of the texts is
+  known, the main model reads 13.2 [12.9, 13.5] of 15.4 bits, under the ceiling as it must be. Only the main model has finished Grid.
+- **It fails the deciding test.** Do bits on a person's expected words help to predict that person's errors on unexpected ones? Needed: 0.03 more explained variance than *both* opponents, intervals above zero.
+
+| Errors counted | Expected words chosen by | Gain over words wrong | Gain over words wrong + the system's own log-probability |
+|---|---|---|---|
+| true words before | outside model | 0.085 [0.014, 0.158] | 0.005 [-0.100, 0.121] |
+| true words before | word frequency | 0.010 [-0.017, 0.040] | -0.031 [-0.075, 0.006] |
+| free reading | outside model | -0.002 [-0.033, 0.018] | -0.011 [-0.052, 0.026] |
+| free reading | word frequency | 0.000 [-0.007, 0.008] | -0.024 [-0.069, 0.006] |
+
+**Verdict for three models: fails in all four versions.** Only ViSpeR and BRAVEn could still rescue it, and they would have to turn every number in the last column. The intervals are wide (43 or 44 people), so a small use of
+bits is not disproved; it is just not shown. Until then: count words wrong, and add the system's own log-probability if one number more is wanted. Both are cheaper.
+
+### 2. Seen or guessed
+
+| | Hush main | Hush second | FLARE Large |
+|---|---|---|---|
+| Bits that right words needed and got from the video | 94.5% [93.6, 95.2] | 94.7% [93.9, 95.4] | 94.1% [93.2, 94.8] |
+| Guessable share of right words, all | 9.8% [8.9, 10.7] | 11.5% [10.4, 12.6] | 10.0% [9.1, 10.9] |
+| the same at webcams | 10.4% | 11.9% | 10.7% |
+| b at webcams: too much trust in language (0 = none) | 0.01 [-0.03, 0.05] | -0.01 [-0.06, 0.04] | 0.05 [-0.01, 0.10] |
+
+- **No shortcut at webcams in three models**, measured with the true earlier words given, and for models whose training by likelihood itself pushes b towards 0. The test can find the fault: with 10% extra language planted,
+  b is 0.11, 0.09 and 0.15 on all clips.
+- "Seen" means what the video adds to the system's own language belief. The guessable share is an upper limit on guessing, not proof of it: a word can be both predictable and seen.
+- The share rises a little faster for right words than for all words at webcams (lift +1.6 to +1.8 points, all intervals above zero). An ideal reader does that too when it sees less, so it is no fault.
+- **Unplanned finding, against the claim, not a new claim:** FLARE trusts language slightly too much over all clips (b 0.07 [0.03, 0.13]), and it does so in *studio* clips (0.19 [0.07, 0.33]), where it sees most.
+
+### 3. What goes with errors
+
+"The Lipreading Gap" (arXiv 2606.07435) found on single words that errors follow how common a word is more than how visible it is. In running speech, for all three models:
+
+- How common a word is goes with errors on its own (rank correlation -0.13 to -0.15), but **adds nothing once it is known how predictable the word was there** (at most 0.05% of the deviance lost without it).
+- Predictability by the model's own language is the strongest of the five (4.5 to 5.7% lost without it). It comes from the same model whose errors it explains, so part of the link is built in.
+- The share of sounds that show on the lips still counts (0.8 to 1.1%). The number of look-alike words does not (0.00 to 0.01%).
+- All five together explain only about 10%. Most of what makes a word go wrong is not in this list.
+
+This does not contradict the paper: its words stood alone, where being common and being predictable are nearly the same thing.
+
+### 4. Limits
+
+- 55 people, speaking aloud, English, clips whose text speech recognizers agree on. Nothing here is about silent speech.
+- The true words before are given everywhere except in free reading. Free reading is a bare decoder; it is not the app's accuracy.
+- "Without video" is a mix of 16 other people's clips, of which only 3 to 4 carry the weight. From 8 to 16 clips the bits change by 0.02 to 0.03.
+- Two machines built slightly different word lists. ViSpeR and BRAVEn come with 40 clips of the main model read on the other machine, to show how much that matters.
+
+### Still open
+
+ViSpeR, BRAVEn, the 40 clips, and Lombard Grid for the second model (it changes no verdict).
+
+## Results, in the order they came
 
 **Interim, 2026-12-24 06:48 UTC: Hush's main model only. Two models are still being read, so nothing is concluded yet.** All numbers: `eval/r7_bits_results.log`.
 
