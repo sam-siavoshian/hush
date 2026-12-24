@@ -1,3 +1,5 @@
+**Finished elsewhere: the test was done and FLARE-LLM as a judge brought no gain; see `docs/research/r6_judge.md` on `main`. Below is only the first check.**
+
 # Can FLARE-LLM vote with Hush? Step 1: can it run here at all
 
 Checked on 2026-12-24. No clip has been read with it. **State: it would fit and be fast enough, but it is stopped:** this session was refused access
