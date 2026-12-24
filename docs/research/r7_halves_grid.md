@@ -28,6 +28,9 @@ and its distance from the word's start. Frame 0 = int((letter start + offset) x 
 2. On the tested B and P themselves: the most closed frame within -4 to +8 of frame 0 lies at frame 0 with a **median within one frame**.
 Both are reported with the share of words within one frame. D and T: the tongue's release cannot be seen; frame 0 there means "the same offset after the word's start", nothing more.
 
+**Check, result, 16:25 UTC (after the plan was pushed; no reader run): passes.** 5,807 recordings, 6,975 closed-lip words in 33 people. The closure comes 40 ms after the word's start (median over people; 0 to 80 ms by person).
+Held-out median residual, frames: bin 0, place 0, blue 0, by +1 (the edge of the rule), please 0; within one frame 65 to 80% of the words. The tested B and P (1,316): most closed at frame 0 (median 0), within one frame 78%.
+
 ## What is scored
 
 Per clip, film of 40 ms frames counted from frame 0, both ends included, the rest of the clip its own, nothing blended (`graft`); each variant once with the twin, once with the partner:
