@@ -187,14 +187,26 @@ checked in the picture, so there it means "40 to 120 ms after the marked place".
 **Rule 1 was too lenient, 06:28 UTC (the sceptic, on their own rule).** The untouched score is noisy; noise flattens the slope b, and what b loses shows up in a. A toy with nothing but damage gives the release row above (`eval/r7_scout_damage_toy.py` on r6/scout). So "a worse fit alone does not explain it"
 is **taken back** until the repaired version is read: b = cov(d, z) / cov(s, z) with z = the untouched score of Hush's *second* model for the same clip, a = mean d - b mean s; the main model beside it, not decisive. Same reading: if the release's 98.75% interval holds zero, it is not settled.
 
-### Two halves, planned 2026-12-24 06:30 UTC, before any is scored
+**Repaired rule, result, 06:28 UTC** (98.75%, "all four" 95%):
+
+| Piece | a, slope through the second Hush model (decides) | a, slope through the main Hush model |
+|---|---|---|
+| before | -0.04 (-0.20 to 0.12) | +0.02 (-0.13 to 0.16) |
+| closure | -0.03 (-0.16 to 0.08) | -0.05 (-0.16 to 0.07) |
+| **release** | **+0.26 (0.06 to 0.49)** | +0.14 (-0.03 to 0.31) |
+| vowel | +0.09 (-0.17 to 0.36) | 0.00 (-0.25 to 0.26) |
+| all four | +0.74 (0.38 to 1.13) | +0.68 (0.33 to 1.03) |
+
+By the rule the release stays. But it is **weaker than it looked**: with the main model's slope the interval holds zero. So: probably the release, not proven; the two halves below decide.
+
+### Two halves, planned 2026-12-24 06:26 UTC, before any is scored
 
 Only one half of the moment comes from the partner letter, the other stays the clip's own: **up to** the release (frames -6 to 0) or **after** it (1 to 9). Both have one cut in the middle, at the same place, so damage there is the same. Damage alone moves both towards
 50% and never past it. Read against 50%, 97.5% intervals (two tests):
 
 - "after" from the partner wholly under 50% and "up to" from the partner wholly over 50%: **the letter FLARE follows is the one after the release.**
 - The opposite: it is the one before. Anything else: not settled, or both halves matter.
-- *Added 06:29 UTC on the sceptic's advice, before any half is scored:* the cut lies in the middle of the opening movement. If the news is in that movement both land near 50%; that reads "not settled, perhaps in the cut", never "both matter".
+- *Added 06:28 UTC on the sceptic's advice, before any half is scored:* the cut lies in the middle of the opening movement. If the news is in that movement both land near 50%; that reads "not settled, perhaps in the cut", never "both matter".
 - The same halves from the *twin* (same letter) are scored too. A half whose twin version is not itself wholly over 50% could not have shown anything, and is reported that way.
 - If this is not settled: one second round with the cut between frames -2 and -1, where the mouth is still closed. Nothing after that.
 
