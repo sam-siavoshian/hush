@@ -274,7 +274,7 @@ def public():
         for k in ks:
             for i, (p, w, l, n, q) in scores(f, k).items():
                 out.setdefault(i, dict(person=p, sentence=w, letter=l, frames=n))[k] = {x: [round(float(y), 4) for y in v] for x, v in q.items()}
-    bad = json.load(open(f'{OUT}/broken.json')) if os.path.exists(f'{OUT}/broken.json') else {}
+    ids = {r[0] for r in chosen()}; bad = json.load(open(f'{OUT}/broken.json')) if os.path.exists(f'{OUT}/broken.json') else {}; bad = {i: w for i, w in bad.items() if i in ids}
     json.dump(dict(scores=out, broken=bad), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r7_alike_grid_scores.json'), 'w'))
 
 

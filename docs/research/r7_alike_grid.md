@@ -81,8 +81,8 @@ My guess, before anything: FLARE about 65% on the main number (lower than Lombar
 
 ## Result (written after scoring; FLARE first, Hush's two models when they finish)
 
-Plan 2 ("Plan 2, 2026-12-24 07:40 UTC" above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,806 cropped (2 of s15 have no face found, skipped), 5,807 scored
-by FLARE (one recording appears twice in the choice as its own sentence; counted once per pair). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main.
+Plan 2 ("Plan 2, 2026-12-24 07:40 UTC" above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,807 cropped and scored (one of s15 has no face found, skipped; `broken.json`
+also lists a second s15 clip that was found faceless during the abandoned plan 1 cropping and is not among plan 2's recordings). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main.
 
 | | FLARE Large (counts) | Hush main | Hush second | Lombard Grid: FLARE / main / second |
 |---|---|---|---|---|
