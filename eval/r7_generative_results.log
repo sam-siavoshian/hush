@@ -6,3 +6,4 @@
 {"test": "samples", "group": "tune", "name": "d32", "clips": 60, "words_wrong_real": 29.4, "words_wrong_own_samples": 0.8, "bits_true_word_real": -4.94, "bits_true_word_own": -0.06}
 {"test": "samples", "group": "tune", "name": "base", "clips": 60, "words_wrong_real": 37.8, "words_wrong_own_samples": 1.9, "bits_true_word_real": -7.56, "bits_true_word_own": -0.07}
 {"test": "samples", "group": "tune", "name": "full", "clips": 60, "words_wrong_real": 33.6, "words_wrong_own_samples": 1.7, "bits_true_word_real": -5.97, "bits_true_word_own": -0.07}
+{"test": "past", "without": "w0_s0", "with_": "base_s0", "clips": 97, "frames": 5755, "gain": 32.47, "common": 35.06, "share_common": 1.08, "points_without": 1.26, "points_with": -1.33, "points_wrong_way_without": 0.305, "points_wrong_way_with": 0.51}

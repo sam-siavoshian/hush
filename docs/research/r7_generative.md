@@ -3,6 +3,27 @@
 (Round 7, plan of the generative side, pushed before any model was trained. The opponents: `docs/research/r7_opponents.md` on r6/subspace. Both plans share
 `eval/r7_grid.py`, split c9b0030aecbb.)
 
+## Findings so far
+
+**1. The model that explains the video best reads worst.** (Test a, 10 tuning people never seen in training, 291 clips; one seed, the first 4 variants. Not a final result.)
+
+| Emission | Words wrong of six | Nats a frame, true text |
+|---|---|---|
+| No past: every frame counted as independent | **21.9%** | -84.7 |
+| 5 past frames, 32 numbers a frame | 28.7% | (-21.8, other scale) |
+| 5 past frames, shared full covariance | 35.5% | -40.7 |
+| 5 past frames | 36.0% | **-53.0** |
+
+Guessing gives about 81%. This contradicts the thought behind the round, that explaining better means reading better.
+
+**Why, measured** (`eval/r7_generative_past.py`, 97 clips, 5,755 frames, at the true state): seeing five past frames makes a frame 32.5 nats easier to explain, and the gain of the average state is
+35.1 nats. **So the whole gain is common to all states and none of it tells sounds apart.** What a frame says about the sound even gets lost: without the past, the true state
+is on average 1.3 nats above the average of all states and below it in 31% of the frames; with the past it is 1.3 nats *below* and below it in 51%. A frame looks like the one before; a model with a small
+hidden layer spends itself on that. This does not show that every model with a past must read worse, only that this one does and that likelihood is no guide for choosing among them.
+
+**2. The sums are right, the model is too simple.** Each variant reads features it has drawn itself with 0.3 to 1.9% errors and real clips of the same sentences with 23 to 38% (60 clips each). On real
+clips the true word gets 2^-4 to 2^-8 on (geometric) average: far too sure of itself.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
