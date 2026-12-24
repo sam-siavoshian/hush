@@ -80,8 +80,8 @@ Checked on 2026-12-24 by asking for page and size only. **Nothing was downloaded
 | [**BRAVEn Large**](https://github.com/ahaliassos/raven) | 2024 | **433 / 1,326** | 26.6 | not found | 1.8 GB | MIT | listed |
 | BRAVEn Large, more video, self-trained | 2024 | 433 / more | 20.9 | not found | 1.8 GB | MIT | listed |
 | [**USR Large**](https://github.com/ahaliassos/usr) | 2024 | **433 / 1,326** | 22.3 | 46.4 | 3.8 GB | none seen in the repository | listed |
-| [**USR 2.0 Large**](https://github.com/ahaliassos/usr2) | 2026 | **433 / 1,326** | 21.5 | not found | 3.8 GB | MIT | listed |
-| USR 2.0 Huge | 2026 | more | 17.6 | not found | 7.1 GB | MIT | listed |
+| [**USR 2.0 Large**](https://github.com/ahaliassos/usr2) | 2026 | **433 / 1,326** | 21.5 | not found | 3.8 GB | MIT | listed, **but refused for quota** at 03:25 UTC (coordinator) |
+| USR 2.0 Huge | 2026 | more | 17.6 | not found | 7.1 GB | MIT | the same |
 | FLARE Large (here) | 2026 | 4,966, see `r6_scout.md` | 15.9 | 36.9 | 4.8 GB | MIT | here |
 
 Numbers are from the authors' repositories, the [WildVSR paper](https://arxiv.org/abs/2311.14063) and [USR](https://arxiv.org/abs/2411.02256), Table 12. The hours for
@@ -92,6 +92,8 @@ USR 2.0's paper gives 73.7 to 82.4% on WildVSR for four systems read greedily: d
 
 - **Same data, new methods (the bold rows):** five systems over four years with equal hours. If bits rise with them, methods learned to see.
 - **Same method, more data:** VTP with 698 and 2,676 hours, BRAVEn with and without extra video. This shows what hours alone buy.
+
+Without USR 2.0 the bold comparison still runs from 2022 to 2024 (28.6 to 22.3%); without AV-HuBERT too, from 2023 on, inside one group.
 
 The bold rows take about 17 GB; 47 GB were free here. Four of the five come from one group and share much code, so they are not independent families. VTP, Ma et al.,
 AV-HuBERT and FLARE are. Oldest I found with weights: the 2020 [reproduction of TM-CTC](https://github.com/lordmartian/deep_avsr) (not by the paper's authors) and the
