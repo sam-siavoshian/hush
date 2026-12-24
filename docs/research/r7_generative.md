@@ -77,6 +77,20 @@ planted prior every arm is worse (*far* 26.1%), as it should be on clips that br
 two points only, K=5 without silent clips and N=50 without known ones. The way with the lowest mean of the two errors is kept; ways 4 to 6 change only its steps or its pull. The best of the six is then
 read on the whole plan (K = 0, 1, 2, 5, 10; N = 5, 10, 25, 50; K=2 with N=50) with all three seeds, and that is what is frozen. The error without adaptation stands beside it.
 
+**5. Fitting a new person, first three ways** (tuning people, seed 0, words wrong of six; 19.6% without adaptation; 95% intervals over the ten people):
+
+| Way (30 steps) | 5 known sentences | 50 clips without text | Mean of the two |
+|---|---|---|---|
+| **`zb`: z, a shift and a scale per number** | 17.0%, -2.7 [-5.0, -0.6] | 17.7%, -2.0 [-4.8, +0.6] | **17.3%** |
+| `z` alone | 19.2%, -0.5 [-3.1, +1.9] | 18.9%, -0.8 [-3.4, +1.9] | 19.0% |
+| `affine`: full matrix and shift | 17.1%, -2.5 [-5.5, +0.1] | 21.3%, +1.7 [-2.5, +5.8] | 19.2% |
+
+The full matrix raises the likelihood of the silent clips by far the most and makes the reading worse for 7 of 10 people. `zb` is kept. **Ways 4 to 6, named 12:20 UTC before running:** `zb` with pull 100, with pull 1000,
+and with 10 steps instead of 30.
+
+**6. Features straight from pixels hold almost nothing about the words of a new person.** The chosen reader on 64 numbers from pixels (`px64`): 78.6% wrong, guessing is about 81%. So the control planned for b and c
+may have nothing to measure; 32 numbers are being trained, 128 follow, and if none reads clearly better than guessing, the control is reported as not possible rather than as passed.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
