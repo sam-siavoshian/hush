@@ -189,8 +189,11 @@ for comparison. The claim should need a win *over it*, not only over 50%.
 
 No votes, no combinations. The relatives named are the ones I found; each question needs its own search before work starts.
 
-**A. Are lookalike sounds really alike?** Textbooks say P, B and M cannot be told apart on the lips. [Files et al. 2015](https://doi.org/10.3389/fpsyg.2015.00878)
-[abstract] found that people can tell most such pairs of syllables apart, above chance.
+**A. Are lookalike sounds really alike?** Textbooks say P, B and M cannot be told apart on the lips.
+- *People:* [Files et al. 2015](https://doi.org/10.3389/fpsyg.2015.00878) [part] found most pairs inside one lip group told apart above chance (d' 1.10; one talker, 12 people). **They did not test P/B or T/D**; an earlier
+  version of this document implied it. They cite others on voicing (not read by me): visible at the end of a syllable but not at the start (1988), and above chance in a pilot (2009).
+- *Machines:* B/P, D/T and Q/U are the most common confusions on [AVLetters](https://arxiv.org/abs/1904.01954) [part]. I found no test of voicing alone against chance.
+- *How much data it takes:* with 54 people and 4 recordings per letter, a true 55% would be shown in a third of studies, 60% in 88% (simulated). Pooling B/P and D/T helps.
 - *First experiment:* Lombard Grid, letters B/P and D/T, equal context. Train on 34 people, test on the others, with the picture front end and with plain pixels.
 - *It dies if* the interval over people includes 50% for every pair. With so few letters per person, "no" would mean "not with this data".
 - *Known afterwards:* whether the limit of lip reading is the mouth or the reader. This matters to deaf people, to phonetics, and to how private a silent video is.
