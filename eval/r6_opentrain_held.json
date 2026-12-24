@@ -1,0 +1,35 @@
+{
+ "why": "kept out of training and tuning for good: r6/cohort's personal training with webcam speakers; the others were released on 2026-12-23",
+ "talks": [
+  "f2021_mame",
+  "f2021_tims_webrtc_history",
+  "f2021_reuse",
+  "f2021_webperf_browser_contributions",
+  "f2021_hypercore",
+  "f2021_xlivebg",
+  "f2021_perl_in_2025",
+  "f2021_microwatt_grows_up",
+  "f2021_greatcloudmigrationnetworkmeshauto",
+  "f2021_qaops",
+  "f2021_applicationcentricdeploymentwithforemankatello",
+  "f2021_improving_the_developer_experience_of_infrastructure_as_code_and_gitops"
+ ],
+ "released": [
+  "f2021_a_journey_to_performance",
+  "f2021_compost_artist_centric_development",
+  "f2021_concurrencydebugging",
+  "f2021_gotailscale",
+  "f2021_javaversionalmanac",
+  "f2021_libretro",
+  "f2021_lo_lightningtalks",
+  "f2021_matrix_communities",
+  "f2021_ntsc",
+  "f2021_raku_dynamic_language_features",
+  "f2021_rpi4_vulkan",
+  "f2021_safety_opensource_ada_heap_manipulation",
+  "f2021_software_ecosystems_as_networks",
+  "f2021_switchtoopenpowerhardware",
+  "f2021_telebot",
+  "f2021_webrtc_broadcasting"
+ ]
+}

@@ -1,0 +1,310 @@
+== 2026-12-23 lag between picture and sound: control (eval/r6_opentrain_lag_control.py), 13 talks, one clip each
+picture shifted by -0.5 s: found within 0.1 s in 13 of 13; +0.5: 13 of 13; -1.5: 11 of 13 (largest error 0.14 s); +1.5: 11 of 13 (one missed by 1.2 s)
+talks also tested by r6/activity (lag in s of up to 6 clips): bim 0.04 | qaops .24 .30 .39 .27 .24 .28 | reuse .18 .07 .14 .14 .09 .14 | tee_penglai .26 .24 .26 .30 .20 .29 | using_wireguard_vpn -.96 -.66 .27 .13 .23 .22
+== 2026-12-23 lag: zero point (eval/r6_opentrain_lag_zero.py), recordings known to be in step, 9 clips each
+S04 .02 .00 .00 .00 -.04 .00 .04 .00 .00 | S06 -.06 .02 .00 -.02 -.08 .00 .00 .00 .02 | S07 .12 .08 .06 .08 .08 .08 .08 .08 .04 | median of all 27: 0.00 s
+== 2026-12-23 corpus, first 393 of 1,280 talks (FOSDEM 2021: 167, 2022: 226); 269 gave clips: 4,920 clips, 8.42 h
+lag (259 talks, up to 5 clips each): percentiles 1/5/25/50/75/95/99 = -.17 -.06 .04 .11 .18 .30 .58 s; >0.2 s 48 talks, >0.3 13, >0.5 3, >1 2; 12 talks left out (9 lag, 3 not steady)
+left out by face: 67 clips like a benchmark tuning speaker, 328 like a dev or held speaker (cosine > 0.5 between persons; 0.42 for held people cost 1,152 clips by chance and was dropped)
+train 3,547 clips 6.10 h -> used 2,543 clips 4.32 h, 180 talks | dev 732 clips 1.23 h -> 561 clips 0.93 h, 36 talks | held for r6/cohort 416 clips 0.71 h
+== 2026-12-23 sealed and report speakers: r6/openbench compared all 3,104 segments of list e3b0005 by voice, 1,954 also by face
+3 clear or likely matches and 2 uncertain talks; all dropped (eval/r6_opentrain_drop.json) after the comparison of the nine recipes, before any final training
+== 2026-12-23 recipes, main model, 1,800 clip passes each on the same 4.32 h; loss per word piece, change from untrained [95% over talks]; six of nine done
+main model, untrained: {'dev': 1.4332, 'ordinary': 0.178} {'dev': '137 clips, 36 groups', 'ordinary': '60 clips, 31 groups'}
+s_enc_3e5 @1802        | dev 1.2724 -0.1608 [-0.2039, -0.1196] | ordinary 0.1582 -0.0198 [-0.0412, -0.0008]
+s_fn_1e4 @1802         | dev 1.2829 -0.1503 [-0.1922, -0.1091] | ordinary 0.1625 -0.0155 [-0.0453, +0.0134]
+s_fn_3e4 @1802         | dev 1.3107 -0.1225 [-0.1661, -0.0798] | ordinary 0.1821 +0.0041 [-0.0295, +0.0358]
+s_fn_dmg @1802         | dev 1.2999 -0.1333 [-0.1741, -0.0928] | ordinary 0.1656 -0.0123 [-0.0393, +0.0144]
+s_low_1e4 @1802        | dev 1.2954 -0.1378 [-0.1795, -0.0969] | ordinary 0.1725 -0.0055 [-0.0324, +0.0204]
+s_norms_3e4 @1802      | dev 1.2741 -0.1591 [-0.2018, -0.1160] | ordinary 0.1568 -0.0212 [-0.0522, +0.0057]
+-- against s_fn_1e4
+s_enc_3e5              | dev 1.2724 -0.0105 [-0.0228, +0.0012] | ordinary 0.1582 -0.0044 [-0.0173, +0.0058]
+s_fn_3e4               | dev 1.3107 +0.0278 [+0.0055, +0.0508] | ordinary 0.1821 +0.0195 [+0.0050, +0.0345]
+s_fn_dmg               | dev 1.2999 +0.0170 [+0.0003, +0.0348] | ordinary 0.1656 +0.0031 [-0.0049, +0.0104]
+s_low_1e4              | dev 1.2954 +0.0125 [+0.0008, +0.0232] | ordinary 0.1725 +0.0099 [+0.0040, +0.0165]
+s_norms_3e4            | dev 1.2741 -0.0088 [-0.0241, +0.0062] | ordinary 0.1568 -0.0058 [-0.0173, +0.0043]
+-- by sharpness
+sharpness quarters, blurriest first: edges [ 6.8 14.6 16.4 18.8 38.1] | untrained loss [1.575, 1.204, 1.536, 1.419] | talks [13, 16, 16, 14]
+s_enc_3e5        @1802  -0.168 [-0.250, -0.086] | -0.119 [-0.194, -0.054] | -0.220 [-0.316, -0.133] | -0.137 [-0.220, -0.071]
+s_fn_1e4         @1802  -0.127 [-0.206, -0.050] | -0.121 [-0.201, -0.051] | -0.226 [-0.309, -0.149] | -0.127 [-0.224, -0.057]
+s_fn_3e4         @1802  -0.108 [-0.195, -0.036] | -0.114 [-0.198, -0.033] | -0.175 [-0.266, -0.091] | -0.095 [-0.189, -0.025]
+s_fn_dmg         @1802  -0.139 [-0.231, -0.052] | -0.103 [-0.185, -0.022] | -0.190 [-0.265, -0.124] | -0.102 [-0.198, -0.038]
+s_low_1e4        @1802  -0.119 [-0.192, -0.042] | -0.109 [-0.190, -0.036] | -0.211 [-0.299, -0.134] | -0.112 [-0.205, -0.041]
+s_norms_3e4      @1802  -0.153 [-0.247, -0.071] | -0.115 [-0.194, -0.041] | -0.232 [-0.314, -0.160] | -0.138 [-0.233, -0.063]
+== 2026-12-23 do the words follow the loss? own held-out clips (137, 36 talks, not the benchmark), main model changed, second untrained, beam 20 (eval/r6_opentrain_words.py)
+main model alone, language model 0.15, CTC 0.1: 137 clips, 36 talks, 1892 words
+  base           WER 61.7%
+  s_norms_3e4    WER 57.9%  change -3.8 [-6.5, -1.1]  clips better/worse 56/35
+  s_enc_3e5      WER 57.2%  change -4.5 [-7.5, -1.6]  clips better/worse 53/30
+main model alone, language model 0.3, CTC 0.1: 137 clips, 36 talks, 1892 words
+  base           WER 63.2%
+  s_norms_3e4    WER 60.3%  change -2.9 [-5.7, -0.3]  clips better/worse 49/35
+  s_enc_3e5      WER 58.3%  change -4.9 [-8.0, -2.0]  clips better/worse 60/30
+both models vote, language model 0.15, CTC 0.1: 137 clips, 36 talks, 1892 words
+  base           WER 55.3%
+  s_norms_3e4    WER 52.5%  change -2.9 [-5.1, -0.7]  clips better/worse 41/22
+  s_enc_3e5      WER 52.0%  change -3.3 [-5.9, -0.9]  clips better/worse 40/20
+both models vote, language model 0.3, CTC 0.1: 137 clips, 36 talks, 1892 words
+  base           WER 59.1%
+  s_norms_3e4    WER 56.4%  change -2.6 [-4.5, -0.9]  clips better/worse 42/30
+  s_enc_3e5      WER 56.0%  change -3.1 [-5.4, -1.1]  clips better/worse 38/26
+-- word pieces, main model alone
+2419 word pieces, 36 talks; loss = -log probability of the true piece, given the true pieces before it (attention) or at its best frame (CTC)
+s_norms_3e4 attention: right 63.2% -> 64.7%, change +1.5 [+0.2, +2.9] | wrong->right 118, right->wrong 81
+    loss 1.835 -> 1.677; was right (63%): 0.285, +0.055 [+0.038, +0.074]; was wrong: 4.499, -0.527 [-0.626, -0.438]; share of the fall from wrong ones 122%
+s_norms_3e4 CTC: right 44.2% -> 44.0%, change -0.2 [-1.7, +1.4] | wrong->right 103, right->wrong 107
+    loss 2.854 -> 2.802; was right (44%): 0.256, +0.125 [+0.065, +0.205]; was wrong: 4.910, -0.191 [-0.289, -0.098]; share of the fall from wrong ones 207%
+    CTC alone, no search, no language model: WER 59.1% -> 58.4%, change -0.7 [-3.1, +1.7]
+s_enc_3e5 attention: right 63.2% -> 65.6%, change +2.4 [+1.2, +3.7] | wrong->right 118, right->wrong 60
+    loss 1.835 -> 1.676; was right (63%): 0.285, +0.035 [+0.017, +0.057]; was wrong: 4.499, -0.495 [-0.589, -0.407]; share of the fall from wrong ones 114%
+s_enc_3e5 CTC: right 44.2% -> 44.2%, change +0.0 [-1.4, +1.4] | wrong->right 96, right->wrong 95
+    loss 2.854 -> 2.781; was right (44%): 0.256, +0.099 [+0.046, +0.180]; was wrong: 4.910, -0.208 [-0.303, -0.111]; share of the fall from wrong ones 160%
+    CTC alone, no search, no language model: WER 59.1% -> 57.5%, change -1.6 [-3.8, +0.4]
+== 2026-12-23 CTC weight 0.1/0.2/0.3/0.5, voting, LM 0.15, own held-out clips: no clear effect at any value, 0.1 stays
+both models vote, language model 0.15, CTC 0.1: 137 clips, 36 talks, 1892 words
+  base                                 WER 55.3%
+  s_norms_3e4                          WER 52.5%  change -2.9 [-5.1, -0.7]  clips better/worse 41/22
+  -- base: other CTC weights against 0.1
+  CTC 0.2                              WER 55.2%  change -0.2 [-1.8, +1.2]  clips better/worse 20/21
+  CTC 0.3                              WER 54.2%  change -1.1 [-3.0, +0.5]  clips better/worse 32/19
+  CTC 0.5                              WER 54.8%  change -0.6 [-2.8, +1.7]  clips better/worse 35/31
+  -- s_norms_3e4: other CTC weights against 0.1
+  CTC 0.2                              WER 52.1%  change -0.4 [-1.6, +0.7]  clips better/worse 20/15
+  CTC 0.3                              WER 53.2%  change +0.7 [-1.2, +2.5]  clips better/worse 25/27
+  CTC 0.5                              WER 52.5%  change +0.1 [-1.9, +2.0]  clips better/worse 36/29
+both models vote, language model 0.15, CTC 0.2: 137 clips, 36 talks, 1892 words
+  base                                 WER 55.2%
+  s_norms_3e4                          WER 52.1%  change -3.1 [-5.4, -0.8]  clips better/worse 43/21
+both models vote, language model 0.15, CTC 0.3: 137 clips, 36 talks, 1892 words
+  base                                 WER 54.2%
+  s_norms_3e4                          WER 53.2%  change -1.1 [-3.2, +1.2]  clips better/worse 45/30
+both models vote, language model 0.15, CTC 0.5: 137 clips, 36 talks, 1892 words
+  base                                 WER 54.8%
+  s_norms_3e4                          WER 52.5%  change -2.2 [-3.8, -0.6]  clips better/worse 47/24
+== 2026-12-23 did the tracker leave the mouth? (eval/r6_opentrain_jump.py) 3,104 train and dev clips
+largest step of the face 50/95/99/100%: .09 .22 .32 .55 eye distances; frames without a face, 99% of clips: 0; 10 clips looked at: 8 fine, 2 leave the mouth (one in a talk already dropped, one dropped now)
+
+== hours curve, norm layers, rate 3e-4, 1,800 clip passes each, own 137 held-out clips / 36 talks (2026-12-23) ==
+Loss per word piece (untrained 1.4332; ordinary video 0.1780); WER = both models vote, only the main one trained, LM 0.15, CTC 0.1 (untrained 55.3%)
+hours talks  loss    change                      ordinary change            WER   change
+0.5    20    1.3372  -0.0960 [-0.1501,-0.0442]   -0.0053 [-0.0394,+0.0282]  53.4  -2.0 [-4.9,+0.7]
+1.0    42    1.2923  -0.1408 [-0.1901,-0.0948]   -0.0080 [-0.0360,+0.0175]  53.0  -2.3 [-4.4,-0.5]
+2.0    85    1.2783  -0.1549 [-0.2029,-0.1064]   -0.0040 [-0.0309,+0.0219]  53.3  -2.1 [-4.1,-0.1]
+4.3   180    1.2741  -0.1591 [-0.2018,-0.1160]   -0.0212 [-0.0522,+0.0057]  52.5  -2.9 [-5.1,-0.7]
+The steps between sizes are inside the noise; every size got the same number of passes, so this is the value of variety, not of longer training.
+Second model, same recipe, 4.3 h: loss 1.2638 -> 1.1251 (-0.1387 [-0.1882,-0.0938]); ordinary 0.1135 -> 0.1222 (+0.0087 [-0.0043,+0.0229])
+
+== both models trained, and averaging with the original weights (own 137 held-out clips / 36 talks, both vote, LM 0.15, CTC 0.1) ==
+untrained                                 WER 55.3%
+only the main model trained               WER 52.5%  -2.9 [-5.1,-0.7]
+only the second model trained             WER 54.1%  -1.2 [-4.1,+1.5]
+both trained                              WER 50.7%  -4.6 [-8.0,-1.6]  clips better/worse 55/28
+both, 75% of the way                      WER 50.7%  -4.7 [-8.1,-1.6]  54/25
+both, half way                            WER 52.2%  -3.2 [-5.6,-1.0]  44/27
+loss change       held-out clips              ordinary video
+main   50%        -0.1252 [-0.1537,-0.0970]   -0.0194 [-0.0381,-0.0045]
+main   75%        -0.1498 [-0.1860,-0.1136]   -0.0229 [-0.0486,-0.0017]
+main   100%       -0.1591 [-0.2015,-0.1161]   -0.0213 [-0.0528,+0.0061]
+second 50%        -0.1180 [-0.1584,-0.0831]   -0.0006 [-0.0066,+0.0053]
+second 75%        -0.1387 [-0.1854,-0.0971]   +0.0026 [-0.0069,+0.0119]
+second 100%       -0.1387 [-0.1880,-0.0938]   +0.0086 [-0.0044,+0.0230]
+(A first averaging run of the second model was void: its weights had been loaded into the main model. The script now reads the model from the run.)
+FROZEN RECIPE: eval/r6_opentrain_final.sh (norm layers, both models, 3e-4, 1,800 passes, 75%). Picked on these same 137 clips, so the
+-4.7 is flattering. Tried until here: pilot, 6 recipes, 3 smaller data sizes, 1 second-model run, 2 averaging points, 4 CTC weights, 2 LM weights.
+
+== RULE for the one look at benchmark dev, written down before the look (2026-12-23) ==
+Weights: final_main + final_second at 75% (recipe a9530a6). 32-bit decoding, both models vote, LM 0.15, CTC 0.1, against the original weights.
+Shown: all clips, webcam, studio, newly added speakers; intervals over speakers.
+It HOLDS UP if (1) webcam WER falls with the whole 95% interval below zero AND (2) studio WER does not rise by more than 1.0 point.
+After it, once: r6/speed's set outside FOSDEM; that one decides between the words "webcams" and "FOSDEM". Report stays closed until the weights are final.
+
+CORRECTION: "norm layers" / "norms" above means two things trained together: the encoder's input projection (encoder.embed, 393,984 numbers)
+and its normalisation layers (112,128). Only the description was wrong; runs, weights and numbers are as they were. The two were not tried apart.
+
+== final_main (2,780 clips, 4.72 h, 192 talks; 18.0 min), full strength ==
+loss held-out 1.4332 -> 1.2595, ordinary video 0.1780 -> 0.1636
+== faces of r6/speed's outside test set (7d569c2, 95 clips, 26 speakers) against 304 people in my training and tuning talks ==
+closest person, median / 95% / highest: single clips 0.41 / 0.48 / 0.54, speaker means 0.42 / 0.48 / 0.49 (limit 0.50; people known to appear twice score 0.70 or more)
+one clip above the limit, to be left out: dc21-98-004786 (0.54 alone, its speaker's mean 0.48). No video, picture or face vector kept.
+== final_second, full strength: loss held-out 1.2638 -> 1.1157, ordinary video 0.1135 -> 0.1269; 20.0 min
+FINAL WEIGHTS, both models at 75%: base_adapter.pt, 2118037 bytes, sha256 b26f8dc48820be7e95955a447dbe45a92361e4b8bb05afbfa57ebefb7e723bd7
+(fixed before the look at benchmark dev; rebuild: eval/r6_opentrain_final.sh, then eval/r6_opentrain_pack.py)
+
+== THE LOOK AT BENCHMARK DEV (2026-12-23 18:22 UTC; weights 05db69b, rule 45d680f; 32-bit, both vote, LM 0.15; 258 clips, 55 speakers) ==
+                      speakers clips words   published   mine    change (95% over speakers)
+all                      55     258   3320                36.5%   -2.5 [-5.0,-0.2]
+webcam                   35     183   2328    49.87%     45.79%   -4.08 [-7.4,-1.3]   clips better/worse 70/35, speakers 20/6
+studio or field          20      75    992    13.51%     14.72%   +1.21 [-0.9,+3.7]   clips 10/15, speakers 6/8; 134 -> 146 errors
+new speakers, webcam     21     101   1238                42.8%   -4.6 [-8.5,-1.8]
+new speakers, studio     12      34    444                12.6%   +0.7 [-2.4,+2.3]
+VERDICT BY THE RULE: IT DOES NOT PASS. Part 1 (webcam interval below zero) holds; part 2 (studio at most +1.0 point) does not: +1.21, 12 more
+errors where 9 were allowed. Two short clips of two speakers make 11 of the 12 net errors, so the studio harm is uncertain; so is its absence.
+No sentences are kept in this log. Dev has now been seen with these weights: later recipes judged on it are chosen with that knowledge.
+
+== second clip list cut here and checked (2026-12-23) ==
+628 talks downloaded, 436 gave clips: 7,945 clips, 13.61 h before the checks; 0 reserved talks
+left out by faces: 140 clips like a benchmark speaker, 765 like a dev or held speaker (0.50; 0.45 for the four people r6/objective reads)
+closest training person left to these four: mame 0.44, reuse 0.40, webperf_browser_contributions 0.45, hypercore 0.43
+train used: 4,249 clips, 7.23 h, 292 talks (before: 2,780 clips, 4.72 h, 192 talks). So the last point of the hours curve is 7.2 h, not 10.
+dev used: 886 clips, 61 talks; the 137 evaluation clips are unchanged. held: 255 clips.
+
+== clear video (NASA), after all checks (2026-12-23) ==
+460 of 491 films cut (the last 31 skipped), 261 gave clips: 2,320 clips; 71 films left out after the benchmark's check, 2 more out of step or unsteady
+faces: training people like a held-out clear person left out (0.50; 0.45 for the four people r6/objective reads); closest left to these four: 0.44, 0.40, 0.45, 0.44
+to train on: 870 clips, 1.34 h, 124 films. held out: 391 clips, 59 films; chosen once: 139 clips, 59 films, 78 persons, 2,084 words
+
+== last point of the hours curve, loss (2026-12-23) ==
+main model, 7.23 h, 292 talks, 1,800 passes: own webcam clips 1.4332 -> 1.2621, ordinary (CREMA-D) .178 -> .1661   (4.72 h: 1.2595, .1636): more video adds nothing with this recipe
+r6/openbench's second list (313 talks, 9.79 h) is therefore not cut. Three training talks that share a named speaker with a talk left out there are dropped for the variants.
+
+== hours: 4.7 against 7.2, words (2026-12-24), new beam search, 129 own webcam clips / 34 talks (people of r6/memory left out), LM .15, CTC .1, beam 20 ==
+untrained, both models vote                       55.7%
+both trained, 4.72 h, 75%                         51.0%   -4.7 [-7.5, -2.4]   better/worse 55/26
+both trained, 7.23 h, 75%                         52.9%   -2.9 [-5.4, -0.7]   43/28
+only main trained, 4.72 h, 100%                   52.0%   -3.7 [-6.1, -1.4]   45/22
+only main trained, 7.23 h, 100%                   52.7%   -3.0 [-5.7, -0.7]   41/24
+second model's loss: 1.2638 -> 1.1157 (4.72 h), 1.1169 (7.23 h). More hours do not help. By the rule in r6_opentrain_variants.md the
+variants use the 4.72 h list (eval/r6_opentrain_shared.jsonl), less the people of r6/memory's study.
+
+== rebuild from the public videos (eval/r6_opentrain_rebuild.sh), tried in an empty folder on 3 recordings (2026-12-24) ==
+18 of 20 clips back (2: the recognizers disagreed this time), 18 of 18 pictures identical, 10 of 273 words differ
+
+== Longer and deeper training, run by r6/frames on its own machine (its commit 045e8df, docs/research/r6_deep.md; reported here, not re-run) ==
+22 held-out talks, 341 clips, 4,968 words, both models vote, only the MAIN model trained, beam 20, LM 0.15
+untrained                                      49.6%
+this recipe at 0.75                            47.8%   -1.8 [-2.9, -0.8] against untrained
+whole encoder, lr 3e-5, 5,400 passes, at 1.0   47.4%   -0.4 [-1.0, +0.3] against this recipe (chosen from 4 variants x 3 shares on 14 other talks)
+this recipe with 3x the passes, loss only              -0.006 [-0.023, +0.010] against this recipe
+Some of the 137 clips the recipe was chosen on are among these 22 talks. Not comparable with the -4.7 for two trained models.
+
+== Three versions trained with clear video as well (plan: docs/research/r6_opentrain_variants.md) ==
+loss at 0.75 on held-out clips, change against the untrained model with 95% interval over talks; "clear" = 139 NASA clips
+final_main x0.75       | dev 1.2713 -0.1618 [-0.2017, -0.1233] | ordinary 0.1617 -0.0162 [-0.0390, +0.0028] | clear 0.5730 -0.0305 [-0.0491, -0.0125]
+final_second x0.75     | dev 1.1138 -0.1500 [-0.1990, -0.1053] | ordinary 0.1193 +0.0058 [-0.0042, +0.0156] | clear 0.5187 -0.0022 [-0.0285, +0.0216]
+c25_main x0.75         | dev 1.2717 -0.1614 [-0.1995, -0.1239] | ordinary 0.1658 -0.0122 [-0.0277, +0.0028] | clear 0.5606 -0.0429 [-0.0598, -0.0273]
+c25_second x0.75       | dev 1.1228 -0.1409 [-0.1942, -0.0955] | ordinary 0.1103 -0.0032 [-0.0182, +0.0093] | clear 0.4971 -0.0237 [-0.0437, -0.0052]
+c50_main x0.75         | dev 1.2733 -0.1599 [-0.2003, -0.1214] | ordinary 0.1713 -0.0067 [-0.0223, +0.0089] | clear 0.5567 -0.0468 [-0.0639, -0.0305]
+c50_second x0.75       | dev 1.1267 -0.1371 [-0.1891, -0.0921] | ordinary 0.1113 -0.0022 [-0.0138, +0.0084] | clear 0.4983 -0.0225 [-0.0423, -0.0038]
+c25h_main x0.75        | dev 1.3015 -0.1317 [-0.1679, -0.0977] | ordinary 0.1836 +0.0057 [-0.0054, +0.0179] | clear 0.5731 -0.0304 [-0.0451, -0.0176]
+c25h_second x0.75      | dev 1.1306 -0.1332 [-0.1823, -0.0911] | ordinary 0.1131 -0.0004 [-0.0123, +0.0108] | clear 0.5156 -0.0053 [-0.0201, +0.0100]
+
+words, as the app reads (both vote, LM 0.15, CTC 0.1, beam 20, 8-bit), at 0.75; wrong words, rate, change [95% interval over talks]
+                         webcam: 129 clips, 34 talks, 1,774 words      clear: 139 clips, 78 people, 2,084 words
+untrained                989  55.7%                                    369  17.7%
+first version, no clear  905  51.0%  -4.7 [-7.5, -2.4]                 376  18.0%  +0.3 [-1.0, +1.7]   (cannot win: had its look)
+c25                      906  51.1%  -4.7 [-7.7, -2.1]                 351  16.8%  -0.9 [-2.1, +0.4]
+c50                      920  51.9%  -3.9 [-7.4, -0.7]                 344  16.5%  -1.2 [-2.5, +0.0]
+c25h                     906  51.1%  -4.7 [-7.6, -2.1]                 364  17.5%  -0.2 [-1.4, +1.0]
+Choice by the rule fixed before: all three count (clear words not more than 0.5 points worse, clear loss not higher). c25 and c25h tie at
+906 wrong words; at a tie the lower webcam loss wins: c25 1.1973, c25h 1.2161 (mean of the two models). CHOSEN: c25.
+Frozen before the second look at benchmark dev: runs c25_main + c25_second, 75% of the way, packed file sha256
+3b6cd80828c8a27b5b770a5d71ecc902c6e643e0aa1854f014020150054bf51f
+
+== Second and last look at benchmark dev for this recipe: c25, frozen at 5883d0f (32-bit, both vote, LM 0.15, beam 20) ==
+                    speakers clips words  untrained      c25            change [95% interval over speakers]   first version
+webcam                    35   183  2328  1161 49.87%    1033 44.37%    -5.50 [-8.8, -2.6]                      1066
+studio or field           20    75   992   134 13.51%     136 13.71%    +0.20 [-1.9, +2.0]                       146
+all                       55   258  3320  1295 39.01%    1169 35.21%    -3.80 [-6.3, -1.7]                      1212
+newly added speakers: webcam 41.8%, -5.6 [-10.2, -1.9]; studio 11.3%, -0.7 [-5.4, +1.6]
+clips better/worse: webcam 70/29, studio 10/12
+against the first version: all -1.3 [-2.5, -0.0], webcam -1.4 [-3.1, +0.4], studio -1.0 [-2.5, +0.1]
+VERDICT BY THE RULE: PASSES. Part 1: webcam interval below zero. Part 2: studio +0.20 points, 2 more errors where 9 were allowed.
+Limits: dev has now been looked at twice, and the first look is why clear video was added; the studio interval reaches +2.0, so a harm of more
+than 1 point is not excluded; the gain comes from new people but on one kind of source. The report half and the outside set are still unread.
+Check: every 13th clip read again with one thread, 20 of 20 identical (text and scores) with both weights; three threads change last digits.
+
+== Outside set of r6/speed (a2cc2e5: 94 clips, 26 speakers), face check repeated against the final data, before any reading ==
+closest of 774 people in 528 training and tuning talks, median / 95% / highest: single clips 0.42 / 0.48 / 0.51, speaker means 0.42 / 0.49 / 0.50
+over the limit (0.50): one clip, 0.51 (sotm21-9963-119644). The talk it is like is not among the 304 recordings c25 was trained on, and people known
+to appear twice score 0.70 or more, so this is probably somebody else.
+DECIDED BEFORE THE READING: that speaker's 3 clips are left out: 91 clips, 25 speakers count. All 94 are given beside it.
+Reading: c25 (sha256 3b6cd808...) and the untrained pair, both vote, 32-bit, LM 0.15, beam 20, one thread per process; paired interval over speakers.
+It holds up if the whole interval is below zero.
+
+== Outside set, read once: c25 against the untrained pair (rule and clips fixed at 6005ff2 before the reading; crops equal to r6/speed's in 94 of 94) ==
+                               clips speakers words  untrained      c25            change [95% interval over speakers]
+COUNTS: without one speaker       91     25   1115    594 53.27%    522 46.82%    -6.46 [-9.9, -3.7]   speakers better/worse/same 19/3/3, clips 34/14
+all, for comparison               94     26   1170    607 51.88%    535 45.73%    -6.15 [-9.5, -3.5]   19/3/4, 35/15
+  Debian 19 speakers 52.7 -> 45.5%, -7.2 [-11.8, -3.6]; OpenStreetMap 7 speakers 50.1 -> 46.3%, -3.8 [-7.1, -1.0]
+Any one speaker left out (of the 25): -5.4 to -6.8. Whole sentences right (94 clips): 8 -> 6.
+VERDICT: HOLDS UP outside FOSDEM. The untrained pair gives the 51.9% r6/speed measured. Still nearly every second word wrong on these webcams.
+Errors per clip, untrained, then c25:
+{"dc20-132-166709": 7, "dc20-133-000993": 14, "dc20-133-002926": 4, "dc20-133-081350": 3, "dc20-133-090434": 12, "dc20-135-003045": 3, "dc20-135-007373": 10, "dc20-135-176269": 9, "dc20-135-177861": 4, "dc20-135-216102": 11, "dc20-139-002866": 0, "dc20-148-220542": 13, "dc20-148-224659": 8, "dc20-165-019014": 4, "dc20-165-180573": 11, "dc20-165-262218": 7, "dc20-165-262546": 8, "dc20-175-003141": 9, "dc20-179-256592": 3, "dc20-179-258026": 0, "dc20-179-258394": 4, "dc20-195-001009": 3, "dc20-195-135667": 6, "dc20-220-002593": 6, "dc20-220-004060": 3, "dc20-220-004893": 2, "dc20-220-005637": 0, "dc20-220-006394": 0, "dc20-220-090533": 6, "dc20-220-177010": 0, "dc20-240-090919": 7, "dc20-240-099071": 3, "dc20-240-099535": 13, "dc20-240-249712": 1, "dc20-240-258711": 8, "dc20-304-001468": 6, "dc20-304-003941": 5, "dc20-304-006426": 3, "dc20-304-009986": 6, "dc20-34-089539": 0, "dc20-34-173401": 4, "dc20-34-174495": 5, "dc20-34-251343": 5, "dc21-108-215057": 2, "dc21-108-215861": 0, "dc21-108-219733": 5, "dc21-108-222384": 6, "dc21-114-134952": 12, "dc21-114-136974": 11, "dc21-114-138136": 9, "dc21-115-009725": 23, "dc21-115-010555": 13, "dc21-127-176792": 7, "dc21-127-180506": 10, "dc21-127-181463": 5, "dc21-127-182075": 14, "dc21-127-185702": 5, "dc21-147-135907": 2, "dc21-147-155434": 24, "dc21-162-008301": 7, "dc21-162-213494": 6, "dc21-162-217059": 0, "dc21-76-003077": 4, "dc21-76-063544": 10, "dc21-82-003629": 3, "dc21-82-004813": 3, "dc21-88-004202": 1, "dc21-97-012394": 6, "sotm21-10029-194683": 8, "sotm21-10029-196208": 1, "sotm21-10029-198074": 12, "sotm21-10029-198667": 9, "sotm21-10029-200011": 13, "sotm21-10041-121994": 2, "sotm21-10041-122644": 1, "sotm21-10041-127249": 7, "sotm21-10041-128785": 11, "sotm21-10044-122195": 5, "sotm21-10044-123373": 7, "sotm21-10044-123863": 3, "sotm21-10044-124191": 9, "sotm21-10044-125473": 15, "sotm21-10398-001373": 10, "sotm21-10415-000838": 2, "sotm21-10415-002948": 5, "sotm21-10415-003585": 10, "sotm21-9962-139579": 16, "sotm21-9962-191989": 3, "sotm21-9962-199240": 8, "sotm21-9962-199799": 5, "sotm21-9962-201629": 8, "sotm21-9963-119644": 8, "sotm21-9963-124732": 4, "sotm21-9963-126153": 1}
+{"dc20-132-166709": 3, "dc20-133-000993": 12, "dc20-133-002926": 4, "dc20-133-081350": 3, "dc20-133-090434": 10, "dc20-135-003045": 3, "dc20-135-007373": 10, "dc20-135-176269": 8, "dc20-135-177861": 4, "dc20-135-216102": 10, "dc20-139-002866": 0, "dc20-148-220542": 12, "dc20-148-224659": 10, "dc20-165-019014": 6, "dc20-165-180573": 9, "dc20-165-262218": 4, "dc20-165-262546": 8, "dc20-175-003141": 8, "dc20-179-256592": 3, "dc20-179-258026": 2, "dc20-179-258394": 4, "dc20-195-001009": 2, "dc20-195-135667": 6, "dc20-220-002593": 4, "dc20-220-004060": 3, "dc20-220-004893": 2, "dc20-220-005637": 0, "dc20-220-006394": 0, "dc20-220-090533": 6, "dc20-220-177010": 2, "dc20-240-090919": 5, "dc20-240-099071": 4, "dc20-240-099535": 10, "dc20-240-249712": 1, "dc20-240-258711": 7, "dc20-304-001468": 8, "dc20-304-003941": 5, "dc20-304-006426": 3, "dc20-304-009986": 6, "dc20-34-089539": 0, "dc20-34-173401": 2, "dc20-34-174495": 6, "dc20-34-251343": 3, "dc21-108-215057": 2, "dc21-108-215861": 0, "dc21-108-219733": 5, "dc21-108-222384": 6, "dc21-114-134952": 12, "dc21-114-136974": 11, "dc21-114-138136": 6, "dc21-115-009725": 13, "dc21-115-010555": 11, "dc21-127-176792": 2, "dc21-127-180506": 8, "dc21-127-181463": 5, "dc21-127-182075": 10, "dc21-127-185702": 5, "dc21-147-135907": 2, "dc21-147-155434": 21, "dc21-162-008301": 4, "dc21-162-213494": 1, "dc21-162-217059": 0, "dc21-76-003077": 1, "dc21-76-063544": 10, "dc21-82-003629": 3, "dc21-82-004813": 3, "dc21-88-004202": 1, "dc21-97-012394": 6, "sotm21-10029-194683": 9, "sotm21-10029-196208": 1, "sotm21-10029-198074": 14, "sotm21-10029-198667": 9, "sotm21-10029-200011": 8, "sotm21-10041-121994": 3, "sotm21-10041-122644": 1, "sotm21-10041-127249": 6, "sotm21-10041-128785": 9, "sotm21-10044-122195": 5, "sotm21-10044-123373": 8, "sotm21-10044-123863": 4, "sotm21-10044-124191": 5, "sotm21-10044-125473": 15, "sotm21-10398-001373": 7, "sotm21-10415-000838": 2, "sotm21-10415-002948": 7, "sotm21-10415-003585": 9, "sotm21-9962-139579": 11, "sotm21-9962-191989": 3, "sotm21-9962-199240": 9, "sotm21-9962-199799": 3, "sotm21-9962-201629": 8, "sotm21-9963-119644": 8, "sotm21-9963-124732": 3, "sotm21-9963-126153": 2}
+
+== Benchmark report half, read once: c25 against the untrained pair (announced at dff0945 before the reading; 32-bit, both vote, LM 0.15, beam 20, one thread) ==
+                    speakers clips words  untrained      c25            change [95% interval over speakers]   clips better/worse
+webcam                    26   124  1513   881 58.23%     749 49.50%    -8.7 [-14.1, -4.3]                     49/18
+studio or field           15    61   866    85  9.82%      84  9.70%    -0.1 [-0.7, +0.5]                      8/7
+all                       41   185  2379   966 40.61%     833 35.01%    -5.6 [-9.2, -2.5]                      57/25
+VERDICT BY THE RULE: PASSES (webcam interval below zero; studio not more than 1.0 point worse).
+Seen beside it: mouths of 40-60 pixels +1.5 [+0.2, +3.3] (24 clips, 12 speakers, one of ten groups shown; on dev +0.6 [-1.9, +4.5]). Small mouths do not gain.
+
+== For r6/scout: look-alike words (its commit 57d200f, eval/r7_words.py), choice written down before the first score ==
+All: 6,217 clips, 504 people, plan 808b20b34eef. Scored: the portion its script picks by hash, 1,340 clips with tested words, 389 people, 800 starts,
+800 ends, 400 controls per position, plan 97a1c376b97e. Untouched models only; FLARE Large first (the reader that counts), then Hush's two models if
+all stays under about 90 minutes. The table is read once.
+
+== VOID, DO NOT QUOTE. For r6/scout: look-alike words, FLARE Large, table read once (2026-12-24; its 57d200f, plan 97a1c376b97e) ==
+VOID by its rules, starts and ends: the null with only the tested word hidden is 76.9 / 80.2% and does not hold 50%. Main 89.3 / 91.8%, control 99.7 / 99.7%,
+null with a foreign video 47.5 / 46.7%. Nothing is concluded about voicing.
+
+VOID TABLE, flare
+  START  main (97.5%)  89.3 (82.9 to 94.0), 800 words, 322 people  -> void
+    control, another place (floor 80)  99.7 (99.1 to 100.0), 400 words, 220 people
+    null, one foreign video  47.5 (39.4 to 55.8), 800 words, 322 people
+    null, own video with the word hidden  76.9 (69.7 to 83.2), 775 words, 314 people
+    without the correction for language  51.0 (45.9 to 56.0), 800 words, 322 people
+    language against the word said   80.1 (71.8 to 87.7), 267 words, 173 people
+    language in between              95.2 (62.3 to 99.9), 266 words, 184 people
+    language for the word said      100.0 (95.8 to 100.0), 267 words, 181 people
+    lips   89.1 (80.9 to 95.2), 290 words, 181 people
+    tip    84.1 (70.2 to 93.8), 254 words, 176 people
+    back   91.9 (83.4 to 96.9), 256 words, 162 people
+    talks  85.4 (77.8 to 90.6), 583 words, 226 people
+    films  96.3 (90.2 to 99.5), 217 words, 96 people
+    small words    none
+  END  main (97.5%)  91.8 (87.5 to 94.9), 800 words, 312 people  -> void
+    control, another place (floor 80)  99.7 (99.1 to 100.0), 400 words, 207 people
+    null, one foreign video  46.7 (39.6 to 54.4), 800 words, 312 people
+    null, own video with the word hidden  80.2 (74.2 to 85.2), 784 words, 308 people
+    without the correction for language  48.3 (44.2 to 52.4), 800 words, 312 people
+    language against the word said   93.3 (87.9 to 97.4), 267 words, 170 people
+    language in between              89.7 (60.6 to 98.7), 266 words, 178 people
+    language for the word said       97.9 (84.6 to 100.0), 267 words, 173 people
+    lips   93.2 (29.0 to 100.0), 22 words, 20 people
+    tip    91.6 (88.0 to 94.7), 701 words, 299 people
+    back   94.4 (76.2 to 100.0), 77 words, 64 people
+    talks  88.5 (83.6 to 92.6), 663 words, 241 people
+    films  99.0 (96.8 to 100.0), 137 words, 71 people
+    small words    none
+
+== EXPLORATORY, NOT A RESULT, DO NOT QUOTE. For r6/scout: second look at the same scored words (its 21c954e, `second`, rule pushed by it before; run once; EXPLORATORY) ==
+Both positions pass that rule (97.5% interval wholly above 50%), but only through the correction b: without it they are below 50%, and the score
+towards the word said is not higher with the word visible than with it hidden (starts 9.23 against 9.72, ends 9.57 against 9.91).
+start MAIN, 97.5%                 79.1 (67.5 to 87.4), 775 words, 314 people; mean +1.53 (+0.85 to +2.21); b -0.21 (-0.28 to -0.14)
+start without the slope b         42.0 (37.2 to 46.6), 775 words, 314 people; mean -0.45 (-0.75 to -0.17); b +0.00 (+0.00 to +0.00)
+start talks                       77.3 (65.2 to 86.3), 564 words, 220 people; mean +1.44 (+0.75 to +2.17); b -0.19 (-0.27 to -0.12)
+start films                       87.3 (70.1 to 96.8), 211 words, 94 people; mean +1.99 (+0.91 to +3.12); b -0.26 (-0.37 to -0.15)
+start language for the word       84.5 (73.4 to 91.7), 739 words, 309 people; mean +1.90 (+1.17 to +2.59); b -0.24 (-0.31 to -0.16)
+start language against the word   60.0 (33.4 to 87.1), 36 words, 31 people; mean +0.94 (-0.14 to +2.16); b -0.36 (-0.92 to +0.45)
+start mean score towards the truth: own +9.23, word hidden +9.72, foreign +9.34
+end   MAIN, 97.5%                 81.7 (73.4 to 88.1), 784 words, 308 people; mean +1.65 (+1.13 to +2.15); b -0.20 (-0.26 to -0.15)
+end   without the slope b         43.1 (38.7 to 47.2), 784 words, 308 people; mean -0.33 (-0.56 to -0.11); b +0.00 (+0.00 to +0.00)
+end   talks                       78.4 (70.3 to 84.8), 647 words, 237 people; mean +1.38 (+0.94 to +1.83); b -0.18 (-0.23 to -0.13)
+end   films                       91.4 (77.4 to 98.0), 137 words, 71 people; mean +2.64 (+1.53 to +3.76); b -0.28 (-0.39 to -0.17)
+end   language for the word       80.5 (73.1 to 86.6), 760 words, 303 people; mean +1.55 (+1.09 to +2.02); b -0.20 (-0.24 to -0.15)
+end   language against the word   82.8 (56.4 to 99.4), 24 words, 22 people; mean +1.81 (+0.43 to +3.17); b -0.51 (-0.93 to +0.46)
+end   mean score towards the truth: own +9.57, word hidden +9.91, foreign +9.83
+
+== W01 to W04: a mistake of mine in running it ==
+The script that should have held the comparison back during the word scoring stopped the wrong process. So it ran beside the scoring from 06:11, and from
+07:04 to 07:12 UTC twice; one worker ended for lack of memory. Results are written whole or not at all and no run was damaged; the second copy was stopped
+and the lost worker started again alone. The SECONDS of these runs are not usable as a speed measurement.
+
+== W01 to W04, personal training from c25, seeds 0 to 2: all 18 runs done (2026-12-24) ==
+Error counts per clip: eval/r6_objective_webstart_s012.json (script 285b5f6 of r6/objective; it judges against its runs from the published weights).
+VERDICT of r6/objective (its 2d26e6d): after personal training 34.3% from c25 against 34.4% from the published weights, -0.2 [-1.7, +1.3]: not decided, close to nothing.
+Without personal training 50.3 -> 44.4%, -5.9 [-15.3, -0.7], almost wholly through two of the four people. Machine check equal in 30 of 30 clips.
+
+== After the merge of main (7e4bcc9), idle machine: 416 tests passed, 46 skipped, 2 min 22 s. 20 dev clips read again with and without c25: identical ==
