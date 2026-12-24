@@ -24,7 +24,21 @@ The measure is not tied to lips: speech in noise and image-language models have 
 
 *It fails if* the measure does not pass its four checks; or if bits and words wrong rank systems and conditions alike everywhere: then the old number was good enough, and we say so.
 
-*Unknown:* whether somebody has measured this already for lips. The sceptic looks for it now.
+*What exists already (sceptic's search, 2026-12-24; what was read in full is marked in `r7_related.md`):*
+- "Gains from large language models in lip reading are mostly language" is published: Jain and Harte, ICASSP 2026 (arXiv 2509.14880), inferred from words wrong with a frozen encoder.
+- The headline exists for images: more accurate image-question models use the image less (Perceptual Score, NeurIPS 2021, arXiv 2110.14375).
+- The nearest measure exists for sound, two months old: how much a word's probability falls when its stretch of sound is removed (arXiv 2610.33077). The formula "language bits minus system bits" is from translation (arXiv 2005.02354).
+- **Left for us:** bits per word from the lips in running speech beyond a common language model; systems of several years on the same clips; the strict bound on Lombard Grid; and that the obvious definition is wrong.
+
+*The obvious definition is wrong.* On invented data with a known answer, mixing a system with the outside language model credits it for its own language model: 1.16 bits reported where the video holds 0.38. Dividing out the system's own
+belief without video first gave the right value in all 12 cases (`eval/r7_scout_bits_toy.py`, r6/scout).
+
+*A trap:* later systems also saw more video. Hours of training stand beside every system, and "more bits" is not called "a better method" unless the hours are equal.
+
+*How much this can be worth:* a careful measurement with a possibly surprising answer. It is not a new architecture and not a new formula.
+
+**A second line, started now:** four sessions look, independently and from different sides, for a principle that is really new. Each idea comes with its nearest relatives, read, and with an experiment of at most three hours
+that can kill it.
 
 ---
 
