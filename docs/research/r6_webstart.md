@@ -2,6 +2,35 @@
 
 (Round 6, branch `r6/objective`. Plan, written before anybody was read with the webcam-trained weights in this study.)
 
+## Result (2026-12-24, read once)
+
+**Not decided by the rule, and close to nothing: a trained user ends at 34.3% instead of 34.4% of words wrong, -0.2 points [-1.7, +1.3].** The webcam weights help somebody who does not train
+Hush; 20 clips of one's own bring at least as much and leave no visible gain from the webcam weights.
+
+| Words wrong, 167 clips, 4 people | W01 | W02 | W03 | W04 | All words | Mean of people |
+|---|---|---|---|---|---|---|
+| A today's weights, untrained | 57.5 | 71.6 | 85.6 | 13.0 | 50.3 | 56.9 |
+| C webcam weights, untrained | 55.4 | 60.3 | 66.1 | 13.1 | 44.4 | 48.7 |
+| B today's weights + personal training (3 seeds) | 31.9 | 54.1 | 59.7 | 12.1 | 34.4 | 39.4 |
+| D webcam weights + personal training (3 seeds) | 33.0 | 52.6 | 59.4 | 11.6 | 34.3 | 39.2 |
+
+| Change | All clips | Sure texts only (132 clips) |
+|---|---|---|
+| **B -> D, the main number** | **-0.2 [-1.7, +1.3]** | +0.2 [-1.5, +1.7] |
+| A -> C, without personal training | -5.9 [-15.3, -0.7] | -5.8 [-16.8, -0.4] |
+| C -> D, personal training on webcam weights | -10.1 [-19.6, -2.3] | -10.5 [-21.5, -1.2] |
+
+- By seed, B -> D is -1.1, +0.2 and +0.4 points. Three people end 0.3 to 1.5 points lower, one 1.1 higher. Test loss 1.096/2.318 -> 1.076/2.309 (attention/CTC), hardly lower.
+- The interval is narrower than I expected. On these four people it leaves room for a gain of up to 1.7 points and a loss of up to 1.3. With four people it says little about others.
+- Of the 5.9 points gained without personal training, 0.2 are left after it. Only described, as planned.
+- The known tilt (same event as the training talks) works in favour of C and D, so for a user's own camera the gain may be smaller still.
+- For the app: a possible better start for people who have not trained yet; no reason here to change what happens after personal training. The gain of C comes almost wholly from W02 and W03;
+  W01 gains 2.1 points and W04 nothing.
+- Checks: the untrained and the trained machine check on W03 give the same errors here and there in all 30 clips; the file holds no texts; one comparison, no variants, one version of the
+  weights. On r6/opentrain's machine two copies ran at once for eight minutes and one worker was repeated; the times in the file are not usable, the readings are not touched by it.
+- Data: `eval/r6_objective_webstart_s012.json`, commit 950555d on r6/opentrain. Again: unpack it with `eval/r6_objective_webcam.py unpack`, then `eval/r6_objective_report.py --corpus cohort
+  --spk W01,W02,W03,W04 --a base --b s_base` (and `--same`).
+
 ## Question
 
 `r6/opentrain` trains part of both lip models on open webcam talks. A user who trains Hush on their own clips may not need that: the 20 clips may
