@@ -118,3 +118,10 @@ are merely flattened once a word is visible, and 93% if only the liking for comm
 
 **A design that needs none: words spoken both ways.** If "bill" is said in one clip and "pill" in another, cut out only the word (0.1 s more on each side) and score both clips against the *same two texts*, "bill" and "pill" alone. Language is then the same number for every clip and drops out of the order, as with the letters. Null: the same cut with the word frozen. Control: big/dig the same way.
 Whether there are enough such pairs is not known: `python eval/r7_words.py pairs` counts them without a model. If the rarer words sum to less than about 150 clips per position, it is not worth starting.
+
+### Counted, and closed (24 December, 07:17 UTC)
+
+r6/opentrain ran `pairs` on all 6,217 clips. Full words spoken both ways, clips of the rarer word: **starts 65** (back 33, lips 22, tip 10), **ends 100** (tip 94, back 6, lips 0). The limit fixed before the count was about 150 per position. **Below it for both: the subject is closed, no test is run.**
+The small words would have more (one pair with 405 clips of the rarer word, one with 105), but that is two pairs of words, and small words are spoken with different, weakened vowels, so an order there would not be about voicing. They are not used to save the test.
+
+**What stands at the end of this page:** whether P/B, T/D and K/G can be told apart in fluent speech is *not decided*. Decided is only the spoken letter name (`r7_alike.md`). To decide it for words one needs sentences in which language does not know the word: read lists of words or sentences made for it ("say bill again", "say pill again"), or a corpus many times larger.
