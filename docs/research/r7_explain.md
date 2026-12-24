@@ -40,7 +40,7 @@ belief without video first gave the right value in all 12 cases (`eval/r7_scout_
 **A second line, started now:** four sessions look, independently and from different sides, for a principle that is really new. Each idea comes with its nearest relatives, read, and with an experiment of at most three hours
 that can kill it.
 
-**Outcome of the second line, 2026-12-24 05:55 UTC: no new principle.** Eleven ideas from four sides; none survived both its own test and a search of what is published (each report names its limits; the searches were short).
+**Outcome of the second line, 2026-12-24 05:55 UTC: no new principle.** Twelve ideas from four sides; none survived both a test and a search of what is published. Two of them were not tested here: one was already published, the other mostly published and without data here. Each report names its limits; the searches were short.
 
 | Side | Report (branch) | What is worth keeping |
 |---|---|---|
