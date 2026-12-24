@@ -193,6 +193,21 @@ r6/scout (end of `docs/research/r7_related.md` on r6/scout 6e08bb2) asked for on
 
 Cost with blank: about 2.4 h for FLARE and 3.7 h for Hush, in steps under 2 h. Tests on invented scores: falling back on the rest of the clip is not read as "holds it" (`test_regions_holding_only_by_falling_back_is_not_a_yes`).
 
+## D/T, described only (95%; scored 19:16 to 21:53 UTC by the run's log; written 21:56 UTC)
+
+1,320 D/T clips, 33 people. Grafts that fit: upto D 648, T 653; after D 651, T 656; late D 651, T 656. Frame 0 for D and T means only "the person's offset after the word's start": the tongue's release cannot be seen.
+
+| Reader | upto, twin / partner | after, twin / partner | late, twin / partner |
+|---|---|---|---|
+| FLARE Large | 72.5 / 66.1 (60.8 to 71.6) | 69.4 / **36.7 (33.0 to 40.5)** | 79.0 / 79.1 |
+| Hush second | 70.7 / 65.3 (60.6 to 70.1) | 67.7 / **42.4 (38.8 to 45.9)** | 76.5 / 74.8 |
+| Hush main | 71.4 / 63.9 (59.8 to 68.1) | 70.5 / 42.8 (38.9 to 46.4) | 76.0 / 74.2 |
+
+Late, twin minus partner: FLARE -0.1 (-1.8 to +1.4), Hush second +1.7 (+0.1 to +3.4; the control still passes, the late film moves it by 1.7 points), Hush main +1.8 (-0.3 to +4.0).
+**As the rule would read: "not settled"** for all three. The full table looks like B/P (AFTER), but r6/scout's rule 3 asks the same of the clips whose recipient, twin and partner close their **lips** within one frame of frame 0;
+for D and T few do (D 54, T 53 clips, 13 to 14 people), and there the intervals are wide (FLARE after from the partner 43.0%, 23.3 to 63.5). The closure of the lips is not the place of a D or a T, so that table says little here; the rule is kept as written.
+Described: with D or T from the partner in frames 1 to 9 the order turns in the full table for all three readers, by 27 to 33 points against the twin.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
