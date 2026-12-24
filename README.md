@@ -58,6 +58,10 @@ Same model, same weights. The bugs that were fixed:
   each candidate word together with the first, so a word wins only if both find it likely. On 400 TED-talk
   sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
   `--single-model` for speed).
+- **Trained further on webcams.** The published models learned from TED talks. Hush adds 2 MB of its own (`hush/webcam_base.pt`), trained on
+  5.7 hours of FOSDEM conference talks held at webcams and of NASA films. People it had never seen, at a webcam: 58.2% → 49.5% of words wrong
+  (26 people, 95% interval of the change -14.1 to -4.3) and 53.3% → 46.8% (25 people of other conferences, -9.9 to -3.7). Studio video
+  stays as it was. Trained a second time from scratch, it gave the same gain. Details, limits and credits below.
 - **An optional third lip reader, FLARE** (`--flare`, off by default, experimental). In two one-time tests on people it had
   never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
   Mac. See "FLARE" below, also for its licence.
@@ -479,6 +483,20 @@ fetches them only if you use the option. We cannot tell you whether your use is 
   100 sentences both ways) it doubled the words wrong, from 35% to 70%. Whether training on your own lips closes
   that gap is what we are measuring now (`eval/sonispeech_train.py`).
 
+### Hush's own webcam training
+
+Everybody starts from it, and training on your own face starts from it too. What to know:
+
+- **Who does not gain:** mouths that are small in the picture (40 to 60 pixels wide) were read no better, perhaps slightly worse (+1.5 points of words wrong,
+  0.2 to 3.3; one of ten groups we looked at). So sit close enough.
+- **Not tested:** silent mouthing, phones, and FLARE voting together with it.
+- **If you trained Hush before this came,** your personal model reads exactly as it did. The gain comes only when you train again.
+- `HUSH_BASE_ADAPTER=off` in front of the command turns it off.
+- **Credits.** Trained on talks from FOSDEM 2021 and 2022 (© their speakers and FOSDEM, CC BY 2.0 BE) and on films from the NASA Image and Video
+  Library (courtesy of NASA; NASA does not endorse Hush). No video, sound or text of them is in this repository, only numbers computed from them.
+  Every talk, speaker and film: [docs/research/r6_opentrain_credits.md](docs/research/r6_opentrain_credits.md).
+  How it was made and measured: [docs/research/r6_opentrain.md](docs/research/r6_opentrain.md).
+
 ### Licences: what the models allow
 
 Hush's own code is MIT, but the lip-reading models it downloads are not part of it, and their terms are unclear (checked
@@ -490,6 +508,8 @@ on 2026-12-23; not legal advice):
   purposes". It does not name the model files.
 - **Second model** comes from the authors of [auto_avsr](https://github.com/mpc001/auto_avsr#license). Their code is
   Apache 2.0; the models "may have their own licenses or terms and conditions derived from the dataset used for training".
+- **Hush's own webcam training** (`hush/webcam_base.pt`) changes a few layers of these two models. It is of no use without them and does not
+  change their terms. FOSDEM's pages say CC BY 2.0 BE where you can see it and CC BY-SA 2.0 BE in a hidden field; we follow the visible one.
 - Hush downloads all three files from copies on Hugging Face whose pages name no licence.
 - **FLARE** (only if you use `--flare`) comes from its authors' own page, labelled MIT. Part of the video it was trained on was for
   non-commercial research only.
