@@ -62,8 +62,8 @@ Same model, same weights. The bugs that were fixed:
   never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
   Mac. See "FLARE" below, also for its licence.
 - **On a public benchmark, ahead of the published results we know of.** WildVSR is 2,854 clips from YouTube, 4.8 hours. Hush's two models and
-  FLARE voting together get 31.7% of words wrong (32.2% by the strictest count); the best published result we found is 34.3%. With `--flare`, which leaves out
-  Hush's second model, it is 33.3%. Method and scoring were fixed before any clip was read. It is a vote of three published models, not a better single one, and everybody
+  FLARE voting together get 31.7% of words wrong (32.2% by the strictest count); the best published result we found is 34.3%. `--three-models` runs
+  these three in the app (slower, 7.5 GB of free memory); `--flare`, which leaves out Hush's second model, gets 33.3%. Method and scoring were fixed before any clip was read. It is a vote of three published models, not a better single one, and everybody
   in it speaks aloud (`docs/research/r6_wildvsr.md`).
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
   when your lips move, with an adaptive noise floor. On a small or distant face, landmark jitter could keep a take
@@ -381,6 +381,7 @@ python -m hush.app --single-model   # one model instead of two: faster, slightly
 python -m hush.app --context        # use your last ~100 words to pick between guesses (needs: uv run ... --with transformers)
 python -m hush.app --context-search # the same, but they steer the reading itself: fewer errors after the first few sentences, 1 to 3 s slower where the first reading is unsure
 python -m hush.app --cursor-context # the same, with the real text before your cursor as the context (macOS; see below)
+python -m hush.app --three-models   # experimental: both Hush models and FLARE; fewest words wrong, slower, 7.5 GB of free memory
 python -m hush.app --flare          # experimental: a third lip reader votes along; downloads 1.7 GB the first time (see "FLARE" below)
 python -m hush.train --words dev    # favor software words: auth, prod, database, DB, push to prod ...
 python -m hush.train --words "Acme, Jira"   # or your own (written forms kept)
@@ -437,6 +438,21 @@ each, words wrong were 34.8% with a trained Hush and 29.7% with FLARE trained as
 same recording, so expect less on another day. Beside a trained Hush, an untrained FLARE made webcam
 speakers worse on average, so then it stays out, and Hush says so. Its training needs 6 GB of free memory; the whole training process used 11 GB at its peak. By these
 numbers a Mac with 8 GB cannot do that; with 16 GB, close other programs first.
+
+*All three models* (`--three-models`, also experimental and off by default; it includes `--flare`). Hush's second model stays beside FLARE. On four webcam speakers, 20 clips
+of training each, words wrong were 29.3% with all three trained, 31.4% with the main model and FLARE, and 34.7% with both Hush models. That is little evidence: four people, one
+recording each, all speaking aloud, not on a Mac. Without training, on the public WildVSR benchmark (2,854 clips, also aloud), it was 31.7%, 33.3% and 34.1%. On our 4-core
+test machine the text came 0.8 s after a sentence of 3 seconds, 1.3 s after 5 and 2.9 s after 10 (up to 3.7); with both Hush models 0.5, 0.9 and 1.8 s. To use it:
+
+    python -m hush.train --fit --three-models     # trains all three and checks them on clips it set aside
+    python -m hush.app --three-models
+
+Quit Hush before you train: training needs 10 GB of free memory and stops before it starts if there is less. Reading needs 7.5 GB of free memory; with less, Hush leaves the second model
+out and says so. Your personal model decides who reads: a model that was not trained on you never reads beside ones that were. After training, all three are kept unless another version reads you
+better by 3 points or more on the set-aside clips, because so few clips can mislead; Hush prints all the numbers.
+
+*Trained with `--flare` from the app window, in a version of Hush from before 24 December 2026?* Then please train again: there FLARE was compared with only one of Hush's two models, so it could be kept although both
+together read you better. Training in the terminal (`python -m hush.train --fit --flare`) was not affected, nor was anybody who did not use `--flare`.
 
 *The licence is not clear-cut.* The authors publish the weights under the MIT licence, which allows any use. But part of the video they trained on was given out for
 non-commercial research only, and nobody has settled what that means for the weights. They are not part of Hush: your computer

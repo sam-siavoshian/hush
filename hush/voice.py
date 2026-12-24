@@ -30,7 +30,7 @@ import numpy as np
 import cv2
 
 from hush.prompts import HOME
-from hush.trainer import TrainingSession, ROOT, clip_count, load_report, describe_report, wrap, ascii_only
+from hush.trainer import TrainingSession, ROOT, clip_count, load_report, describe_report, model_options, wrap, ascii_only
 
 VOICE_DIR = os.path.join(HOME, 'voice')
 CONSENT = os.path.join(VOICE_DIR, 'opted_in.txt')
@@ -279,10 +279,7 @@ class VoiceSession(TrainingSession):
         if n < 10 and v < VOICE_MIN:
             self.app.say(f'Say at least {VOICE_MIN} sentences first (you have {v}), or record 10 silent ones'); return
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
-        if self.app.rec.model2 is None:
-            cmd.append('--single-model')
-        if getattr(self.a, 'flare', ''):
-            cmd += ['--flare', self.a.flare]
+        cmd += model_options(self.app, self.a)
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))
@@ -431,10 +428,18 @@ def fit_with_voice(a, named, voice_named, report_path):
     fit = dict(lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     stages = dict(pairs=recorded, first=voiced, epochs=a.epochs or None) if recorded else dict(pairs=voiced, epochs=a.epochs or 5)
     pairs, first, fit = stages['pairs'], stages.get('first'), dict(fit, epochs=stages['epochs'])
-    sd = A.train_models(a, rec, pairs, first, fit, have=getattr(a, 'have', None))
+    all_three = getattr(a, 'three_models', False)
+    if all_three:
+        from hush import three
+        rec = None; sd, rec, res = three.train(a, pairs, first, fit, lambda r: A.word_error(r, held))
+        name, sd, why = three.keep(sd, res, 'set-aside voice clips'); report['compared'] = res
+        if name == 'both': rec = None; return A.leave_flare_out(a, why, report_path, have=sd)
+        if name == 'pair': report.update(models=2, second_out=why); print(f'The second model stays out of your personal model: {why}', flush=True)
+    else:
+        sd = A.train_models(a, rec, pairs, first, fit, have=getattr(a, 'have', None))
     report['minutes'] = round((time.time() - t0) / 60, 1)
-    after = A.word_error(rec, held)
-    if rec.flare is not None:      # FLARE votes only if it beats both trained Hush models, as in hush.adapt
+    after = res[name] if all_three else A.word_error(rec, held)
+    if not all_three and rec.flare is not None:      # FLARE votes only if it beats both trained Hush models, as in hush.adapt
         rec = None
         alone, parts = A.without_flare(a, sd, held, pairs, first, fit); report['without_flare'] = round(alone, 4)
         if after > alone:

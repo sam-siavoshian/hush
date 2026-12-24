@@ -18,6 +18,7 @@ class Recognizer:
     no_loops = False    # drop sentences that go round in circles (hush/beam.py loop_ends; fast search only)
     flare = None        # optional voter with word pieces of its own (hush/flare_vote.py)
     flare_path = ''     # where to load it from when a personal model brings a part for it
+    three = False       # --three-models: the second model stays beside FLARE (hush/three.py)
     second_path = ''    # the second model, if FLARE took its place: loaded when a personal model has a part for it and none for FLARE
     depth = None  # candidates need only be right down to so many points below the best (hush/beam.py); None: all
     small_conformers = False  # with 8-bit decoders: the conformer layers of the encoders in 8 bits too
@@ -157,7 +158,7 @@ class Recognizer:
             sd = torch.load(path, map_location='cpu')
             main, second, flare = (sd['main'], sd.get('second'), sd.get('flare')) if isinstance(sd.get('main'), dict) else (sd, None, None)
             _check(self.model, main)
-            if second is not None and not flare: self._bring_second()
+            if second is not None and (not flare or self.three and self._room_for_three()): self._bring_second()
             if second is not None and self.model2 is not None:
                 _check(self.model2, second)
         except Exception as e:
@@ -167,13 +168,22 @@ class Recognizer:
         if self.model2 is not None:
             _swap_in(self.model2, second or {}, self._orig2)
             self._set_voting(second is not None)
+            if second is None and flare and self.three:
+                print('The second model does not vote: this personal model was made for the main model and FLARE.')
             if second is None and not flare:
                 print('Your personal model was trained for one model, so Hush uses that one alone. '
                       'Train again (python -m hush.train --fit) to use both.')
         self._personal_flare(flare)
         self._weights_changed()
         self.adapter_loaded = True
+        if self.three:
+            from hush.three import who
+            print('Reading with', who(self))
         return True
+
+    def _room_for_three(self):
+        from hush.three import room_for_second
+        return self.model2 is not None or not self.second_path or room_for_second()
 
     def _personal_flare(self, learned):
         """FLARE's part of a personal model. Without one (or with an empty one: it was not trained) FLARE does not vote. Beside trained

@@ -308,7 +308,9 @@ def adapt_models(rec, pairs, device='cpu', first=None, have=None, **fit):
         finally:
             rec.model = main; model.to('cpu')
         out[key] = {k: v.detach().cpu() for k, v in sd.items()}
-    if getattr(rec, 'flare', None) is not None:
+    if getattr(rec, 'flare', None) is not None and have and 'flare' in have:
+        rec.flare.personal(have['flare']); rec.let_flare_vote(True); out['flare'] = have['flare']
+    elif getattr(rec, 'flare', None) is not None:
         print('FLARE', flush=True)
         try:
             out['flare'] = rec.flare.learn(pairs, first, fit.get('seed', 0))
@@ -324,9 +326,18 @@ NOTHING_TRAINED = ('Nothing was trained, and your personal model is as it was. R
 
 
 def training_recognizer(a):
-    """The models the app will use, untrained: both Hush models, one (--single-model), or the main one and FLARE (--flare)."""
+    """The models the app will use, untrained: both Hush models, one (--single-model), the main one and FLARE (--flare), or all three."""
     from hush.ensemble import SECOND_MODEL
     voter = None
+    if getattr(a, 'three_models', False):      # all three. Stops here, before any training, if they cannot be loaded or trained
+        from hush import three
+        from hush.flare_vote import open_voter
+        if not os.path.exists(SECOND_MODEL): raise SystemExit('--three-models needs the second model: ./setup_hush.sh downloads it. Nothing was trained.')
+        try: three.check_room()
+        except MemoryError as e: raise SystemExit(f'{e}. Close other programs, browsers and Hush itself first. {NOTHING_TRAINED}') from None
+        voter = open_voter(a.flare)
+        if voter is None: raise SystemExit(NOTHING_TRAINED)
+        return Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, flare=voter)
     if getattr(a, 'flare', ''):
         from hush.flare_vote import open_voter
         voter = open_voter(a.flare)
@@ -365,7 +376,7 @@ def without_flare(a, sd, held, pairs, first, fit):
 def leave_flare_out(a, why, report_path, **more):
     """Train (or, with have, only check and install) the personal model without FLARE, and write down why and what would change it."""
     print(f'FLARE stays out of your personal model, and Hush uses its own trained models: {why}', flush=True)
-    _run(argparse.Namespace(**dict(vars(a), flare='', **more)))
+    _run(argparse.Namespace(**dict(vars(a), flare='', three_models=False, **more)))
     try:
         r = dict(json.load(open(report_path)), flare_out=why); tmp = report_path + '.tmp'
         json.dump(r, open(tmp, 'w'), indent=1); os.replace(tmp, report_path)
@@ -405,9 +416,13 @@ def fit_from_use(a, named, auto_named, report_path):
     fit = dict(epochs=a.epochs or 5, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
     stages = dict(pairs=recorded, first=use) if recorded else dict(pairs=use)  # use clips first, then the recorded ones
     try:
-        sd = adapt_models(rec, device=a.device, **stages, **fit)
+        if getattr(a, 'three_models', False):
+            from hush import three
+            rec = None; sd, rec, _ = three.train(a, stages['pairs'], stages.get('first'), fit)
+        else:
+            sd = adapt_models(rec, device=a.device, have=getattr(a, 'have', None), **stages, **fit)
     except RuntimeError as e:
-        if a.device == 'cpu':
+        if a.device == 'cpu' or rec is None:
             raise
         print(f'{a.device} training failed ({e}); retrying on CPU', flush=True)
         rec.unload_adapter()
@@ -450,7 +465,9 @@ def main(flare_or_stop=False):
     ap.add_argument('--force', action='store_true', help='install the new model even if the check says it is not better')
     ap.add_argument('--single-model', action='store_true', help='train only the first model (the app then uses it alone)')
     ap.add_argument('--flare', nargs='?', const='auto', default='', metavar='FILE', help='experimental: train the main model and FLARE (see python -m hush.app --help)')
-    a = ap.parse_args(); a.flare_or_stop = flare_or_stop
+    ap.add_argument('--three-models', action='store_true', help='experimental: train both Hush models and FLARE. All three are kept unless the main model and FLARE, or both Hush models, read you clearly better')
+    from hush.three import imply
+    a = imply(ap, ap.parse_args()); a.flare_or_stop = flare_or_stop
     run(a)
 
 
@@ -458,7 +475,8 @@ def run(a):
     try:
         return _run(a)
     except FlareUntrained as e:
-        why, have = f'{e}. {LET_FLARE_LEARN}', e.have
+        from hush.three import TRAIN
+        why, have = f'{e}. ' + (f'To try again: {TRAIN}' if getattr(a, 'three_models', False) else LET_FLARE_LEARN), e.have
     leave_flare_out(a, why, os.path.join(os.path.dirname(a.out), 'training_report.json'), have=have)
 
 
@@ -510,7 +528,7 @@ def _run(a):
                 cur_wer = report['current_wer'] = a.cur_wer
             elif os.path.exists(a.out) and unseen != [] and all(is_heldout(n) or n in (unseen or ()) for n in names):
                 from hush.app import knows_flare
-                if rec.flare is not None and not knows_flare(a.out):  # today's model has no part for FLARE: the app reads without it
+                if rec.flare is not None and not getattr(a, 'three_models', False) and not knows_flare(a.out):  # today's model has no part for FLARE: the app reads without it
                     now = Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL)
                     if now.load_adapter(a.out): cur_wer = report['current_wer'] = word_error(now, held)
                     del now
@@ -524,12 +542,23 @@ def _run(a):
     print(f'training on {len(train_pairs)} clips' + (f' (after {len(auto)} voice and normal-use clips)' if auto else '') + f', {a.device}', flush=True)
     t0 = time.time()
     fit = dict(epochs=a.epochs or None, lr=a.lr, mode=a.mode, l2sp=a.l2sp, strong=a.strong_aug)
-    sd = train_models(a, rec, train_pairs, auto, fit, have=getattr(a, 'have', None))
+    all_three = getattr(a, 'three_models', False)
+    if all_three:
+        from hush import three
+        rec = None      # its memory is needed
+        sd, rec, res = three.train(a, train_pairs, auto, fit, (lambda r: word_error(r, held)) if measure else None)
+    else:
+        sd = train_models(a, rec, train_pairs, auto, fit, have=getattr(a, 'have', None))
     report['minutes'] = round((time.time() - t0) / 60, 1)
     install = True
     if measure:
-        report['new_wer'] = word_error(rec, held)
-        if rec.flare is not None:  # does the vote help this person? An untypical mouth may be beyond FLARE even after training
+        if all_three:
+            name, sd, why = three.keep(sd, res); report.update(new_wer=res[name], compared=res)
+            if name == 'both': rec = None; return leave_flare_out(a, why, report_path, have=sd, cur_wer=cur_wer)
+            if name == 'pair': report.update(models=2, second_out=why); print(f'The second model stays out of your personal model: {why}', flush=True)
+        else:
+            report['new_wer'] = word_error(rec, held)
+        if not all_three and rec.flare is not None:  # does the vote help this person? An untypical mouth may be beyond FLARE even after training
             rec = None      # its memory is needed for the other one
             alone, parts = without_flare(a, sd, held, train_pairs, auto, fit); report['new_wer_without_flare'] = alone
             print(f'  with FLARE {report["new_wer"]:.1%} of words wrong, without it {alone:.1%} (both Hush models trained)', flush=True)

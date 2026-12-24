@@ -324,6 +324,51 @@ Rows two and three are compared with Hush as shipped, the last three with traine
   +3.5), the NASA four 11.5 against 9.8% (+1.7, +0.5 to +3.1). So a faster app with FLARE alone after training was not pursued, and its time was not measured.
 - What this does not show: how much of the training gain is left on another day (one recording per person), silent mouthing, a Mac. Eight people are still few.
 
+**All three trained.** *Written on 2026-12-24 before any reading with all three trained models.* Keeping Hush's second model beside FLARE has helped on every set, but only untrained. Does it help
+after personal training? W01 to W04 only, people already used for choices; the 20 training clips, both seeds and the trained models are those of the table for W01 to W04. Nothing is trained again.
+
+- Compared: both Hush models and FLARE, all trained, against the main model and FLARE, both trained (the app's option), and against both trained Hush models. Language model 0.15, beam 20,
+  vote weight 0.9, 32-bit (the earlier table's votes were 8-bit, so the option is read again in 32-bit). All 167 test clips, mean of two seeds.
+- **Rule: worth offering in the app if the mean is better than the option's by 1 point or more and none of the four is worse by more than 1 point.** Otherwise the option stays as it is.
+- Also given: per person, each seed, paired intervals over clips and over people, peak memory and seconds per clip with 8-bit decoders.
+- Expected: about 1 point better (untrained on these people: 44.9 against 46.0%). A close call at the limit is therefore likely, and with four people the interval will probably include zero.
+
+*Result, read on 2026-12-24 (167 clips, 2,717 words, mean of two seeds):*
+
+| Trained on 20 clips | Words wrong | W01, W02, W03, W04 | Seconds per clip | Memory in use (peak) |
+|---|---|---|---|---|
+| Both Hush models | 34.7% | 32.2, 53.1, 62.2, 12.2 | 1.9 | 5.0 to 5.2 GB (5.6) |
+| Main model + FLARE (the option) | 31.4% | 31.7, 48.7, 53.4, 9.2 | 2.0 to 2.1 | 4.3 to 4.4 GB (5.0) |
+| **All three** | **29.3%** | 29.5, 44.4, 52.8, 8.3 | 2.9 to 3.0 | 6.5 GB (7.4) |
+
+- **The rule is met.** All three against the option: -2.0 points (-3.3 to -0.9 over clips, -3.7 to -0.8 over people), better for all four (-2.2, -4.3, -0.5, -0.9). The seeds agree: -2.2 and -1.9.
+  Against both trained Hush models: -5.3 (-6.9 to -3.9 over clips, -8.9 to -3.2 over people), better for all four.
+- That is twice what was expected. These four people have been used for choices before, and four are few, so the true gain may well be smaller. Training and test clips come from one recording.
+- **Price:** about 0.9 s more per clip and about 2 GB more memory. Time and memory: 24 test clips of 6.7 s on average, 8-bit decoders, 4 cloud cores, two rounds, one process per version, with a personal model
+  loaded. The seconds count the whole reading from finished mouth crops; in the app the front-ends run while the person speaks, so the wait after the last frame is shorter (untrained, 5 s takes: 1.41 against 1.08 s).
+- Not measured: a Mac; the peak while all three are trained in one go; FLARE's part in the compressed form the app stores (elsewhere that cost nothing measurable). Training the second model took 3.7 minutes in the run described above.
+- Script: `eval/r6_flare_three.py`; `eval/r6_flare_three_counts.json` has the wrong words per clip.
+
+**In the app: `--three-models`** (off by default, `hush/three.py`). `--flare` alone does what it did.
+
+- *Who votes.* All three without a personal model, or with one made for all three. A personal model made for the main model and FLARE keeps the second model out; one made for Hush's models keeps FLARE out; one line
+  says so. No untrained model reads beside a trained one. If FLARE fails while reading, both Hush models go on.
+- *Training* goes in turn, and each part gives its memory back before the next: both Hush models, then FLARE alone, then all three together for the check. All three are kept unless another version has
+  3 points or more fewer words wrong on the set-aside clips (`MARGIN`); if another one was a little better, Hush prints both numbers. Nothing is kept that reads worse than the untrained models. Every part is trained once. It stops before any training if memory is short or FLARE cannot be loaded.
+- *Memory, one real run* (W01, 20 clips of up to 8.2 s, 7 set aside, 4 cloud cores, 14 minutes in all): both Hush models 5.4 GB at the peak, FLARE 9.0, the last check 7.0. Training therefore asks for 10 GB of free memory.
+  (`--fit --flare` peaked at 11.2: there Hush's main model stays loaded while FLARE learns.) Reading asks for 7.5 GB.
+- *Why a margin.* That run was made without one, and all three had 29.6% of words wrong, the main model and FLARE 28.0%, both Hush models 34.4%, on 7 clips. So the second model was left out for a difference of
+  about two words (with the margin it stays), although in the comparison above all three were 3.0 points better on this person's 43 other clips. The check guards against a version that does harm; between two good ones it says little with so few clips.
+- *Time*, 8-bit decoders, 4 cloud cores, 4 takes read twice each, a personal model loaded, the three versions in turn. "Wait" is after the last frame, with the front-ends running while the person speaks:
+
+  | Take | Both Hush models: wait (longest), whole reading | Main model + FLARE | All three |
+  |---|---|---|---|
+  | 3 s | 0.53 s (0.69), 0.71 s | 0.61 s (0.77), 0.84 s | 0.84 s (0.89), 1.20 s |
+  | 5 s | 0.86 s (1.04), 1.23 s | 0.96 s (1.31), 1.37 s | 1.26 s (1.71), 2.01 s |
+  | 10 s | 1.81 s (2.12), 2.75 s | 2.12 s (2.48), 3.06 s | 2.85 s (3.73), 4.35 s |
+
+- *A Mac was not measured.* The crash a user had there after training (a table left on the GPU) is covered by a test that fails without its fix, for both decoders, in the search and in the scores Hush gives FLARE's sentences.
+
 ## The licence question in ten lines
 
 1. **Who published it:** the paper's authors. Their code repository (github.com/jxzhanggg/flare) links the weights page.

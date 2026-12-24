@@ -53,8 +53,8 @@ def _vote(a):
         import copy
         from eval.mbr_lib import load_decoders
         from hush.flare_vote import FlareVoter
-        torch.set_num_threads(1); both, singles = load_decoders(20); [bs.weights.update(lm=LM) for bs in (both.beam_search, *singles)]; one = copy.copy(both); one.model2, one.voting, one.beam_search, one._fast = None, False, singles[0], None; REC = dict(PRIMARY=one, SECONDARY=both)
-        VOTE = FlareVoter(f'{DATA}/large/flare.pt', quantize=True); FILES = {}
+        torch.set_num_threads(1); Q = not os.environ.get('FLOAT'); both, singles = load_decoders(20, Q); [bs.weights.update(lm=LM) for bs in (both.beam_search, *singles)]; one = copy.copy(both); one.model2, one.voting, one.beam_search, one._fast = None, False, singles[0], None; REC = dict(PRIMARY=one, SECONDARY=both)
+        VOTE = FlareVoter(f'{DATA}/large/flare.pt', quantize=Q); FILES = {}
     for x in (h, f):
         if (x, w) not in FILES: FILES[x, w] = torch.load(f'{out}/{x}/{w}.pt', weights_only=True)
     e, enc = tuple(x.float() for x in FILES[h, w][k]['enc']), FILES[f, w][k]['enc'][0].float()[None]; e = e[0] if kind == 'PRIMARY' else e; r = REC[kind]   # neither training touches a decoder

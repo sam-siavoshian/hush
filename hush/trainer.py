@@ -72,6 +72,15 @@ def describe_report(r):
     return f"trained on {r['clips']} clips {r.get('time', '')} - NOT CHECKED (the check starts at about 60-80 clips)"
 
 
+def model_options(app, a):
+    """The options that make hush.adapt train the models the app runs."""
+    flare = getattr(a, 'flare', '')
+    if getattr(a, 'three_models', False): return ['--three-models', '--flare', flare]
+    # One model in the app: train just that one. But where FLARE only took the second model's place, FLARE must still beat both Hush models.
+    single = app.rec.model2 is None and not (flare and getattr(app.rec, 'second_path', ''))
+    return ['--single-model'] * single + (['--flare', flare] if flare else [])
+
+
 class TrainingSession:
     fit_args = []  # extra hush.adapt options (tests use a single quick epoch)
 
@@ -159,10 +168,7 @@ class TrainingSession:
         if n < 10:
             self.app.say(f'Record at least 10 clips first (30+ to see a real gain); you have {n}'); return
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
-        if self.app.rec.model2 is None:  # the app runs one model: train just that one
-            cmd.append('--single-model')
-        if getattr(self.a, 'flare', ''):
-            cmd += ['--flare', self.a.flare]
+        cmd += model_options(self.app, self.a)
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))

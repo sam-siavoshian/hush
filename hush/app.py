@@ -194,19 +194,29 @@ class Hush:
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
         q8 = self._fast_settings(dev)
         # FLARE takes the second model's place, unless there is a personal model that was trained without it
-        voter = None
-        if a.flare and knows_flare(adapter):
+        voter, three = None, getattr(a, 'three_models', False)
+        if three and not os.path.exists(SECOND_MODEL):
+            print('--three-models needs the second model (./setup_hush.sh downloads it): the main model and FLARE read without it'); three = a.three_models = False
+        if three:  # the second model stays beside FLARE, if the personal model and the memory allow it (hush/three.py)
+            from hush.flare_vote import open_voter
+            from hush.three import plan
+            both, flare, why = plan(adapter)
+            if why: print(why)
+            voter = open_voter(a.flare, q8) if flare else None
+            second = SECOND_MODEL if both or voter is None else None
+        elif a.flare and knows_flare(adapter):
             from hush.flare_vote import open_voter
             voter = open_voter(a.flare, q8)
         elif a.flare:
             print(f'--flare waits, and Hush reads with its own trained models: {why_no_flare(adapter)}')
-        if voter is not None:
+        if voter is not None and not three:
             second = None
         self.rec = Recognizer(device=dev, beam=a.beam, vocabulary=words, vocab_weight=a.vocab_weight, second_model=second, quantize=q8, flare=voter)
         self.rec.flare_path = a.flare
-        if voter is not None and a.ensemble and os.path.exists(SECOND_MODEL): self.rec.second_path = SECOND_MODEL
+        if (voter is not None or three) and a.ensemble and os.path.exists(SECOND_MODEL): self.rec.second_path = SECOND_MODEL
         if os.path.exists(adapter):
             self.rec.load_adapter(adapter)
+        self.rec.three = three      # from here on: a personal model trained while the app runs may bring the second model in
         # For speed, both checked in docs/research/r6_speed.md: sentences more than 8 points below the best one are not
         # followed to their end (the best one, and the words marked as doubtful, stay the same), and where 8-bit decoders are the
         # faster ones here, the conformer layers get 8-bit weights too (no more words wrong on 146 unseen clips).
@@ -214,9 +224,12 @@ class Hush:
         if not getattr(a, 'no_accel', False):
             # run the video encoders with the engine hush.accel_bench found fastest here, if it ran (hush/accel.py)
             self.rec.enable_accel(verbose=True, explore=False)
-        if self.rec.flare is not None and self.rec.flare.active:
+        if three:
+            from hush.three import who
+            print('Reading with', who(self.rec), '(--three-models, experimental)')
+        elif self.rec.flare is not None and self.rec.flare.active:
             print('FLARE votes along (experimental), in place of the second model')
-        if self.rec.voting:
+        if self.rec.voting and not three:
             print('Two models voting (use --single-model for faster, slightly less accurate results)')
         if self.rec.adapter_loaded:
             print(f'Using your personal adapter {adapter}')
@@ -1072,6 +1085,9 @@ def parse_args(argv=None):
     ap.add_argument('--flare', nargs='?', const='auto', default='', metavar='FILE',
                     help="experimental: the FLARE lip reader votes along, in place of the second model. The first time it fetches 1.7 GB from its "
                          "authors' page (0.8 GB kept). Read docs/research/r6_flare.md on its licence first")
+    ap.add_argument('--three-models', action='store_true',
+                    help='experimental: both Hush models and FLARE read together (includes --flare). Fewer words wrong than --flare, but slower, and it '
+                         'needs 7.5 GB of free memory; with less, Hush reads as with --flare')
     ap.add_argument('--tta', action='store_true', help='average over the mirror image too (slower; no gain measured on 300 hard sentences)')
     ap.add_argument('--min-confidence', type=float, default=quality.LOW_CONF,
                     help='below this, ask before typing (default: the least confident ~10%%). Use -99 to always type')
@@ -1102,7 +1118,8 @@ def parse_args(argv=None):
     ap.add_argument('--video', default='', help='read from a video file instead of the camera (testing / transcribing recordings)')
     a = ap.parse_args(argv)
     a.context = a.context or a.cursor_context or a.context_search
-    return a
+    from hush.three import imply
+    return imply(ap, a)
 
 
 def main(argv=None):

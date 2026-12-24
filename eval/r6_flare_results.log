@@ -951,3 +951,70 @@ wrong words, r6_flare_outside.py read / r6_flare_sealed.py: today 1295 / 1295, p
 
 ## Trained FLARE alone against the vote, both trained, mean of 2 seeds; from stored runs, no new reading (2026-12-23)
 W01-W04, LM 0.15: 33.5 / 31.5, alone +2.0 (+0.6 to +3.5 over people; +0.4 to +3.8 over sentences). NASA four, LM 0.3: 11.5 / 9.8, alone +1.7 (+0.5 to +3.1; +0.6 to +2.9)
+
+## All three trained, W01-W04, 32-bit, LM 0.15 (2026-12-24; plan bf46167); then time and memory in 8-bit, two rounds
+4 people, 167 clips, 2717 words; 32-bit
+both Hush models, trained, seed 0          34.6%   W01 32.0  W02 53.6  W03 61.0  W04 12.1
+main model + FLARE, trained, seed 0        31.9%   W01 32.2  W02 51.1  W03 52.3  W04 9.1
+all three, trained, seed 0                 29.7%   W01 29.6  W02 45.7  W03 52.0  W04 8.9
+both Hush models, trained, seed 1          34.8%   W01 32.3  W02 52.5  W03 63.4  W04 12.2
+main model + FLARE, trained, seed 1        30.8%   W01 31.1  W02 46.4  W03 54.5  W04 9.4
+all three, trained, seed 1                 28.9%   W01 29.5  W02 43.1  W03 53.7  W04 7.8
+both Hush models, trained                  34.7%   W01 32.2  W02 53.1  W03 62.2  W04 12.2
+main model + FLARE, trained                31.4%   W01 31.7  W02 48.7  W03 53.4  W04 9.2
+all three, trained                         29.3%   W01 29.5  W02 44.4  W03 52.8  W04 8.3
+three against main model + FLARE, trained: -2.04 (over clips -3.31 to -0.86; over people -3.67 to -0.80)   W01 -2.15  W02 -4.34  W03 -0.54  W04 -0.91
+three against both Hush models, trained: -5.34 (over clips -6.89 to -3.87; over people -8.92 to -3.24)   W01 -2.63  W02 -8.68  W03 -9.35  W04 -3.82
+three against main model + FLARE, trained, seed 0: -2.17 (over clips -3.69 to -0.77; over people -4.53 to -0.24)   W01 -2.63  W02 -5.36  W03 -0.27  W04 -0.23
+three against both Hush models, trained, seed 0: -4.82 (over clips -6.55 to -3.16; over people -8.28 to -2.80)   W01 -2.39  W02 -7.89  W03 -8.94  W04 -3.20
+three against main model + FLARE, trained, seed 1: -1.91 (over clips -3.45 to -0.42; over people -2.81 to -1.18)   W01 -1.67  W02 -3.31  W03 -0.81  W04 -1.60
+three against both Hush models, trained, seed 1: -5.85 (over clips -7.93 to -3.93; over people -9.57 to -3.68)   W01 -2.86  W02 -9.46  W03 -9.76  W04 -4.45
+today   24 clips, 6.7 s of video on average: 1.87 s per clip (median 1.97, longest 2.75); memory 5.0 GB, peak 5.6 GB; personal file 94 MB
+option  24 clips, 6.7 s of video on average: 2.11 s per clip (median 2.13, longest 3.03); memory 4.4 GB, peak 5.0 GB; personal file 90 MB
+three   24 clips, 6.7 s of video on average: 3.02 s per clip (median 3.08, longest 4.34); memory 6.5 GB, peak 7.4 GB; personal file 137 MB
+today   24 clips, 6.7 s of video on average: 1.89 s per clip (median 1.86, longest 2.74); memory 5.2 GB, peak 5.6 GB; personal file 94 MB
+option  24 clips, 6.7 s of video on average: 1.98 s per clip (median 2.04, longest 2.84); memory 4.3 GB, peak 4.9 GB; personal file 90 MB
+three   24 clips, 6.7 s of video on average: 2.90 s per clip (median 2.93, longest 4.36); memory 6.5 GB, peak 7.2 GB; personal file 137 MB
+
+## hush.train --fit --three-models, one real run (W01, 20 clips up to 8.2 s, 7 set aside, 4 cloud cores, 2026-12-24): seconds and peak memory between the lines
+longest training clip 8.2 s
+[    1 s, peak since last line  0.3 GB] 27 usable clips in /home/user/data/fit3/calib
+[    6 s, peak since last line  4.9 GB] checking on 7 held-out clips (never trained on) ...
+[   35 s, peak since last line  6.1 GB]   original model: 53.6% of words wrong
+[   35 s, peak since last line  0.0 GB] training on 20 clips, cpu
+[   39 s, peak since last line  5.5 GB] model 1 of 2
+[   70 s, peak since last line  5.1 GB]   epoch 1/5  train loss 27.371  (32s, about 2 min left)
+[  101 s, peak since last line  5.2 GB]   epoch 2/5  train loss 22.219  (63s, about 2 min left)
+[  133 s, peak since last line  5.1 GB]   epoch 3/5  train loss 17.136  (95s, about 1 min left)
+[  164 s, peak since last line  5.1 GB]   epoch 4/5  train loss 16.641  (125s, about 1 min left)
+[  194 s, peak since last line  5.1 GB]   epoch 5/5  train loss 14.637  (155s)
+[  194 s, peak since last line  0.0 GB] model 2 of 2
+[  224 s, peak since last line  5.4 GB]   epoch 1/5  train loss 25.624  (31s, about 2 min left)
+[  261 s, peak since last line  5.3 GB]   epoch 2/5  train loss 20.263  (67s, about 2 min left)
+[  297 s, peak since last line  5.3 GB]   epoch 3/5  train loss 14.672  (103s, about 1 min left)
+[  327 s, peak since last line  5.3 GB]   epoch 4/5  train loss 13.429  (133s, about 1 min left)
+[  363 s, peak since last line  5.3 GB]   epoch 5/5  train loss 10.290  (169s)
+[  380 s, peak since last line  5.2 GB] FLARE
+[  413 s, peak since last line  8.8 GB]   20 clips, 5 passes: about 5 min
+[  449 s, peak since last line  8.9 GB]   pass 1/5: loss per piece 1.960, 68 s
+[  519 s, peak since last line  8.9 GB]   pass 2/5: loss per piece 1.435, 138 s
+[  590 s, peak since last line  9.0 GB]   pass 3/5: loss per piece 1.252, 210 s
+[  661 s, peak since last line  8.9 GB]   pass 4/5: loss per piece 1.138, 281 s
+[  724 s, peak since last line  8.9 GB]   pass 5/5: loss per piece 1.158, 344 s
+[  832 s, peak since last line  8.9 GB]   on your set-aside clips: all three 29.6%, main model and FLARE 28.0%, both Hush models 34.4% of words wrong
+[  832 s, peak since last line  0.0 GB] The second model stays out of your personal model: on your set-aside clips 
+[  832 s, peak since last line  0.0 GB]   new model: 28.0% of words wrong (original 53.6%)
+[  832 s, peak since last line  7.0 GB] INSTALLED /home/user/data/fit3/adapter.pt (33.1M params)
+[  832 s, peak since last line  0.0 GB] (The check covers only the days and the light you recorded in. Clips from other days make it stronger.)
+exit 0 peak 8.97 GB
+
+## --three-models: 3, 5 and 10 s takes, 8-bit, 4 cloud cores, versions in turn (2026-12-24)
+ 3 s  pair   wait after the last frame 0.61 s (longest 0.77); whole reading from crops 0.84 s (longest 0.96); 8 readings
+ 3 s  three  wait after the last frame 0.84 s (longest 0.89); whole reading from crops 1.20 s (longest 1.41); 8 readings
+ 3 s  today  wait after the last frame 0.53 s (longest 0.69); whole reading from crops 0.71 s (longest 0.90); 8 readings
+ 5 s  pair   wait after the last frame 0.96 s (longest 1.31); whole reading from crops 1.37 s (longest 1.63); 8 readings
+ 5 s  three  wait after the last frame 1.26 s (longest 1.71); whole reading from crops 2.01 s (longest 3.12); 8 readings
+ 5 s  today  wait after the last frame 0.86 s (longest 1.04); whole reading from crops 1.23 s (longest 1.61); 8 readings
+10 s  pair   wait after the last frame 2.12 s (longest 2.48); whole reading from crops 3.06 s (longest 3.82); 8 readings
+10 s  three  wait after the last frame 2.85 s (longest 3.73); whole reading from crops 4.35 s (longest 5.64); 8 readings
+10 s  today  wait after the last frame 1.81 s (longest 2.12); whole reading from crops 2.75 s (longest 3.07); 8 readings

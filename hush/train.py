@@ -7,6 +7,7 @@
   python -m hush.train --words "Acme, OAuth"   # favor your own words (written forms are kept: DB stays DB)
   python -m hush.train --status             # progress, words covered, last before/after check
   python -m hush.train --fit                # train now without opening the camera (same as python -m hush.adapt)
+  python -m hush.train --fit --three-models # experimental: train both Hush models and FLARE and check them on your clips (10 GB of free memory)
   python -m hush.train --hold               # hold the talk key for each sentence instead of hands-free
   python -m hush.train --voice              # experimental, opt-in: talk ALOUD and every sentence becomes a training clip;
                                             # a local speech recognizer writes the text, sound is never saved (hush/voice.py)
