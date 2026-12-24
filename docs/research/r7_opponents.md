@@ -75,6 +75,9 @@ that cannot see the rule, so nobody could win). b counts for the generative read
    In that case the sentence is "it falls less, from a lower height", and b does not count. (Added 04:20 UTC, r6/scout, before any training.)
 2. *Use.* Plain error on the preposition after planted training: its best reader is better than our best of all, the short view included.
 
+Wording of point 1 since 24 December, 10:44 UTC (r6/objective fa747ac, the coordinator's correction, no test result seen): D = rise of the generative reader minus rise of ours, R = rise of ours. *Yes*: interval of D wholly below zero and
+its plain error not higher. *Not there*: the interval includes or lies above zero and its lower end is above -R/2. *Not shown*: everything else.
+
 If only 1 holds: a generative reader resists the shortcut, but looking less far does as well. The best of each side, long view and any view, are chosen on tuning people by *plain error after planted training at 90%*, not by the difference,
 and named in a push before the test people are read. The control error of every reader stands beside its rise.
 Beside every interval: the difference of each person and a sign-flip test, because ten people make a bootstrap interval somewhat too narrow.
