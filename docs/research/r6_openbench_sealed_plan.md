@@ -22,5 +22,8 @@ Rules
 Added 2026-12-23, before opening: arm 3's own question is against arm 2, "today", as on report; its author expects -4 to -5 points. The change against arm 1
 is shown too. The script reads "today" itself, which is arm 2. Before the sitting its three counts of wrong words on dev (258 clips, 3,320 words: 1295, 1172,
 1121) must come out the same on the machine that does the sitting; otherwise it stops.
+The app carries on without FLARE when FLARE fails, so a broken installation would be scored as if FLARE had voted. That happened in the first try on dev here
+(a tokenizer file was missing; "both + FLARE" came out equal to "today" on every clip). The sitting therefore runs `eval/r6_openbench_sitting.py`: the same
+script and settings, but it stops at the first clip on which a model no longer votes.
 
 Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.
