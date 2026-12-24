@@ -40,6 +40,18 @@ belief without video first gave the right value in all 12 cases (`eval/r7_scout_
 **A second line, started now:** four sessions look, independently and from different sides, for a principle that is really new. Each idea comes with its nearest relatives, read, and with an experiment of at most three hours
 that can kill it.
 
+**Outcome of the second line, 2026-12-24 05:55 UTC: no new principle.** Eleven ideas from four sides; none survived both its own test and a search of what is published (each report names its limits; the searches were short).
+
+| Side | Report (branch) | What is worth keeping |
+|---|---|---|
+| Time and computation | `r7_idea_time.md` (r6/speed) | Errors stay local: a wrong word makes 0.03 further ones. Most of what waiting brings is there 0.4 s after a word's end. |
+| The signal | `r7_idea_signal.md` (r6/activity) | Lombard Grid's first word gives the letter away. Lip colour does not tell P from B. |
+| People | `r7_idea_people.md` (r6/cohort) | Badly read people are also the badly filmed ones; a test decides between filming and mouth. |
+| Human and machine together | `r7_idea_together.md` (r6/flare) | Under noise people move their lips clearly more, and three readers gain almost nothing. |
+
+**What Round 7 stands on now:** look-alike sounds are told apart by finished lip readers (`r7_alike.md`: 69 to 74% where 50% is chance; other people, fluent speech and silent mouthing are open), the measure of how much is seen
+(`r7_bits.md` on r6/silent, checks not finished), and the finding that for small generative readers a better explanation of the video goes with worse reading (`r7_generative.md` on r6/objective, one seed).
+
 ---
 
 *Below: the first plan as it was written, with its corrections. Read it as history where it disagrees with the above.*
