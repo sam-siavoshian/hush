@@ -103,6 +103,9 @@ as for a new person); on the network's features the same two numbers are 9.0% an
 `pxmotion`, 32 numbers of `pxwhite` and 32 of the same step on the motion over five frames. One run each, seed 0, tuning people. The one with the fewest words wrong is taken. If it is at 61% or below (the limit r6/subspace had fixed for its own reader), b and c follow on it with three seeds; above that, the sentence is: *on features that never saw text
 the generative reader hardly reads new people, while a discriminative one does*, a result against the idea. In b on pixels only `far` is trained, because the main comparison is about it. Where pixels and network features disagree, the pixels count for the claim. One freeze for both kinds of features, on both sides.
 
+*Result (19:00 UTC, tuning people, one seed each):* `pxclip` 57.5%, `pxwhite` 71.8%, `pxmotion` **56.3%** (raw numbers 78.6%). By the rule above `pxmotion` is taken; its lead over `pxclip` is within chance. It is below 61%, so b (*far* only) and c follow on it with three seeds, with nothing else changed: the same reader, steps and way of fitting a person.
+It is still nearly three times the error on the network's features (20.6%). r6/subspace confirmed that crops and pixel numbers are the same on both machines, uses the raw numbers and tries the same three steps for its own reader; each side takes the step that suits it best.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the

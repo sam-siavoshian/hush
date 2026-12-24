@@ -33,7 +33,7 @@ if __name__ == '__main__':
         if os.path.exists(n + '.pt'): m.load_state_dict(torch.load(n + '.pt', weights_only=False)['model'])
         else:
             want = set(S.train_sentences4(set(train), turn, q)); rs = [r for s in G.people('train') for r in G.items(s) if (s, r['code']) in want]
-            fit = TR.train(m, rs, c, a.seed, log=lambda *x, **y: None); torch.save(dict(model=m.state_dict(), cfg=c, z=fit['z'], clips=len(rs), last=fit['curve'][-1]), n + '.pt')
+            fit = TR.train(m, rs, c, a.seed, log=lambda *x, **y: None, keep=n + '.half'); torch.save(dict(model=m.state_dict(), cfg=c, z=fit['z'], clips=len(rs), last=fit['curve'][-1]), n + '.pt'); os.path.exists(n + '.half') and os.remove(n + '.half')
         res = dict(arm=a.arm, cfg=c, turn=turn, q=q, seed=a.seed, clips=torch.load(n + '.pt', weights_only=False)['clips'], people={})
         own = TR.natural(S.train_sentences4(set(train), turn, q)); priors = dict(uniform=None, letter=own) | ({} if q == 'none' else dict(planted=(0, 2, table(turn, q)), both=[(0, 2, table(turn, q)), own]))
         for s in G.people(a.group):
