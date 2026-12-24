@@ -416,3 +416,8 @@ NASA films of r6/opentrain (5eb4fb8), checked in the same way: 261 films, 2,320 
 
 ## The check before the sealed sitting, on the machine that will do it (2026-12-24, 32-bit, 258 dev clips, 3,320 words)
 wrong words, expected / here: today 1295 / 1295, primary 1172 / 1172, secondary 1121 / 1121; r6/flare add63a0 through eval/r6_openbench_sitting.py, no model stopped voting
+
+## r6/opentrain's c25, trained again here: check of its list before the start (2026-12-24, eval/r6_opentrain_final.jsonl at 5883d0f)
+338 recordings, 3,433 training clips, all compared with the held-out speakers (2,485 with a face, all with a voice); no reserved address, no recording of the benchmark,
+nothing from State of the Map or DebConf. Two talks reach the voice limit in one clip each (0.63 and 0.60; the average over the talk is 0.58, no face matches).
+Kept: each names one speaker, and neither name is in the held-out parts. One training only, seed 0; the pass mark is in docs/research/r6_openbench_sealed_plan.md.
