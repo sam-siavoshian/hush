@@ -204,6 +204,10 @@ No votes, no combinations. The relatives named are the ones I found; each questi
 - *People, on voicing itself:* two studies that seem to disagree. [Jerger et al. 2009](https://pmc.ncbi.nlm.nih.gov/articles/PMC2612128/) [the pilot in footnote 1 and the word list]: 20 adults, silent video, words starting with
   B, D, P or T: **65.0% right on voiced or not (45 to 80%), 50% is chance**, after practice with feedback; 90.5% on lips or not. [Hnath-Chisolm & Kishon-Rabin 1988](https://pubmed.ncbi.nlm.nih.gov/3220185/)
   [abstract]: six people; voicing was partly visible at the end of a word or syllable, **not at the start**.
+- *The picture itself:* [Abel et al. 2011, "The Labial Viseme Reconsidered"](https://sites.socsci.uci.edu/~cjmayer/papers/abel_et_al_labial_viseme_reconsidered_2011.pdf) [full]: two talkers, movement measured from video by optical flow. P, B and M
+  differ reliably. They conclude that "a machine system is surely capable" of using it, and did not build one. **Closest relative of our result.**
+- *Timing alone* (`eval/r7_scout_timing.py`, Lombard Grid's own timings from the sound, no picture; pairs in the right order, 95% interval over 54 people): the letter's length gives B/P 86% (82 to 90) and D/T 83% (77 to 87); five
+  timings together 92 and 96%. P lasts 41 ms longer than B on average, T 59 ms longer than D; one picture is 40 ms. The clip's length gives 49 and 47%, the order of recording 49 and 43%: no leak there.
 - *Machines:* B/P, D/T and Q/U are the most common confusions on [AVLetters](https://arxiv.org/abs/1904.01954) [part]. I found no test of voicing alone against chance.
 - *How much data it takes:* with 54 people and 4 recordings per letter, a true 55% would be shown in a third of studies, 60% in 88% (simulated). Pooling B/P and D/T helps.
 - *First experiment:* Lombard Grid, letters B/P and D/T, equal context. Train on 34 people, test on the others, with the picture front end and with plain pixels.
