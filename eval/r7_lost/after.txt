@@ -1,0 +1,12 @@
+AFTER THE CHOICE, default reader
+  repeated pictures, cut-off from A, A bad  15% (0 to 40) | well read   3% (0 to 10) | in between   7%
+  repeated pictures, cut-off from A, B bad  14% (0 to 45) | well read   0% (0 to 0) | in between   4%
+  today's stutter / frame rate warning, A bad  21% (2 to 42) | well read   8% (0 to 17) | in between  23%
+  today's stutter / frame rate warning, B bad  32% (0 to 69) | well read   9% (0 to 24) | in between  16%
+  half A: rule marks 89 of 162 clips (55%): 66% of their words wrong, 15% in the others; today "Not sure" 47 (29%), 95% wrong; "low confidence" or worse 94 (58%), 68% wrong, 15% in the others
+          marked clips by true state: long stretch 49, in between 39 (41% wrong), well read 1
+  half B: rule marks 41 of 96 clips (43%): 50% of their words wrong, 17% in the others; today "Not sure" 11 (11%), 74% wrong; "low confidence" or worse 49 (51%), 48% wrong, 18% in the others
+          marked clips by true state: long stretch 20, in between 20 (32% wrong), well read 1
+  people with more than half of their clips marked: 23 of 55; without the five people with most bad clips: bad caught 92%, well read marked 3%
+  half A, rule minus today's "low confidence" or worse: bad +6 points (-4 to +21), well read -3 (-13 to +6), in between -10 (-20 to +0)
+  half B, rule minus today's "low confidence" or worse: bad +9 points (+0 to +31), well read -4 (-13 to +0), in between -18 (-33 to +0)

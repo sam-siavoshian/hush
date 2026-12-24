@@ -1,0 +1,62 @@
+
+DEFAULT: both Hush models: 258 clips, 0 empty; bad 75 (A 53, B 22), well read 62 (A 39, B 23), of these without any error 35; 38.6% wrong
+ ALL CLIPS, today
+  today: "Not sure"                  bad  48% (30 to 66) | well read   0% (0 to 0) | in between  18%
+  today: + "low confidence"          bad  85% (73 to 94) | well read   6% (1 to 14) | in between  62%
+  today: any picture warning         bad  28% (11 to 48) | well read  13% (5 to 23) | in between  25%
+  words marked doubtful: read words inside long stretches  37% (30 to 46); right words  14% (11 to 16); (258 clips with matching words)
+  bad clips with at least one doubtful word inside the stretch: 75%; well-read clips with any doubtful word: 84%
+ HALF A, today and the rules (cut-offs from A, so flattering)
+  today: "Not sure"                  bad  58% (36 to 78) | well read   0% (0 to 0) | in between  23%
+  today: + "low confidence"          bad  87% (71 to 97) | well read   5% (0 to 15) | in between  66%
+  today: any picture warning         bad  21% (2 to 42) | well read  10% (3 to 21) | in between  23%
+  R1 sentence confidence             bad  87% (71 to 97) | well read   0% (0 to 0) | in between  47%
+                                      cut-off 0.599
+  R2 five doubtful words in a row    bad  47% (36 to 62) | well read   3% (0 to 10) | in between  24%
+                                      cut-off 0.277
+  R3 five improbable words in a row  bad  92% (85 to 98) | well read   3% (0 to 9) | in between  56%
+                                      cut-off 0.943
+  R4 models disagree over five words bad  58% (46 to 71) | well read   3% (0 to 9) | in between  30%
+                                      cut-off 1.005
+  R5 little lip movement             bad  36% (12 to 60) | well read   0% (0 to 0) | in between  11%
+                                      cut-off -0.384
+  R6 repeated pictures               bad  15% (0 to 39) | well read   3% (0 to 10) | in between   7%
+                                      cut-off 0.447
+  R7 best of R1-R4 or R5             bad  94% (86 to 100) | well read   3% (0 to 9) | in between  56%
+                                      cut-off R3 0.943 or R5 -0.168
+  R8 best of R1-R4 or R6             bad  94% (86 to 100) | well read   3% (0 to 9) | in between  57%
+                                      cut-off R3 0.943 or R6 0.689
+  R9 weighted sum                    bad  94% (84 to 100) | well read   0% (0 to 0) | in between  54%
+                                      cut-off 1.021
+    order right, bad above well read, R1: 0.98    order right, bad above well read, R2: 0.79    order right, bad above well read, R3: 0.99    order right, bad above well read, R4: 0.93    order right, bad above well read, R5: 0.89    order right, bad above well read, R6: 0.81
+
+WITH FLARE: 258 clips, 0 empty; bad 63 (A 42, B 21), well read 77 (A 50, B 27), of these without any error 47; 33.6% wrong
+ ALL CLIPS, today
+  today: "Not sure"                  bad  73% (55 to 88) | well read   4% (0 to 10) | in between  31%
+  today: + "low confidence"          bad  97% (92 to 100) | well read  14% (7 to 24) | in between  71%
+  today: any picture warning         bad  30% (14 to 51) | well read  12% (4 to 21) | in between  26%
+  words marked doubtful: read words inside long stretches  37% (28 to 46); right words   8% (7 to 10); (258 clips with matching words)
+  bad clips with at least one doubtful word inside the stretch: 70%; well-read clips with any doubtful word: 64%
+ HALF A, today and the rules (cut-offs from A, so flattering)
+  today: "Not sure"                  bad  88% (75 to 97) | well read   4% (0 to 12) | in between  34%
+  today: + "low confidence"          bad 100% (100 to 100) | well read  14% (5 to 27) | in between  81%
+  today: any picture warning         bad  24% (3 to 49) | well read   8% (2 to 18) | in between  24%
+  R1 sentence confidence             bad  90% (80 to 100) | well read   4% (0 to 12) | in between  36%
+                                      cut-off 0.865
+  R2 five doubtful words in a row    bad  40% (28 to 52) | well read   4% (0 to 10) | in between  21%
+                                      cut-off 0.195
+  R3 five improbable words in a row  bad  64% (52 to 81) | well read   4% (0 to 10) | in between  17%
+                                      cut-off 1.972
+  R4 models disagree over five words bad  50% (36 to 71) | well read   4% (0 to 9) | in between  16%
+                                      cut-off 1.367
+  R5 little lip movement             bad  52% (25 to 77) | well read   4% (0 to 13) | in between  21%
+                                      cut-off -0.427
+  R6 repeated pictures               bad  19% (0 to 45) | well read   2% (0 to 5) | in between  16%
+                                      cut-off 0.254
+  R7 best of R1-R4 or R5             bad  95% (88 to 100) | well read   4% (0 to 12) | in between  34%
+                                      cut-off R1 0.870 or R5 -0.262
+  R8 best of R1-R4 or R6             bad  90% (80 to 100) | well read   4% (0 to 12) | in between  36%
+                                      cut-off R1 0.865 or R6 inf
+  R9 weighted sum                    bad  83% (67 to 97) | well read   4% (0 to 12) | in between  31%
+                                      cut-off 0.943
+    order right, bad above well read, R1: 0.98    order right, bad above well read, R2: 0.74    order right, bad above well read, R3: 0.96    order right, bad above well read, R4: 0.87    order right, bad above well read, R5: 0.92    order right, bad above well read, R6: 0.87

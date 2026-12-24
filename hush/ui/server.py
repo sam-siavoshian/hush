@@ -390,8 +390,8 @@ class Hub:
             self.a.handsfree = bool(d['handsfree'])
             if app and not self.training_open:
                 if app.recording and not self.a.handsfree: app.stop(discard=True)
-                from hush.segmenter import MouthActivity
-                app.act = MouthActivity() if self.a.handsfree else None
+                from hush.activity import make_activity
+                app.act = make_activity(self.a) if self.a.handsfree else None
         if 'copy' in d:
             self.a.copy = bool(d['copy'])
             if app: app.typist.copy_only = self.a.copy
@@ -476,18 +476,18 @@ class Hub:
     def open_training(self, on):
         app = self.app
         if not app: return
-        from hush.segmenter import MouthActivity
+        from hush.activity import make_activity
         if app.recording: app.stop(discard=True)
         if on:
             if self.session is None:
                 from hush.trainer import TrainingSession
                 self.session = TrainingSession(app, self.a)
             self.session.paused = False
-            app.act = MouthActivity(stop_after_s=1.3)  # sentences may have commas: wait longer before deciding it is over
+            app.act = make_activity(self.a, wait_for_commas=True)  # sentences may have commas: wait longer before deciding it is over
             app.train = self.session
         else:
             app.train = None
-            app.act = MouthActivity() if self.a.handsfree else None
+            app.act = make_activity(self.a) if self.a.handsfree else None
         self.training_open = bool(on)
 
 

@@ -1,0 +1,355 @@
+
+== speakers at rest and in speech (12 neutral takes each): median lip movement in pixels a frame
+   speaker  mouth px  rest  rest(90%)  speech  speech/rest  step-to-step correlation at rest  head px  picture change speech/rest  mouth opening rest (sd), speech
+   1005     38.3    0.11    0.22     0.21      1.8        +0.10     0.17     2.1      0.051 (0.054) 0.163
+   1020     34.5    0.11    0.33     0.25      2.2        +0.45     0.32     2.2      0.019 (0.168) 0.128
+   1015     40.1    0.11    0.28     0.27      2.5        +0.37     0.43     2.7      0.026 (0.086) 0.211
+   1026     36.5    0.09    0.28     0.23      2.7        +0.60     0.21     2.5      0.181 (0.104) 0.199
+   1048     53.1    0.11    0.69     0.34      3.2        +0.65     0.46     2.8      0.100 (0.162) 0.144
+   1062     49.2    0.09    0.31     0.33      3.8        +0.48     0.27     3.7      0.014 (0.083) 0.158
+   1011     40.2    0.07    0.25     0.29      3.9        +0.44     0.16     3.1      0.007 (0.071) 0.169
+   1055     49.1    0.10    0.41     0.37      3.9        +0.64     0.31     3.5      0.007 (0.181) 0.175
+   1085     45.8    0.07    0.22     0.34      4.8        +0.54     0.25     3.9      0.007 (0.064) 0.170
+   1078     43.4    0.08    0.58     0.41      5.0        +0.69     0.25     4.6      0.007 (0.123) 0.182
+   1001     34.8    0.05    0.10     0.26      5.1        +0.12     0.19     4.6      0.007 (0.051) 0.138
+   1070     53.2    0.07    0.14     0.36      5.2        +0.03     0.20     5.1      0.014 (0.030) 0.160
+   1033     39.7    0.06    0.13     0.32      5.3        +0.29     0.30     5.0      0.010 (0.057) 0.177
+   1091     49.2    0.06    0.14     0.34      5.5        +0.48     0.19     4.4      0.007 (0.060) 0.164
+   1040     51.2    0.06    0.15     0.36      5.7        +0.59     0.24     4.9      0.005 (0.055) 0.126
+train smoke: 26321 parameters, validation {"nasa": 0.9792, "listen": 0.9899, "nasa_loss": 0.1321} (45 s)
+
+== 91 CREMA-D speakers, all emotions: today's movement measure (5-frame mean) at rest against speech, and the picture around the mouth
+   speaker  mouth px  brightness  contrast(sd)  rest px/frame  speech/rest  AUC speech-rest  % of rest above the stop threshold
+   1058    55.7       130       32.9        0.165        2.6        0.757         22
+   1063    45.6       124       30.0        0.112        3.5        0.757         21
+   1078    44.0       138       28.1        0.114        3.5        0.758         21
+   1020    35.5       126       28.8        0.136        2.1        0.761         10
+   1055    50.8       146       33.8        0.145        3.3        0.768         23
+   1008    48.0        97       27.7        0.155        2.5        0.776         17
+   1090    53.9       111       28.1        0.156        2.3        0.781         12
+   1079    49.4       130       27.1        0.099        3.9        0.787         21
+   1089    49.2       142       35.2        0.106        3.9        0.792         21
+   1083    59.4        97       23.8        0.150        2.6        0.795         17
+   1005    38.7        55       24.1        0.109        2.0        0.858         1
+   median    46.3       129       31.2        0.095        3.8        0.857         8;  1005 is number 49 from the bottom by AUC
+   rank correlation over speakers of mouth size with resting movement in pixels +0.55 (p 0.000), with AUC -0.20 (p 0.054)
+   rank correlation over speakers of brightness with resting movement in pixels -0.21 (p 0.047), with AUC +0.05 (p 0.666)
+   rank correlation over speakers of contrast   with resting movement in pixels -0.08 (p 0.471), with AUC +0.01 (p 0.891)
+train lmbs_pre: 28913 parameters, validation {"cremad": 0.9879, "cremad_loss": 0.1164, "nasa": 0.9792, "listen": 0.9747, "nasa_loss": 0.1478} (414 s)
+train lm_pre: 26321 parameters, validation {"cremad": 0.9887, "cremad_loss": 0.1108, "nasa": 0.9794, "listen": 0.9782, "nasa_loss": 0.158} (434 s)
+train lm_s0: 26321 parameters, validation {"cremad": 0.9874, "cremad_loss": 0.1134, "nasa": 0.9873, "listen": 0.9929, "nasa_loss": 0.115} (499 s)
+train lmbs_s0: 28913 parameters, validation {"cremad": 0.9885, "cremad_loss": 0.115, "nasa": 0.9882, "listen": 0.9908, "nasa_loss": 0.1187} (500 s)
+train lm_s1: 26321 parameters, validation {"cremad": 0.9889, "cremad_loss": 0.1098, "nasa": 0.988, "listen": 0.9935, "nasa_loss": 0.1071} (400 s)
+train lm_s2: 26321 parameters, validation {"cremad": 0.9857, "cremad_loss": 0.1196, "nasa": 0.9886, "listen": 0.9941, "nasa_loss": 0.1015} (389 s)
+
+== is the sentence over? val: 235 pauses of 0.4 s or more, 8 interviews; the speaker goes on within 1.3 s in 61%, the transcript is unfinished in 47%; AUC [95% over interviews] for both truths
+   eos_true                   goes on 0.62 [0.50, 0.75]   unfinished 0.78 [0.71, 0.86]
+   eos_lm                     goes on 0.66 [0.57, 0.74]   unfinished 0.69 [0.55, 0.79]
+   eos_ctc                    goes on 0.66 [0.56, 0.75]   unfinished 0.67 [0.52, 0.77]
+   eos_dec                    goes on 0.58 [0.49, 0.70]   unfinished 0.62 [0.51, 0.71]
+   blank                      goes on 0.49 [0.41, 0.54]   unfinished 0.52 [0.47, 0.57]
+   conf                       goes on 0.57 [0.51, 0.66]   unfinished 0.51 [0.42, 0.60]
+   all five (fitted on val)   goes on 0.66 [0.57, 0.75]   unfinished 0.76 [0.61, 0.84]
+   transcript punctuation itself against goes on: 0.68 [0.53, 0.80];  encoder 2.48 s, beam 5 2.45 s (one busy core)
+
+== frozen test, detector lm_s1
+   rule, wait 0.8 (today)       interviews: lost  1.3%  false 2.49/min  cut 0.16/min  ran on  2.7%  delay 0.95 (90%: 2.32) s  [238 takes, 12 videos, 98 min]
+   learned, wait 0.7 (chosen)   interviews: lost  1.6%  false 0.27/min  cut 0.10/min  ran on 18.4%  delay 0.97 (90%: 1.52) s  [142 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.37 [-0.05, +0.99], false -2.22 [-3.39, -1.26], cut -0.06 [-0.25, +0.09], merged +15.65 [+0.00, +39.39]
+   learned, wait 0.6            interviews: lost  1.7%  false 0.27/min  cut 0.10/min  ran on 18.4%  delay 0.88 (90%: 1.40) s  [151 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.39 [-0.05, +1.05], false -2.22 [-3.39, -1.26], cut -0.06 [-0.24, +0.06], merged +15.65 [+0.00, +39.39]
+   learned, wait 0.8            interviews: lost  1.6%  false 0.27/min  cut 0.13/min  ran on 19.0%  delay 1.08 (90%: 1.60) s  [139 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.37 [-0.05, +0.99], false -2.22 [-3.39, -1.26], cut -0.03 [-0.21, +0.09], merged +16.33 [+0.00, +41.21]
+   paused  rule, wait 0.8 (today)       own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   paused  learned, wait 0.7 (chosen)   own take 151/180 (83.9%)  takes 165  holding 2+ 14  missed 0  no sentence 0  late start 7  early end 0  wait 1.16 s  longest  9.4 s  +5.0 points [-2.2, +15.0] (over speakers)
+   paused  learned, wait 0.6            own take 154/180 (85.6%)  takes 167  holding 2+ 13  missed 0  no sentence 0  late start 7  early end 0  wait 1.05 s  longest  6.7 s  +6.7 points [-1.7, +18.9] (over speakers)
+   paused  learned, wait 0.8            own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 7  early end 0  wait 1.25 s  longest  9.4 s  +2.8 points [-4.4, +13.3] (over speakers)
+   still   rule, wait 0.8 (today)       own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 1  early end 0  wait 1.14 s  longest 10.1 s
+   still   learned, wait 0.7 (chosen)   own take 155/180 (86.1%)  takes 167  holding 2+ 12  missed 0  no sentence 0  late start 7  early end 0  wait 1.14 s  longest  9.5 s  +1.1 points [-2.2, +4.4] (over speakers)
+   still   learned, wait 0.6            own take 155/180 (86.1%)  takes 167  holding 2+ 12  missed 0  no sentence 0  late start 7  early end 0  wait 1.04 s  longest  9.5 s  +1.1 points [-2.2, +4.4] (over speakers)
+   still   learned, wait 0.8            own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 7  early end 0  wait 1.25 s  longest  9.5 s  +0.0 points [-3.3, +3.3] (over speakers)
+   natural rule, wait 0.8 (today)       own take   9/180 ( 5.0%)  takes  37  holding 2+ 28  missed 0  no sentence 0  late start 0  early end 0  wait 1.02 s  longest 29.9 s
+   natural learned, wait 0.7 (chosen)   own take  59/180 (32.8%)  takes  99  holding 2+ 40  missed 0  no sentence 0  late start 6  early end 0  wait 1.10 s  longest 17.5 s  +27.8 points [+16.1, +41.1] (over speakers)
+   natural learned, wait 0.6            own take  89/180 (49.4%)  takes 121  holding 2+ 32  missed 0  no sentence 0  late start 6  early end 0  wait 1.00 s  longest 13.8 s  +44.4 points [+31.7, +57.8] (over speakers)
+   natural learned, wait 0.8            own take  43/180 (23.9%)  takes  82  holding 2+ 39  missed 0  no sentence 0  late start 5  early end 0  wait 1.18 s  longest 29.3 s  +18.9 points [+7.8, +32.2] (over speakers)
+   own takes of 12 per speaker, paused, today -> chosen: 1001 12->12, 1005 2->10, 1011 10->10, 1015 9->10, 1020 12->12, 1026 6->6, 1033 12->10, 1040 12->12, 1048 10->10, 1055 10->10, 1062 10->10, 1070 10->12, 1078 7->7, 1085 10->10, 1091 10->10
+
+== frozen test, detector lm_s1, no face = not speaking (added after the first run of this test: it lost 21 rests of one interview without it)
+   rule, wait 0.8 (today)       interviews: lost  1.3%  false 2.49/min  cut 0.16/min  ran on  2.7%  delay 0.95 (90%: 2.32) s  [238 takes, 12 videos, 98 min]
+   learned, wait 0.7 (chosen)   interviews: lost  1.7%  false 0.27/min  cut 0.10/min  ran on  3.4%  delay 0.97 (90%: 1.52) s  [172 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.38 [-0.02, +1.00], false -2.22 [-3.39, -1.26], cut -0.06 [-0.25, +0.09], merged +0.68 [+0.00, +2.36]
+   learned, wait 0.6            interviews: lost  1.7%  false 0.27/min  cut 0.10/min  ran on  3.4%  delay 0.88 (90%: 1.40) s  [181 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.40 [-0.02, +1.05], false -2.22 [-3.39, -1.26], cut -0.06 [-0.24, +0.06], merged +0.68 [+0.00, +2.36]
+   learned, wait 0.8            interviews: lost  1.7%  false 0.27/min  cut 0.13/min  ran on  4.1%  delay 1.08 (90%: 1.60) s  [164 takes, 12 videos, 98 min]
+                                  against today, 95% over interviews: lost +0.37 [-0.03, +1.00], false -2.22 [-3.39, -1.26], cut -0.03 [-0.21, +0.09], merged +1.36 [+0.00, +3.57]
+   paused  rule, wait 0.8 (today)       own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   paused  learned, wait 0.7 (chosen)   own take 151/180 (83.9%)  takes 165  holding 2+ 14  missed 0  no sentence 0  late start 7  early end 0  wait 1.16 s  longest  9.4 s  +5.0 points [-2.2, +15.0] (over speakers)
+   paused  learned, wait 0.6            own take 154/180 (85.6%)  takes 167  holding 2+ 13  missed 0  no sentence 0  late start 7  early end 0  wait 1.05 s  longest  6.7 s  +6.7 points [-1.7, +18.9] (over speakers)
+   paused  learned, wait 0.8            own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 7  early end 0  wait 1.25 s  longest  9.4 s  +2.8 points [-4.4, +13.3] (over speakers)
+   still   rule, wait 0.8 (today)       own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 1  early end 0  wait 1.14 s  longest 10.1 s
+   still   learned, wait 0.7 (chosen)   own take 155/180 (86.1%)  takes 167  holding 2+ 12  missed 0  no sentence 0  late start 7  early end 0  wait 1.14 s  longest  9.5 s  +1.1 points [-2.2, +4.4] (over speakers)
+   still   learned, wait 0.6            own take 155/180 (86.1%)  takes 167  holding 2+ 12  missed 0  no sentence 0  late start 7  early end 0  wait 1.04 s  longest  9.5 s  +1.1 points [-2.2, +4.4] (over speakers)
+   still   learned, wait 0.8            own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 7  early end 0  wait 1.25 s  longest  9.5 s  +0.0 points [-3.3, +3.3] (over speakers)
+   natural rule, wait 0.8 (today)       own take   9/180 ( 5.0%)  takes  37  holding 2+ 28  missed 0  no sentence 0  late start 0  early end 0  wait 1.02 s  longest 29.9 s
+   natural learned, wait 0.7 (chosen)   own take  59/180 (32.8%)  takes  99  holding 2+ 40  missed 0  no sentence 0  late start 6  early end 0  wait 1.10 s  longest 17.5 s  +27.8 points [+16.1, +41.1] (over speakers)
+   natural learned, wait 0.6            own take  89/180 (49.4%)  takes 121  holding 2+ 32  missed 0  no sentence 0  late start 6  early end 0  wait 1.00 s  longest 13.8 s  +44.4 points [+31.7, +57.8] (over speakers)
+   natural learned, wait 0.8            own take  43/180 (23.9%)  takes  82  holding 2+ 39  missed 0  no sentence 0  late start 5  early end 0  wait 1.18 s  longest 29.3 s  +18.9 points [+7.8, +32.2] (over speakers)
+   own takes of 12 per speaker, paused, today -> chosen: 1001 12->12, 1005 2->10, 1011 10->10, 1015 9->10, 1020 12->12, 1026 6->6, 1033 12->10, 1040 12->12, 1048 10->10, 1055 10->10, 1062 10->10, 1070 10->12, 1078 7->7, 1085 10->10, 1091 10->10
+
+== filmed worse: 15 CREMA-D test speakers, 180 sentences, paused streams
+   as filmed            rule     own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   as filmed            lm_s1    own take 151/180 (83.9%)  takes 165  holding 2+ 14  missed 0  no sentence 0  late start 7  early end 0  wait 1.16 s  longest  9.4 s
+   24 frames a second   rule     own take 138/180 (76.7%)  takes 156  holding 2+ 18  missed 0  no sentence 0  late start 0  early end 0  wait 1.21 s  longest 16.6 s
+   24 frames a second   lm_s1    own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 2  early end 0  wait 1.16 s  longest  9.5 s
+   20 frames a second   rule     own take 137/180 (76.1%)  takes 156  holding 2+ 19  missed 0  no sentence 0  late start 0  early end 0  wait 1.23 s  longest 11.5 s
+   20 frames a second   lm_s1    own take 157/180 (87.2%)  takes 168  holding 2+ 11  missed 0  no sentence 0  late start 3  early end 0  wait 1.15 s  longest  9.7 s
+   15 frames a second   rule     own take 149/180 (82.8%)  takes 161  holding 2+ 12  missed 0  no sentence 0  late start 0  early end 0  wait 1.30 s  longest 16.7 s
+   15 frames a second   lm_s1    own take 164/180 (91.1%)  takes 171  holding 2+  7  missed 1  no sentence 0  late start 0  early end 1  wait 1.15 s  longest 10.0 s
+   dim                  rule     own take 119/180 (66.1%)  takes 141  holding 2+ 22  missed 0  no sentence 0  late start 0  early end 0  wait 1.15 s  longest 43.2 s
+   dim                  lm_s1    own take 130/180 (72.2%)  takes 150  holding 2+ 20  missed 0  no sentence 0  late start 1  early end 0  wait 1.18 s  longest 36.8 s
+   half                 rule     own take 139/180 (77.2%)  takes 157  holding 2+ 18  missed 0  no sentence 0  late start 0  early end 0  wait 1.13 s  longest 11.2 s
+   half                 lm_s1    own take 153/180 (85.0%)  takes 167  holding 2+ 13  missed 0  no sentence 1  late start 6  early end 0  wait 1.15 s  longest  9.5 s
+   turn                 rule     own take 126/180 (70.0%)  takes 149  holding 2+ 23  missed 0  no sentence 0  late start 0  early end 0  wait 1.18 s  longest 19.0 s
+   turn                 lm_s1    own take 151/180 (83.9%)  takes 165  holding 2+ 12  missed 4  no sentence 2  late start 25  early end 1  wait 1.16 s  longest  9.5 s
+   hand                 rule     own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   hand                 lm_s1    own take 148/180 (82.2%)  takes 163  holding 2+ 15  missed 1  no sentence 0  late start 7  early end 0  wait 1.16 s  longest  9.5 s
+   second               rule     own take 145/180 (80.6%)  takes 162  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.16 s  longest 10.0 s
+   second               lm_s1    own take 151/180 (83.9%)  takes 165  holding 2+ 14  missed 0  no sentence 0  late start 8  early end 0  wait 1.15 s  longest  9.4 s
+train geo_s1: 26321 parameters, validation {"cremad": 0.9881, "cremad_loss": 0.1156, "nasa": 0.9901, "listen": 0.9949, "nasa_loss": 0.1049} (568 s)
+train geo_s0: 26321 parameters, validation {"cremad": 0.9846, "cremad_loss": 0.1259, "nasa": 0.9919, "listen": 0.9958, "nasa_loss": 0.0944} (581 s)
+
+== is the sentence over? val: 235 pauses of 0.4 s or more, 8 interviews; the speaker goes on within 1.3 s in 61%, the transcript is unfinished in 47%; AUC [95% over interviews] for both truths
+   eos_true                   goes on 0.62 [0.50, 0.75]   unfinished 0.78 [0.71, 0.86]
+   eos_lm                     goes on 0.66 [0.57, 0.74]   unfinished 0.69 [0.55, 0.79]
+   eos_ctc                    goes on 0.66 [0.56, 0.75]   unfinished 0.67 [0.52, 0.77]
+   eos_dec                    goes on 0.58 [0.49, 0.70]   unfinished 0.62 [0.51, 0.71]
+   blank                      goes on 0.49 [0.41, 0.54]   unfinished 0.52 [0.47, 0.57]
+   conf                       goes on 0.57 [0.51, 0.66]   unfinished 0.51 [0.42, 0.60]
+   all five (fitted on val)   goes on 0.66 [0.57, 0.75]   unfinished 0.76 [0.61, 0.84]
+   transcript punctuation itself against goes on: 0.68 [0.53, 0.80];  encoder 2.48 s, beam 5 2.45 s (one busy core)
+
+== is the sentence over? test: 224 pauses of 0.4 s or more, 12 interviews; the speaker goes on within 1.3 s in 52%, the transcript is unfinished in 34%; AUC [95% over interviews] for both truths
+   eos_true                   goes on 0.73 [0.67, 0.77]   unfinished 0.84 [0.77, 0.89]
+   eos_lm                     goes on 0.69 [0.60, 0.76]   unfinished 0.82 [0.78, 0.87]
+   eos_ctc                    goes on 0.64 [0.56, 0.71]   unfinished 0.74 [0.66, 0.81]
+   eos_dec                    goes on 0.56 [0.46, 0.66]   unfinished 0.56 [0.46, 0.68]
+   blank                      goes on 0.48 [0.41, 0.53]   unfinished 0.49 [0.44, 0.55]
+   conf                       goes on 0.49 [0.42, 0.58]   unfinished 0.42 [0.35, 0.52]
+   all five (fitted on val)   goes on 0.67 [0.61, 0.73]   unfinished 0.76 [0.69, 0.84]
+   transcript punctuation itself against goes on: 0.78 [0.72, 0.85];  encoder 2.52 s, beam 5 2.62 s (one busy core)
+
+== waiting by what was read: unfinished sentences cut, and mean wait after finished ones
+   lip-read text  one wait 0.6 s: cut 31%  |  0.55 s if log P(end) > -2.50, else 0.85 s: cut 25%, mean wait 0.60 s; change -5 points [-14, +3], +0.00 s [-0.01, +0.02]
+   lip-read text  one wait 0.7 s: cut 16%  |  0.55 s if log P(end) > -2.50, else 1.45 s: cut 16%, mean wait 0.71 s; change +0 points [-11, +10], +0.01 s [-0.04, +0.07]
+   lip-read text  one wait 0.8 s: cut 15%  |  0.70 s if log P(end) > -2.50, else 1.40 s: cut 5%, mean wait 0.82 s; change -9 points [-17, -3], +0.02 s [-0.02, +0.07]
+   lip-read text  one wait 1.0 s: cut 4%  |  0.95 s if log P(end) > -3.00, else 1.35 s: cut 1%, mean wait 0.99 s; change -3 points [-7, +0], -0.01 s [-0.02, +0.02]
+   true words     one wait 0.6 s: cut 31%  |  0.55 s if log P(end) > -3.25, else 1.25 s: cut 16%, mean wait 0.60 s; change -15 points [-26, -5], -0.00 s [-0.03, +0.03]
+   true words     one wait 0.7 s: cut 16%  |  0.55 s if log P(end) > -2.50, else 1.25 s: cut 5%, mean wait 0.70 s; change -11 points [-20, -3], +0.00 s [-0.04, +0.05]
+   true words     one wait 0.8 s: cut 15%  |  0.70 s if log P(end) > -3.00, else 1.40 s: cut 5%, mean wait 0.77 s; change -9 points [-16, -3], -0.03 s [-0.06, +0.00]
+   true words     one wait 1.0 s: cut 4%  |  0.95 s if log P(end) > -3.50, else 1.45 s: cut 3%, mean wait 0.98 s; change -1 points [-6, +3], -0.02 s [-0.03, +0.00]
+
+FROZEN for the fresh test: geo_s0, start 2.0, stop 0.5, wait 0.7 s, rest 0.0; hush/activity_weights.npz sha256 d00d74a4de83fa2f
+   a_journey_to_performance           OUT voices  1.0  speaks  321 s, silent  15 s, listens   0 s   lip speed 0.0050 / 0.0030 / nan
+   babiaxr                            OUT voices  1.3  speaks   47 s, silent  18 s, listens   0 s   lip speed 0.0081 / 0.0085 / nan
+   bim                                in  voices  2.0  speaks  219 s, silent  38 s, listens 179 s   lip speed 0.0077 / 0.0038 / 0.0027
+   communicating_across_browsing_cont OUT voices  1.8  speaks   12 s, silent 152 s, listens   1 s   lip speed 0.0059 / 0.0025 / nan
+   discopop                           OUT voices  1.4  speaks   25 s, silent  13 s, listens   0 s   lip speed 0.0151 / 0.0098 / nan
+   lo_lightningtalks                  OUT voices  1.1  speaks  385 s, silent  32 s, listens   0 s   lip speed 0.0194 / 0.0133 / nan
+   minimalismguix                     OUT voices  1.2  speaks   49 s, silent  16 s, listens   0 s   lip speed 0.0022 / 0.0019 / nan
+   monitoring_observability_intro     OUT voices  1.1  speaks   43 s, silent   2 s, listens   0 s   lip speed 0.0060 / 0.0027 / nan
+   opfcommunity                       in  voices  2.4  speaks  129 s, silent  74 s, listens 145 s   lip speed 0.0066 / 0.0032 / 0.0028
+   postgresql_changing_your_huge_tabl OUT voices  1.1  speaks  125 s, silent  29 s, listens   0 s   lip speed 0.0057 / 0.0037 / nan
+   qaops                              OUT voices  2.1  speaks    5 s, silent  34 s, listens  28 s   lip speed 0.0058 / 0.0028 / 0.0021
+   reuse                              OUT voices  1.4  speaks  503 s, silent  37 s, listens   0 s   lip speed 0.0038 / 0.0031 / nan
+   switchtoopenpowerhardware          OUT voices  1.5  speaks  278 s, silent   7 s, listens   0 s   lip speed 0.0080 / 0.0040 / nan
+   tee_penglai                        OUT voices  1.6  speaks  275 s, silent  16 s, listens   0 s   lip speed 0.0047 / 0.0036 / nan
+   ttdgitfreedocs                     in  voices  2.1  speaks  153 s, silent  82 s, listens 182 s   lip speed 0.0073 / 0.0043 / 0.0039
+   using_wireguard_vpn                in  voices  2.0  speaks  165 s, silent  33 s, listens  18 s   lip speed 0.0032 / 0.0023 / 0.0020
+   a_journey_to_performance           OUT lag +0.16 s ( 9.3 sd)  voices  1.0  speaks  321 s, silent  15 s, listens   0 s   lip speed 0.0050 / 0.0030 / nan
+   babiaxr                            OUT lag -1.72 s ( 3.1 sd) X  voices  1.3  speaks   47 s, silent  18 s, listens   0 s   lip speed 0.0081 / 0.0085 / nan
+   bim                                in  lag -0.20 s ( 6.3 sd)  voices  2.0  speaks  219 s, silent  38 s, listens 179 s   lip speed 0.0077 / 0.0038 / 0.0027
+   communicating_across_browsing_cont OUT lag +4.36 s ( 2.0 sd) X  voices  1.8  speaks   12 s, silent 152 s, listens   1 s   lip speed 0.0059 / 0.0025 / nan
+   discopop                           OUT lag +5.36 s ( 2.8 sd) X  voices  1.4  speaks   25 s, silent  13 s, listens   0 s   lip speed 0.0151 / 0.0098 / nan
+   lo_lightningtalks                  OUT lag -0.08 s ( 3.9 sd) X  voices  1.1  speaks  385 s, silent  32 s, listens   0 s   lip speed 0.0194 / 0.0133 / nan
+   minimalismguix                     OUT lag -0.60 s ( 2.8 sd) X  voices  1.2  speaks   49 s, silent  16 s, listens   0 s   lip speed 0.0022 / 0.0019 / nan
+   monitoring_observability_intro     OUT lag -0.04 s ( 5.4 sd)  voices  1.1  speaks   43 s, silent   2 s, listens   0 s   lip speed 0.0060 / 0.0027 / nan
+   opfcommunity                       in  lag -0.08 s ( 6.8 sd)  voices  2.4  speaks  129 s, silent  74 s, listens 145 s   lip speed 0.0066 / 0.0032 / 0.0028
+   postgresql_changing_your_huge_tabl OUT lag -0.12 s ( 5.3 sd)  voices  1.1  speaks  125 s, silent  29 s, listens   0 s   lip speed 0.0057 / 0.0037 / nan
+   qaops                              OUT lag -0.16 s ( 3.0 sd) X  voices  2.1  speaks    5 s, silent  34 s, listens  28 s   lip speed 0.0058 / 0.0028 / 0.0021
+   reuse                              OUT lag -0.16 s ( 4.2 sd) X  voices  1.4  speaks  503 s, silent  37 s, listens   0 s   lip speed 0.0038 / 0.0031 / nan
+   switchtoopenpowerhardware          OUT lag -0.16 s ( 7.1 sd)  voices  1.5  speaks  278 s, silent   7 s, listens   0 s   lip speed 0.0080 / 0.0040 / nan
+   tee_penglai                        OUT lag -0.20 s ( 5.3 sd)  voices  1.6  speaks  275 s, silent  16 s, listens   0 s   lip speed 0.0047 / 0.0036 / nan
+   ttdgitfreedocs                     OUT lag -0.12 s ( 4.6 sd) X  voices  2.1  speaks  153 s, silent  82 s, listens 182 s   lip speed 0.0073 / 0.0043 / 0.0039
+   using_wireguard_vpn                OUT lag -0.16 s ( 2.8 sd) X  voices  2.0  speaks  165 s, silent  33 s, listens  18 s   lip speed 0.0032 / 0.0023 / 0.0020
+
+== final text, paused streams, both lip models: 15 speakers, 180 sentences
+   rule       5.1% of words wrong; first word wrong 3.9%, last word wrong 9.4% of sentences; 159 takes, 3 "Not sure"; end of the sound to the text: median 4.4 s, 90% 14.6 s
+   frozen     6.6% of words wrong; first word wrong 5.0%, last word wrong 10.0% of sentences; 165 takes, 7 "Not sure"; end of the sound to the text: median 4.2 s, 90% 9.1 s
+   frozen detector against rule: +1.5 points [-0.1, +3.3] (over speakers), better / worse for 2 / 7 speakers
+
+== final text, natural streams, both lip models: 15 speakers, 180 sentences
+   rule       5.5% of words wrong; first word wrong 3.9%, last word wrong 8.3% of sentences; 37 takes, 0 "Not sure"; end of the sound to the text: median 39.3 s, 90% 58.3 s
+   frozen     5.6% of words wrong; first word wrong 5.0%, last word wrong 8.3% of sentences; 95 takes, 0 "Not sure"; end of the sound to the text: median 9.1 s, 90% 38.7 s
+   frozen detector against rule: +0.1 points [-1.3, +1.6] (over speakers), better / worse for 3 / 5 speakers
+train crop_s1: 76669 parameters, validation {"cremad": 0.9769, "cremad_loss": 0.1554, "nasa": 0.9926, "listen": 0.9956, "nasa_loss": 0.0971} (1232 s)
+train v2_s0: 26321 parameters, validation {"cremad": 0.9879, "cremad_loss": 0.1166, "nasa": 0.9915, "listen": 0.9953, "nasa_loss": 0.0987} (438 s)
+train v2_s1: 26321 parameters, validation {"cremad": 0.9888, "cremad_loss": 0.114, "nasa": 0.9914, "listen": 0.9956, "nasa_loss": 0.0957} (441 s)
+train v2_s2: 26321 parameters, validation {"cremad": 0.9883, "cremad_loss": 0.1131, "nasa": 0.9898, "listen": 0.9931, "nasa_loss": 0.1117} (466 s)
+
+VERSION 2 FROZEN before any fresh person is scored: v2_s1, start 1.0, stop 0.0, wait 0.7 s, rest 0.0, 30 frames kept before the start; eval/r6_activity_v2.npz sha256 afadcf4c5ca9e3e7. Chosen on validation speakers among 3 seeds x 5 settings. Goes into hush/ only if (a) fresh speakers: false starts clearly fewer than the rule (95% interval below 0) and lost speech not more than 1 point above it; (b) final text on 15 speakers never used before: not worse than the rule by more than 1 point, and the upper end of the 95% interval below +3.
+   a_journey_to_performance           OUT lag +0.16 s ( 9.3 sd)  voices  1.0  speaks  321 s, silent  15 s, listens   0 s   lip speed 0.0050 / 0.0030 / nan
+   alliance                           OUT lag -5.68 s ( 3.7 sd) X  voices  1.1  speaks  298 s, silent  26 s, listens   0 s   lip speed 0.0044 / 0.0041 / nan
+   babiaxr                            OUT lag -1.72 s ( 3.1 sd) X  voices  1.3  speaks   47 s, silent  18 s, listens   0 s   lip speed 0.0081 / 0.0085 / nan
+   bim                                in  lag -0.20 s ( 6.3 sd)  voices  2.0  speaks  219 s, silent  38 s, listens 179 s   lip speed 0.0077 / 0.0038 / 0.0027
+   communicating_across_browsing_cont OUT lag +4.36 s ( 2.0 sd) X  voices  1.8  speaks   12 s, silent 152 s, listens   1 s   lip speed 0.0059 / 0.0025 / nan
+   community_devroom_contributing_wit OUT lag +0.00 s ( 5.4 sd)  voices  1.0  speaks  197 s, silent   4 s, listens   0 s   lip speed 0.0068 / 0.0047 / nan
+   compost_artist_centric_development in  lag -0.16 s ( 7.5 sd)  voices  2.2  speaks  163 s, silent 135 s, listens 163 s   lip speed 0.0067 / 0.0025 / 0.0025
+   containers_toolbox                 OUT lag +0.16 s ( 7.9 sd)  voices  1.2  speaks  251 s, silent  35 s, listens   0 s   lip speed 0.0069 / 0.0039 / nan
+   discopop                           OUT lag +5.36 s ( 2.8 sd) X  voices  1.4  speaks   25 s, silent  13 s, listens   0 s   lip speed 0.0151 / 0.0098 / nan
+   fluence_aquamarine101              OUT lag +0.08 s ( 6.9 sd)  voices  1.0  speaks  198 s, silent   8 s, listens   0 s   lip speed 0.0061 / 0.0043 / nan
+   gain_a_superpower_in_oss_as_a_desi OUT lag -5.68 s ( 3.3 sd) X  voices  1.7  speaks   67 s, silent  96 s, listens  98 s   lip speed 0.0037 / 0.0027 / 0.0025
+   hypercore                          OUT lag +0.00 s (10.8 sd)  voices  1.0  speaks  257 s, silent  33 s, listens   0 s   lip speed 0.0101 / 0.0046 / nan
+   kotlin_roadmap_upcoming_features   OUT lag -0.04 s ( 4.8 sd) X  voices  2.8  speaks  317 s, silent  16 s, listens  56 s   lip speed 0.0055 / 0.0030 / 0.0020
+   libretro                           in  lag -0.20 s ( 8.5 sd)  voices  1.7  speaks  315 s, silent  64 s, listens 121 s   lip speed 0.0080 / 0.0042 / 0.0042
+   lo_lightningtalks                  OUT lag -0.08 s ( 3.9 sd) X  voices  1.1  speaks  385 s, silent  32 s, listens   0 s   lip speed 0.0194 / 0.0133 / nan
+   mame                               OUT lag +0.24 s ( 9.0 sd) X  voices  1.0  speaks  359 s, silent  13 s, listens   0 s   lip speed 0.0041 / 0.0019 / nan
+   microkernel_hardware_acceleration_ OUT lag -0.04 s ( 4.3 sd) X  voices  1.9  speaks   80 s, silent  79 s, listens 180 s   lip speed 0.0052 / 0.0031 / 0.0026
+   minimalismguix                     OUT lag -0.60 s ( 2.8 sd) X  voices  1.2  speaks   49 s, silent  16 s, listens   0 s   lip speed 0.0022 / 0.0019 / nan
+   monitoring_observability_intro     OUT lag -0.04 s ( 5.4 sd)  voices  1.1  speaks   43 s, silent   2 s, listens   0 s   lip speed 0.0060 / 0.0027 / nan
+   neuro_hardware                     OUT lag +0.28 s ( 6.0 sd) X  voices  2.6  speaks  172 s, silent  40 s, listens 194 s   lip speed 0.0076 / 0.0035 / 0.0029
+   neuropil                           OUT lag +3.00 s ( 3.5 sd) X  voices  2.1  speaks   52 s, silent 217 s, listens  71 s   lip speed 0.0058 / 0.0022 / 0.0025
+   ntsc                               OUT lag -2.00 s ( 2.7 sd) X  voices  1.9  speaks   75 s, silent 105 s, listens 325 s   lip speed 0.0052 / 0.0036 / 0.0029
+   opencascade                        in  lag +0.00 s ( 7.8 sd)  voices  3.7  speaks  147 s, silent  39 s, listens 166 s   lip speed 0.0073 / 0.0031 / 0.0023
+   opfcommunity                       in  lag -0.08 s ( 6.8 sd)  voices  2.4  speaks  129 s, silent  74 s, listens 145 s   lip speed 0.0066 / 0.0032 / 0.0028
+   postgresql_changing_your_huge_tabl OUT lag -0.12 s ( 5.3 sd)  voices  1.1  speaks  125 s, silent  29 s, listens   0 s   lip speed 0.0057 / 0.0037 / nan
+   qaops                              OUT lag -0.16 s ( 3.0 sd) X  voices  2.1  speaks    5 s, silent  34 s, listens  28 s   lip speed 0.0058 / 0.0028 / 0.0021
+   raku_unexpected_simplicity         OUT lag -0.32 s ( 6.0 sd) X  voices  1.0  speaks  206 s, silent 312 s, listens   0 s   lip speed 0.0054 / 0.0023 / nan
+   realtime_netlisting                OUT lag -0.08 s ( 8.3 sd)  voices  1.0  speaks  272 s, silent   8 s, listens   0 s   lip speed 0.0041 / 0.0014 / nan
+   reuse                              OUT lag -0.16 s ( 4.2 sd) X  voices  1.4  speaks  503 s, silent  37 s, listens   0 s   lip speed 0.0038 / 0.0031 / nan
+   safety_opensource_ada_heap_manipul OUT lag -0.44 s ( 4.0 sd) X  voices  1.0  speaks  303 s, silent 246 s, listens   0 s   lip speed 0.0015 / 0.0010 / nan
+   software_ecosystems_as_networks    OUT lag +1.76 s ( 3.2 sd) X  voices  1.5  speaks  527 s, silent  20 s, listens   0 s   lip speed 0.0038 / 0.0047 / nan
+   switchtoopenpowerhardware          OUT lag -0.16 s ( 7.1 sd)  voices  1.5  speaks  278 s, silent   7 s, listens   0 s   lip speed 0.0080 / 0.0040 / nan
+   tee_penglai                        OUT lag -0.20 s ( 5.3 sd)  voices  1.6  speaks  275 s, silent  16 s, listens   0 s   lip speed 0.0047 / 0.0036 / nan
+   this_spring_shall_be_challenged    OUT lag +5.08 s ( 1.8 sd) X  voices  1.0  speaks  389 s, silent  19 s, listens   0 s   lip speed 0.0054 / 0.0048 / nan
+   ttdgitfreedocs                     OUT lag -0.12 s ( 4.6 sd) X  voices  2.1  speaks  153 s, silent  82 s, listens 182 s   lip speed 0.0073 / 0.0043 / 0.0039
+   using_wireguard_vpn                OUT lag -0.16 s ( 2.8 sd) X  voices  2.0  speaks  165 s, silent  33 s, listens  18 s   lip speed 0.0032 / 0.0023 / 0.0020
+   voidlinuxlittleendian              in  lag -0.20 s ( 7.5 sd)  voices  2.1  speaks  255 s, silent 101 s, listens  50 s   lip speed 0.0062 / 0.0039 / 0.0028
+   xllang                             OUT lag -0.16 s ( 3.8 sd) X  voices  1.9  speaks   46 s, silent  66 s, listens 174 s   lip speed 0.0034 / 0.0026 / 0.0023
+
+== FRESH TEST, frozen version 2, all conditions met: THE VERDICT: 6 FOSDEM speakers never seen before
+   rule (today)   lost  1.4%  false 2.87/min  cut 0.30/min  ran on 50.8%  delay 2.88 (90%: 8.07) s  [134 takes, 6 videos, 41 min]
+   version 2      lost  1.7%  false 1.13/min  cut 0.05/min  ran on 50.0%  delay 2.71 (90%: 7.94) s  [82 takes, 6 videos, 41 min]
+   lost      +0.29  95% over people [-1.24, +2.21]
+   false     -1.74  95% over people [-2.49, -0.86]
+   cut       -0.25  95% over people [-0.84, +0.17]
+   ran on    -0.81  95% over people [-15.15, +19.51]
+      bim                                false  7 ->  6  cut  0 ->  0  ran on 6 -> 5 of 14  lost 0.0 -> 1.2 of 211 s
+      compost_artist_centric_development false 11 ->  0  cut  0 ->  0  ran on 22 -> 13 of 40  lost 8.1 -> 15.0 of 153 s
+      libretro                           false  4 ->  3  cut  0 ->  0  ran on 21 -> 24 of 31  lost 0.6 -> 0.3 of 304 s
+      opencascade                        false  9 ->  1  cut  0 ->  1  ran on 6 -> 6 of 12  lost 0.0 -> 2.2 of 141 s
+      opfcommunity                       false 21 -> 10  cut  0 ->  0  ran on 4 -> 4 of 13  lost 0.0 -> 0.1 of 125 s
+      voidlinuxlittleendian              false  9 ->  4  cut  6 ->  0  ran on 4 -> 10 of 14  lost 8.4 -> 1.6 of 248 s
+
+== FRESH TEST, frozen version 2, with the near misses: a second look only: 10 FOSDEM speakers never seen before
+   rule (today)   lost  1.4%  false 2.82/min  cut 0.22/min  ran on 46.1%  delay 3.11 (90%: 9.20) s  [221 takes, 10 videos, 66 min]
+   version 2      lost  2.6%  false 1.03/min  cut 0.25/min  ran on 43.3%  delay 2.85 (90%: 8.45) s  [145 takes, 10 videos, 66 min]
+   lost      +1.20  95% over people [-0.40, +2.78]
+   false     -1.80  95% over people [-2.54, -1.05]
+   cut       +0.03  95% over people [-0.48, +0.43]
+   ran on    -2.78  95% over people [-14.29, +10.53]
+      bim                                false  7 ->  6  cut  0 ->  0  ran on 6 -> 5 of 14  lost 0.0 -> 1.2 of 211 s
+      compost_artist_centric_development false 11 ->  0  cut  0 ->  0  ran on 22 -> 13 of 40  lost 8.1 -> 15.0 of 153 s
+      kotlin_roadmap_upcoming_features   false  6 ->  1  cut  1 ->  5  ran on 5 -> 5 of 16  lost 1.2 -> 15.5 of 312 s
+      libretro                           false  4 ->  3  cut  0 ->  0  ran on 21 -> 24 of 31  lost 0.6 -> 0.3 of 304 s
+      microkernel_hardware_acceleration_ false  7 ->  2  cut  0 ->  1  ran on 3 -> 4 of 12  lost 7.4 -> 7.9 of 77 s
+      neuro_hardware                     false 10 ->  9  cut  0 ->  0  ran on 6 -> 5 of 14  lost 0.0 -> 1.6 of 165 s
+      opencascade                        false  9 ->  1  cut  0 ->  1  ran on 6 -> 6 of 12  lost 0.0 -> 2.2 of 141 s
+      opfcommunity                       false 21 -> 10  cut  0 ->  0  ran on 4 -> 4 of 13  lost 0.0 -> 0.1 of 125 s
+      ttdgitfreedocs                     false 15 ->  0  cut  0 ->  1  ran on 6 -> 2 of 14  lost 0.0 -> 2.9 of 149 s
+      voidlinuxlittleendian              false  9 ->  4  cut  6 ->  0  ran on 4 -> 10 of 14  lost 8.4 -> 1.6 of 248 s
+
+== final text, paused streams, both lip models: 15 speakers, 178 sentences
+   rule           4.9% of words wrong; first word wrong 2.8%, last word wrong 8.4% of sentences; 167 takes, 0 "Not sure"; end of the sound to the text: median 3.9 s, 90% 6.0 s
+   v2             5.7% of words wrong; first word wrong 4.5%, last word wrong 10.1% of sentences; 169 takes, 1 "Not sure"; end of the sound to the text: median 3.9 s, 90% 5.4 s
+   v2 against rule: +0.8 points [+0.0, +1.7] (over speakers), better / worse for 1 / 5 speakers
+
+== final text, natural streams, both lip models: 14 speakers, 166 sentences
+   rule           5.9% of words wrong; first word wrong 5.4%, last word wrong 8.4% of sentences; 35 takes, 0 "Not sure"; end of the sound to the text: median 27.1 s, 90% 46.2 s
+   v2             6.3% of words wrong; first word wrong 5.4%, last word wrong 10.2% of sentences; 72 takes, 0 "Not sure"; end of the sound to the text: median 11.5 s, 90% 32.7 s
+   v2 against rule: +0.3 points [-0.7, +1.2] (over speakers), better / worse for 2 / 5 speakers
+
+== frozen test, detector v2_s1 (these people were looked at with version 1 already: a description, not a fresh test)
+
+== filmed worse: 15 CREMA-D test speakers, 180 sentences, paused streams
+   as filmed            rule     own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   as filmed            v2_s1    own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 2  early end 0  wait 1.17 s  longest  9.4 s
+   24 frames a second   rule     own take 138/180 (76.7%)  takes 156  holding 2+ 18  missed 0  no sentence 0  late start 0  early end 0  wait 1.21 s  longest 16.6 s
+   24 frames a second   v2_s1    own take 149/180 (82.8%)  takes 164  holding 2+ 15  missed 0  no sentence 0  late start 1  early end 0  wait 1.18 s  longest  9.5 s
+   20 frames a second   rule     own take 137/180 (76.1%)  takes 156  holding 2+ 19  missed 0  no sentence 0  late start 0  early end 0  wait 1.23 s  longest 11.5 s
+   rule, wait 0.8 (today)       interviews: lost  1.4%  false 2.46/min  cut 0.14/min  ran on  2.7%  delay 0.96 (90%: 2.31) s  [234 takes, 11 videos, 94 min]
+   20 frames a second   v2_s1    own take 155/180 (86.1%)  takes 167  holding 2+ 12  missed 0  no sentence 0  late start 1  early end 0  wait 1.17 s  longest  9.7 s
+   15 frames a second   rule     own take 149/180 (82.8%)  takes 161  holding 2+ 12  missed 0  no sentence 0  late start 0  early end 0  wait 1.30 s  longest 16.7 s
+   15 frames a second   v2_s1    own take 165/180 (91.7%)  takes 172  holding 2+  7  missed 0  no sentence 0  late start 0  early end 0  wait 1.17 s  longest  9.9 s
+   dim                  rule     own take 119/180 (66.1%)  takes 141  holding 2+ 22  missed 0  no sentence 0  late start 0  early end 0  wait 1.15 s  longest 43.2 s
+   dim                  v2_s1    own take 128/180 (71.1%)  takes 148  holding 2+ 20  missed 0  no sentence 0  late start 1  early end 0  wait 1.21 s  longest 37.2 s
+   half                 rule     own take 139/180 (77.2%)  takes 157  holding 2+ 18  missed 0  no sentence 0  late start 0  early end 0  wait 1.13 s  longest 11.2 s
+   half                 v2_s1    own take 149/180 (82.8%)  takes 165  holding 2+ 15  missed 0  no sentence 1  late start 2  early end 0  wait 1.16 s  longest  9.5 s
+   turn                 rule     own take 126/180 (70.0%)  takes 149  holding 2+ 23  missed 0  no sentence 0  late start 0  early end 0  wait 1.18 s  longest 19.0 s
+   turn                 v2_s1    own take 140/180 (77.8%)  takes 159  holding 2+ 19  missed 0  no sentence 0  late start 1  early end 0  wait 1.22 s  longest 10.7 s
+   hand                 rule     own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   hand                 v2_s1    own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 1  early end 0  wait 1.18 s  longest  9.4 s
+   second               rule     own take 145/180 (80.6%)  takes 162  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.16 s  longest 10.0 s
+   second               v2_s1    own take 149/180 (82.8%)  takes 164  holding 2+ 15  missed 0  no sentence 0  late start 2  early end 0  wait 1.17 s  longest  9.4 s
+   learned, wait 0.7 (chosen)   interviews: lost  1.8%  false 0.44/min  cut 0.11/min  ran on  2.0%  delay 1.01 (90%: 1.61) s  [166 takes, 11 videos, 94 min]
+                                  against today, 95% over interviews: lost +0.39 [+0.02, +1.05], false -2.02 [-3.04, -1.16], cut -0.03 [-0.22, +0.07], merged -0.68 [-2.07, +0.00]
+   learned, wait 0.6            interviews: lost  1.8%  false 0.44/min  cut 0.11/min  ran on  2.0%  delay 0.92 (90%: 1.50) s  [173 takes, 11 videos, 94 min]
+                                  against today, 95% over interviews: lost +0.39 [+0.02, +1.05], false -2.02 [-3.04, -1.16], cut -0.03 [-0.22, +0.09], merged -0.68 [-2.07, +0.00]
+   learned, wait 0.8            interviews: lost  1.8%  false 0.44/min  cut 0.09/min  ran on  2.7%  delay 1.12 (90%: 1.70) s  [160 takes, 11 videos, 94 min]
+                                  against today, 95% over interviews: lost +0.39 [+0.02, +1.05], false -2.02 [-3.04, -1.16], cut -0.05 [-0.23, +0.05], merged +0.00 [-1.82, +2.22]
+   paused  rule, wait 0.8 (today)       own take 142/180 (78.9%)  takes 159  holding 2+ 17  missed 0  no sentence 0  late start 1  early end 0  wait 1.15 s  longest 10.9 s
+   paused  learned, wait 0.7 (chosen)   own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 2  early end 0  wait 1.17 s  longest  9.4 s  +2.8 points [-4.4, +13.3] (over speakers)
+   paused  learned, wait 0.6            own take 151/180 (83.9%)  takes 165  holding 2+ 14  missed 0  no sentence 0  late start 2  early end 0  wait 1.07 s  longest  9.4 s  +5.0 points [-3.9, +17.8] (over speakers)
+   paused  learned, wait 0.8            own take 147/180 (81.7%)  takes 163  holding 2+ 16  missed 0  no sentence 0  late start 2  early end 0  wait 1.27 s  longest  9.4 s  +2.8 points [-4.4, +13.3] (over speakers)
+   still   rule, wait 0.8 (today)       own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 1  early end 0  wait 1.14 s  longest 10.1 s
+   still   learned, wait 0.7 (chosen)   own take 149/180 (82.8%)  takes 164  holding 2+ 15  missed 0  no sentence 0  late start 2  early end 0  wait 1.16 s  longest  9.5 s  -2.2 points [-5.6, +0.0] (over speakers)
+   still   learned, wait 0.6            own take 153/180 (85.0%)  takes 166  holding 2+ 13  missed 0  no sentence 0  late start 2  early end 0  wait 1.07 s  longest  9.5 s  +0.0 points [-4.4, +4.4] (over speakers)
+   still   learned, wait 0.8            own take 149/180 (82.8%)  takes 164  holding 2+ 15  missed 0  no sentence 0  late start 2  early end 0  wait 1.27 s  longest  9.5 s  -2.2 points [-5.6, +0.0] (over speakers)
+   natural rule, wait 0.8 (today)       own take   9/180 ( 5.0%)  takes  37  holding 2+ 28  missed 0  no sentence 0  late start 0  early end 0  wait 1.02 s  longest 29.9 s
+   natural learned, wait 0.7 (chosen)   own take  57/180 (31.7%)  takes  95  holding 2+ 38  missed 0  no sentence 0  late start 2  early end 0  wait 1.12 s  longest 21.5 s  +26.7 points [+15.0, +39.4] (over speakers)
+   natural learned, wait 0.6            own take  79/180 (43.9%)  takes 112  holding 2+ 33  missed 0  no sentence 0  late start 2  early end 0  wait 1.02 s  longest 19.5 s  +38.9 points [+26.1, +52.2] (over speakers)
+   natural learned, wait 0.8            own take  35/180 (19.4%)  takes  73  holding 2+ 38  missed 0  no sentence 0  late start 1  early end 0  wait 1.20 s  longest 29.3 s  +14.4 points [+5.6, +25.0] (over speakers)
+   own takes of 12 per speaker, paused, today -> chosen: 1001 12->12, 1005 2->10, 1011 10->10, 1015 9->10, 1020 12->12, 1026 6->6, 1033 12->10, 1040 12->12, 1048 10->10, 1055 10->8, 1062 10->10, 1070 10->10, 1078 7->7, 1085 10->10, 1091 10->10
+
+== final text, natural streams, both lip models: 15 speakers, 178 sentences
+   rule           6.0% of words wrong; first word wrong 5.6%, last word wrong 9.0% of sentences; 37 takes, 0 "Not sure"; end of the sound to the text: median 27.2 s, 90% 45.4 s
+   v2             6.6% of words wrong; first word wrong 6.2%, last word wrong 10.7% of sentences; 80 takes, 0 "Not sure"; end of the sound to the text: median 10.5 s, 90% 32.2 s
+   v2 against rule: +0.5 points [-0.5, +1.4] (over speakers), better / worse for 2 / 6 speakers
+
+== rests of 1.5 s or more, 10 webcam speakers: 180, a take runs on through 79 (version 2)
+   1.5-2.2 s: 41 rests, run on through 29 (71%)
+   2.2-3.5 s: 35 rests, run on through 26 (74%)
+   3.5-99 s: 104 rests, run on through 24 (23%)
+    39  whose voice it is was unclear (the truth may be wrong)
+    24  lips open and close as in speech all the time
+    15  other movement
+     1  smiling
+   run on  medians: rest 2.5 s, share of ticks taken for speech 1.00, longest quiet stretch 0.00 s, opening varies 0.052 (speech 0.076), smile +0.00, head movement against usual 1.25, somebody else talks 0.00
+   ended   medians: rest 14.9 s, share of ticks taken for speech 0.10, longest quiet stretch 7.88 s, opening varies 0.034 (speech 0.078), smile +0.01, head movement against usual 0.75, somebody else talks 0.62
+   per speaker, run on / rests: bim 5/14, compost_artist 13/40, kotlin_roadmap 5/16, libretro 25/31, microkernel_ha 4/12, neuro_hardware 5/14, opencascade 6/12, opfcommunity 4/13, ttdgitfreedocs 2/14, voidlinuxlittl 10/14
+
+== rests of 1.5 s or more, 10 webcam speakers: 180, a take runs on through 79 (version 2)
+   1.5-2.2 s: 41 rests, run on through 29 (71%)
+   2.2-3.5 s: 35 rests, run on through 26 (74%)
+   3.5-99 s: 104 rests, run on through 24 (23%)
+    39  whose voice it is was unclear (the truth may be wrong)
+    24  lips open and close as in speech all the time
+    15  other movement
+     1  smiling
+   run on  medians: rest 2.5 s, share of ticks taken for speech 1.00, longest quiet stretch 0.00 s, opening varies 0.052 (speech 0.076), smile +0.00, head movement against usual 1.25, somebody else talks 0.00
+   ended   medians: rest 14.9 s, share of ticks taken for speech 0.10, longest quiet stretch 7.88 s, opening varies 0.034 (speech 0.078), smile +0.01, head movement against usual 0.75, somebody else talks 0.62
+   per speaker, run on / rests: bim 5/14, compost_artist 13/40, kotlin_roadmap 5/16, libretro 25/31, microkernel_ha 4/12, neuro_hardware 5/14, opencascade 6/12, opfcommunity 4/13, ttdgitfreedocs 2/14, voidlinuxlittl 10/14
+   run on  during the rest: a voice of unclear owner 0.38, somebody else's 0.21, none 0.41 of the time; lips against loudness r = +0.26, with the sound moved 1 s -0.02 (79 rests)
+   ended   during the rest: a voice of unclear owner 0.10, somebody else's 0.51, none 0.33 of the time; lips against loudness r = -0.00, with the sound moved 1 s +0.01 (93 rests)
+   without the rests that hold a voice of unclear owner: run on through 31 of 108 (29%); of those with somebody else clearly talking 17 of 76, of silent ones 14 of 32
+   run on in silence, lengths: 1.5 1.5 1.5 1.5 1.6 1.8 1.9 2.1 2.2 2.3 2.6 3.6 4.9 7.1
+train fe_s1: 46577 parameters, validation {"cremad": 0.9789, "cremad_loss": 0.1722, "nasa": 0.9569, "listen": 0.9607, "nasa_loss": 0.2529} (118 s)

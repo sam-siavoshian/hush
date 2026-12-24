@@ -1,0 +1,13 @@
+
+[e2e] 2026-12-23T09:05Z two models, speakers 1001,1005,1026,1085, live camera at real-time pace, key events from their own thread; work dir /tmp/hush_e2e_sssgfd2f
+scenario        spk   sent takes typed    WER rel->txt    max end->txt decode  lost  checks / warnings
+  (rel->txt: median s from letting go of the key to the text; end->txt: from the last sound; decode: median s per decoding call; lost: camera frames the app was too busy to take)
+handsfree       1001    12    12    12   1.5%     None   None    11.68   None     2  OK
+handsfree_learned 1001    12    12    12   4.5%     None   None     8.05   None     2  OK
+handsfree       1005    12     6     6   6.0%     None   None    20.99   None     3  FAIL one_take_per_sentence,wait_trimmed
+handsfree_learned 1005    12    11    11   7.5%     None   None    13.95   None     4  FAIL one_take_per_sentence,wait_trimmed
+handsfree       1026    12     9     9   0.0%     None   None     15.0   None     4  FAIL one_take_per_sentence,wait_trimmed
+handsfree_learned 1026    12     9     9   0.0%     None   None    15.31   None     3  FAIL one_take_per_sentence,wait_trimmed
+handsfree       1085    12    11    11  10.4%     None   None     15.5   None     2  FAIL one_take_per_sentence,wait_trimmed
+handsfree_learned 1085    12    11    10  25.4%     None   None    15.98   None     2  FAIL one_take_per_sentence,wait_trimmed  | The unsure sentence before this one still waits: Enter types it here, Esc drops it
+[e2e] 2/8 scenarios passed every check; privacy: real ~/.hush never touched

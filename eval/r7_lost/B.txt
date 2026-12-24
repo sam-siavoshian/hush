@@ -1,0 +1,14 @@
+
+DEFAULT: both Hush models: 258 clips, 0 empty; bad 75 (A 53, B 22), well read 62 (A 39, B 23), of these without any error 35; 38.6% wrong
+ HALF B, the one look; rule R3 five improbable words in a row 0.943
+  today: "Not sure"                  bad  23% (6 to 50) | well read   0% (0 to 0) | in between  12%
+  R3                                 bad  91% (78 to 100) | well read   4% (0 to 15) | in between  39%
+  rule minus today: bad +68 points (+40 to +88), well read +4 (+0 to +15)
+  share of all wrong words of B in marked clips: today 21%, rule 69%
+
+WITH FLARE: 258 clips, 0 empty; bad 63 (A 42, B 21), well read 77 (A 50, B 27), of these without any error 47; 33.6% wrong
+ HALF B, the one look; rule R1 sentence confidence 0.865
+  today: "Not sure"                  bad  43% (21 to 73) | well read   4% (0 to 15) | in between  27%
+  R1                                 bad  48% (28 to 78) | well read   4% (0 to 15) | in between  27%
+  rule minus today: bad +5 points (+0 to +17), well read +0 (+0 to +0)
+  share of all wrong words of B in marked clips: today 38%, rule 40%

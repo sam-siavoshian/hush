@@ -1,0 +1,9 @@
+924 clips, 191 talks; duration model: spread of log time 0.68, left over 0.60 (robust 0.47)
+451 clips with lists, 191 talks
+reader                 65.1% words wrong
+with word bonus        65.1% words wrong
+with bonus and clock   65.1% words wrong
+best in list           60.1% words wrong
+clock against bonus: -0.06 (-0.45 to +0.34)  chosen [(0.25, 0.2), (0, 0.2), (0, 0.4), (0.5, 0.4), (0.5, 0.4)] [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+all weights, bonus 0: {0: 65.13, 0.05: 64.96, 0.1: 64.95, 0.2: 64.77, 0.4: 64.81, 0.8: 64.95}
+pairs with equally many words, one better: the clock prefers the better in 48.7%, the reader in 64.7%; 3000 pairs

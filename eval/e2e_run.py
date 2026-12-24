@@ -158,11 +158,11 @@ def sc_ptt(ctx, sp, name='ptt', kind='calm', early=0.3, late=0.05, argv=(), **ca
     return summary(name, sp, run, st, refs, checks, extra)
 
 
-def sc_handsfree(ctx, sp):
-    run, st = play(ctx, 'handsfree', sp, 'calm', ['--handsfree'])
+def sc_handsfree(ctx, sp, name='handsfree', argv=()):
+    run, st = play(ctx, name, sp, 'calm', ['--handsfree', *argv])
     refs = [s['ref'] for s in st['sentences']]
     trimmed = all(t['t1'] < s['end'] for t, s in zip(run.takes, st['sentences']))
-    return summary('handsfree', sp, run, st, refs, dict(one_take_per_sentence=len(run.takes) == len(refs),
+    return summary(name, sp, run, st, refs, dict(one_take_per_sentence=len(run.takes) == len(refs),
                                                          wait_trimmed=trimmed))
 
 
@@ -301,6 +301,7 @@ SCENARIOS = dict(
     ptt_early=lambda c, sp: sc_ptt(c, sp, name='ptt_early', late=-0.1),
     ptt_busy=lambda c, sp: sc_ptt(c, sp, name='ptt_busy', kind='busy'),
     handsfree=sc_handsfree,
+    handsfree_learned=lambda c, sp: sc_handsfree(c, sp, 'handsfree_learned', ['--mouth-detector', 'learned']),
     postroll_press=sc_postroll_press,
     hard_limit=sc_hard_limit,
     face_lost=sc_face_lost,

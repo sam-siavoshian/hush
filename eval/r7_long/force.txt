@@ -1,0 +1,15 @@
+218 clips with errors; free reading equal to the stored one in 165. 85 long stretches with true words, 521 words, 25 people. Share of the true words that come out right:
+  (a) free                                               0.0% by definition
+  (b) true words up to the stretch                        5.0% (2.9 to 7.5)
+      the same, without the first word                    4.4% (2.3 to 6.6)
+  (c) and the first wrong word put right, the others     15.4% (10.0 to 21.1)
+      (c) minus (b), the same words                      11.0% (5.1 to 17.4)
+  (d) every word with all true words before it           33.8% (29.9 to 37.9)
+      the same at single wrong words                      9.7% (5.6 to 14.0) 165 words
+      at words read right                                97.6% (96.5 to 98.6) 1663 words
+      (d) with a foreign video, in long stretches             7.0% (4.6 to 9.2); own video, the same words  36.1% (32.1 to 40.2); 488 words
+      (d) with a foreign video, at words read right (every eighth)  6.8% (4.7 to 8.9); own video, the same words  96.4% (93.8 to 98.7); 308 words
+(e) further wrong words made by the first wrong word, against the true one in its place:
+  single wrong words        +0.10 (-0.05 to +0.27) words, 99 places, 8.8 words after them on average
+  start of a long stretch   +0.69 (+0.45 to +0.95) words, 85 places, 8.8 words after them on average
+  long stretches by (d): none right 15 , up to half 59 , more 11

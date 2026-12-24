@@ -25,7 +25,7 @@ from hush.capture import Camera, VideoFileCamera
 from hush.landmarks import FaceLandmarks68
 from hush.roi import capture_fps, mouth_crops, resample_to_25fps, steady_fps
 from hush.recognizer import Recognizer
-from hush.segmenter import MouthActivity
+from hush.activity import make_activity
 from hush.llm import to_sentence_case
 from hush import quality, wordnet
 
@@ -167,6 +167,7 @@ class Reread:
 
 
 class Hush:
+    taken_until = -1.0   # camera time up to which the last take holds the video
     streamer = None  # hush/stream.py: reads each take while it is recorded (None: --no-stream, training)
     choosing = 0.0   # until this time the user is choosing a word in the app window: nothing on the screen may change
     take = None      # the current take's TakeStream
@@ -240,7 +241,7 @@ class Hush:
         if a.train and not a.hold:
             a.handsfree = True
         # in training mode a sentence may have commas: wait longer before deciding it is over
-        self.act = (MouthActivity(stop_after_s=1.3) if a.train else MouthActivity()) if a.handsfree else None
+        self.act = make_activity(a, wait_for_commas=bool(a.train)) if a.handsfree else None
         self.train = None
         if a.train:
             if a.study:  # research recordings: measured, never trained on (hush/study.py)
@@ -288,11 +289,18 @@ class Hush:
 
     def start(self, frames=None):
         # keep a little video from before the trigger so the first syllable is not cut off (frames: start with these)
-        self.buf = list(self.preroll[-(PRE_ROLL_HF if self.act else PRE_ROLL):] if frames is None else frames)
+        self.buf = self._before() if frames is None else list(frames)
         self.stop_at = None
         if self.streamer is not None and self.train is None:  # training only keeps the crops
             self.take = self.streamer.begin(self.buf)
         self.recording = True; self.status = 'listening'
+
+    def _before(self):
+        """The video from before the trigger. With a detector that asks for more of it than the rule, nothing that
+        the take before already holds."""
+        n = getattr(self.act, 'PRE_ROLL', PRE_ROLL_HF) if self.act else PRE_ROLL
+        frames = list(self.preroll[-n:])
+        return [f for f in frames if f[0] > self.taken_until] if self.act and n > PRE_ROLL_HF else frames
 
     def release(self):
         """The talk key was let go: record a moment longer, so the end of the last word is not cut off. step() ends
@@ -314,6 +322,7 @@ class Hush:
             self.streamer.end(take)
         if keep_until is not None:
             frames = [f for f in frames if f[0] <= keep_until]
+        if frames and not discard: self.taken_until = frames[-1][0]
         if discard:
             self.status = 'ready'; return
         if len(frames) < 2 or frames[-1][0] - frames[0][0] < 0.6:
@@ -454,6 +463,9 @@ class Hush:
         result['at'] = time.time()
         if result.get('take') and (old := self._repeated(result)) is not None:
             self._settle_repeat(old, result); return
+        if getattr(self.a, 'join_pauses', False) and not self.rescorer and not self.ollama:   # their scores and texts are not comparable
+            result.update(best=nbest[0], read=text, span=(frames[0][0], frames[-1][0]))
+            if self._joined(result): return
         if conf < self.a.min_confidence and not self.a.no_preview:  # without a window there are no keys to confirm with
             with self.lock:
                 old, self.pending = self.pending, result
@@ -508,6 +520,46 @@ class Hush:
                  'The same sentence again? The new reading is the first alternative' if stays else
                  'The same sentence again? Kept the surer reading, the other one is the first alternative', 6)
         print(f'= {best["text"]}    [said twice]  alts: ' + ' | '.join(best['alts'][:3]), flush=True)
+
+    # ---------- a sentence cut in two by a pause (--join-pauses, hush/joining.py, docs/research/r6_join.md) ----------
+    def _joined(self, new):
+        """Read the last typed take and this one as one clip; if that is clearly better, put its text in place of the typed
+        one. False: nothing was changed, type the new text as usual. Never touches text that is not seen before the cursor."""
+        from hush import joining
+        old = self.last
+        if (old is None or self.pending is not None or not old.get('best') or old['text'] != old['read'] or old.get('fix')
+                or not joining.candidate(old, new)):
+            return False
+        try:
+            if joining.end_logp(self.rec, old['best']['toks']) >= joining.UNFINISHED or not self._still_there(old):
+                return False
+            crops = joining.clip(old['crops'], new['crops'])
+            nbest = self.rec(crops, nbest=max(10, wordnet.DEPTH), tta=self.a.tta)
+        except Exception as e:   # never lose a sentence to this check
+            print('joining skipped:', e); return False
+        if not nbest or not nbest[0]['text'] or not joining.better(nbest[0], old['best'], new['best']):
+            return False
+        conf = quality.confidence(nbest[0]); text = self.format(nbest[0]['text'])
+        if conf < self.a.min_confidence:
+            return False
+        result = dict(text=text, alts=[t for t in dict.fromkeys(self.format(h['text']) for h in nbest[1:6]) if t != text], crops=crops, conf=conf,
+                      timing=new.get('timing', ''), at=new['at'])   # no span: a joined sentence is not joined again
+        result['cands'] = [(self._words(h['text']), h['score']) for h in nbest]
+        result['words'] = self._word_edit(result, text)
+        result['enc'] = getattr(self.rec, 'last_enc', None) if getattr(self.a, 'reread', True) else None
+        self._wait_for_key()
+        if not self._still_there(old):   # you may have typed or clicked during the reading
+            return False
+        with self.lock:
+            if self.last is not old or old['text'] != old['read']:   # corrected meanwhile
+                return False
+            self.typist.replace_tail(old['text'] + ' ', text + ' ')
+            self._fix_history(text); self.last = result
+        self._forget_auto(old)   # half a sentence, perhaps misread: no training clip
+        self.status = 'joined two takes'
+        print(f'+ {text}    [joined with the take before]  alts: ' + ' | '.join(result['alts'][:3]), flush=True)
+        self._log(result)
+        return True
 
     def _still_there(self, result):
         """Does the typed sentence stand right before the cursor? Only what the system shows counts (macOS): you may have
@@ -847,7 +899,7 @@ class Hush:
         lm, _ = self.lm.track(rgb, t * 1000)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         item = (t, gray, lm)
-        self.preroll = (self.preroll + [item])[-max(PRE_ROLL, PRE_ROLL_HF):]
+        self.preroll = (self.preroll + [item])[-max(PRE_ROLL, PRE_ROLL_HF, getattr(self.act, 'PRE_ROLL', 0)):]
         if lm is not None:
             self.dark_frames = self.dark_frames + 1 if quality.mouth_brightness(gray, lm) < 45 else 0
             if self.dark_frames == 60: self.say('Your face is very dark - add light in front of you', 5)
@@ -863,7 +915,7 @@ class Hush:
                 # Training mode refuses a start within 0.8 s of the last stop (and while paused or training). The
                 # segmenter says 'start' once per sentence, so that sentence used to be lost without a word. Its
                 # frames are held instead, and the take starts, with all of them, as soon as it is allowed.
-                else: self.held = list(self.preroll[-PRE_ROLL_HF:])
+                else: self.held = self._before()
             elif ev in ('stop', 'discard') and self.recording:
                 self.stop(discard=(ev == 'discard'), keep_until=self.act.t_last_active + TAIL_S)
                 if train is not None: train.on_stop()
@@ -993,6 +1045,9 @@ def parse_args(argv=None):
     ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
     ap.add_argument('--key', default='alt_r', help='push-to-talk key (pynput name): alt_r, ctrl_r, cmd_r, f8, ...')
     ap.add_argument('--handsfree', action='store_true')
+    ap.add_argument('--mouth-detector', choices=['rule', 'learned'], default='rule',
+                    help='hands-free mode only (push-to-talk never uses it): what decides that you are mouthing words. '
+                         'rule: how much the lips move; learned: a small trained network, fewer false starts')
     ap.add_argument('--post-roll', type=float, default=POST_ROLL_S,
                     help='seconds recorded after the talk key is let go, so the last word is not cut off (0 = stop at once)')
     ap.add_argument('--train', action='store_true', help='training mode (same as python -m hush.train)')
@@ -1008,6 +1063,9 @@ def parse_args(argv=None):
     ap.add_argument('--repeats', action='store_true',
                     help='notice when you mouth the last sentence again and keep the reading Hush is surer of (macOS replaces '
                          'typed text only if it still stands before the cursor; elsewhere the new reading is offered)')
+    ap.add_argument('--join-pauses', action='store_true',
+                    help='hands-free: when a pause cut a sentence in two, read both parts together and replace the first text if that '
+                         'is clearly better (macOS only, and only if the text still stands before the cursor)')
     ap.add_argument('--no-learn', dest='learn', action='store_false', help='do not keep clips of your sentences or corrections as training data')
     ap.add_argument('--context', action='store_true',
                     help='use what you wrote before to pick between look-alike guesses (needs transformers; ~1 GB download once)')

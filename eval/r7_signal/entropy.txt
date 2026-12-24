@@ -1,0 +1,21 @@
+2700 sentences of 54 people (each once per person)
+entropy of each word: {'command': 2.0, 'colour': 2.0, 'preposition': 2.0, 'letter': 4.64, 'digit': 3.32, 'adverb': 2.0}
+command     colour      +0.001 bits (shuffled: up to 0.004)
+command     preposition -0.001 bits (shuffled: up to 0.004)
+colour      preposition +0.000 bits (shuffled: up to 0.004)
+command     letter      +0.333 bits (shuffled: up to 0.013)   <-- not independent
+colour      letter      +0.003 bits (shuffled: up to 0.009)
+preposition letter      -0.000 bits (shuffled: up to 0.011)
+command     digit       +0.001 bits (shuffled: up to 0.005)
+colour      digit       +0.001 bits (shuffled: up to 0.007)
+preposition digit       +0.000 bits (shuffled: up to 0.006)
+letter      digit       +0.010 bits (shuffled: up to 0.015)
+command     adverb      +0.000 bits (shuffled: up to 0.004)
+colour      adverb      -0.001 bits (shuffled: up to 0.003)
+preposition adverb      +0.000 bits (shuffled: up to 0.004)
+letter      adverb      +0.000 bits (shuffled: up to 0.012)
+digit       adverb      +0.006 bits (shuffled: up to 0.007)
+b a33 b54 c40 d22 e3 f15 g24 h45 i46 j24 k9 l4 m27 n45 o51 p41 q10 r4 s8 t38 u46 v51 x20 y4 z4
+l a56 b27 c7 d4 e21 f40 g55 h40 i14 j3 k11 l33 m47 n41 o26 p6 q5 r27 s53 t51 u36 v6 x4 y21 z34
+p a13 b7 c11 d33 e54 f45 g23 h4 i6 j22 k53 l56 m32 n15 o4 p18 q40 r53 s40 t15 u7 v8 x25 y52 z52
+s a6 b20 c50 d49 e30 f9 g6 h19 i42 j58 k36 l15 m2 n7 o27 p43 q53 r24 s7 t4 u19 v43 x60 y31 z16

@@ -1,0 +1,40 @@
+Scoring with hush: 160 videos
+Scoring with flare: 160 videos
+
+80 sentences both ways. Share of pairs in the right order, 50% is chance, 95% intervals over sentences; one person.
+
+FLARE Large <- counts
+  B/P and D/T, look alike         aloud  69.9% (58.4 to 80.9)   mouthed  76.0% (65.0 to 85.9)
+  B/D and P/T, look different     aloud 100.0% (100.0 to 100.0)   mouthed 100.0% (100.0 to 100.0)
+  foreign videos, must hold 50%   aloud  58.4% (45.2 to 71.0)   mouthed  50.4% (37.2 to 63.4)
+  B/P and D/T, aloud minus mouthed  -6.1 points (-18.2 to +6.2)
+    only B/P                        aloud  77.8% (62.3 to 90.8)   mouthed  81.5% (66.8 to 93.8)
+    only D/T                        aloud  62.0% (43.8 to 79.0)   mouthed  70.5% (52.8 to 86.0)
+
+Hush main
+  B/P and D/T, look alike         aloud  64.9% (52.2 to 76.4)   mouthed  62.3% (50.5 to 73.9)
+  B/D and P/T, look different     aloud 100.0% (100.0 to 100.0)   mouthed 100.0% (100.0 to 100.0)
+  foreign videos, must hold 50%   aloud  53.1% (39.8 to 65.9)   mouthed  41.4% (28.7 to 54.8)
+  B/P and D/T, aloud minus mouthed  +2.6 points (-9.2 to +14.1)
+    only B/P                        aloud  70.0% (53.0 to 85.0)   mouthed  77.0% (61.0 to 90.8)
+    only D/T                        aloud  59.8% (41.5 to 76.5)   mouthed  47.5% (29.2 to 65.8)
+
+Hush second
+  B/P and D/T, look alike         aloud  73.8% (62.1 to 84.5)   mouthed  75.0% (63.1 to 85.3)
+  B/D and P/T, look different     aloud 100.0% (100.0 to 100.0)   mouthed 100.0% (100.0 to 100.0)
+  foreign videos, must hold 50%   aloud  57.4% (44.4 to 69.9)   mouthed  43.4% (30.1 to 56.3)
+  B/P and D/T, aloud minus mouthed  -1.2 points (-15.6 to +13.1)
+    only B/P                        aloud  81.2% (66.2 to 94.2)   mouthed  76.8% (60.0 to 91.5)
+    only D/T                        aloud  66.2% (48.5 to 82.8)   mouthed  73.2% (56.5 to 87.8)
+
+both Hush models
+  B/P and D/T, look alike         aloud  72.1% (60.5 to 83.1)   mouthed  74.4% (62.6 to 84.6)
+  B/D and P/T, look different     aloud 100.0% (100.0 to 100.0)   mouthed 100.0% (100.0 to 100.0)
+  foreign videos, must hold 50%   aloud  58.0% (45.0 to 70.1)   mouthed  41.5% (29.0 to 54.1)
+  B/P and D/T, aloud minus mouthed  -2.2 points (-15.9 to +11.0)
+    only B/P                        aloud  80.0% (64.8 to 93.2)   mouthed  84.5% (70.5 to 96.0)
+    only D/T                        aloud  64.2% (46.5 to 81.0)   mouthed  64.2% (46.0 to 80.8)
+
+IT SURVIVES: also without any sound P/B and T/D are told apart better than by chance.
+
+These lines hold no pictures and no sentences; they are all that is worth passing on.

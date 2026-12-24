@@ -1,0 +1,20 @@
+whole video
+  P from B                                    0.771 (0.721 to 0.818)
+  T from D                                    0.764 (0.705 to 0.818)
+  P from B, learned only on T and D           0.551 (0.483 to 0.624)
+  T from D, learned only on P and B           0.522 (0.471 to 0.573)
+only up to the opening
+  P from B                                    0.678 (0.622 to 0.734)
+  T from D                                    0.799 (0.749 to 0.847)
+only from the opening on
+  P from B                                    0.621 (0.567 to 0.674)
+  T from D                                    0.597 (0.538 to 0.661)
+only 0.2 s either side
+  P from B                                    0.616 (0.561 to 0.676)
+  T from D                                    0.524 (0.453 to 0.596)
+only the last 0.2 s before
+  P from B                                    0.548 (0.495 to 0.603)
+  T from D                                    0.607 (0.542 to 0.666)
+only the first 0.2 s after
+  P from B                                    0.610 (0.556 to 0.662)
+  T from D                                    0.526 (0.469 to 0.583)

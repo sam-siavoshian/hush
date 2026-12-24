@@ -101,32 +101,8 @@ Split A agrees in direction ((b) -1.97, (c) -0.93, stale +2.28; (b) vs (c) -1.05
 
 ### Fluent wrong context leading the re-ranker astray (split B, draw 0)
 
-```
-own context:  ...All colors run none of us solid → "I'm going to send us solid. Don't look for shadow behind me.
-              And they'll be able to. I live cycles of light and darkness."
-said:         RHYTHM IS HALF SILENCE
-first guess:  RHYTHM IS HALF SILENCE            (right; kept with the true context)
-with own:     WHETHER IT BE TO HAVE SILENCE     (5 wrong)
-
-own context:  "...I think she was following me video. I said he'd be an first train."
-              (true: "...following me at that point. I said he'd be an unexpected ally.")
-said:         AND NOT JUST THAT
-first guess:  AND NOT JUST THAT                 (right; kept with the true context)
-with own:     AND I SAID THAT                   (2 wrong: it echoes "I said" from the context)
-
-own context:  "...What. That's what I said. He couldn't understand that. ... This was going the way we live in this city."
-              (true: "...What. I couldn't understand. ... This is the way we live in this city.")
-said:         I MAY NEVER GO TO YOUR HOUSE YOU MAY NEVER COME TO MY HOUSE
-first guess:  I MAY NEVER GO TO YOUR HOUSE OR WHATEVER COMES ABOUT   (7 wrong; kept with the true context)
-with own:     I MEAN I'VE HEARD YOU SAY IT'S ABOUT                   (12 wrong)
-
-own context:  "...Was probably a good where expect that new. Summed it out of the way."
-              (true: "...where could new housing go. And what about cars.")
-said:         OUR CITY COULDN'T POSSIBLY HANDLE ANY MORE CARS
-first guess:  HE COULDN'T POSSIBLY HANDLE ANY MORE CARS
-with true:    OUR CITY COULDN'T POSSIBLY HANDLE ANY MORE CARS   (the context was about the city and cars)
-with own:     HE COULDN'T POSSIBLY HANDLE ANY MORE CARS         (the words that carried the topic were lost)
-```
+Four examples stood here; their sentences were removed on 2026-12-24, because the test texts are licensed. What they showed, as wrong words with the true context and with Hush's own output as context:
+0 against 5 (nothing of the sentence was left), 0 against 2 (a phrase of the wrong context was echoed), 7 against 12, and 0 against 2 (the words that carried the topic had been lost from the context).
 
 The usual loss is the last kind: the wrong context does not push toward a bad guess, it just no longer
 holds the words that would have picked the right one. The own-output context made the first guess worse in

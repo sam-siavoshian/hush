@@ -226,3 +226,19 @@ def test_a_sentence_after_a_jittery_rest_still_starts_a_take():
     lms = [(quiet(i) if 400 <= i < 460 else face()) + rng.normal(0, 0.15, (68, 2)) for i in range(520)]
     assert [ev for _, ev in events(MouthActivity(), lms)] == ['start', 'stop']
     assert events(MouthActivity(start_ratio=4.0), lms) == []     # with the old multiple it was never noticed
+
+
+def test_a_detector_may_ask_for_more_video_from_before_the_start_but_never_gets_the_take_before_twice():
+    class At:   # stands in for hush.activity.LearnedActivity: says start and stop on given frames
+        PRE_ROLL = 30
+        def __init__(self, events): self.events, self.i, self.active, self.t_last_active = events, -1, False, 0.0
+        def update(self, lm, t):
+            self.i += 1; ev = self.events.get(self.i)
+            if ev == 'stop': self.t_last_active = t - 0.7
+            return ev
+    h = make_app(handsfree=True); h.act = At({60: 'start', 121: 'stop', 131: 'start', 201: 'stop'}); feed(h, 0, 210)
+    a, b = take(h), take(h)
+    assert a[0] == 60 - 29 and a[-1] <= 121 - 21 + round(happ.TAIL_S * FPS) + 1
+    assert b[0] == a[-1] + 1 and 131 - b[0] < 29        # 29 frames back would be inside the first take
+    h = make_app(handsfree=True); h.act = At({60: 'start', 121: 'stop'}); del At.PRE_ROLL; feed(h, 0, 130)
+    assert take(h)[0] == 60 - happ.PRE_ROLL_HF + 1      # the rule's takes are as before

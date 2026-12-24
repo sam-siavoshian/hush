@@ -1,0 +1,24 @@
+partner word also said in talks, first sound    1000 mouthed words, leftover 0:  P/B +-nan  T/D +-29  mean of both +-nan
+partner word also said in talks, first sound    1000 mouthed words, leftover 0.5:  P/B +-nan  T/D +-41  mean of both +-nan
+partner word also said in talks, first sound    1000 mouthed words, leftover 1:  P/B +-nan  T/D +-55  mean of both +-nan
+partner word also said in talks, first sound    2000 mouthed words, leftover 0:  P/B +-nan  T/D +-19  mean of both +-nan
+partner word also said in talks, first sound    2000 mouthed words, leftover 0.5:  P/B +-nan  T/D +-34  mean of both +-nan
+partner word also said in talks, first sound    2000 mouthed words, leftover 1:  P/B +-nan  T/D +-52  mean of both +-nan
+partner word also said in talks, first sound    4000 mouthed words, leftover 0:  P/B +-nan  T/D +-13  mean of both +-nan
+partner word also said in talks, first sound    4000 mouthed words, leftover 0.5:  P/B +-nan  T/D +-32  mean of both +-nan
+partner word also said in talks, first sound    4000 mouthed words, leftover 1:  P/B +-nan  T/D +-52  mean of both +-nan
+partner word also said in talks, first sound    8000 mouthed words, leftover 0:  P/B +-38  T/D +-9  mean of both +-20
+partner word also said in talks, first sound    8000 mouthed words, leftover 0.5:  P/B +-47  T/D +-31  mean of both +-28
+partner word also said in talks, first sound    8000 mouthed words, leftover 1:  P/B +-59  T/D +-50  mean of both +-39
+any dictionary partner, first sound             1000 mouthed words, leftover 0:  P/B +-29  T/D +-20  mean of both +-18
+any dictionary partner, first sound             1000 mouthed words, leftover 0.5:  P/B +-32  T/D +-28  mean of both +-21
+any dictionary partner, first sound             1000 mouthed words, leftover 1:  P/B +-35  T/D +-38  mean of both +-26
+any dictionary partner, first sound             2000 mouthed words, leftover 0:  P/B +-19  T/D +-14  mean of both +-12
+any dictionary partner, first sound             2000 mouthed words, leftover 0.5:  P/B +-22  T/D +-24  mean of both +-16
+any dictionary partner, first sound             2000 mouthed words, leftover 1:  P/B +-28  T/D +-35  mean of both +-22
+any dictionary partner, first sound             4000 mouthed words, leftover 0:  P/B +-14  T/D +-10  mean of both +-8
+any dictionary partner, first sound             4000 mouthed words, leftover 0.5:  P/B +-17  T/D +-21  mean of both +-14
+any dictionary partner, first sound             4000 mouthed words, leftover 1:  P/B +-22  T/D +-34  mean of both +-20
+any dictionary partner, first sound             8000 mouthed words, leftover 0:  P/B +-9  T/D +-7  mean of both +-6
+any dictionary partner, first sound             8000 mouthed words, leftover 0.5:  P/B +-14  T/D +-20  mean of both +-12
+any dictionary partner, first sound             8000 mouthed words, leftover 1:  P/B +-20  T/D +-33  mean of both +-19

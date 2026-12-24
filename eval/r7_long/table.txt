@@ -1,0 +1,99 @@
+LONG STRETCHES 68: 524 errors, 433 true words, 64 clips, 22 people of 55; half B: 22 stretches, 140 errors
+controls: 292 windows of five in 162 clips; clips with both: 14
+errors in long stretches by person, largest first: [94, 67, 47, 44, 40, 30, 29, 28, 27, 16, 15, 11, 11, 11, 10, 10, 8, 6, 5, 5, 5, 5] ; the first five hold 56%
+  flare words in long stretches that are in one of hush too: 65%; by chance 13%; by chance inside the same clips 53%
+  hush words in long stretches that are in one of flare too: 64%; by chance 13%; by chance inside the same clips 53%
+  vote words in long stretches that are in one of flare too: 77%; by chance 13%; by chance inside the same clips 60%
+  vote words in long stretches that are in one of hush too: 83%; by chance 13%; by chance inside the same clips 63%
+  true words in the vote's long stretches: right in FLARE alone 10%, in Hush alone 9%, in neither 83%
+
+EACH MEASURE: median in long stretches | in controls | share of long-stretch words (by errors) in the worst tenth of the controls (95%, people) | same clip: difference in spreads of the controls (95%, people)
+  picture  mouth width px      86.07 |  67.20 |  10% (1 to 24), controls 15% | -0.11 (-0.17 to -0.03)
+  picture  head turn            0.06 |   0.06 |   5% (0 to 12), controls 8% | -0.17 (-0.62 to +0.19)
+  picture  sharpness            0.17 |   0.22 |  15% (2 to 29), controls 7% | -0.05 (-0.13 to +0.03)
+  picture  light              105.79 | 106.55 |  21% (6 to 45), controls 25% | +0.03 (-0.09 to +0.14)
+  picture  jump                 1.36 |   1.25 |  35% (17 to 49), controls 13% | +0.11 (-0.06 to +0.44)
+  picture  repeated pictures    0.09 |   0.00 |  17% (4 to 38), controls 8% | +0.19 (-0.08 to +0.55)
+  picture  no face              0.00 |   0.00 |   1% (0 to 5), controls 1% | +0.33 (+0.00 to +1.27)
+  movement opening range        0.10 |   0.19 |  49% (21 to 68), controls 8% | -0.57 (-0.88 to -0.21)
+  movement opening speed        0.51 |   0.88 |  38% (19 to 53), controls 8% | -0.68 (-1.10 to -0.38)
+  speed    words/s              2.97 |   3.85 |   1% (0 to 3), controls 8% | -0.32 (-1.10 to +0.47)
+  speed    sounds/s            11.44 |  13.50 |   2% (0 to 5), controls 10% | -0.35 (-1.25 to +0.60)
+  words    surprise bits        8.02 |   7.08 |  17% (6 to 32), controls 12% | +0.01 (-0.69 to +0.95)
+  words    rare words           0.00 |   0.00 |  23% (11 to 38), controls 3% | +1.21 (+0.00 to +2.41)
+  words    names, codes         0.00 |   0.00 |  17% (8 to 30), controls 7% | +0.76 (+0.00 to +2.03)
+
+ALL: 524 errors in 68 long stretches; 292 controls
+  picture    245 errors   47% (21 to 73) | controls  21% | beyond the controls   33%
+  movement   229 errors   44% (22 to 60) | controls   7% | beyond the controls   40%
+  speed        5 errors    1% (0 to 3) | controls   9% | beyond the controls   -9%
+  words      135 errors   26% (14 to 41) | controls   9% | beyond the controls   19%
+  labels      22 errors    4% (0 to 10) | controls   3% | beyond the controls    1%
+  one alone     281 errors   54% | controls  34%
+  two or more   175 errors   33% | controls   7%
+  none           68 errors   13% | controls  59%
+  overlap, errors flagged by both:
+              picture  movement     speed     words    labels
+  picture         245        84         0        50         5
+  movement         84       229         5        36         0
+  speed             0         5         5         5         0
+  words            50        36         5       135         0
+  labels            5         0         0         0        22
+
+HALF B, cut-offs from half A: 140 errors in 22 long stretches; 116 controls
+  picture     54 errors   39% (11 to 92) | controls  38% | beyond the controls    1%
+  movement    11 errors    8% (0 to 14) | controls   3% | beyond the controls    5%
+  speed        0 errors    0% (0 to 0) | controls   8% | beyond the controls   -8%
+  words       54 errors   39% (15 to 55) | controls   8% | beyond the controls   33%
+  labels      11 errors    8% (0 to 18) | controls   3% | beyond the controls    5%
+  one alone      88 errors   63% | controls  36%
+  two or more    21 errors   15% | controls  11%
+  none           31 errors   22% | controls  53%
+  overlap, errors flagged by both:
+              picture  movement     speed     words    labels
+  picture          54         0         0        16         5
+  movement          0        11         0         0         0
+  speed             0         0         0         0         0
+  words            16         0         0        54         0
+  labels            5         0         0         0        11
+
+LABELS, true words: both recognizers hear the same other thing: long stretches 0 of 433, controls 0 of 1460; both differ, not alike: 6, 5; out of step (clips): 3 of 64, 6 of 162
+BY EYE, something before the mouth: long 11 of 68 ; looked-at controls 1 of 68
+
+AFTERWARDS, not planned. Medians in long stretches | controls, by half of the people; and per person
+  opening range   half A:   0.07 |   0.19   half B:   0.15 |   0.19
+  opening speed   half A:   0.39 |   0.86   half B:   0.65 |   0.93
+  sharpness       half A:   0.17 |   0.19   half B:   0.19 |   0.25
+  jump            half A:   1.60 |   1.19   half B:   1.11 |   1.34
+  surprise bits   half A:   7.83 |   7.02   half B:   8.63 |   7.10
+  words/s         half A:   2.89 |   3.68   half B:   3.24 |   4.03
+  per person, all their words: rank correlation of opening range      with the share of words in long stretches -0.40 (-0.63 to -0.16); half A -0.49, half B -0.41
+  per person, all their words: rank correlation of opening speed      with the share of words in long stretches -0.45 (-0.65 to -0.21); half A -0.50, half B -0.44
+  per person, all their words: rank correlation of sharpness          with the share of words in long stretches -0.40 (-0.66 to -0.23); half A -0.34, half B -0.37
+  per person, all their words: rank correlation of mouth width px     with the share of words in long stretches +0.20 (-0.11 to +0.44); half A +0.15, half B +0.28
+  per person, all their words: rank correlation of head turn          with the share of words in long stretches +0.06 (-0.24 to +0.30); half A +0.17, half B -0.08
+  per person, all their words: rank correlation of light              with the share of words in long stretches -0.17 (-0.41 to +0.12); half A -0.11, half B -0.09
+  per person, all their words: rank correlation of jump               with the share of words in long stretches +0.28 (-0.09 to +0.45); half A +0.50, half B -0.09
+  per person, all their words: rank correlation of repeated pictures  with the share of words in long stretches +0.47 (+0.20 to +0.67); half A +0.40, half B +0.47
+  per person, all their words: rank correlation of words/s            with the share of words in long stretches -0.13 (-0.39 to +0.16); half A -0.18, half B +0.03
+  per person, all their words: rank correlation of surprise bits      with the share of words in long stretches -0.01 (-0.25 to +0.26); half A +0.03, half B -0.17
+  per person, all their words: rank correlation of names, codes       with the share of words in long stretches -0.16 (-0.18 to +0.45); half A -0.24, half B -0.10
+
+WITHOUT THE FIVE PEOPLE WITH MOST ERRORS: 232 errors in 30 long stretches; 267 controls
+  picture    123 errors   53% (22 to 81) | controls  21% | beyond the controls   40%
+  movement    61 errors   26% (6 to 44) | controls   5% | beyond the controls   23%
+  speed        0 errors    0% (0 to 0) | controls   8% | beyond the controls   -9%
+  words       67 errors   29% (12 to 49) | controls   9% | beyond the controls   22%
+  labels       5 errors    2% (0 to 8) | controls   3% | beyond the controls   -1%
+  one alone      96 errors   41% | controls  31%
+  two or more    80 errors   34% | controls   7%
+  none           56 errors   24% | controls  61%
+  overlap, errors flagged by both:
+              picture  movement     speed     words    labels
+  picture         123        31         0        36         5
+  movement         31        61         0         8         0
+  speed             0         0         0         0         0
+  words            36         8         0        67         0
+  labels            5         0         0         0         5
+share of the difference between clips that goes with the person: 48% (clips dealt out at random to the people: 21%)
+together (rank regression over people): opening speed -0.25 (-0.49 to +0.01); sharpness -0.20 (-0.45 to +0.03); repeated pictures +0.34 (+0.08 to +0.58)
