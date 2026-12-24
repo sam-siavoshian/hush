@@ -30,6 +30,16 @@ ea49e84); no partial count was looked at, nothing had to be resumed, no model dr
 | Main c25 + FLARE (B1 against 3) | -0.9 (-2.5 to +0.7) | -1.6 (-4.9 to +1.9) | -0.3 (-1.1 to +0.4) | described |
 | Main + FLARE against before the round (3 against 1) | -4.3 (-6.3 to -2.5) | -6.6 (-9.7 to -3.9) | -2.3 (-4.4 to -0.1) | described |
 
+The three one-time tests of main model + FLARE side by side (described only; no pooled interval was planned, so none is computed):
+
+| Test | People | Today, before c25 | Main + FLARE | Change (95% over speakers) |
+|---|---|---|---|---|
+| This benchmark's report part (2026-12-23) | 41 | 40.6% | 35.7% | -4.9 (-8.6 to -1.7) |
+| Webcams at other conferences (r6/flare, set by r6/speed) | 26 | 51.9% | 46.5% | -5.4 (-10.0 to -0.9) |
+| Sealed part (2026-12-24) | 43 | 28.6% | 26.5% | -2.1 (-4.6 to +0.1) |
+
+All three point the same way; the last and smallest does not reach the rule.
+
 What it says
 - c25 helps new people at webcams. On all clips the gain is smaller than on dev (-4.1), where webcams were 70% of the words; here they are 46%. On webcams alone it is the same (-5.9 and -5.8).
 - FLARE beside the main model probably helps, but this test does not confirm it. Its author had expected -4 to -5. Beside both models its interval lies below zero in every column. That
