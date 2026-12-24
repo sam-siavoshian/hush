@@ -73,8 +73,8 @@ Pairs in the right order, 95% interval over people. The control works: B/D by th
 3. **So I found no unused timing cue in the lips' outline.** A reader that measures these times would gain nothing here.
 4. **FLARE sees something these measures do not hold.** Lip gap, width and jaw over 600 ms give at most weak signs. Candidates, none tested: teeth and tongue, how hard the lips are pressed, small movement of cheeks and skin, or movement before the closure.
 
-**Limits.** Landmarks are points drawn by a network and may miss small movements; pressed lips look shut to them. "Open" ends with whatever sound follows. The null for D/T fails on all lip geometry, so that D/T number must not be used; with the few letters of each
-person, D and T sentences may by chance hold different colours. The second reading was not blind (see above). Timing in the tongue is not measured at all.
+**Limits.** Landmarks are points drawn by a network and may miss small movements; pressed lips look shut to them. "Open" ends with whatever sound follows. The null for D/T fails on all lip geometry, so that D/T number must not be used; the likely reason was
+found later by r6/activity: in this corpus the first word gives D and T away (after LAY 51 T and 4 D, after SET 4 T and 49 D), and 600 ms around the colour word can reach it. The second reading was not blind (see above). Timing in the tongue is not measured at all.
 
 **Useful for others:** in this corpus the pictures run about 50 ms behind the alignment files. Whoever cuts or freezes pictures by those times must add it.
 

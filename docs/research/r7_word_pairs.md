@@ -53,3 +53,24 @@ The two lower rows are *estimates*: dev's rate per clip applied to the number of
 **Cost.** Per usable word 2 texts x 9 videos. Texts share the video's encoding, and foreign encodings can be reused, so it is about one reading of each clip plus cheap scoring.
 
 **What would be known afterwards.** If yes: the textbook limit of lip reading does not hold for machines in real speech, and part of today's errors is not forced by the lips. If the interval holds 50% at +-5 points: the letter result is about clear letter names, and we say so.
+
+## Added with the script (`eval/r7_words.py`), before any clip was scored
+
+**A leak this page had missed.** Taking off the foreign videos removes language only if a reader leans on language equally much with the right and the wrong video. It need not. In the letter test that did no harm, because the letters are nearly random; in real speech
+language knows the answer. In a trial on *noise* instead of video, FLARE preferred the voiceless word by 6.1 where it was said and by -9.5 where it was not, from the sentence alone. Two remedies, both in the script:
+
+- The part of the score that grows with the reader's own language preference is fitted among words of the *same* truth and taken off. On invented scores a reader that sees nothing but leans on language 1.6 times as much looks right clearly above chance without this, and falls to 50% with it.
+- A second null: **the person's own video with only the tested word hidden** (its pictures frozen, 0.1 s more on each side). All language and all else stays; only the sight of the word goes. It must hold 50%.
+
+**Rules, fixed now**
+
+1. *The reader that counts:* FLARE Large if the machine has it, else Hush's main model. The others are shown. Never weights trained by r6/opentrain.
+2. *Yes,* for starts and ends separately: the whole 97.5% interval above 50%.
+3. *Void,* nothing concluded: the control (another place: big/dig, map/nap) is below 80%, or one of the two nulls does not hold 50% at 95%.
+4. Otherwise *not shown*: "smaller than the upper end of the interval".
+5. Full words with partners of at least Zipf 3.0; number words left out (FLARE writes digits); T and D at the end left out before a vowel. Small words, places, talks and films, and three groups by language are shown and decide nothing.
+6. Left out: the open benchmark's reserved people, the "held" part, people of other studies.
+
+With two nulls per position, each tested at 95%, a good run is called void by chance in roughly one case in ten. That is accepted.
+
+**What it stores and prints:** numbers only. The stored lines carry clip names and scores and stay on the machine; the table has no clip names.
