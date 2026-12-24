@@ -63,4 +63,8 @@ model or the weights file is not in use. Before the sitting, on dev, clip by cli
 earlier count (1350).
 c25 changes both Hush models, so B has both and is compared with 3b.
 
-Not open yet: the coordinator says when.
+Done 2026-12-24: all of these counts came out the same, clip by clip. New on dev: B 1065 (32.1%), B1 1101 (33.2%).
+The scoring is fixed too: `eval/r6_openbench_sealed_score.py`. An arm that counts passes when the 95% interval of its change over speakers lies below zero on all
+222 clips; webcam, studio, and with or without a rare word are described. The list was checked again: 222 clips, 43 speakers, the hash above, every clip's crops there.
+
+READY. Not open yet: the coordinator says when.
