@@ -28,7 +28,7 @@ Hush; 20 clips of one's own bring at least as much and leave no visible gain fro
   W01 gains 2.1 points and W04 nothing.
 - Checks: the untrained and the trained machine check on W03 give the same errors here and there in all 30 clips; the file holds no texts; one comparison, no variants, one version of the
   weights. On r6/opentrain's machine two copies ran at once for eight minutes and one worker was repeated; the times in the file are not usable, the readings are not touched by it.
-- Data: `eval/r6_objective_webstart_s012.json`, commit 950555d on r6/opentrain. Again: unpack it with `eval/r6_objective_webcam.py unpack`, then `eval/r6_objective_report.py --corpus cohort
+- Data: `eval/r6_objective_webstart_s012.json`, commit fcd22f8 on r6/opentrain. Again: unpack it with `eval/r6_objective_webcam.py unpack`, then `eval/r6_objective_report.py --corpus cohort
   --spk W01,W02,W03,W04 --a base --b s_base` (and `--same`).
 
 ## Question
