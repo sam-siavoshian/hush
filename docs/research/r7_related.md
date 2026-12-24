@@ -1,0 +1,216 @@
+# Round 7, the sceptic: what is known, what is left, and how we could fool ourselves
+
+Written 2026-12-24 on `r6/scout`, before any result of the round. It covers both questions of `r7_explain.md`: the present one (has lip reading become better at
+reading lips, or at guessing?) and the first one (a reader that explains the video).
+
+How far each source was read: **[full]** main text; **[part]** the sections used here; **[abstract]**. "Not found" means not found by me in one night of searching
+the web, arXiv, PubMed and citation lists. It is not proof.
+
+## In short
+
+1. **The generative lip reader is a revival.** It was built for lips with Gaussian HMMs, including learning a new person from silent video without text.
+2. **The present question has close relatives in sound, translation and images, and half an answer for lips.** I found nobody who gives bits per word from the lips.
+3. **The obvious measure is wrong.** It rewards a better built-in language model. There is a definition that does not.
+4. **The comparison over years can be made fair.** Five open systems from 2022 to 2026 used the same labelled and unlabelled hours; words wrong fell from 28.6% to 21.5%.
+5. **T2b can only credit the generative form if both readers also see the whole sentence, and the rule has exceptions.**
+
+## 1. Sight against guessing: who has done what
+
+| Work | Field | What it shows | Read | What it leaves |
+|---|---|---|---|---|
+| [Jain & Harte, "From Hype to Insight", 2026](https://arxiv.org/abs/2509.14880) | lips | One visual encoder, decoders of 1 to 13 billion numbers: small gains, "driven mainly by pretrained linguistic knowledge" | full | Only words wrong and text similarity. No measure of sight, no years |
+| [Jain & Harte, "The Lipreading Gap", 2026](https://arxiv.org/abs/2606.07435) | lips | On single words, errors follow training frequency (0.35) more than visibility (0.22) | full | Never takes the video away. An ideal reader would also fail more on rare words |
+| [Lin & Harte, 2025](https://arxiv.org/abs/2412.17129) | sound + lips | Few words wrong does not mean much use of the picture | part | Not lips alone, not bits |
+| [Dr. SHAP-AV, 2026](https://arxiv.org/abs/2603.12046) | sound + lips | Share of sound against picture in six systems | part | Not sight against language |
+| [Acoustic Evidence Contribution, Oct 2026](https://arxiv.org/abs/2610.33077) | sound | How much a word's probability falls when its own sound is removed. 33 to 49% of right words change less than twofold; no relation to words wrong (0.03) | full | **Nearest relative.** Local sound only; no outside language model; not lips |
+| [Perceptual Score, 2021](https://arxiv.org/abs/2110.14375) | images | More accurate image-question models use the image **less** | part | **The same headline, other field.** Counts accuracy, not bits |
+| [Making the V matter](https://arxiv.org/abs/1612.00837), [Changing priors](https://arxiv.org/abs/1712.00377) | images | Models lean on typical answers; test sets built against it | abstract | The model for a "changed prior" test |
+| [Cross-mutual information, 2020](https://arxiv.org/abs/2005.02354) | translation | Bits of a language model minus bits of the translator | part | **The formula** |
+| [Context usage, 2021](https://arxiv.org/abs/2105.03482), [pointwise V-information](https://arxiv.org/abs/2110.08420) | text | The same per context and per example | abstract | |
+| [Internal language model estimation](https://arxiv.org/abs/2011.01991), [HAT](https://arxiv.org/abs/2003.07705), [density ratio](https://arxiv.org/abs/2002.11268) | sound | A recogniser holds its own language model; subtract it before adding another | part; part; abstract | To read better, not to measure sight |
+| [Do end-to-end models care about context?](https://arxiv.org/abs/2102.09928) | sound | Sensitivity to neighbouring sound; hiding neighbours | part | |
+| [Conrey & Gold, 2006](https://pubmed.ncbi.nlm.nih.gov/16725171/) | lips, people | Compared with an ideal observer: speakers differ in what the picture holds, and people's strategies matter too | abstract | Must be read before we write "first". I could not get the full text |
+
+Older hearing research gives information transmitted per consonant or vowel, not per word of running speech.
+
+**New, if it works:** bits per word from the lips in running speech beyond a common outside language model; systems of several years on the same clips; the strict
+bound on Lombard Grid. **Not new:** the formula, the suspicion, and "large language models add mostly language".
+
+## 2. The measure: one definition fails
+
+`eval/r7_scout_bits_toy.py`, invented data, so the true answer is known. Bits per word beyond the outside model:
+
+| View | Truth | System with more language, **plain mix** | plain mix minus foreign video | **own belief divided out** |
+|---|---|---|---|---|
+| clear | 2.88 | 3.11 | 3.07 | 2.88 |
+| poor | 1.24 | 1.85 | 1.58 | 1.24 |
+| very poor | 0.38 | **1.16** | 0.56 | 0.38 |
+
+"Plain mix" multiplies the system's output with the outside model. The last column first divides the output by what the same system believes *without* the video. It was
+right in all 12 cases, also when a system trusted its language too much. The error of the plain mix is largest where the view is poor: webcams and silent speech.
+
+*Limit of the toy:* there the belief without video is exact. In a real system it is an estimate, and that estimate is now the weak spot.
+
+**Ways to a false result**
+
+1. **Foreign clips of unequal quality.** If webcam clips get webcam replacements, these disturb the language less than sharp ones do. "More guessing at webcams" can
+   follow from that alone. Use the same mix of replacements for every clip.
+2. **Guessing is not a fault.** An ideal reader guesses when it sees little. Only *more* trust in language than the evidence supports is a fault. Test: rank words by
+   log p(with video) - b log p(without). A best b clearly above 0 means too much trust; about 0 means none.
+3. **A criterion that cannot fail.** "Under 10% guessable" is passed by any language model, because common words are predictable.
+4. **The outside model decides the size of the number.** Use two or three; the *order* of systems must not change.
+5. **Different word pieces.** All systems need the same candidate words, plus "anything else".
+6. **Hours of video.** Later systems saw more. See section 3.
+7. **Clips seen in training.** LRS3 and YouTube talks are in most training sets. Prefer the open benchmark and Lombard Grid.
+
+*My own error:* I told r6/silent that their first entropy bound for Lombard Grid was sound. It was not: the corpus avoids repeated sentences on purpose. They found it and corrected it.
+
+## 3. Open lip readers, from their authors
+
+Checked on 2026-12-24 by asking for page and size only. **Nothing was downloaded**, so "listed" does not mean "runs". Google Drive can still refuse for quota.
+
+| System | Year | Labelled / unlabelled hours | LRS3 | WildVSR | Size | Terms | Status |
+|---|---|---|---|---|---|---|---|
+| [VTP](https://github.com/prajwalkr/vtp), public data | 2022 | 698 / 0 | 40.6 | 75.6 | 2.0 GB | **no licence stated** | direct from Oxford |
+| VTP, more data | 2022 | 2,676 / 0 | 30.7 | 68.7 | 2.0 GB | **no licence stated** | direct from Oxford |
+| [Ma et al.](https://github.com/mpc001/Visual_Speech_Recognition_for_Multiple_Languages) | 2022 | 1,459 / 0 | 32.3 | 58.4 | 0.19 GB | non-commercial | listed |
+| [**AV-HuBERT Large**](https://facebookresearch.github.io/av_hubert/) | 2022 | **433 / 1,326** | 28.6 | 51.7 | 5.7 GB | non-commercial | **page asks "I Accept": the owner's decision** |
+| [**RAVEn Large**](https://github.com/ahaliassos/raven) | 2023 | **433 / 1,326** | 27.8 | 52.2 | 1.8 GB | MIT | listed |
+| Auto-AVSR (Hush has it) | 2023 | 3,448 / 0 | 19.1 | 38.6 | 0.9 GB | non-commercial | here |
+| [**BRAVEn Large**](https://github.com/ahaliassos/raven) | 2024 | **433 / 1,326** | 26.6 | not found | 1.8 GB | MIT | listed |
+| BRAVEn Large, more video, self-trained | 2024 | 433 / more | 20.9 | not found | 1.8 GB | MIT | listed |
+| [**USR Large**](https://github.com/ahaliassos/usr) | 2024 | **433 / 1,326** | 22.3 | 46.4 | 3.8 GB | none seen in the repository | listed |
+| [**USR 2.0 Large**](https://github.com/ahaliassos/usr2) | 2026 | **433 / 1,326** | 21.5 | not found | 3.8 GB | MIT | listed |
+| USR 2.0 Huge | 2026 | more | 17.6 | not found | 7.1 GB | MIT | listed |
+| FLARE Large (here) | 2026 | 4,966, see `r6_scout.md` | 15.9 | 36.9 | 4.8 GB | MIT | here |
+
+Numbers are from the authors' repositories, the [WildVSR paper](https://arxiv.org/abs/2311.14063) and [USR](https://arxiv.org/abs/2411.02256), Table 12. The hours for
+USR 2.0 are those of its data sets, LRS3 and English VoxCeleb2. MIT is what the authors put on the code; the training data are for non-commercial research.
+USR 2.0's paper gives 73.7 to 82.4% on WildVSR for four systems read greedily: decoding alone moves these numbers a lot, so it must be the same for all.
+
+**Two comparisons, not one**
+
+- **Same data, new methods (the bold rows):** five systems over four years with equal hours. If bits rise with them, methods learned to see.
+- **Same method, more data:** VTP with 698 and 2,676 hours, BRAVEn with and without extra video. This shows what hours alone buy.
+
+The bold rows take about 17 GB; 47 GB were free here. Four of the five come from one group and share much code, so they are not independent families. VTP, Ma et al.,
+AV-HuBERT and FLARE are. Oldest I found with weights: the 2020 [reproduction of TM-CTC](https://github.com/lordmartian/deep_avsr) (not by the paper's authors) and the
+authors' [2018 model](https://github.com/afourast/deep_lip_reading) (58% on LRS2). Both were trained for LRS2.
+
+## 4. The review a strict NeurIPS reviewer would write
+
+> **Summary.** The paper measures how many bits per word lip readers take from the video beyond a fixed language model, and compares systems from 2022 to 2026.
+>
+> **Strengths.** A clear question. The known-answer tests and the bound on random sentences are rare in this field. Showing that the obvious estimator is biased is useful.
+>
+> **Weaknesses.**
+> 1. *Novelty.* The quantity is conditional cross-mutual information, known from translation. Subtracting a recogniser's own language model is known from speech. The headline is known for visual question answering, and partly for lips.
+> 2. *Is it the lips or the estimator?* "Without video" is never seen in training. The bits may measure how each model reacts to strange input.
+> 3. *A lower bound is not the information.* A badly calibrated model gets fewer bits though it sees as much. Fitting two weights helps; is it enough?
+> 4. *Confounds.* Systems differ in hours, size, word pieces and possibly in having seen the clips.
+> 5. *Scale.* 258 clips and 55 people. Is the order of systems stable?
+> 6. *So what?* If bits and words wrong rank systems alike, the measure adds nothing. If they differ, show that bits predict something words wrong cannot.
+> 7. *One field.* The claim is general, the evidence is lips only.
+>
+> **Score: 4, weak reject.** I would raise it for a second field, equal-data comparisons, and a demonstration that bits predict a system's failure on new speakers or texts.
+
+**Point 6 decides.** The strongest answer: *bits measured on ordinary clips predict which system fails when the texts become unusual*, better than words wrong do.
+
+### Experiments that would answer it, cheapest first
+
+| | Experiment | Answers | Needs |
+|---|---|---|---|
+| 1 | Known-answer checks: foreign video 0 bits; stronger language inside a system changes nothing; blur lowers the bits step by step | 2, 3 | this machine |
+| 2 | Three systems we have, on the open benchmark (dev), with 2 or 3 outside models and people drawn anew | 5 | this machine |
+| 3 | The same on Lombard Grid against the strict bound | 3 | this machine |
+| 4 | **Changed texts:** Grid commands are nothing like normal English. Do bits on ordinary clips predict the order there better than words wrong? | **6** | this machine |
+| 5 | The five equal-data systems | 1, 4 | this machine, slowly; five codebases to get running |
+| 6 | Second field: speech recognisers with noise added in known steps. Sound has a dial that lips lack | 7 | this machine with small models |
+| 7 | One architecture trained with 1x, 2x, 4x the video, and with 1x, 4x the text | 4, cause rather than comparison | graphics cards |
+| 8 | A training goal that raises bits, and its effect on new speakers | 6, a method | graphics cards |
+
+4 before 5: if bits predict nothing, the larger comparison is not worth its days.
+
+## 5. The first question: a reader that explains the video
+
+**Known**
+
+| Part of the idea | Who | Read |
+|---|---|---|
+| p(lip features given phoneme and person) x language model, with one transform per person fitted by likelihood, also for the held-out speaker | [Almajai, Cox, Harvey, Lan 2016](https://ueaeprints.uea.ac.uk/id/eprint/63479/1/Accepted_manuscript.pdf): 12 speakers, about 1,000 words; the transform was the largest gain | full |
+| that transform from the first reading, **without text** | [Thangthai, thesis 2018](https://ueaeprints.uea.ac.uk/id/eprint/69215/1/2018ThangthaiKPhD.pdf) | part |
+| the limits of such transforms on lips | [Cox et al. 2008](https://www.isca-archive.org/avsp_2008/cox08_avsp.pdf): "often not sufficient" | part |
+| the same for silent speech from muscle signals | [Wand & Schultz 2014](https://www.csl.uni-bremen.de/cms/images/documents/publications/WandSchultz_IS14_EMGSpeechRecognitionUnsupervisedAdaptation.pdf): 34.9 to 30.2% words wrong, new session of a known speaker | part |
+| a person vector for unseen speakers from a generative model of lip features | [Kandala et al. 2019](https://www.isca-archive.org/interspeech_2019/kandala19_interspeech.pdf) | full |
+| unlabelled lip video used through a text-to-lips model | [DualLip 2020](https://arxiv.org/abs/2009.05784) | full |
+| neural generative recogniser with exact likelihood, for sound | [Ghosh et al. 2021](https://arxiv.org/abs/2107.00730): single phones, 77.6% against 72.8% right for Gaussian HMMs | full |
+| learning from unlabelled signal by likelihood with a language model | [Berg-Kirkpatrick et al. 2013](https://aclanthology.org/P13-1021/): unknown printing fonts | full |
+| neural noisy channel, better than direct models | [Yu et al. 2017](https://arxiv.org/abs/1611.02554), [Yee et al. 2019](https://arxiv.org/abs/1908.05731): text. The gain shrank with more paired data (Yu) | part |
+
+**Revival:** the whole reader. **New at most:** a neural version for lips with an exact sum over texts, compared fairly with today's readers. I found none.
+
+**Evidence against the hope**
+
+- [Li et al. 2025](https://arxiv.org/abs/2512.25034) [full]: their shortcut is a feature *inside the picture*. Ours is in the order of words. Their result does not carry
+  over by itself, and in their own toy the generative side loses when the true feature is noisy. Lips are noisy.
+- [Chroma-VAE 2022](https://arxiv.org/abs/2211.15231) [part] says generative models alone do not prevent shortcuts. Fair warning: it tested p(x) p(y given x), not our form.
+- [Fetaya et al. 2020](https://arxiv.org/abs/1906.01171) [part]: likelihood hardly cares about the label, because the label is worth a few bits and the picture thousands.
+- [Merialdo 1994](https://aclanthology.org/J94-2001/) [part]: likelihood training on untagged text usually made a tagger *worse* unless little labelled text was available.
+  [Cozman et al. 2003](https://cdn.aaai.org/ICML/2003/ICML03-016.pdf) [abstract]: why, when the model is wrong.
+- [Klein & Manning 2002](https://aclanthology.org/W02-1002/) [part]: separate the model's **structure** from its **training goal**. In their tests the discriminative goal
+  helped and the discriminative structure hurt. That is the mistake T2b could make.
+- [Schölkopf et al. 2012](https://arxiv.org/abs/1206.6471) [abstract], in favour: unlabelled data should help when the label causes the signal, as text causes lip movement.
+
+**T2b in a toy** (`eval/r7_scout_toy.py`, invented data): errors in % on the ruled word where the rule is broken.
+
+| Rule holds in | generative, short view | discriminative, short | generative, **whole sentence** | discriminative, whole | whole, known prior inside |
+|---|---|---|---|---|---|
+| no rule | 12.5 | 13.0 | 13.4 | 16.3 | 14.0 |
+| 90% | 12.4 | 12.9 | **16.3** | 43.4 | 19.7 |
+| 100% | 12.4 | 12.9 | **58.8** | 59.4 | 59.6 |
+
+At 100% only the short view protects. At 90% the generative form does help, but the best opponent comes close.
+
+### Kandala and DualLip as opponents for learning a new mouth
+
+- **Kandala et al.** Four unseen GRID speakers: 8.6 to 7.3% words wrong with the best variant. With the Gaussian variant: 8.3, 7.8, 7.7, 7.6% from 5, 10, 25 and 50 minutes.
+  GRID holds about 50 minutes per speaker, so the largest amount probably includes the test clips; the paper does not say. *We would add:* the generative model reads,
+  not only describes the person; much less video; separate clips. *To repeat:* a text-free person vector given to a discriminative reader. r6/subspace now has a simpler one.
+- **DualLip.** With 10% paired GRID data: 24.8 to 6.3% words wrong by adding the other 90% unpaired. But the speakers are the *same* in training and test. *We would add:*
+  new people. *To repeat, if the claim is made:* clips generated from text in the new person's manner, used to train the discriminative reader. Until then we must say it was not compared.
+- **[User-dependent padding](https://arxiv.org/abs/2208.04498)** [part] is the published self-training opponent: 7.2% on the same four speakers without text, adapted on the test clips themselves.
+
+**T3.** The pairs are chosen where the vote is wrong, so any second scorer with some independent information beats 50%. The plan has a discriminative reader of equal size
+for comparison. The claim should need a win *over it*, not only over 50%.
+
+## 6. Three other questions, if this one dies
+
+No votes, no combinations. The relatives named are the ones I found; each question needs its own search before work starts.
+
+**A. Are lookalike sounds really alike?** Textbooks say P, B and M cannot be told apart on the lips. [Files et al. 2015](https://doi.org/10.3389/fpsyg.2015.00878)
+[abstract] found that people can tell most such pairs of syllables apart, above chance.
+- *First experiment:* Lombard Grid, letters B/P and D/T, equal context. Train on 34 people, test on the others, with the picture front end and with plain pixels.
+- *It dies if* the interval over people includes 50% for every pair. With so few letters per person, "no" would mean "not with this data".
+- *Known afterwards:* whether the limit of lip reading is the mouth or the reader. This matters to deaf people, to phonetics, and to how private a silent video is.
+
+**B. Is a hard-to-read person hard for everyone?** People agree on who is easy to lip-read ([Myerson et al. 2026](https://pubmed.ncbi.nlm.nih.gov/42628957/)
+[abstract]). Nobody I found asks whether machines agree with each other, or whether it lies in the mouth or in the training data.
+- *First experiment:* Lombard Grid, 54 people, the same kind of sentences. Rank people by words right in three independent families; compare the ranks; repeat after adapting to each person.
+- *It dies if* the ranks do not agree beyond chance, or adaptation removes the differences. Then it is a matter of data, which is good news and worth reporting.
+- *Known afterwards:* whether lip reading will always fail some people. This is a question of fairness for everyone who needs it.
+
+**C. When speech goes silent, what is lost: the movement or the match?** Readers fail on silent mouthing. Either the mouth shows less, or it shows as much in another form.
+[Published measurements](https://assta.org/proceedings/ICPhS2019Microsite/pdf/full-paper_832.pdf) [search excerpt] disagree on whether lips move more or less.
+- *First experiment:* our own 128 silent sentences (`r6_silent.md`) were matched to their text 99% of the time while open reading failed. Turn both into bits per sentence, silent
+  against voiced, with equal lists of candidates.
+- *It dies if* the only data stay one person per condition. The set with many people aloud and silent (TaL) is blocked here and needs the owner's help.
+- *Known afterwards:* whether people without a voice need better readers or a different way of mouthing.
+
+My order: **A**, then B, then C. A is cheapest, its answer is interesting either way, and it uses only data we have. C matters most to Hush but lacks data.
+
+## 7. What I did not do
+
+- No lip reader was run and no weights were downloaded for this document. Both toys use invented data.
+- Not searched well: work before 2000, books, papers behind IEEE pages, work in other languages. arXiv's search refused me part of the time.
+- I could not list who cites Li et al. 2025: the citation service had nothing for it.
+- The hours, words wrong and licences in section 3 are the authors' own statements.
