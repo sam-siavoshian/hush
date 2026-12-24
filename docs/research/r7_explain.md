@@ -27,6 +27,12 @@ speech synthesis (neural HMMs, OverFlow, arXiv 2211.06892). "Generative classifi
 New would be: that the language shortcut in reading speech is measurable, that a modern generative reader is free of it, and that it learns a new person from silent, unlabelled video. A first search
 found no such lip reader. That is one search, not proof; a full one is part of the round.
 
+Two limits, raised by the T2 team before any result:
+- *Learning a new speaker from unlabelled signal by likelihood is old* in speech recognition: maximum likelihood linear regression did it for Gaussian-mixture HMMs in the 1990s, also without text (from memory;
+  the sources are being collected). New can only be: for lips, with a neural model, summed exactly over texts, and against today's discriminative adaptation. The wording above claims no more than that.
+- *The frozen front-end was itself trained as p(text | video).* So "cannot take the shortcut" holds only for what is learned on top of it. T2 therefore repeats its deciding test on features that never saw text
+  (the mouth crop's own pixels, reduced by PCA). If the two disagree, the pixels count for the claim and the front-end for usefulness.
+
 ## Three tests, each able to end it
 
 **T1. Bits (is there a shortcut, and how large?).** For each model and word: how much does the video change its belief, log p(word | video, words before) - log p(word | empty or foreign video, words before)?
