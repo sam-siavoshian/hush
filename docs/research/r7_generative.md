@@ -51,7 +51,9 @@ uniform prior.)
 | *far* (every state knows the command) | 21.6% | 23.8% | **+2.3 [+0.4, +4.4]** |
 | *long* (16 past frames; 2 of 4 rules) | 37.4% | 39.1% | +1.7 [-2.7, +5.6] |
 
-**All three seeds (17:35 UTC, four rules each, tuning people):** *far* 22.4 to 23.7%, **+1.3 [+0.2, +2.3]**; the four rules give +1.5, +1.4, +1.4 and +0.9. The first seed alone (+2.3) had shown too much. Read with the planted prior +3.5 [+2.5, +4.5]. *short*, two seeds so far: 23.7 to 24.2%, +0.5 [-0.7, +1.5].
+**All three seeds (17:35 UTC, four rules each, tuning people):** *far* 22.4 to 23.7%, **+1.3 [+0.2, +2.3]**; the four rules give +1.5, +1.4, +1.4 and +0.9. The first seed alone (+2.3) had shown too much. Read with the planted prior +3.5 [+2.5, +4.5]. *short*, three seeds: 23.1 to 23.8%, +0.7 [-0.4, +1.5], though it cannot learn the rule: part of the rise of *far* may be the other mix of sentences, or chance.
+
+**My best reader of all, by the agreed way (20:25 UTC; preposition after planted training at 90%, ALL sentences of the tuning people, four rules, three seeds):** *far* 23.47%, *short* 23.64%, difference -0.17 [-0.83, +0.66]. So *far* is named, by a lead that means nothing.
 
 So the strong claim, immune by construction, is refuted on tuning people for a reader that can hold the rule (a likely reason is point 2 below; not tested). Whether it falls *less* than the opponents
 is open; their numbers are not looked at before the freeze. On tuning people *far* has the lowest plain error after planted training, by 0.4 points over *short*, which is nothing. Read with the
