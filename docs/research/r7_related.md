@@ -347,3 +347,17 @@ Attacked: `r7_halves_grid.md` at 2080fb8 on r6/corrector. Counted from names and
 5. **Print the number of clips per variant** and letter. Grafts that do not fit are dropped; if that falls on one letter, it must be seen.
 
 *Said, not to be changed:* frame 0 is the most closed picture, not the release; the lips may open one or two pictures later. Write "from just after the closure". And a turn says that the news is in that film, which includes when the letter ends and the digit begins: length is not excluded by this test (the tables with letters of equal length speak to that).
+
+## Attack on "what in the picture" on GRID (Follow-up B), before any region is scored (24 December)
+
+Attacked: `r7_halves_grid.md`, Follow-up B, f6baf4c on r6/corrector. Read: plan, code, the printed results before it. No score of a region exists. **Test (a) is safe. Test (b) is not, and needs one more reading per clip.**
+
+1. **"Damage moves the order towards 50% and never past it" is false for (b).** That holds only if nothing else in the clip knows the letter. Here the frames up to the closure and after picture 9 stay the clip's *own*, and the plan's own table says that the first of them know something (the partner's film there costs 4 to 5 points in all three readers). If a patched mouth is so odd that the reader makes nothing of pictures 1 to 9,
+   it falls back on the clip's own rest, and the order lies *over* 50% with no own lips needed. Then (b) says yes from damage alone, and "carries the letter" loses half its ground. (a) is safe: only the partner's film can bring the partner's letter.
+   *Remedy:* one more variant, **blank**: pictures 1 to 9 all replaced by the clip's own picture 0 (mouth closed, no donor). Its order is what the rest of the clip knows. (b) then needs "everything but the region from the partner" wholly over 50% **and** wholly above *blank*, person by person, at the same 99.17%. 13 readings instead of 12.
+   If blank itself holds 50%, the old rule was right all along and nothing is lost.
+2. **Two verdicts have the wrong names.** (b) shows that the clip's own region *holds* its letter against everything else from the partner; it does not show that the region is *needed*. Say "holds it, does not turn it" for (b) only, and "outweighs all the rest, both ways" for (a) and (b). "Turns it, not alone" for (a) only should be "turns it; whether it also holds it is not shown".
+3. **One box for 33 mouths.** The box comes from the average of 400 crops. In a person with a larger or lower mouth the lower lip hangs into "below", and "below turns it" would be the lip. *Without reading:* per person, the rows where the picture moves by more than 8 grey levels; print how many people leave rows 36 to 55, and show the table once without them. If a verdict on "below" or "rest" lives only with them, it is "not settled".
+4. **"Lips" is more than lips:** the box holds teeth, tongue and the dark of the open mouth. Write "the mouth (lips and what shows between them)".
+
+Not attacked: donors, seam, correction for six tests, the table by opening (described only). The main results (AFTER for FLARE and Hush second) are not touched by point 1: a turn below 50% can only come from the partner's film.
