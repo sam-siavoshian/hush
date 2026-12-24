@@ -318,8 +318,11 @@ installed only if it is at least as good as both, so more training can't silentl
 How much to record: it depends on how well Hush reads you at the start. On four people recorded by webcam, 20
 spoken sentences cut wrong words from 57% to 39% on average, but only from 13% to 12% for the one it already read
 well. Those 20 clips are about 2 minutes of speech. Training on all their clips (58 to 130, 6 to 13 minutes) brought the
-average to 35%. Training and test came from the same recording, so expect less on another day
-(`docs/research/r6_objective.md`, `docs/research/r6_cohort.md`). On nine people filmed with good cameras and tested on other
+average to 35%. Training and test came from the same recording
+(`docs/research/r6_objective.md`, `docs/research/r6_cohort.md`), and three of the four were read very badly at first: for a typical person expect less.
+On 15 other people at webcams, 20 clips took 7.2 points off the 42.4% of wrong words when tested on the same day (95% interval 5.0 to 10.0) and 4.2 when
+tested a year later (1.9 to 7.3). Ten old clips and ten new ones did better than 20 old ones (2.2 points, 1.1 to 3.1), so when your place, light or camera
+changes, record about ten more and train again (`docs/research/r6_days.md`). On nine people filmed with good cameras and tested on other
 days, 20 clips gave no certain gain, and 93 to 169 clips took wrong words from 14.6% to 12.2%. In our test on clear video (below), 12-20 clips barely helped, and 31 clips cut
 errors by 24%. More clips helped more than any training setting we tried (`docs/research/r6_subspace.md`), so aim for 100+ over a few short sessions, in the place and light where you
 will use Hush.
