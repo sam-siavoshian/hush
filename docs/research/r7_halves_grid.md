@@ -220,7 +220,7 @@ The film from the twin or the partner from frame s to 9, the rest of the clip it
 | 7 | 80.0% | 80.0% (76.9 to 83.0) | 0.0 points |
 
 Described, no claim of a single frame: most of the turn comes from frames 1 and 2 after the closure (80 ms), some from 3 and 4, almost none from 5 on. My guess beforehand ("by frame 3 most of it is gone") holds: about 60% of it is gone by frame 3, all of it by 5.
-That frames 5 to 9 from the partner do nothing also says that the start of the digit (which "after" replaces too) does not carry the turn.
+Frames 5 to 9 from the partner hold the end of its letter and the start of the digit (the same digit in 80% of clips) and do not move the order; so what turns it lies in the first 160 ms after the closure, not in the passage into the digit.
 
 ## Order of work
 
