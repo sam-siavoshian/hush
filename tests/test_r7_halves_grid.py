@@ -49,3 +49,30 @@ def test_graft_places_frames():
 def test_failure_has_a_word():
     v = T.verdict(*invented(lambda n, w: .8), 'flare')[0]
     assert v.startswith('NOT REPEATED'), v
+
+
+def lengths(R, L, seed=1):
+    """donors and letter lengths for invented rows: every clip has a twin and a partner; half the partners match the clip's length, half are 3 frames off"""
+    g = np.random.default_rng(seed); Ln = {}
+    for k, i in enumerate(sorted(R)):
+        Ln[i] = 5.; Ln[i + 't'] = 5. + g.uniform(-.5, .5); Ln[i + 'q'] = 5. + (g.uniform(-.5, .5) if k % 2 else 3. * (1 if L[i] == 'b' else -1))
+        R[i]['donors'] = dict(after=[i + 't', i + 'q'])
+    return Ln
+
+
+def test_length_planted_both_ways():
+    R, F, L = invented(lambda n, w: -.8 if (n, w) == ('after', 1) else .8)
+    v, I, n, J, nw = T.length_verdict(R, F, L, 'flare', lengths(R, L))
+    assert v.startswith('NOT MERELY'), v
+    assert n['people'] == 33 and 0 < n['clips']['b'] < 660 and nw['b'] < 250           # the 3-frame-off partners point the right way (P donors longer than B clips); only matched ones can be a hair shorter
+    # the turn only where the partner's letter is of another length: gone once lengths are matched
+    R, F, L = invented(lambda n, w: .8); Ln = lengths(R, L)
+    for i, r in R.items():
+        if abs(Ln[r['donors']['after'][1]] - Ln[i]) > 1: r['after'][1]['flare']['p'] = F[i] - (1 if L[i] == 'p' else -1) * 2.
+    v = T.length_verdict(R, F, L, 'flare', Ln)[0]
+    assert v.startswith('LENGTH CAN CARRY IT'), v
+
+
+def test_length_nothing():
+    R, F, L = invented(lambda n, w: 0.)
+    assert T.length_verdict(R, F, L, 'flare', lengths(R, L))[0].startswith('could have shown nothing')

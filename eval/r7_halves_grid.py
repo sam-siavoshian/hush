@@ -223,16 +223,17 @@ def signed(v, key, pair):
     return v[key][pair[1]] - v[key][pair[0]]
 
 
-def rates(R, F, letter, pair, n, which, key):
+def rates(R, F, letter, pair, n, which, key, ok=None):
     """{person: share of pairs (one clip of each letter of pair, same person, all cells) ordered by the clips' OWN letters} for variant n read with donor which (0 twin, 1 partner).
-    R: {id: row}; F: {id: mean of the foreign s for that pair} (the language part, from the stored scores); letter: {id: letter}"""
+    R: {id: row}; F: {id: mean of the foreign s for that pair} (the language part, from the stored scores); letter: {id: letter}
+    ok(i, j): if given, only pairs it allows (i of the second letter, j of the first)"""
     by = {}
     for i, r in R.items():
-        if n in r and letter[i] in pair and i in F: by.setdefault(i.split('_')[0], {}).setdefault(letter[i], []).append(signed(r[n][which], key, pair) - F[i])
+        if n in r and letter[i] in pair and i in F: by.setdefault(i.split('_')[0], {}).setdefault(letter[i], []).append((i, signed(r[n][which], key, pair) - F[i]))
     out = {}
     for p, q in by.items():
-        a, b = q.get(pair[0], []), q.get(pair[1], [])
-        if a and b: out[p] = float(np.mean([(y > z) + .5 * (y == z) for z in a for y in b]))
+        v = [(y > z) + .5 * (y == z) for j, z in q.get(pair[0], []) for i, y in q.get(pair[1], []) if ok is None or ok(i, j)]
+        if v: out[p] = float(np.mean(v))
     return out
 
 
@@ -303,6 +304,44 @@ def table():
                         f's={s}: twin {100 * interval(rates(CC, F[pair], letter, pair, f"from{s}", 0, key), .95)[0]:.1f}, partner {fmt(interval(rates(CC, F[pair], letter, pair, f"from{s}", 1, key), .95))}' for s in CURVE))
 
 
+# ------------------------------------------------------------------ follow-up A: the letter's length (stored scores only)
+def letter_len(Wd):
+    """{id: length of the letter word in 40 ms frames}, by GRID's word times (which come from the sound)"""
+    return {i: (w[3][1] - w[3][0]) * 25 for i, w in Wd.items()}
+
+
+def length_verdict(R, F, letter, key, Ln, pair='bp', level=.975):
+    """"after" with lengths matched: a clip counts only if its twin AND its partner donor have letters within one frame of its own; pairs only if their two clips are within one frame.
+    Returns the verdict, the two intervals, the counts, and (described, 95%) the clips whose partner donor's length points the wrong way."""
+    tol = lambda a, b: abs(Ln[a] - Ln[b]) <= 1
+    K = {i: r for i, r in R.items() if 'after' in r and i in Ln and all(z in Ln and tol(i, z) for z in r['donors']['after'])}
+    ok = lambda i, j: tol(i, j)
+    I = [interval(rates(K, F, letter, pair, 'after', w, key, ok), level) for w in (0, 1)]
+    if not I[0][1] > .5: v = 'could have shown nothing (twin not wholly over 50%)'
+    elif I[1][2] < .5: v = "NOT MERELY THE LETTER'S LENGTH: with lengths matched, the partner's frames 1 to 9 still turn the order"
+    elif I[1][1] > .5: v = "LENGTH CAN CARRY IT: with lengths matched, the partner's frames 1 to 9 no longer turn the order"
+    else: v = 'not settled'
+    pairs = sum(1 for i in K for j in K if i.split('_')[0] == j.split('_')[0] and letter[i] == pair[1] and letter[j] == pair[0] and ok(i, j))
+    n = dict(clips={x: sum(1 for i in K if letter[i] == x) for x in pair}, pairs=pairs, people=len({i.split('_')[0] for i in K}))
+    # wrong way: a partner donor of the second letter shorter than a clip of the first, or of the first letter longer than a clip of the second
+    W = {i: r for i, r in R.items() if 'after' in r and i in Ln and r['donors']['after'][1] in Ln
+         and ((letter[i] == pair[0] and Ln[r['donors']['after'][1]] < Ln[i]) or (letter[i] == pair[1] and Ln[r['donors']['after'][1]] > Ln[i]))}
+    J = [interval(rates(W, F, letter, pair, 'after', w, key), .95) for w in (0, 1)]
+    return v, I, n, J, {x: sum(1 for i in W if letter[i] == x) for x in pair}
+
+
+def length():
+    Wd = words(); Ln = letter_len(Wd)
+    for name, keys in (('flare', dict(flare='FLARE Large (decides)')), ('hush', dict(decoder2='Hush second (own yes or no)', decoder='Hush main (described)'))):
+        R = {v['id']: v for v in map(json.loads, open(f'{OUT}/halves_{name}_main.jsonl'))}
+        for key, title in keys.items():
+            F, letter = stored(name, key); RR = {i: r for i, r in R.items() if letter.get(i, '') in 'bp'}
+            v, I, n, J, nw = length_verdict(RR, F['bp'], letter, key, Ln)
+            print(f'\n{title}, B/P, "after" with lengths within one frame: clips B {n["clips"]["b"]}, P {n["clips"]["p"]}; {n["pairs"]} pairs; {n["people"]} people')
+            print(f'  from the twin {fmt(I[0])}   from the partner {fmt(I[1])}\n  -> {v}')
+            print(f'  wrong way (described, 95%; all pairs among them): clips B {nw["b"]}, P {nw["p"]}: from the twin {fmt(J[0])}   from the partner {fmt(J[1])}')
+
+
 def public():
     out = {}
     for name in ('flare', 'hush'):
@@ -311,8 +350,9 @@ def public():
             if os.path.exists(p):
                 for v in map(json.loads, open(p)):
                     d = out.setdefault(v['id'], {})
+                    for n in ('donors', 'frames'): d.setdefault(n, {}).update(v.get(n, {}))
                     for n, w in v.items():
-                        if n != 'id': d.setdefault(n, {})[name] = [{k: {x: round(y, 4) for x, y in z.items()} for k, z in u.items()} for u in w]
+                        if n not in ('id', 'donors', 'frames'): d.setdefault(n, {})[name] = [{k: {x: round(y, 4) for x, y in z.items()} for k, z in u.items()} for u in w]
     json.dump(dict(note='per clip: variant -> reader -> [twin, partner] -> model -> letter -> log p of the sentence with that letter', scores=out),
               open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r7_halves_grid_scores.json'), 'w'))
 
@@ -320,10 +360,11 @@ def public():
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['check', 'pace', 'score', 'table', 'public']); ap.add_argument('what', nargs='*')
+    ap.add_argument('step', choices=['check', 'pace', 'score', 'table', 'length', 'public']); ap.add_argument('what', nargs='*')
     ap.add_argument('--jobs', type=int, default=3); ap.add_argument('--cells', type=int); ap.add_argument('--pairs', default='bp,dt'); a = ap.parse_args()
     if a.step == 'check': check()
     elif a.step == 'pace': pace(a.what[0])
     elif a.step == 'score': score(a.what[0], a.what[1], a.jobs, a.cells, tuple(a.pairs.split(',')))
     elif a.step == 'table': table()
+    elif a.step == 'length': length()
     else: public()

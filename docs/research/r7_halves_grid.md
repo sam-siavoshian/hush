@@ -119,6 +119,20 @@ it never comes near 50%. Most of what tells B from P to these readers lies in fr
 What this does **not** show: silent mouthing, fluent speech, or what in the picture it is (opening, lips, voicing, a different length; frames 1 to 9 also hold the letter's end and the digit's start, so the letter's length is not excluded).
 Letter names spoken clearly, aloud; one sentence frame; the three readers share training data, so Hush's second model is a second reader, not an independent proof. D/T and the curve follow below when scored.
 
+## Follow-up A: the letter's length (rule written and pushed before it is computed), 2026-12-24 19:40 UTC
+
+Asked by the coordinator after the B/P result. No new reading: the stored "after" scores only (`python eval/r7_halves_grid.py length`; tests on invented scores in `tests/test_r7_halves_grid.py`).
+
+- **Length** of a letter = its word's length in GRID's word times, in 40 ms frames. GRID's word times come from the **sound**, not the picture.
+- A clip counts in "after" only if **both** of its "after" donors (twin and partner) have letters within **one frame** of its own length. In ordering pairs, only pairs whose two clips are also within one frame of each other count.
+  Clips per letter, pairs and people are printed.
+- **Rule** (97.5%, B/P; FLARE Large decides, Hush second its own answer, Hush main described):
+  "after" from the partner wholly **under** 50% with its twin wholly **over** 50% = **"not merely the letter's length"**; the partner's interval holds 50% = **"not settled"**; the partner's interval wholly over 50% =
+  **"length can carry it"** (with lengths matched, the partner's frames no longer turn the order). A twin not wholly over 50% = "could have shown nothing".
+- **Beside it, described (95%):** the clips whose partner donor's length points the **wrong way** (a P donor shorter than the B clip, a B donor longer than the P clip), all pairs among them, no length match.
+  If the order still turns there, that is the strongest form.
+- What it still does not exclude: length measured in the sound is not the length the mouth shows; and a donor's matched length says nothing about how far its mouth opens.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
