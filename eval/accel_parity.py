@@ -108,20 +108,23 @@ def stage_decode(a):
     for i, (video, label) in enumerate(clips):
         have = {v: [f'{CACHE}/{v}_{m}_{i}.npy' for m in (0, 1)] for v in ('torch', 'buckets', 'onnx', 'coreml', 'half')}
         have = {v: p for v, p in have.items() if all(os.path.exists(q) for q in p)}
-        if 'torch' not in have or (i in done and set(done[i]['text']) == set(have)):
+        if 'torch' not in have or (i in done and set(done[i]['wrong']) == set(have)):
             continue
         ref = [torch.from_numpy(np.load(q)) for q in have['torch']]
-        row = dict(i=i, frames=len(ref[0]), label=label, err={}, text={})
+        row = dict(i=i, frames=len(ref[0]), err={}, words=0, wrong={}, changed=[])      # no sentences: the test texts are licensed
+        text = {}
         for v, p in have.items():
             e = [torch.from_numpy(np.load(q)) for q in p]
             if v != 'torch':
                 row['err'][v] = max(accel.rel_error(o, r) for o, r in zip(e, ref))
             with torch.no_grad():
-                row['text'][v] = rec.decode(tuple(e))[0]['text']
+                text[v] = rec.decode(tuple(e))[0]['text']
+            row['wrong'][v], row['words'] = edits(label, text[v])
+            if text[v] != text['torch']: row['changed'].append(v)
         with open(OUT, 'a') as f:
             f.write(json.dumps(row) + '\n')
         print(i, row['frames'], {k: f'{v:.1e}' for k, v in row['err'].items()},
-              [k for k, v in row['text'].items() if v != row['text']['torch']], flush=True)
+              row['changed'], flush=True)
 
 
 def summary(a):
@@ -136,8 +139,8 @@ def summary(a):
         if not rs:
             continue
         e = [r['err'][k] for r in rs]
-        ch = sum(r['text'][k] != r['text']['torch'] for r in rs)
-        w0 = [edits(r['label'], r['text']['torch']) for r in rs]; w1 = [edits(r['label'], r['text'][k]) for r in rs]
+        ch = sum(k in r['changed'] for r in rs)
+        w0 = [(r['wrong']['torch'], r['words']) for r in rs]; w1 = [(r['wrong'][k], r['words']) for r in rs]
         lines.append(f'  {k:<8} n={len(rs):<3} rel. error median {np.median(e):.1e} max {max(e):.1e}; changed sentences {ch}/{len(rs)}; '
                      f'words wrong {sum(x for x, _ in w1) / sum(n for _, n in w1):.4f} (PyTorch on the same clips {sum(x for x, _ in w0) / sum(n for _, n in w0):.4f})')
     ts = [json.loads(l) for l in open(f'{CACHE}/times.jsonl')] if os.path.exists(f'{CACHE}/times.jsonl') else []

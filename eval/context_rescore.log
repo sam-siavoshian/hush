@@ -1,4 +1,5 @@
 === Context-aware re-ranking of Hush's guesses on LRS3 (TED talks). 2026-12-19 ===
+(sentences removed on 2026-12-24: the test texts are licensed; all counts are as printed)
 Steps: eval/context_build.py (talk ids + true preceding text) -> eval/context_nbest_enc.py (beam-50 lists) -> eval/context_score.py (LLM scores) -> this.
 Context kinds: none | title (talk title) | s1 s2 s3 (true previous 1-3 sentences of the talk) | w100 w300 (true previous 100/300 words)
   | s2n25 s2n50 w100n25 (same, 25/50% of the words replaced/dropped at random) | w100b25 (same error rate, in bursts: 55% of sentences perfect)
@@ -112,104 +113,104 @@ snipT    24.10 (-0.42)  w=(0.15, 0.5, 0)
 snipS    24.17 (-0.35)  w=(0.15, 0.5, 0)
 
 -- examples, context w100: FIXED (fewer errors than top-1): 52 sentences --
-  [1] context: ...This simple and powerful question inspired by a book written long before the days of bitcoin, fintech and digital technology has changed my life for the better.
-       ref:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU
-       top-1: TRY IT LET ME KNOW HOW IT WORKS FOR YOU  (1 errors)
-       new:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU  (0 errors)
-  [2] context: ...ally changing as fast as we can think, or maybe even faster? I started looking for answers. I spoke to many people, I spoke to my friends, I spoke to my family.
-       ref:   I EVEN READ MANY SELF HELP BOOKS
-       top-1: I EVEN READ MY SELF HELP BOOKS  (1 errors)
-       new:   I EVEN READ MANY SELF HELP BOOKS  (0 errors)
-  [5] context: ...ur bridges, your pipelines, your ports — wiped out. And if you don't have a port, you don't have a way to get in enough relief supplies to support a population.
-       ref:   THAT WAS A HUGE PROBLEM AT THE HAITI EARTHQUAKE
-       top-1: THAT WAS A HUGE PROBLEM I THINK ON THE WAY  (5 errors)
-       new:   THAT WAS A HUGE PROBLEM AT THE BEGINNING OF THE WEEK  (4 errors)
-  [12] context: ...ming, hip young man — was diagnosed with schizophrenia. I witnessed some of the friends we'd grown up with recoil. I heard the snickers. I heard the whispers. "
-       ref:   DID YOU HEAR HE HAS GONE MAD
-       top-1: DID YOU GET THAT  (5 errors)
-       new:   DID YOU HEAR THAT  (4 errors)
-  [26] context: ...hen I was 18. I decided that I needed Hebrew to get a job, and going to study Hebrew in that classroom was the first time I ever met Jews who were not soldiers.
-       ref:   AND WE CONNECTED OVER REALLY SMALL THINGS LIKE THE FACT THAT I LOVE COUNTRY MUSIC WHICH IS REALLY
-       top-1: AND WE CREATED OVER REALLY SMALL THINGS LIKE THAT I LOVE COUNTRY MUSIC WHICH IS REALLY  (3 errors)
-       new:   AND WE CREATED OVER REALLY SMALL THINGS LIKE THE FACT THAT I LOVE COUNTRY MUSIC WHICH IS REALLY  (1 errors)
-  [42] context: ...
-       ref:   I KNOW PLATFORMS I KNOW COMPUTERS THEY PUT ME ON THE INTERNET WHEN I WAS YOUNG
-       top-1: I OPENED UP FOR THE OTHER COMPUTERS THAT PUT ME ON THE INTERNET WHEN I WAS YOUNG  (6 errors)
-       new:   I DON'T PLAY FOOTBALL BECAUSE THEY PUT ME ON THE INTERNET WHEN I WAS YOUNG  (5 errors)
-  [43] context: ...
-       ref:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE
-       top-1: WHAT WAS THAT CHANGE ABOUT HOW WE LIVE  (1 errors)
-       new:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE  (0 errors)
-  [51] context: ... referred to as the problem of silos. Now, silos are understandable. They carve up our complex world into manageable chunks. They help us feel less overwhelmed.
-       ref:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WHEN SOMEBODY ELSE'S ISSUE
-       top-1: BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAIN TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (2 errors)
-       new:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (1 errors)
-  [56] context: ...king about one of them. A couple of years ago, a group of us in Canada decided that we were hitting the limits of what we could accomplish in our various silos.
-       ref:   SO WE LOCKED OURSELVES IN A ROOM FOR TWO DAYS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER
-       top-1: SO WE LOCKED OURSELVES IN A ROOM FOR TWO NIGHTS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER  (1 errors)
-       new:   SO WE LOCKED OURSELVES IN A ROOM FOR TWO DAYS AND WE TRIED TO FIGURE OUT WHAT BOUND US TOGETHER  (0 errors)
-  [59] context: ...cancellation. And yet, this still doesn't add up to the kind of holistic and universalist vision of a different world than our predecessors had. So why is that?
-       ref:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS
-       top-1: WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED APARTMENTS THESE DAYS  (1 errors)
-       new:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS  (0 errors)
-  [88] context: ...an Diego, in October of 2007, people turned to Twitter to report what was happening and to find information from neighbors about what was happening around them.
-       ref:   BUT IT WASN'T JUST INDIVIDUALS
-       top-1: BUT IT WASN'T THIS INDIVIDUAL  (2 errors)
-       new:   BUT IT WASN'T JUST INDIVIDUALS  (0 errors)
-  [94] context: ... "The End of Nature." I disagree with this. I just disagree with this. I disagree with this definition of nature, because, fundamentally, we are animals. Right?
-       ref:   LIKE WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE
-       top-1: CAN WE EVOLVE ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (2 errors)
-       new:   WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (1 errors)
+  [1] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [2] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [5] context: -
+       ref: -
+       top-1: -  (5 errors)
+       new: -  (4 errors)
+  [12] context: -
+       ref: -
+       top-1: -  (5 errors)
+       new: -  (4 errors)
+  [26] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (1 errors)
+  [42] context: -
+       ref: -
+       top-1: -  (6 errors)
+       new: -  (5 errors)
+  [43] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [51] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (1 errors)
+  [56] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [59] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [88] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (0 errors)
+  [94] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (1 errors)
 
 -- examples, context w100: BROKEN (more errors than top-1): 28 sentences --
-  [9] context: ...world. The way I like to put this is: one idea. Ideas are meant to be shared, so one idea can serve one world, one market. One idea, one world, one market. Well
-       ref:   HOW ELSE CAN WE CREATE NEW IDEAS
-       top-1: HOWEVER WE CREATE NEW IDEAS  (3 errors)
-       new:   I WANT TO CREATE NEW IDEAS  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
-  [13] context: ...ted having ischemia to the heart. My heartbeat would go from 120 to 50, to 150, to 40, to 20, to 150 again. It would skip a beat. It would start. It would stop.
-       ref:   AND I FELT ALL THIS
-       top-1: BUT I FACED ALL THESE  (3 errors)
-       new:   IT AFFECTS ALL OF US  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
-  [24] context: ...f highly dynamic tasks. For the demos you will see today, however, we will use new localization technology developed by Verity Studios, a spin-off from our lab.
-       ref:   THERE ARE NO EXTERNAL CAMERAS
-       top-1: WE'RE GOING TO THE CAMPUS  (5 errors)
-       new:   WHAT DO YOU WANT TO DO ON CAMPUS  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by -4.7 nats
-  [62] context: ... likes to fit, to see itself replicated, to belong. That confirms its existence and its importance. And it is important. It has an extremely important function.
-       ref:   WITHOUT IT WE LITERALLY CAN'T INTERFACE WITH OTHERS
-       top-1: WITHOUT IT WE LITERALLY CAN'T INTERFERE WITH OTHERS  (1 errors)
-       new:   WITHOUT IT WE CAN'T INTERFERE WITH OTHERS  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.8 nats
-  [66] context: ...ference of Google Video versus YouTube. Who would have thought that two young guys and a start-up would beat out Google Video? Why? I actually have no idea why.
-       ref:   I DIDN'T TALK TO THEM
-       top-1: I DIDN'T TALK TO THEM  (0 errors)
-       new:   I NEED TO TALK TO THEM  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.7 nats
-  [69] context: ...our own, and that difference can be really illuminating. There's nowhere where that's more true than when it comes to one of our most consuming interests — sex.
-       ref:   NOW I WILL MAINTAIN
-       top-1: I REMEMBER I SAID  (4 errors)
-       new:   HOW DO YOU KNOW THAT  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
-  [72] context: ... centuries, some of the greatest minds in science, from Charles Darwin to E.O. Wilson, have drawn inspiration from studying some of the smallest minds on Earth.
-       ref:   WELL WHY IS THAT
-       top-1: WELL WHY IS THAT  (0 errors)
-       new:   WHY IS THAT  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.4 nats
-  [109] context: ...countries have been doing this for decades, and it's only now, with more evidence and new technology that it's possible to make this a model for delivering aid.
-       ref:   IT'S A PRETTY SIMPLE IDEA RIGHT
-       top-1: IT'S A PRETTY SIMPLE IDEA RIGHT  (0 errors)
-       new:   IT'S A PRETTY SIMPLE IDEA  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.3 nats
-  [113] context: ...First: cities need a plan and a strategy to implement it. I mean, it sounds crazy, but the vast majority of world cities don't actually have a plan or a vision.
-       ref:   THEY'RE TOO BUSY PUTTING OUT DAILY FIRES TO THINK AHEAD STRATEGICALLY
-       top-1: THEY'RE JUST BUSY PUTTING OUT DAILY FIRES TO THE LIGHTS TRADITIONALLY  (4 errors)
-       new:   THEY'RE JUST BUSY PUTTING OUT DAILY FIRES BECAUSE THEY CAN'T DO IT  (6 errors)   <- fluent but wrong: LM prefers it to the top-1 by 20.2 nats
-  [119] context: ... you yanked the wire from the wall and if you started to follow it. Where would it go? Was the Internet actually a place that you could visit? Could I go there?
-       ref:   WHO WOULD I MEET
-       top-1: WHAT I MEANT  (3 errors)
-       new:   I KNOW WHAT I MEANT  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 2.6 nats
-  [125] context: ...me to one of our hospitals missing a limb, no one will believe you till they get a CAT scan, MRI or orthopedic consult. I am not a Luddite. I teach at Stanford.
-       ref:   I'M A PHYSICIAN PRACTICING WITH CUTTING EDGE TECHNOLOGY
-       top-1: I'M A PHYSICIAN PRACTITIONER WITH CUTTING EDGE TECHNOLOGY  (1 errors)
-       new:   I'M A PHYSICIAN PRACTITIONER  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.0 nats
-  [133] context: ... are not trained in routine screening or treatment. Now, the exposure I'm talking about is not a pesticide or a packaging chemical. It's childhood trauma. Okay.
-       ref:   WHAT KIND OF TRAUMA AM I TALKING ABOUT HERE
-       top-1: WHEN I GET HOME WHEN I TALK ABOUT HERE  (6 errors)
-       new:   I DON'T KNOW WHAT WE MIGHT TALK ABOUT HERE  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.5 nats
+  [9] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
+  [13] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
+  [24] context: -
+       ref: -
+       top-1: -  (5 errors)
+       new: -  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by -4.7 nats
+  [62] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.8 nats
+  [66] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.7 nats
+  [69] context: -
+       ref: -
+       top-1: -  (4 errors)
+       new: -  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.2 nats
+  [72] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.4 nats
+  [109] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.3 nats
+  [113] context: -
+       ref: -
+       top-1: -  (4 errors)
+       new: -  (6 errors)   <- fluent but wrong: LM prefers it to the top-1 by 20.2 nats
+  [119] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 2.6 nats
+  [125] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.0 nats
+  [133] context: -
+       ref: -
+       top-1: -  (6 errors)
+       new: -  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 16.5 nats
 
 ################ 2. Same lists, Qwen2.5-1.5B ################
 setup=single lm=Qwen2.5-1.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
@@ -314,104 +315,104 @@ snipT    22.10 (-0.42)  w=(0.2, 0.5, 0)
 snipS    22.30 (-0.23)  w=(0.15, 0, 0)
 
 -- examples, context w100: FIXED (fewer errors than top-1): 61 sentences --
-  [1] context: ...This simple and powerful question inspired by a book written long before the days of bitcoin, fintech and digital technology has changed my life for the better.
-       ref:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU
-       top-1: LET ME KNOW HOW IT WORKS FOR YOU  (3 errors)
-       new:   TRY IT AND LET ME KNOW HOW IT WORKS FOR YOU  (0 errors)
-  [20] context: ...ur subconsciously. So for example, what you see impacts how you feel, and the way you feel can literally change what you see. Numerous studies demonstrate this.
-       ref:   IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN IN A VIDEO FOR EXAMPLE YOUR ANSWER
-       top-1: IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN VIDEO FOR EXAMPLE TO ANSWER  (3 errors)
-       new:   IF YOU ARE ASKED TO ESTIMATE THE WALKING SPEED OF A MAN IN A VIDEO FOR EXAMPLE TO ANSWER  (1 errors)
-  [41] context: ...
-       ref:   A DIGITAL WORLD FARM
-       top-1: I SAID TO YOU CONFIRM  (5 errors)
-       new:   IT'S EASY TO CONFIRM  (4 errors)
-  [43] context: ...
-       ref:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE
-       top-1: WHAT WAS THAT CHANGE ABOUT HOW WE LIVE  (1 errors)
-       new:   WHAT WOULD THAT CHANGE ABOUT HOW WE LIVE  (0 errors)
-  [48] context: ...e bedroom. And then there are those whose marriages are actually a veil for prostitution. They have been sold by their families, often to wealthy Arab tourists.
-       ref:   THIS IS JUST ONE FACE OF A BOOMING SEX TRADE ACROSS THE ARAB REGION
-       top-1: THIS IS JUST ONE PHASE OF A BOOMING SANCTUARY ACROSS THE ARAB REGION  (3 errors)
-       new:   THIS IS JUST ONE INVASION OF A BOOMING SEX TRADE ACROSS THE ARAB REGION  (1 errors)
-  [51] context: ... referred to as the problem of silos. Now, silos are understandable. They carve up our complex world into manageable chunks. They help us feel less overwhelmed.
-       ref:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WHEN SOMEBODY ELSE'S ISSUE
-       top-1: BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAIN TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (2 errors)
-       new:   BUT IN THE PROCESS THEY ALSO TRAIN OUR BRAINS TO TUNE OUT WITH SOMEBODY ELSE'S ISSUE  (1 errors)
-  [59] context: ...cancellation. And yet, this still doesn't add up to the kind of holistic and universalist vision of a different world than our predecessors had. So why is that?
-       ref:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS
-       top-1: WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED APARTMENTS THESE DAYS  (1 errors)
-       new:   WELL VERY OFTEN WE THINK ABOUT POLITICAL CHANGE IN DEFINED COMPARTMENTS THESE DAYS  (0 errors)
-  [82] context: ...there was a girl in his avatar. I wrote him back and said ... "Is that your daughter? I feel a lot of fear that you may think about and talk to women this way."
-       ref:   AND HE SURPRISED ME BY SAYING YOU KNOW WHAT
-       top-1: HE SURPRISED ME BY SAYING YOU KNOW WHAT  (1 errors)
-       new:   AND HE SURPRISED ME BY SAYING YOU KNOW WHAT  (0 errors)
-  [83] context: ...id with dignity and respect, the sexism in your workplaces must end. (Applause) (Cheers) EDGE, the global standard for gender equality, is the minimum standard.
-       ref:   AND GUESS WHAT SILICON VALLEY
-       top-1: GUESS WHAT SILICON VALLEY  (1 errors)
-       new:   AND GUESS WHAT SILICON VALLEY  (0 errors)
-  [85] context: ...eling services — and not just in urban, 7-million-population Bangalore, but in the hardest to reach villages in the state of Karnataka. Even that wasn't enough.
-       ref:   SHE WANTED TO CHANGE POLICY AT THE GOVERNMENT LEVEL
-       top-1: IT WAS AN EXCHANGE POLICY AT THE GOVERNMENT LEVEL  (4 errors)
-       new:   SHE WANTED TO CHANGE POLICY AT THE GOVERNMENT LEVEL  (0 errors)
-  [89] context: ... I'm sure the figures are similar in other countries. And that doesn't even count your back garden, the urban creek, the empty lot. Everybody lives near nature.
-       ref:   EVERY KID LIVES NEAR NATURE
-       top-1: EVERY KID LIVES IN THEIR NATURE  (2 errors)
-       new:   EVERY KID LIVES NEAR NATURE  (0 errors)
-  [94] context: ... "The End of Nature." I disagree with this. I just disagree with this. I disagree with this definition of nature, because, fundamentally, we are animals. Right?
-       ref:   LIKE WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE
-       top-1: CAN WE EVOLVE ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (2 errors)
-       new:   WE EVOLVED ON THIS PLANET IN THE CONTEXT OF ALL THE OTHER ANIMALS WITH WHICH WE SHARE  (1 errors)
+  [1] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (0 errors)
+  [20] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (1 errors)
+  [41] context: -
+       ref: -
+       top-1: -  (5 errors)
+       new: -  (4 errors)
+  [43] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [48] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (1 errors)
+  [51] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (1 errors)
+  [59] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [82] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [83] context: -
+       ref: -
+       top-1: -  (1 errors)
+       new: -  (0 errors)
+  [85] context: -
+       ref: -
+       top-1: -  (4 errors)
+       new: -  (0 errors)
+  [89] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (0 errors)
+  [94] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (1 errors)
 
 -- examples, context w100: BROKEN (more errors than top-1): 31 sentences --
-  [13] context: ...ted having ischemia to the heart. My heartbeat would go from 120 to 50, to 150, to 40, to 20, to 150 again. It would skip a beat. It would start. It would stop.
-       ref:   AND I FELT ALL THIS
-       top-1: BUT I FACED ALL THESE  (3 errors)
-       new:   BUT I FACED ALL OF THESE  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.6 nats
-  [23] context: ...'t think you can do that." You say, perhaps, "Let me print some money. I think the economy needs a stimulus." The central bank governor will think you're crazy.
-       ref:   YOU MIGHT GET IMPEACHED FOR THAT
-       top-1: YOU MIGHT GET A PICTURE OF THAT  (3 errors)
-       new:   I'M NOT GOING TO DO THAT  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 13.5 nats
-  [32] context: ...hat keeps sexual harassment claims unheard." Here's what it is. Forced arbitration takes away your Seventh Amendment right to an open jury process. It's secret.
-       ref:   YOU DON'T GET THE SAME WITNESSES OR DEPOSITIONS
-       top-1: YOU KNOW IN THE SAME POSITION AS I  (5 errors)
-       new:   IN THE SAME PLACE IN THE SAME POSITION  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by 3.9 nats
-  [69] context: ...our own, and that difference can be really illuminating. There's nowhere where that's more true than when it comes to one of our most consuming interests — sex.
-       ref:   NOW I WILL MAINTAIN
-       top-1: I REMEMBER I SAID  (4 errors)
-       new:   I WANT TO GO BACK TO THAT  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
-  [72] context: ... centuries, some of the greatest minds in science, from Charles Darwin to E.O. Wilson, have drawn inspiration from studying some of the smallest minds on Earth.
-       ref:   WELL WHY IS THAT
-       top-1: WELL WHY IS THAT  (0 errors)
-       new:   WHY IS THAT  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
-  [109] context: ...countries have been doing this for decades, and it's only now, with more evidence and new technology that it's possible to make this a model for delivering aid.
-       ref:   IT'S A PRETTY SIMPLE IDEA RIGHT
-       top-1: IT'S A PRETTY SIMPLE IDEA RIGHT  (0 errors)
-       new:   IT'S A PRETTY SIMPLE IDEA  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.4 nats
-  [114] context: ...ntation. The elders of the Internet were willing to part with it for a short while, and she looks at it and she says, "This is the Internet? The whole Internet?
-       ref:   IS IT HEAVY
-       top-1: IS IT HEAVY  (0 errors)
-       new:   IT'S HEAVY  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.7 nats
-  [119] context: ... you yanked the wire from the wall and if you started to follow it. Where would it go? Was the Internet actually a place that you could visit? Could I go there?
-       ref:   WHO WOULD I MEET
-       top-1: WHAT I MEANT  (3 errors)
-       new:   YOU KNOW WHAT I MEAN  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.0 nats
-  [124] context: ... around from here to there. But," she said, "but they did not touch my breasts." Now you and I could argue that they probably did not need to touch her breasts.
-       ref:   THEY HAD HER SCANNED INSIDE OUT
-       top-1: THEY HAD TO STAND INSIDE OUT  (2 errors)
-       new:   THEY CAN'T UNDERSTAND EACH OTHER  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.5 nats
-  [127] context: ... joke, that if you come to one of our hospitals missing a limb, no one will believe you till they get a CAT scan, MRI or orthopedic consult. I am not a Luddite.
-       ref:   I TEACH AT STANFORD
-       top-1: AND THIS IS STANFORD  (3 errors)
-       new:   IT'S SAFER  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
-  [154] context: ... and he said, "Gov, these are my two daughters." He said, "I'm 48 years old, and I have worked at this factory for 30 years. I went from high school to factory.
-       ref:   MY FATHER WORKED AT THIS FACTORY HE SAID
-       top-1: MY FATHER WORKED AT THIS FACTORY HE SAID  (0 errors)
-       new:   MY FATHER WORKED AT THIS FACTORY  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 15.4 nats
-  [164] context: ... but fairly individually-centric people into something larger, into a tribe that becomes aware of its own existence. Stage Four tribes can do remarkable things.
-       ref:   BUT YOU'LL NOTICE WE'RE NOT AT THE TOP OF THE MOUNTAIN YET
-       top-1: BUT YOU'LL NOTICE WE'RE NOT AT THE TOP OF THE MOUNTAIN YET  (0 errors)
-       new:   BUT WE'RE NOT AT THE TOP OF THE MOUNTAIN YET  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.1 nats
+  [13] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by -0.6 nats
+  [23] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 13.5 nats
+  [32] context: -
+       ref: -
+       top-1: -  (5 errors)
+       new: -  (8 errors)   <- fluent but wrong: LM prefers it to the top-1 by 3.9 nats
+  [69] context: -
+       ref: -
+       top-1: -  (4 errors)
+       new: -  (7 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
+  [72] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.5 nats
+  [109] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (1 errors)   <- fluent but wrong: LM prefers it to the top-1 by 11.4 nats
+  [114] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.7 nats
+  [119] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.0 nats
+  [124] context: -
+       ref: -
+       top-1: -  (2 errors)
+       new: -  (5 errors)   <- fluent but wrong: LM prefers it to the top-1 by 7.5 nats
+  [127] context: -
+       ref: -
+       top-1: -  (3 errors)
+       new: -  (4 errors)   <- fluent but wrong: LM prefers it to the top-1 by 8.4 nats
+  [154] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 15.4 nats
+  [164] context: -
+       ref: -
+       top-1: -  (0 errors)
+       new: -  (2 errors)   <- fluent but wrong: LM prefers it to the top-1 by 9.1 nats
 
 ################ 4. Production models, beam 50, top 50 ################
 setup=prod50 lm=Qwen2.5-0.5B clips=400 (talks 116); halves by talk: 234 / 166 clips, 1811 / 1288 words
