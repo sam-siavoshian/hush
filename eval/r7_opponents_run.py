@@ -143,12 +143,18 @@ def one(c, folder):
 def value(f): a = np.array(list(json.load(open(f))['clips'].values()), float); return a[:, 0].mean(), 100 * a[:, 1:].mean(), 100 * a[:, 1:].mean(0)
 
 
+def alive(run):
+    """The processes still at work; stops everything if one died, so that nothing is ever chosen from half of the results. Finished work is kept: start again."""
+    if any(p.poll() not in (None, 0) for p in run): [p.kill() for p in run if p.poll() is None]; sys.exit('a job died')
+    return [p for p in run if p.poll() is None]
+
+
 def many(cs, folder, jobs):
     """At most `jobs` runs at once, each its own process."""
     os.makedirs(folder, exist_ok=True); cs = [c for c in cs if not os.path.exists(f'{folder}/{name(c)}.json')]; run = []
     while cs or run:
         while cs and len(run) < jobs: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--config', json.dumps(cs.pop(0)), '--folder', folder], env=dict(os.environ, OMP_NUM_THREADS='1')))
-        run = [p for p in run if p.poll() is None]; time.sleep(1)
+        run = alive(run); time.sleep(1)
 
 
 def search(jobs, folder):

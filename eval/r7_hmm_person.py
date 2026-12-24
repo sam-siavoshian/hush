@@ -105,7 +105,7 @@ def main(a):
         js = [dict(spk=s, kind=a.kind, best=b, prior=f'{out}/prior.pt', out=f'{out}/search_{s}_0.json') for s in G.people('tune')]; js = [j for j in js if not os.path.exists(j['out'])]; run = []
         while js or run:
             while js and len(run) < a.jobs: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--job', json.dumps(js.pop(0))], env=dict(os.environ, OMP_NUM_THREADS='1')))
-            run = [p for p in run if p.poll() is None]; time.sleep(1)
+            run = alive(run); time.sleep(1)
     from r7_opponents_person import collect
     print('tuning people, words wrong % (nll)')
     for k, v in sorted(collect(out, 'search').items()): print(f'{k:<28}' + '  '.join(f'{n}: {w:5.1f} ({l:5.2f})' for n, (w, l) in sorted(v.items())))

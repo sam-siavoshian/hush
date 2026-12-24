@@ -66,10 +66,15 @@ def train(j):
 def read(m, c, gram, rule, turn, q, rec, group, out, extra):
     """All sentences of the tuning or test people, read with: the uniform prior; the planted prior added; divided out with several weights; the corpus's own link added or divided out.
     broken: 1 the sentence breaks the rule, 0 it holds, -1 the rule says nothing. pair: is the right letter likelier than the other one of its pair (letters only)."""
-    te = load(recordings(group), c['dim']); recs = [r for _, r in te]; s = table(m, [x for x, _ in te], gram, c['goal']).double(); p, link = rule_table(rule, turn, q, rec), O.spread(natural(rec)); norm = lambda z: z - z.flatten(1).logsumexp(1)[:, None, None]
-    T = {f'{w:+.2f}': norm(s + w * p) for w in ((0,) if q == 'none' else (0, 1, -.25, -.5, -1, -1.5, -2))}; T.update({'link': norm(s + link), 'without link': norm(s - link)}); h = [R.holds4(r['code'], turn) if rule == 'main' else R.holds(r['code'], rule) for r in recs]
-    d = dict(extra, config=c, params=sum(x.numel() for x in m.parameters()), rule=rule, turn=turn, q=q, ids=[r['id'] for r in recs], broken=[-1 if x is None else int(not x) for x in h], read={k: judge(z, recs) for k, z in T.items()})
-    if rule != 'main': d['pair'] = {k: [inside_pair(z[i], r['code'][3], rule) if h[i] is not None else -1 for i, r in enumerate(recs)] for k, z in T.items()}
+    te = load(recordings(group), c['dim']); recs = [r for _, r in te]; p, link = rule_table(rule, turn, q, rec), O.spread(natural(rec)); add = {f'{w:+.2f}': w * p for w in ((0,) if q == 'none' else (0, 1, -.25, -.5, -1, -1.5, -2))}; add.update({'link': link, 'without link': -link})
+    h = [R.holds4(r['code'], turn) if rule == 'main' else R.holds(r['code'], rule) for r in recs]; J, pair = {k: [] for k in add}, {k: [] for k in add}
+    for i in range(0, len(te), 32):                                                       # in portions: one table of 64,000 sentences is half a megabyte
+        s = table(m, [x for x, _ in te[i:i + 32]], gram, c['goal']).double()
+        for k, t in add.items():
+            z = s + t; z = z - z.flatten(1).logsumexp(1)[:, None, None]; J[k] += judge(z, recs[i:i + 32])
+            if rule != 'main': pair[k] += [inside_pair(z[n], recs[i + n]['code'][3], rule) if h[i + n] is not None else -1 for n in range(len(z))]
+    d = dict(extra, config=c, params=sum(x.numel() for x in m.parameters()), rule=rule, turn=turn, q=q, ids=[r['id'] for r in recs], broken=[-1 if x is None else int(not x) for x in h], read=J)
+    if rule != 'main': d['pair'] = pair
     json.dump(d, open(out + '.tmp', 'w')); os.replace(out + '.tmp', out)
 
 
@@ -98,7 +103,7 @@ def pool(js, n):
     js = [j for j in js if not os.path.exists(j['f'] + '.json')]; run = []
     while js or run:
         while js and len(run) < n: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--job', json.dumps(js.pop(0))], env=dict(os.environ, OMP_NUM_THREADS='1')))
-        run = [p for p in run if p.poll() is None]; time.sleep(1)
+        run = alive(run); time.sleep(1)
 
 
 def slot(f, w='+0.00', k=2, broken=1):

@@ -22,7 +22,7 @@ def main(a):
         b = best_of(a.kind, f'{OUT}/hmm'); js = [dict(best=b, kind=a.kind, turn=t, q=q, out=name_(t, q)) for t in B.TURNS for q in B.SHARES if not os.path.exists(name_(t, q))]; run = []
         while js or run:
             while js and len(run) < a.jobs: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--job', json.dumps(js.pop(0))], env=dict(os.environ, OMP_NUM_THREADS='1')))
-            run = [p for p in run if p.poll() is None]; time.sleep(1)
+            run = alive(run); time.sleep(1)
     for q in B.SHARES[1:]:
         x, c = B.rate([name_(t, q) for t in B.TURNS]), B.rate([name_(t, 'none') for t in B.TURNS]); print(f'tuning people, rule in {q} of the training sentences, broken in the test: preposition wrong {x:.1f}%, control {c:.1f}%')
 

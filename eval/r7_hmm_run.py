@@ -60,7 +60,7 @@ def main(a):
             cs = [c for c in cs if not os.path.exists(f'{folder}/{label(c)}.json')]; run = []
             while cs or run:
                 while cs and len(run) < a.jobs: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--config', json.dumps(cs.pop(0)), '--kind', a.kind, '--folder', a.folder], env=dict(os.environ, OMP_NUM_THREADS='1')))
-                run = [p for p in run if p.poll() is None]; time.sleep(1)
+                run = alive(run); time.sleep(1)
         pool(FIRST); best = table_of(folder)[0][4]; pool([dict(best, **x) for x in THEN])
     for w, l, k, M, c, n, s in table_of(folder): print(f'{label(c):<44} Gaussians {M:2d} {n / 1e3:5.0f}k  words {w:5.1f}%  nll {l:6.3f} at scale {k}  by slot ' + ' '.join(f'{x:4.1f}' for x in s))
 

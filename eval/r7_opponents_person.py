@@ -163,7 +163,7 @@ def pool(js, n):
     run = []
     while js or run:
         while js and len(run) < n: run.append(subprocess.Popen([sys.executable, __file__, 'one', '--job', json.dumps(js.pop(0))], env=dict(os.environ, OMP_NUM_THREADS='1')))
-        run = [p for p in run if p.poll() is None]; time.sleep(1)
+        run = alive(run); time.sleep(1)
 
 
 def collect(folder, tag):
