@@ -60,7 +60,11 @@ planted prior every arm is worse (*far* 26.1%), as it should be on clips that br
 - **The one main comparison:** the rise of *far* (planted minus control, preposition, rule-breaking clips, share 90%, true uniform prior, four rules and three seeds averaged per person) minus the same rise
   of the opponent that can learn the rule and is best on tuning people by plain error after planted training, named by r6/subspace; paired over the ten test people, 95% bootstrap over people.
   The same difference is shown for every other opponent that can learn the rule, without a verdict of its own.
-- **Yes** means both: the interval lies wholly below zero, and the plain error of *far* after planted training is not higher than that opponent's. **Anything else is written as "the immunity is not there".**
+- **Outcomes** (corrected 10:50 UTC, still before any opponent's number: ten people are few, so "no" needs evidence too). D = rise of *far* minus rise of the opponent, R = the opponent's rise (its mean):
+  - **yes:** the interval of D lies wholly below zero, and the plain error of *far* after planted training is not higher than the opponent's;
+  - **not there:** the interval of D includes zero, or lies above it, and its lower end is above -R/2, so an advantage of half the opponent's rise or more is excluded;
+  - **not shown:** everything else, with the largest advantage the interval still allows. This includes D below zero with a higher plain error, and an opponent that does not rise (R at or below zero).
+- **"Immune by construction" is judged apart from that, by *far*'s own rise on the test people:** interval wholly above zero = refuted there too; otherwise not decided there, with the interval.
 - ***short* is no evidence for the generative idea.** A reader that cannot learn the rule is immune for a trivial reason. Its fair partner is an equally short-sighted opponent; the two are shown side by
   side. The part "use" of the verdict (plain error of the best reader of each side) stays, but if *short* wins it, that is a statement about short views.
 - My arms are final: *far* `window=0 mix=4 far=0`, *short* `window=0 mix=4`. *long* reads too badly to compete; its last runs are finished only for the table. **No new variants of b.** What
