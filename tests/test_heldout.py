@@ -67,3 +67,15 @@ def test_the_current_model_is_still_compared_after_a_rejected_run(app):
 def test_reports_from_before_this_rule_still_work():
     assert A.unseen_by_model(dict(heldout_rule=1, installed=True, heldout=7)) is None
     assert A.unseen_by_model(dict(heldout_rule=1, installed=True, heldout=0)) == [] == A.unseen_by_model({})
+
+
+def test_training_says_whether_hush_doubts_the_right_clips():
+    import types
+    from hush import adapt as A
+    said = {1: ('WE SHIP IT TODAY', -0.1), 2: ('WE SKIP A DAY', -2.0), 3: ('A B C D', -0.1), 4: (None, 0)}
+    class Rec:
+        def __call__(self, c, nbest=1):
+            t, p = said[c]; return [dict(text=t, ntok=4, scores=dict(decoder=5 * p))] if t else []
+    r = Rec(); w = A.word_error(r, [(k, 'we ship it today') for k in said]); assert w == (0 + 3 + 4 + 4) / 16
+    line, n = A.doubt_line(r, w); assert n == dict(bad=3, bad_marked=2, good=1, good_marked=0) and 'Of 3 ' in line and 'doubted 2' in line
+    assert A.doubt_line(r, .123) == A.doubt_line(None, w) == A.doubt_line(types.SimpleNamespace(), w) == (None, None)

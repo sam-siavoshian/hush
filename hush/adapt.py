@@ -207,10 +207,28 @@ def unseen_by_model(old):
 
 def word_error(rec, pairs):
     """Share of words wrong (substituted, missing or extra words / words said), over all clips."""
+    from hush.quality import confidence
     from hush.trainer import word_errors
     refs = [normalize_text(t) for _, t in pairs]
-    hyps = [normalize_text((rec(c, nbest=1) or [{'text': ''}])[0]['text']) for c, _ in pairs]
-    return sum(word_errors(r, h) for r, h in zip(refs, hyps)) / max(1, sum(len(r.split()) for r in refs))
+    best = [(rec(c, nbest=1) or [{'text': ''}])[0] for c, _ in pairs]
+    err, n = [word_errors(r, normalize_text(h['text'])) for r, h in zip(refs, best)], [max(1, len(r.split())) for r in refs]
+    wer = sum(err) / max(1, sum(len(r.split()) for r in refs))
+    if any('scores' in h for h in best):      # for doubt_line; kept under the result, as one recognizer may be checked in several states
+        rec.__dict__.setdefault('doubts', {})[wer] = [(e / k, confidence(h) if 'scores' in h else -5.0) for e, k, h in zip(err, n, best)]
+    return wer
+
+
+def doubt_line(rec, wer):
+    """Does Hush know when it is lost, on these clips? On people speaking aloud its "(low confidence)" note marked 85% of the badly read clips
+    and 6% of the well read ones (docs/research/r7_lost.md); nobody has checked it on silent mouthing or with a personal model.
+    -> (what to print, counts for the report) or (None, None)."""
+    from hush.quality import MID_CONF
+    rows = getattr(rec, 'doubts', {}).get(wer)
+    if not rows: return None, None
+    bad, good = [c < MID_CONF for w, c in rows if w >= .5], [c < MID_CONF for w, c in rows if w <= .1]
+    counts = dict(bad=len(bad), bad_marked=sum(bad), good=len(good), good_marked=sum(good))
+    return (f'  does Hush notice when it is lost? Of {len(bad)} set-aside clips with half the words wrong or more it doubted {sum(bad)}, '
+            f'of {len(good)} read (almost) right {sum(good)}'), counts
 
 
 AUTO_ONLY_MIN = 60  # clips kept from normal use that are enough to train with (almost) no recorded clips
@@ -569,6 +587,8 @@ def _run(a):
         best_before = min(report['original_wer'], cur_wer if cur_wer is not None else 1e9)
         install = a.force or report['new_wer'] <= best_before + 0.005
         print(f'  new model: {report["new_wer"]:.1%} of words wrong (original {report["original_wer"]:.1%})', flush=True)
+        line, counts = doubt_line(rec, report['new_wer'])
+        if line: report['doubt'] = counts; print(line, flush=True)
     report['installed'] = install
     if install or unseen is not None:  # which clips the model now in use has not seen, also after a rejected run
         report['model_held'] = sorted(names) if install else unseen
