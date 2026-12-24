@@ -260,8 +260,8 @@ def half(jobs):
             for i in todo[j::jobs]:
                 x = np.load(f'{OUT}/crops/{i}.npy'); q, same, other = N[i]; row = dict(id=i)
                 for n in HALVES:
-                    y = graft(x, i, np.load(f'{OUT}/crops/{other[0]}.npy'), other[0], T, n)
-                    if y is not None: row[n] = dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0])))
+                    g = [graft(x, i, np.load(f'{OUT}/crops/{k}.npy'), k, T, n) for k in (same[0], other[0])]
+                    if all(y is not None for y in g): row[n] = [dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0]))) for y in g]
                 f.write(json.dumps(row) + '\n'); f.flush()
     fork(jobs, work)
 
@@ -269,25 +269,27 @@ def half(jobs):
 def halftable():
     D = load('flare'); W = {v['id']: v for v in map(json.loads, open(f'{OUT}/half.jsonl')) if v['id'] in D and all(n in v for n in HALVES)}; print(len(W), 'recordings with both halves')
     for n in HALVES:
-        r = []
-        for p in ('bp', 'dt'):
-            g = lambda q: q[p[1]] - q[p[0]]; o = {}
-            for s in {D[i][0] for i in W}:
-                q = [[g(W[i][n]) - np.mean([g(z['flare']) for z in D[i][4]]) for i in W if D[i][0] == s and D[i][2] == x] for x in p]
-                if q[0] and q[1]: o[s] = float(np.mean([(b > a) + .5 * (b == a) for a in q[0] for b in q[1]]))
-            r.append(o)
-        both = {s: (r[0][s] + r[1][s]) / 2 for s in r[0] if s in r[1]}; print(f'{n:6s} from the partner: ordered by the clip\'s own letter {line(both, .975)}   B/P {line(r[0], .975)}   D/T {line(r[1], .975)}')
+        for k, who in enumerate(('same letter', 'partner')):
+            r = []
+            for p in ('bp', 'dt'):
+                g = lambda q: q[p[1]] - q[p[0]]; o = {}
+                for s in {D[i][0] for i in W}:
+                    q = [[g(W[i][n][k]) - np.mean([g(z['flare']) for z in D[i][4]]) for i in W if D[i][0] == s and D[i][2] == x] for x in p]
+                    if q[0] and q[1]: o[s] = float(np.mean([(b > a) + .5 * (b == a) for a in q[0] for b in q[1]]))
+                r.append(o)
+            both = {s: (r[0][s] + r[1][s]) / 2 for s in r[0] if s in r[1]}; print(f'{n:6s} from {who:12s} {line(both, .975)}   B/P {line(r[0], .975)}   D/T {line(r[1], .975)}')
 
 
 def piecefit():
-    """Is it the letter in the piece, or only that a partner's piece fits worse? d = a + b s per clip, both signed towards its letter; damage alone gives a = 0."""
-    D = load('flare'); W = [v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and all(n in v for n in PIECES)]; R = {}
+    """Is it the letter in the piece, or only that a partner's piece fits worse? d = a + b s per clip, both signed towards its letter; damage alone gives a = 0.
+    s is noisy, which flattens b and lifts a. So also with a slope that noise cannot flatten: b = cov(d, z) / cov(s, z), z = another reader's untouched score of the same clip."""
+    D = load('flare'); H = load('hush');  W = [v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and v['id'] in H and all(n in v for n in PIECES)]; R = {}
     for v in W:
         sp, x = D[v['id']][0], D[v['id']][2]
         for p in ('bp', 'dt'):
             if x in p:
                 g = lambda q: (q[p[1]] - q[p[0]]) * (1 if x == p[1] else -1); f = float(np.mean([g(z['flare']) for z in D[v['id']][4]]))
-                R.setdefault(sp, []).append([g(D[v['id']][3]['flare']) - f, x == p[1]] + [g(v[n][0]) - g(v[n][1]) for n in PIECES])
+                R.setdefault(sp, []).append([g(D[v['id']][3]['flare']) - f, x == p[1]] + [g(v[n][0]) - g(v[n][1]) for n in PIECES] + [g(H[v['id']][3][k]) - np.mean([g(z[k]) for z in H[v['id']][4]]) for k in ('decoder2', 'decoder')])
     P = [np.array(r, float) for r in R.values()]; rng = np.random.default_rng(0); B = [rng.integers(0, len(P), len(P)) for _ in range(4000)]
     def fit(a, j):      # both letters count the same, so a general liking for one of them cancels
         w = np.where(a[:, 1] == 1, 1 / max(a[:, 1].sum(), 1), 1 / max((1 - a[:, 1]).sum(), 1)); X = np.c_[np.ones(len(a)), a[:, 0]]; y = a[:, j]
@@ -300,6 +302,14 @@ def piecefit():
             c = np.concatenate([P[t] for t in i]); bs.append([*fit(c, j), c[:, j].mean(), c[c[:, 0] < 0, j].mean()])
         lo, hi = np.percentile(bs, q, axis=0); e = [*fit(A, j), A[:, j].mean(), A[A[:, 0] < 0, j].mean()]
         print(f'{n:8s}', '   '.join(f'{t} {v:+.3f} ({l:+.3f} to {h:+.3f})' for t, v, l, h in zip(('a', 'b', 'mean d', 'mean d where s < 0'), e, lo, hi)))
+    def through(a, j, z):
+        w = np.where(a[:, 1] == 1, 1 / max(a[:, 1].sum(), 1), 1 / max((1 - a[:, 1]).sum(), 1)); w = w / w.sum(); mu = lambda x: (w * x).sum(); c = lambda x, y: mu(x * y) - mu(x) * mu(y)
+        b = c(a[:, j], a[:, z]) / c(a[:, 0], a[:, z]); return mu(a[:, j]) - b * mu(a[:, 0]), b
+    for z, t in ((7, 'second Hush model'), (8, 'main Hush model')):
+        print('slope through the', t)
+        for k, n in enumerate(PIECES):
+            al = .05 if n == 'all' else .0125; bs = [through(np.concatenate([P[t] for t in i]), k + 2, z) for i in B]; lo, hi = np.percentile(bs, [100 * al / 2, 100 - 100 * al / 2], axis=0); e = through(np.concatenate(P), k + 2, z)
+            print(f'{n:8s}', '   '.join(f'{u} {v:+.3f} ({l:+.3f} to {h:+.3f})' for u, v, l, h in zip('ab', e, lo, hi)))
     A = [a[:, 6] - a[:, 2:6].sum(1) for a in P]; bs = [np.concatenate([A[t] for t in i]).mean() for i in B]
     print('all four minus the sum of the four, mean score: %+.3f (%+.3f to %+.3f)' % (np.concatenate(A).mean(), *np.percentile(bs, [2.5, 97.5])))
 
