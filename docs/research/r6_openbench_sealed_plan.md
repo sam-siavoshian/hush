@@ -7,17 +7,27 @@ comparison of r6/opentrain's training segments with its speakers.
 Rules
 1. Every arm is fixed first, and written into the table below with commit and settings: Hush at weight 0.3; Hush at the weight settled before (0.15, value from r6/speed's
    curve on dev, confirmed by the pooled test); FLARE at that same weight; others only if the coordinator adds them before opening.
-2. All arms are decoded in one sitting, 32-bit, beam 20, and each is compared with arm 1 (arm 3 also with arm 2, see below). No choosing among arms afterwards.
+2. All arms are decoded in one sitting, 32-bit, beam 20, and each is compared as the table says. No choosing among arms afterwards.
 3. Reported whatever comes out: WER, paired change with 95% interval over speakers, studio and webcams apart, with and without a rare word.
 4. Weights trained on anything in `reserved.txt`, or on segments that matched a held-out speaker, are not scored.
 5. Afterwards the part is spent. The list is then published.
 
-| Arm | Branch, commit | Settings | Confirmed on report |
-|---|---|---|---|
-| 1. Hush as it was before this round | r6/openbench runner | both models, `lm_weight=0.3` | 42.7% (32-bit, 185 clips) |
-| 2. Hush now | main, 4701166 | both models, `lm_weight=0.15` | 40.6%, -2.1 (-3.6 to -0.7) |
-| 3. Main model + FLARE Large (primary) | `hush/` of r6/flare 8b72937, `eval/r6_flare_sealed.py` of add63a0 | `lm_weight=0.15`, vote weight 0.9, 10 sentences a side | 35.7%, -4.9 against arm 2 (-8.6 to -1.7) |
-| 3b. Both models + FLARE Large (shown beside it, does not count) | the same | the same | 34.2%, -6.4 against arm 2 (-10.5 to -3.1) |
+Every arm with its exact code and switches. All: 32-bit (`quantize=False`), 4 threads, beam 20, CTC weight 0.1, no vocabulary, no context, no personal model.
+"Published" means the two Auto-AVSR models as downloaded, before c25: no `base_adapter` is given, and none of these checkouts holds `hush/webcam_base.pt`.
+`Recognizer` never reads HUSH_BASE_ADAPTER; only the app does, and it is unset here.
+
+| Arm | Hush models | FLARE Large | `lm_weight` | Code | Runner and its name for the arm | Compared with | On report before |
+|---|---|---|---|---|---|---|---|
+| 1. Hush before this round | both, published | no | 0.3 | main 1dde5ae | `r6_openbench_arms.py`, `before` | - | 42.7% |
+| 2. Hush today, before c25 | both, published | no | 0.15 | r6/flare add63a0 (`hush/` as in 8b72937) | `r6_openbench_sitting.py`, `today` | 1 | 40.6% |
+| 3. FLARE: the one that counts for FLARE | main, published | yes | 0.15 | r6/flare add63a0 | `r6_openbench_sitting.py`, `primary` | 2 (and 1) | 35.7% |
+| 3b. shown beside it | both, published | yes | 0.15 | r6/flare add63a0 | `r6_openbench_sitting.py`, `secondary` | 2 | 34.2% |
+| A. counts for c25 alone | both, c25 trained again | no | 0.15 | main 1dde5ae | `r6_openbench_arms.py`, `trained` | 2 | - |
+| B. counts for the combination | both, c25 trained again | yes | 0.15 | main 1dde5ae | `r6_openbench_arms.py`, `trained_flare` | 3b | - |
+| B1. described with its interval, no pass or fail: what a user of --flare gets | main, c25 trained again | yes | 0.15 | main 1dde5ae | `r6_openbench_arms.py`, `trained_main_flare` | 3 | - |
+
+FLARE in every arm that has it: weights with fingerprint 0317b817..., vote weight 0.9, 10 sentences from each side, repetition guard. c25 trained again: sha256 c803c2d2....
+The app gets the original c25 (3b6cd808...), not this copy; on dev they make 1169 and 1160 wrong words. No further arms after this.
 
 Added 2026-12-23, before opening: arm 3's own question is against arm 2, "today", as on report; its author expects -4 to -5 points. The change against arm 1
 is shown too. The script reads "today" itself, which is arm 2. Before the sitting its three counts of wrong words on dev (258 clips, 3,320 words: 1295, 1172,
@@ -49,7 +59,8 @@ Done 2026-12-24: r6/opentrain's final version is c25 (5883d0f). Trained again he
 are in the sitting (sha256 of the weights c803c2d2...; eval/r6_openbench_results.log).
 
 A and B run with `eval/r6_openbench_arms.py` in a checkout of main at 1dde5ae, which can load c25 and FLARE together; same settings, 4 threads, and it stops when a
-model or the weights file is not in use. Before the sitting, on dev, clip by clip: both + FLARE must equal r6/flare's own reading (1121) and A must equal 1160.
+model or the weights file is not in use. Before the sitting, on dev, clip by clip: both + FLARE must equal r6/flare's own reading (1121), A must equal 1160, and arm 1 its
+earlier count (1350).
 c25 changes both Hush models, so B has both and is compared with 3b.
 
 Not open yet: the coordinator says when.

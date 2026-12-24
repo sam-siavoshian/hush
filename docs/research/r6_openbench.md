@@ -163,6 +163,26 @@ mostly men, many are not native speakers, and they talk about software; recogniz
 
 Rebuild: `eval/r6_openbench_sources.py`, `_build.py`, `_split.py`; checks: `_verify.py`, `_selection.py`, `_smooth.py`.
 
+## Does r6/opentrain's c25 repeat? Yes (2026-12-24)
+
+c25 (r6/opentrain 5883d0f) is a small change to both lip models, trained on public talks and NASA films. It was trained a second time here, on another machine, from the public
+videos alone: one training, seed 0, nothing chosen. The rule was fixed before (`r6_openbench_sealed_plan.md`): within 50 wrong words of the original, and fewer than today.
+
+| Wrong words on dev, 32-bit | Words | Today, before c25 | c25, original | c25, trained again | Change against today (95% over speakers) |
+|---|---|---|---|---|---|
+| All | 3,320 | 1295 (39.0%) | 1169 (35.2%) | 1160 (34.9%) | -4.1 (-6.8 to -1.9) |
+| Webcam | 2,328 | 1161 (49.9%) | 1033 (44.4%) | 1025 (44.0%) | -5.8 (-9.4 to -2.9) |
+| Studio or field | 992 | 134 (13.5%) | 136 (13.7%) | 135 (13.6%) | +0.1 (-1.5 to +1.3) |
+
+It shows that the recipe repeats. It does not test the size of the gain anew: r6/opentrain had looked at this dev part twice before. Counts per clip: `eval/r6_openbench_c25_counts.json`.
+
+The rebuild was not one command. 3,314 of 3,433 training clips came back (the two speech recognizers write some texts differently), and two things were done by hand before the first
+training step, neither of which changes how it trains:
+- `f2021_agplcompliance` is 852 MB and the script refused talks over 700 MB. It was downloaded separately and cut by the script's own code (26 clips).
+- Four of the 129 held-out clips did not come back, and the script stopped at the first of them. They were taken out of `idx/dev_eval.json`, which only serves the loss log.
+
+The weights trained here stay on that machine and are not published.
+
 ## Audit of the claims in README.md
 
 Read as a referee who may only sign what the evidence carries. "Signed" does not mean the number will hold on other
