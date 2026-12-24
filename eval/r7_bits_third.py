@@ -15,7 +15,7 @@ class ThirdReader(lib.Reader):
         from eval import third_lib
         from hush.beam import DecoderNet
         self.t = third_lib.load(name); self.m = self.t.model; symbols = list(self.t.tok.TOKENS if name == 'braven' else self.t.tokens); self.size = len(symbols)
-        self.finish(symbols, self.t.eos); self.lead = list(self.t.prefix); self.net = DecoderNet(self.m.decoder)
+        self.finish(symbols, self.t.eos); self.lead = list(self.t.prefix); self.m.decoder.embed[1].extend_pe(torch.zeros(1, 1000, 1)); self.net = DecoderNet(self.m.decoder)      # the table of places is not in their files
 
     def ids(self, text): return self.t.encode_text(text)
     def pieces(self, word): return super().pieces('TO MORROW' if word.upper() == 'TOMORROW' else word.upper())
