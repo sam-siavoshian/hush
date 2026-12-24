@@ -208,6 +208,20 @@ Late, twin minus partner: FLARE -0.1 (-1.8 to +1.4), Hush second +1.7 (+0.1 to +
 for D and T few do (D 54, T 53 clips, 13 to 14 people), and there the intervals are wide (FLARE after from the partner 43.0%, 23.3 to 63.5). The closure of the lips is not the place of a D or a T, so that table says little here; the rule is kept as written.
 Described: with D or T from the partner in frames 1 to 9 the order turns in the full table for all three readers, by 25 to 33 points against the twin.
 
+## Curve, FLARE Large, B/P, described (95%; scored 21:53 to 22:59 UTC by the run's log; written 23:00 UTC)
+
+The film from the twin or the partner from frame s to 9, the rest of the clip its own; 1,319 clips, 33 people. s = 1 is "after" above.
+
+| From frame | Twin | Partner | Twin minus partner |
+|---|---|---|---|
+| 1 ("after") | 69.2% | 38.2% (33.3 to 43.1) | 31.0 points |
+| 3 | 71.3% | 58.8% (54.8 to 62.7) | 12.5 points |
+| 5 | 77.3% | 76.7% (73.6 to 79.8) | 0.6 points |
+| 7 | 80.0% | 80.0% (76.9 to 83.0) | 0.0 points |
+
+Described, no claim of a single frame: most of the turn comes from frames 1 and 2 after the closure (80 ms), some from 3 and 4, almost none from 5 on. My guess beforehand ("by frame 3 most of it is gone") holds: about 60% of it is gone by frame 3, all of it by 5.
+That frames 5 to 9 from the partner do nothing also says that the start of the digit (which "after" replaces too) does not carry the turn.
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.
