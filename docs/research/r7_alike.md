@@ -1,10 +1,24 @@
 # Do P and B really look alike?
 
 Textbooks and most lip reading papers say that some sounds are the same on the lips (B, P and M; D and T): voicing happens in the throat, so only context can tell them apart. "Homophenes" are the usual
-explanation for the limit of lip reading. People were shown to tell most such pairs apart above chance (Files, Tjan, Jiang and Bernstein 2015, abstract read). A first search found no such test of today's machines on
-fluent speech; a full search is still to be done. Question from the sceptic's list (`r7_related.md`, section 6).
+explanation for the limit of lip reading. No test of today's machines on voicing alone against chance was found so far (three searches and five papers, by the sceptic, r6/scout). Machines are known to *confuse* B/P and
+D/T most (Petridis et al. 2019, arXiv 1904.01954), which is not a test against chance. About people the sources disagree: voicing is said to be visible at the end of a syllable and not at its start
+(Hnath-Chisolm and Kishon-Rabin 1988, second hand), and a pilot found adults above chance (Jerger et al. 2009, second hand).
 
-## Plan, written on 2026-12-24 before any clip of this test has been read
+*Correction:* the first version of this page cited Files et al. 2015 for these pairs. They did not test P/B or D/T, but other sounds of one lip group.
+
+## Changes to the plan, 2026-12-24 04:22 UTC, after the sceptic's attack; crops were being made, no clip had been scored
+
+1. **The main number is now voicing as such:** per person the mean of B/P and D/T, FLARE Large, 95% interval over people. Reason: there are about four recordings per letter and person; by the sceptic's simulation a single
+   pair at a true 55% would be found in only 33% of such studies, the mean of both in 57% (92% at a true 57.5%). The single pairs come second, at 97.5% each.
+2. **The language part is taken out:** command and letter are not independent in this corpus, so s could differ without any sight. Now s = s(own video) - mean of s for the same sentence with four other videos of the
+   same person and voice, whose letters are from another family (B, P, D, T are one family). As a check, one foreign video against the mean of the other three must give 50%.
+3. **What an interval that holds 50% means:** "smaller than its upper end", not "alike".
+4. **What a yes would mean:** letter *names*, spoken clearly, at the start of a stressed syllable. It would not show that "bat" and "pat" can be told apart in fluent speech. Plain voice stands beside loud.
+5. The three readers share training data, so three yeses are not three proofs. Q/U is the more telling control; B/D is easy and only shows that the pipeline works.
+6. If the answer is yes, the next question is time or shape (the same letters after random small changes of speed).
+
+## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.
 - **No training at all.** Finished lip readers score the true sentence and the same sentence with only the letter exchanged: s = log p(... P ... | video) - log p(... B ... | video), attention decoder only.
