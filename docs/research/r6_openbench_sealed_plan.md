@@ -26,4 +26,6 @@ The app carries on without FLARE when FLARE fails, so a broken installation woul
 (a tokenizer file was missing; "both + FLARE" came out equal to "today" on every clip). The sitting therefore runs `eval/r6_openbench_sitting.py`: the same
 script and settings, but it stops at the first clip on which a model no longer votes.
 
+Done 2026-12-24 on that machine, through the guard: 1295, 1172, 1121, all three the same.
+
 Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.

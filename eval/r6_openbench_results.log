@@ -413,3 +413,6 @@ with a rare word          44 clips  0.1: 49.0   0.2: 49.1 +0.2 (-2.1 to +2.3)   
 328 talks, 6,071 segments, 10.40 h; 3,717 with a face, all with a voice; 15 talks left out (14 by single clips, 1 by its average voice)
 eval/r6_opentrain_segments_c.jsonl: 313 talks, 5,712 segments, 9.79 h (with segments_b: 469 talks, 8,574 segments, 14.68 h)
 NASA films of r6/opentrain (5eb4fb8), checked in the same way: 261 films, 2,320 clips, 2,128 with a face; 71 films left out after the benchmark's check
+
+## The check before the sealed sitting, on the machine that will do it (2026-12-24, 32-bit, 258 dev clips, 3,320 words)
+wrong words, expected / here: today 1295 / 1295, primary 1172 / 1172, secondary 1121 / 1121; r6/flare add63a0 through eval/r6_openbench_sitting.py, no model stopped voting
