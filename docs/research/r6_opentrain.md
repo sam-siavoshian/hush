@@ -124,7 +124,7 @@ So personal training keeps its value on top of c25 (44.4 to 34.3%), but the two 
 
 This is not legal advice.
 
-**A mistake to know about.** An early commit of this branch (fee5a25) held a list with recognized sentences from 3,316 clips. It was removed in 44857f7 but is still in the branch's history.
+**A mistake to know about.** An early commit of this branch held a list with recognized sentences from 3,316 clips. The list was taken out the same day, and the branch's history was replaced on 2026-12-24. Copies of old versions may stay reachable on GitHub until its support clears them.
 
 ## Do it again
 
