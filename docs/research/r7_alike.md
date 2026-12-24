@@ -117,6 +117,10 @@ Number per piece: share of pairs ordered rightly with same-letter donors minus w
 
 - *Check:* "all four" must be clearly above zero, else the test says nothing.
 - *A piece carries the difference* if its interval at 98.75% (four pieces) lies above zero. If none does, the difference is spread or the test too weak, and that is what will be said.
+- *The reverse, added 05:30 UTC on the sceptic's advice, before any piece was scored:* if the cue sits in two pieces, changing one leaves the other and every piece looks unimportant. So also: all pieces from the partner except one, which stays
+  the clip's own. Number: share ordered rightly minus the share with all four from the partner, again 98.75%. The first way asks whether a piece is **needed**, the second whether it is **enough**.
+- Checked by the sceptic in the pictures: the closure lies at the same place after the marked middle for P (55 ms) and B (57 ms), so partner donors are not shifted against twins. For D/T this cannot be seen; T's marked sound is
+  63 ms longer. So B/P and D/T are shown apart, and an effect of "before" or "vowel" in D/T only would be suspicious.
 - The sceptic's bet: the release. Mine: the release, and the closure less.
 
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)

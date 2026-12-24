@@ -6,6 +6,7 @@
   python eval/r7_alike.py swap [--jobs 4]      # second question, timing or shape (align.zip too): the letter gets the timing of another recording
   python eval/r7_alike.py swaptable
   python eval/r7_alike.py piece [--jobs 4]     # third question, at which moment: short pieces of film from another recording
+  python eval/r7_alike.py keep [--jobs 4]      # the reverse: all pieces from the partner letter except one
   python eval/r7_alike.py piecetable"""
 import hashlib, json, os, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -206,15 +207,18 @@ def graft(x, i, y, k, T, piece):
     out = x.copy(); out[a + lo:a + hi + 1] = y[b + lo:b + hi + 1]; return out
 
 
-def piece(jobs):
+def piece(jobs, keep=False):
     import torch
     from hush.flare import Flare
-    T, N = donors(); C = {r[0]: r[3] for r in recordings()}; p = f'{OUT}/piece.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set(); todo = [i for i in N if i not in done]; torch.set_num_threads(1); m = Flare.load(os.environ['FLARE']).eval()
+    T, N = donors(); C = {r[0]: r[3] for r in recordings()}; p = f'{OUT}/{"keep" if keep else "piece"}.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set(); todo = [i for i in N if i not in done]; torch.set_num_threads(1); m = Flare.load(os.environ['FLARE']).eval()
     def work(j):
         with open(p, 'a') as f, torch.no_grad():
             for i in todo[j::jobs]:
                 x = np.load(f'{OUT}/crops/{i}.npy'); q, same, other = N[i]; row = dict(id=i)
-                for n in PIECES:
+                for n in PIECES if keep else ():
+                    y = graft(x, i, np.load(f'{OUT}/crops/{other[0]}.npy'), other[0], T, 'all')
+                    if n != 'all' and y is not None: y = graft(y, i, x, i, T, n); row[n] = [dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0])))]
+                for n in () if keep else PIECES:
                     g = [graft(x, i, np.load(f'{OUT}/crops/{k}.npy'), k, T, n) for k in (same[0], other[0])]
                     if all(y is not None for y in g): row[n] = [dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0]))) for y in g]
                 f.write(json.dumps(row) + '\n'); f.flush()
@@ -223,7 +227,8 @@ def piece(jobs):
 
 def piecetable():
     D = load('flare'); W = {v['id']: v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and all(n in v for n in PIECES)}; print(len(W), 'recordings with all pieces')
-    def rate(n, which):
+    K = {v['id']: v for v in map(json.loads, open(f'{OUT}/keep.jsonl'))} if os.path.exists(f'{OUT}/keep.jsonl') else {}
+    def rate(n, which, W=W):
         r = []
         for p in ('bp', 'dt'):
             g = lambda q: q[p[1]] - q[p[0]]; o = {}
@@ -235,8 +240,12 @@ def piecetable():
     for n in PIECES:
         a, b = rate(n, 0), rate(n, 1); d = [{s: u[s] - v[s] for s in u} for u, v in zip(a, b)]; l = .95 if n == 'all' else .9875
         print(f'{n:8s} same letter {line(a[2], .95)}   partner {line(b[2], .95)}   difference {line(d[2], l)}   B/P {line(d[0], l)}   D/T {line(d[1], l)}')
+    if K:
+        K = {i: v for i, v in K.items() if i in W and all(n in v for n in PIECES if n != 'all')}; b = rate('all', 1, {i: W[i] for i in K}); print(f'the reverse, {len(K)} recordings: all pieces from the partner letter except one; difference to all from the partner')
+        for n in PIECES:
+            if n != 'all': a = rate(n, 0, K); d = [{s: u[s] - v[s] for s in u} for u, v in zip(a, b)]; print(f'only {n:8s} own {line(a[2], .95)}   difference {line(d[2], .9875)}   B/P {line(d[0], .9875)}   D/T {line(d[1], .9875)}')
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]; n = int(a.pop(a.index('--jobs') + 1)) if '--jobs' in a else 4; a = [x for x in a if x != '--jobs']
-    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piecetable() if a[0] == 'piecetable' else table() if a[0] == 'table' else score(a[1], n)
+    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piece(n, True) if a[0] == 'keep' else piecetable() if a[0] == 'piecetable' else table() if a[0] == 'table' else score(a[1], n)
