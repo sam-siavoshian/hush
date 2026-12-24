@@ -6,10 +6,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 from hush import wordnet
 
-LIST = [('WE CHANGED THE ECONOMICS FOR THE BAD GUYS', -5.0),
-        ('WE CHANGE THE ECONOMICS FOR THE BAD GUYS', -6.0),
-        ('WE CHANGED THE ECONOMICS OF THE BAD GUYS', -7.0),
-        ('WE CHANGED THE ECONOMICS FOR THE BAD GUY', -8.0)]
+LIST = [('WE CHANGED THE CALENDAR FOR THE NEW GUYS', -5.0),
+        ('WE CHANGE THE CALENDAR FOR THE NEW GUYS', -6.0),
+        ('WE CHANGED THE CALENDAR OF THE NEW GUYS', -7.0),
+        ('WE CHANGED THE CALENDAR FOR THE NEW GUY', -8.0)]
 TEXTS, SCORES = [t for t, _ in LIST], [s for _, s in LIST]
 
 
@@ -106,7 +106,7 @@ def test_cycling_goes_through_the_other_words_and_back():
     we = edit()
     assert not we.cycle()                               # nothing selected
     we.tab()
-    assert we.cycle() and ' '.join(we.words()) == 'we change the economics for the bad guys'
+    assert we.cycle() and ' '.join(we.words()) == 'we change the calendar for the new guys'
     assert we.cycle() and ' '.join(we.words()) == TEXTS[0].lower()
     we.move(-1)                                         # "we": no other guess
     assert not we.cycle()
@@ -211,7 +211,7 @@ def test_the_words_a_front_end_shows_and_a_fix_by_pointing():
     assert not h.word_fix(r, 99, 'x') and not h.word_fix(dict(r), 1, 'x') and not h.word_fix(None, 1, 'x')
     # a word taken out: gone from the preview window's line, kept as "_" where words are picked by pointing
     assert h.word_fix(r, 2, '')                                         # "the", not in doubt
-    assert [v['text'] for v in h.word_view(r)][:3] == ['They all', 'change', 'economics']
+    assert [v['text'] for v in h.word_view(r)][:3] == ['They all', 'change', 'calendar']
     assert [(v['text'], v['alts']) for v in h.word_view(r, emptied=True)][2] == ('_', ['the'])
 
 
@@ -219,7 +219,7 @@ def test_the_words_a_front_end_shows_and_a_fix_by_pointing():
 def test_the_simulated_user_counts_keys_the_way_the_app_takes_them():
     from eval.wc_lib import shown_slots, nav_keys, fix_plan, net_oracle, slot_oracle
     net = wordnet.build(TEXTS, SCORES)
-    ref = 'WE CHANGE THE ECONOMICS OF THE BAD GUYS'.split()
+    ref = 'WE CHANGE THE CALENDAR OF THE NEW GUYS'.split()
     assert slot_oracle(net, ref, 1) == 2 and slot_oracle(net, ref, 2) == 0
     assert net_oracle([['A', ''], ['B']], ['B']) == 0 and net_oracle([['A'], ['B']], ['B']) == 1
     sl = shown_slots(net, 0.9)
@@ -229,7 +229,7 @@ def test_the_simulated_user_counts_keys_the_way_the_app_takes_them():
     assert flags[1] and flags[4] and nav_keys(len(sl), flags, touched) == 2   # Tab, Tab
     assert nav_keys(5, [False] * 5, [4]) == 1 and nav_keys(5, [False] * 5, [1, 3]) == 4   # ',' from nothing; '.' '.' then two more
     # a word nobody offered is typed: e + letters + Enter
-    errors, keys, touched = fix_plan(sl, 'WE CHANGED THE ECONOMY FOR THE BAD GUYS'.split())
+    errors, keys, touched = fix_plan(sl, 'WE CHANGED THE ECONOMY FOR THE NEW GUYS'.split())
     assert (errors, keys, touched) == (0, 2 + len('ECONOMY'), [3])
     # without typing, that error stays
-    assert fix_plan(sl, 'WE CHANGED THE ECONOMY FOR THE BAD GUYS'.split(), typed='none')[0] == 1
+    assert fix_plan(sl, 'WE CHANGED THE ECONOMY FOR THE NEW GUYS'.split(), typed='none')[0] == 1
