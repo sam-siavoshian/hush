@@ -84,3 +84,17 @@ def capture_fps(timestamps):
         return 0.0
     gap = float(np.median(np.diff(ts)))
     return 1.0 / gap if gap > 0 else 0.0
+
+
+def steady_fps(timestamps, pictures=None):
+    """The steady frame rate that would hurt reading as much as this take's timing did: total time / sum of squared gaps
+    between new pictures. A camera that freezes for 0.2 s once a second has a median rate of 30 and a mean of 24, but
+    reads like a steady 12.5 fps camera (+8 points of word errors; docs/research/r6_frames.md). pictures: the frames, to
+    also catch cameras that send the last picture again under a new time."""
+    ts = np.asarray(timestamps, dtype=np.float64)
+    if pictures is not None:
+        ts = ts[[i in (0, len(ts) - 1) or not np.array_equal(pictures[i], pictures[i - 1]) for i in range(len(ts))]]
+    if len(ts) < 2:
+        return 0.0
+    gaps = np.diff(ts)
+    return float(gaps.sum() / (gaps ** 2).sum()) if gaps.sum() > 0 else 0.0

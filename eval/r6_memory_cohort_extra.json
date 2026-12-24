@@ -1,0 +1,30 @@
+{
+ "grid_frozen": {
+  "aff": {
+   "lam": 1,
+   "scale": 0.1,
+   "dim": 64
+  },
+  "out": {
+   "lam": 1,
+   "scale": 10,
+   "dim": 256
+  }
+ },
+ "grid_frozen_other": {
+  "aff": {
+   "lam": 1,
+   "scale": 0.1,
+   "dim": 64
+  },
+  "out": {
+   "lam": 1,
+   "scale": 10,
+   "dim": 256
+  },
+  "src": "other"
+ },
+ "words": {
+  "bias": true
+ }
+}

@@ -59,7 +59,7 @@ def describe_report(r):
     if not r:
         return 'not trained yet'
     if r.get('heldout'):
-        s = f"check on {r['heldout']} unseen clips: original {r['original_wer']:.0%} -> yours {r['new_wer']:.0%} words wrong"
+        s = f"check on {r['heldout']} unseen clips: original {r['original_wer']:.0%} -> yours {r['new_wer']:.0%} words wrong, same days only"
         return s + ('' if r.get('installed') else ' (kept the previous model)')
     if r.get('mode') == 'voice':
         c = r.get('voice_check') or {}
@@ -69,7 +69,16 @@ def describe_report(r):
     if r.get('mode') == 'from_use':
         return (f"learned from {r.get('trained_on', 0)} sentences of normal use {r.get('time', '')}"
                 + ('' if r.get('installed') else ' (not installed: it looked broken)') + '; recording 20 sentences helps more')
-    return f"trained on {r['clips']} clips {r.get('time', '')} (before/after check starts at about 60-80 clips)"
+    return f"trained on {r['clips']} clips {r.get('time', '')} - NOT CHECKED (the check starts at about 60-80 clips)"
+
+
+def model_options(app, a):
+    """The options that make hush.adapt train the models the app runs."""
+    flare = getattr(a, 'flare', '')
+    if getattr(a, 'three_models', False): return ['--three-models', '--flare', flare]
+    # One model in the app: train just that one. But where FLARE only took the second model's place, FLARE must still beat both Hush models.
+    single = app.rec.model2 is None and not (flare and getattr(app.rec, 'second_path', ''))
+    return ['--single-model'] * single + (['--flare', flare] if flare else [])
 
 
 class TrainingSession:
@@ -159,8 +168,7 @@ class TrainingSession:
         if n < 10:
             self.app.say(f'Record at least 10 clips first (30+ to see a real gain); you have {n}'); return
         cmd = [sys.executable, '-u', '-m', 'hush.adapt'] + self.fit_args
-        if self.app.rec.model2 is None:  # the app runs one model: train just that one
-            cmd.append('--single-model')
+        cmd += model_options(self.app, self.a)
         if self.a.adapter:
             cmd += ['--out', self.a.adapter]
         env = dict(os.environ, PYTHONPATH=ROOT + os.pathsep + os.environ.get('PYTHONPATH', ''))

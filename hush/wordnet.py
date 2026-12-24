@@ -150,6 +150,30 @@ def flagged(slot, threshold=FLAG):
     return slot['p'] < threshold and bool(alternatives(slot))
 
 
+def rest_after(hyps, settled, old, banned=(), old_score=None):
+    """What may follow words the user has settled (hush/refix.py): hyps [(words, score)] best first, whole sentences.
+    Keeps those that begin with the settled words and do not go on with a word the user just took out (banned). The rest
+    as it stands (old, with its score) comes first, whatever its score: words the user did not touch stay as they are,
+    and the others are what the slots offer. Returns (word lists, scores)."""
+    n = len(settled); old = list(old)
+    fit = [(list(w[n:]), s) for w, s in hyps if list(w[:n]) == list(settled) and not (len(w) > n and w[n] in banned)]
+    if not fit:
+        return [old], [0.0]
+    mine = next((s for w, s in fit if w == old), old_score if old_score is not None else fit[-1][1])
+    fit = [(old, mine)] + [f for f in fit if f[0] != old]
+    return [w for w, _ in fit], [s for _, s in fit]
+
+
+def _shown(texts, scores, **kw):
+    """The slots of an n-best list that a front end shows, ready to be edited."""
+    out = []
+    for s in build(texts, scores, **kw):
+        f = flagged(s)
+        if s['top'] or f:
+            out.append(dict(top=s['top'], alts=alternatives(s), flag=f, cur=s['top']))
+    return out
+
+
 class WordEdit:
     """One result's words as the preview window shows and edits them (hush/app.py).
 
@@ -158,12 +182,28 @@ class WordEdit:
     cur (what stands there now: a word, '' or typed text). sel: the selected slot's index, or None."""
 
     def __init__(self, texts, scores, **kw):
-        self.slots = []
-        for s in build(texts, scores, **kw):
-            f = flagged(s)
-            if s['top'] or f:
-                self.slots.append(dict(top=s['top'], alts=alternatives(s), flag=f, cur=s['top']))
+        self.slots = _shown(texts, scores, **kw)
         self.sel = None
+        self.fixed = None   # the slot changed last
+
+    def settled(self):
+        """After a fix: (the words up to it, the rest, words taken out right there), or None when the rest must stay as
+        it is: the user has already chosen a later word (even if it is the first guess again)."""
+        i = self.fixed
+        if i is None or any(s.get('yours') or s['cur'] != s['top'] for s in self.slots[i + 1:]):
+            return None
+        words = ' '.join(s['cur'] for s in self.slots[:i + 1] if s['cur']).split()
+        banned, k = set(), i
+        while k >= 0 and not self.slots[k]['cur']:
+            banned |= {self.slots[k]['top']} - {''}; k -= 1
+        return (words, [s['cur'] for s in self.slots[i + 1:] if s['cur']], banned)
+
+    def set_rest(self, texts, scores):
+        """New slots for everything after the last fix (rest_after): the same words, other guesses for them."""
+        at = self.slots[self.sel]['cur'] if self.sel is not None else None
+        self.slots = self.slots[:self.fixed + 1] + (_shown(texts, scores) if any(texts) else [])   # a new list: another thread may be going through the old one
+        if self.sel is not None and (self.sel >= len(self.slots) or self.slots[self.sel]['cur'] != at):
+            self.sel = None   # another slot has this number now
 
     def words(self):
         return [s['cur'] for s in self.slots if s['cur']]
@@ -187,6 +227,7 @@ class WordEdit:
         old, s['cur'] = s['cur'], new
         if not self.words():   # a sentence keeps at least one word
             s['cur'] = old
+        if s['cur'] != old: self.fixed = self.sel; s['yours'] = True
         return s['cur'] != old
 
     def cycle(self):
@@ -207,16 +248,16 @@ class WordEdit:
             return False
         return self._put(self.slots[self.sel], ' '.join(text.split()))
 
-    def shown(self, emptied=False):
+    def shown(self, emptied=False, slots=None):
         """Indices of the slots a front end shows: every slot that holds a word, an empty one while it is flagged or
         selected, and (emptied=True, for a front end that selects by pointing) one whose word was taken out."""
-        return [i for i, s in enumerate(self.slots)
+        return [i for i, s in enumerate(self.slots if slots is None else slots)
                 if s['cur'] or s['flag'] or i == self.sel or (emptied and s['top'])]
 
-    def others(self, i):
+    def others(self, i, slots=None):
         """What slot i can be swapped for, best first: its other guesses and, after a change, the first guess again
         ('' = no word). Never what stands there now."""
-        s = self.slots[i]
+        s = (self.slots if slots is None else slots)[i]
         return [w for w in dict.fromkeys([s['top']] + s['alts']) if w != s['cur']]
 
     def spans(self):

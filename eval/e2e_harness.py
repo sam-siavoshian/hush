@@ -418,6 +418,7 @@ class FakeRecognizer:
     """Stands in for hush.recognizer.Recognizer: an n-best list that says how many frames it was given, so tests can
     see exactly which video reached the model. conf: average log-prob per token (quality.confidence)."""
     fake = True
+    flare = None      # as Recognizer: FLARE is off
     conf = -0.2
     ntok = 5
 
@@ -428,6 +429,9 @@ class FakeRecognizer:
 
     def enable_accel(self, **k):
         return False
+
+    def warm_up(self):
+        self(np.zeros((40, 96, 96), np.uint8), nbest=1)
 
     def models(self):
         return []
