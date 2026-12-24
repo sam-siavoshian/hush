@@ -87,11 +87,12 @@ def crops_part(i, k):
         if os.path.exists(out): continue
         with tempfile.NamedTemporaryFile(suffix='.mov') as t:
             t.write(z.read(name[id])); t.flush(); fr, fps = read_video(t.name)
+        if len(fr) < 10: bad += 1; print('broken video in the archive:', id, flush=True); continue
         c = pipe.crops(fr, fps); pipe.fl.close()
         if c is None: bad += 1; print('no face:', id, flush=True); continue
         np.save(out + f'.{i}.npy', c); os.replace(out + f'.{i}.npy', out)
         if j % 50 == 0: print(f'part {i}: {j}/{len(ids)}', flush=True)
-    print(f'part {i} finished, {bad} without a face', flush=True)
+    print(f'part {i} finished, {bad} left out', flush=True)
 
 
 def features_part(i, k):
