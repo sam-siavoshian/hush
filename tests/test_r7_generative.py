@@ -110,3 +110,19 @@ def test_natural_tie_is_a_proper_prior():
     import r7_generative_train as TR
     a, b, t = TR.natural({('s1', 'lbat1n'), ('s2', 'lbat1n'), ('s1', 'sbad2n')}); p = torch.exp(t) / 25
     assert (a, b) == (0, 3) and torch.allclose(p.sum(1), torch.ones(4).double()) and abs(float(p[1].max()) - 3 / 27) < 1e-12
+
+
+def test_a_cut_training_goes_on_to_the_same_numbers(tmp_path, monkeypatch):
+    import r7_generative_train as TR
+    text = [['BIN', 'BLUE', 'AT', 'A', 'ONE', 'NOW'], ['SET', 'RED', 'BY', 'B', 'TWO', 'SOON']]; rs = [dict(id=f's{i % 2}_p_{i}', text=text[i % 2]) for i in range(6)]
+    c = dict(TR.CFG, dim=3, hidden=8, emb=8, window=0, z=2, epochs=3, batch=2); monkeypatch.setattr(TR, 'CFG', c); g = torch.Generator().manual_seed(0)
+    monkeypatch.setattr(TR, '_MEM', {(r['id'], 3): torch.randn(30 + i, 3, generator=g) for i, r in enumerate(rs)})
+    def run(keep, cut=None):
+        torch.manual_seed(5); m = TR.build(c)
+        def watch(ep):
+            if ep == cut: raise KeyboardInterrupt
+            return {}
+        try: z = TR.train(m, rs, c, 1, log=lambda *a, **k: None, watch=watch, keep=keep)['z']
+        except KeyboardInterrupt: return None
+        return torch.cat([z.flatten()] + [p.detach().flatten() for p in m.parameters()])
+    whole = run(None); f = str(tmp_path / 'half'); assert run(f, cut=2) is None; torch.rand(7); assert torch.equal(run(f), whole)

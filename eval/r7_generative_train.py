@@ -31,13 +31,17 @@ def build(c):
     return R.Reader(R.Graph(G.WORDS, sub=c['sub']), dim=c['dim'], hidden=c['hidden'], emb=c['emb'], window=c['window'], mix=c['mix'], z=c['z'], full=bool(c['full']), drop=c['drop'], far=None if c['far'] < 0 else c['far'])
 
 
-def train(model, rs, c, seed, log=print, watch=None):
-    """Maximise log p(video | text, z) with z ~ q(person), minus its distance to the prior (the usual lower bound)."""
+def train(model, rs, c, seed, log=print, watch=None, keep=None):
+    """Maximise log p(video | text, z) with z ~ q(person), minus its distance to the prior (the usual lower bound).
+    keep: file that holds everything after each epoch; a run that was cut goes on from it and ends with the same numbers."""
     who = {s: i for i, s in enumerate(sorted({r['id'].split('_')[0] for r in rs}))}; frames = sum(len(x_of(r, c['dim'])) for r in rs)
     mu, ls = torch.nn.Parameter(torch.zeros(len(who), c['z'])), torch.nn.Parameter(torch.full((len(who), c['z']), -1.))
     opt = torch.optim.AdamW([dict(params=model.parameters(), weight_decay=c['wd']), dict(params=[mu, ls], weight_decay=0., lr=c['lr'] * 5)], lr=c['lr']); rng = np.random.default_rng(seed)
     n = c['epochs'] * int(np.ceil(len(rs) / c['batch'])); sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[c['lr'], c['lr'] * 5], total_steps=n, pct_start=.1); curve = []
-    for ep in range(c['epochs']):
+    if keep and os.path.exists(keep):
+        k = torch.load(keep, weights_only=False); model.load_state_dict(k['model']); opt.load_state_dict(k['opt']); sched.load_state_dict(k['sched']); rng.bit_generator.state = k['rng']; torch.set_rng_state(k['torch']); curve = k['curve']
+        with torch.no_grad(): mu.copy_(k['mu']); ls.copy_(k['ls'])
+    for ep in range(len(curve), c['epochs']):
         model.train(); tot, t0 = 0., time.time()
         for b in batches(rs, c['batch'], rng):
             x, T = pad(b, c['dim']); i = torch.tensor([who[r['id'].split('_')[0]] for r in b]); z = mu[i] + torch.exp(ls[i]) * torch.randn(len(b), c['z'])
@@ -46,6 +50,7 @@ def train(model, rs, c, seed, log=print, watch=None):
             if not torch.isfinite(loss): raise RuntimeError('diverged')
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 5.); opt.step(); sched.step(); tot += float(ll.detach())
         curve.append(dict(epoch=ep + 1, train=round(tot / frames, 3), s=round(time.time() - t0, 1), **(watch(ep + 1) if watch else {}))); log(curve[-1], flush=True)
+        if keep: torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), rng=rng.bit_generator.state, torch=torch.get_rng_state(), mu=mu.detach(), ls=ls.detach(), curve=curve), keep + '.new'); os.replace(keep + '.new', keep)
     return dict(curve=curve, z=mu.detach())
 
 
@@ -93,7 +98,7 @@ if __name__ == '__main__':
     c = parse(a.set); CFG.update(dim=c['dim'], kind=c['kind']); rs = [r for s in G.people('train') for r in G.items(s)]; tune = {s: G.items(s, 'test') for s in G.people('tune')}; allt = [r for v in tune.values() for r in v]
     if a.clips: rs = rs[::max(1, len(rs) // a.clips)][:a.clips]
     m = build(c); n = sum(p.numel() for p in m.parameters()); print(a.name, c, n, 'numbers;', len(rs), 'clips', flush=True); t = time.time()
-    fit = train(m, rs, c, a.seed, watch=lambda ep: dict(tune=round(score(m, allt, c['dim']), 3)) if ep % 3 == 0 or ep == c['epochs'] else {})
+    fit = train(m, rs, c, a.seed, keep=f + '.half', watch=lambda ep: dict(tune=round(score(m, allt, c['dim']), 3)) if ep % 3 == 0 or ep == c['epochs'] else {})
     rows = {s: read(m, v, c['dim']) for s, v in tune.items()}; slots = 100 * np.mean(np.concatenate([[r[1] for r in v] for v in rows.values()]), 0)
     res = dict(name=a.name, seed=a.seed, cfg=c, numbers=n, clips=len(rs), minutes=round((time.time() - t) / 60, 1), curve=fit['curve'], tune_wer=round(float(np.mean([wer(v) for v in rows.values()])), 2), slots=[round(float(x), 1) for x in slots], people={s: wer(v) for s, v in rows.items()}, rows=rows)
-    torch.save(dict(model=m.state_dict(), cfg=c, z=fit['z']), f + '.pt'); json.dump(res, open(f + '.json', 'w')); print('WORDS WRONG', res['tune_wer'], 'per slot', res['slots'], res['people'], res['minutes'], 'min', flush=True)
+    torch.save(dict(model=m.state_dict(), cfg=c, z=fit['z']), f + '.pt'); json.dump(res, open(f + '.json', 'w')); os.path.exists(f + '.half') and os.remove(f + '.half'); print('WORDS WRONG', res['tune_wer'], 'per slot', res['slots'], res['people'], res['minutes'], 'min', flush=True)
