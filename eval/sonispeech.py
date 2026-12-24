@@ -121,7 +121,7 @@ def recognizer():
     q8 = tune.choose()
     two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
     print('Original models, no personal training' + ('' if two else ' (one model only: ./setup_hush.sh gets the second)'), flush=True)
-    return Recognizer(device='cpu', beam=20, second_model=two, quantize=q8)
+    return Recognizer(device='cpu', beam=20, lm_weight=0.3, second_model=two, quantize=q8)   # 0.3 as in the first run, to stay comparable
 
 
 def interval(rows, f, n=5000):

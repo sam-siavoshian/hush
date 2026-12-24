@@ -54,6 +54,28 @@ def run(name, data, **kw):
           f'   [loaded in {load:.0f}s]', flush=True)
 
 
+def three_models(clip, q8, adapter, words):
+    """--three-models as the app runs it, on takes of 3, 5 and 10 seconds made of your clip. Only if FLARE is on this computer already."""
+    from hush import flare_get, three
+    from hush.flare_vote import free_memory, open_voter
+    path = f'{flare_get.HOME}/large/flare.pt'; free = free_memory()
+    if not os.path.exists(path) or not os.path.exists(SECOND_MODEL):
+        print('  all three models (--three-models)  not timed: FLARE or the second model is not on this computer'); return
+    if free is not None and free < three.READING:
+        print(f'  all three models (--three-models)  not timed: it needs {three.READING} GB of free memory, there is {free:.1f} GB'); return
+    voter = open_voter(path, q8)
+    if voter is None: return
+    rec = Recognizer(beam=20, device='cpu', second_model=SECOND_MODEL, quantize=q8, flare=voter, vocabulary=words); rec.depth, rec.small_conformers = 8.0, True
+    if three.parts(adapter) == set(three.PARTS): rec.load_adapter(adapter)
+    rec(clip[:50], nbest=1); took = []
+    for s in (3, 5, 10):
+        c = np.tile(clip, (-(-s * 25 // len(clip)), 1, 1))[:s * 25]; t = []
+        for _ in range(2): a = time.time(); rec(c, nbest=10); t.append(time.time() - a)
+        took.append(f'{s} s of video {min(t):.2f}s')
+    print('  all three models (--three-models)  ' + ', '.join(took) + '  (in the app part of this runs while you speak)'
+          + ('' if rec.flare is not None and rec.flare.active and rec.voting else '  [but not all three voted]'), flush=True)
+
+
 def main():
     data, what = clips()
     print(f'{platform.platform()}, Python {sys.version.split()[0]}, torch {torch.__version__}, '
@@ -72,6 +94,7 @@ def main():
     run(f'8-bit {"off" if q8 else "on"}', data, device='cpu', second_model=two, quantize=not q8, **base)
     if two:
         run('one model (--single-model)', data, device='cpu', second_model=None, quantize=q8, **base)
+    three_models(data[0], q8, adapter, base['vocabulary'])
     print('Paste these lines into the chat if a sentence still takes more than a few seconds in the app.')
 
 

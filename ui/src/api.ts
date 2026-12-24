@@ -35,6 +35,8 @@ export interface Sentence {
   unsure: boolean;
   copied: boolean;
   fixed?: boolean;
+  /** alts were read again after a word was fixed: they are worth showing. */
+  again?: boolean;
   canTeach: boolean;
   /** Only on the last sentence typed: its words can be fixed one by one. */
   words?: Word[];

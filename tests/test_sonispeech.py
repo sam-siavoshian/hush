@@ -23,3 +23,19 @@ def test_quiet_holds_back_native_output_only_inside(capfd):
     with S.quiet(): os.write(2, b'noise')
     os.write(2, b'kept')
     assert capfd.readouterr().err == 'kept'
+
+
+def test_training_arms_never_hold_tested_text():
+    from eval import sonispeech_train as T
+    rec = lambda s, texts: [dict(session=s, id=str(i), text=t, file='x') for i, t in enumerate(texts)]
+    s = {'silent_eval_013': rec('silent_eval_013', ['Tested one.']), 'silent_train_115': rec('silent_train_115', ['Dev one.']),
+         'silent_train_001': rec('silent_train_001', ['A', 'tested ONE', 'B']), 'silent_train_002': rec('silent_train_002', ['C', 'D', 'dev one']),
+         'voiced_train_004': rec('voiced_train_004', ['E', 'Tested one!', 'F'])}
+    norm = lambda t: t.upper().strip('.!')
+    p = dict(silent=T.pool(s, 'silent', norm), aloud=T.pool(s, 'voiced', norm))
+    assert [r['text'] for r in p['silent']] == ['A', 'C', 'B', 'D'] and [r['text'] for r in p['aloud']] == ['E', 'F']
+    assert [[r['text'] for r in part] for part in T.stages('aloud2+silent3', p)] == [['E', 'F'], ['A', 'C', 'B']]
+    assert len(T.stages('silentall', p)[0]) == 4
+    for bad in ('silent9', 'loud3', 'aloud1+aloud1+silent1'):
+        try: T.stages(bad, p); raise AssertionError(bad)
+        except SystemExit: pass

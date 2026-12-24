@@ -1,0 +1,59 @@
+# Round 7: a lip reader that has to explain what it sees
+
+Written on 2026-12-24 before any number of this round exists. This is a bet on a new kind of model, not another vote.
+
+## Where we stand, honestly
+
+Rounds 1 to 6 made a better system from known parts: three published models vote, small fine-tuning adapts them to a person. WildVSR 31.7% is a good measurement of a combination. It is
+engineering. No new architecture, no new principle. A reviewer would say so, and would be right.
+
+## The question
+
+A recent study (arXiv 2606.07435; only its abstract is read so far) reports that lip readers' errors follow how frequent a word was in training more than how visible it is: they rely
+on language more than on the lips. Our own results fit: a language model with seven billion parameters adds nothing to the vote (`r6_judge.md`); untrained models fail on webcams and on silent mouthing.
+Every strong lip reader today learns p(text | video). Such a model may ignore the video wherever language alone predicts the text. Nothing in its training forbids that.
+
+**The idea: turn it round.** Learn p(video | text, person): how this mouth moves when it says these words. Read by asking which sentence explains the video best: p(video | text, person) x p(text).
+- It cannot take the language shortcut: language is a separate factor, and every frame must be paid for.
+- The person is a variable of the model, not a retraining: a few known sentences fix it.
+- **Unlabelled silent video becomes usable by its own likelihood**, summed over what may have been said. p(text | video) has no such objective: a video without text says nothing about its weights.
+  We tried the usual stand-ins (entropy, normalisation statistics) and they brought nothing.
+
+## What is old in it
+
+Reading by p(signal | text) is the classical noisy channel; hidden Markov lip readers of the 1990s and 2000s worked so and lost to discriminative networks. Exact-likelihood neural models of this kind exist for
+speech synthesis (neural HMMs, OverFlow, arXiv 2211.06892). "Generative classifiers avoid shortcut solutions" (Li et al., ICLR 2025, arXiv 2512.25034) showed the principle for images and text classes.
+New would be: that the language shortcut in reading speech is measurable, that a modern generative reader is free of it, and that it learns a new person from silent, unlabelled video. A first search
+found no such lip reader. That is one search, not proof; a full one is part of the round.
+
+## Three tests, each able to end it
+
+**T1. Bits (is there a shortcut, and how large?).** For each model and word: how much does the video change its belief, log p(word | video, words before) - log p(word | empty or foreign video, words before)?
+Split every correct word into seen and guessed. On Lombard Grid the texts are random with known entropy, so there the information read from the lips has a strict lower bound in bits.
+*Ends the claim if* the guessed share is small, or does not grow from studio to webcam to unfamiliar people.
+
+**T2. Small world, everything controlled (Lombard Grid, 54 people, six-word sentences, exact grammar).** The same frozen features, the same people and about the same number of parameters for a
+discriminative and a generative reader; people for training, tuning and testing are disjoint.
+ a. *Matched:* who reads better? Expected: the discriminative one.
+ b. *Planted shortcut:* training sentences in which some words predict others; test sentences where that is broken. Expected: the discriminative one falls, the generative one hardly.
+ c. *New person:* 0, 1, 2, 5, 10 known sentences, and 0 to 50 sentences **without text**. Expected: the generative one gains more, and gains without text.
+ Baselines must be the strongest we can build: for b, dividing by the training prior and balanced batches; for c, fine-tuning and self-training on its own confident readings.
+*Ends the idea if* the generative reader wins neither b nor c against the best baseline, with an interval over people that excludes zero.
+
+**T3. Open vocabulary.** A generative model of lip features given phonemes and person, trained on the open webcam video. Is its evidence new? On pairs of candidate sentences where the vote is wrong and
+a better one is in its list (open benchmark, dev): how often does it prefer the better one? Chance is 50%. Then its value added to the vote, chosen and read on different speakers.
+*Ends the open-vocabulary part if* the preference is not clearly over 50%.
+
+T1 and T2 start now. T3 starts with a small model at once, because it is the likeliest to fail.
+
+## Rules
+
+- Each test's plan, splits, baselines and number of variants are pushed before its results. Tuning people never appear in a test. Every failed variant is reported.
+- A result counts only if a second session reproduces it with its own code.
+- Data rules of round 6 stay: nothing licensed or spoken on GitHub, only counts. All weights of this round are for research.
+- If T2 succeeds, a full-size model needs graphics cards. That is asked of the owner with the numbers in hand; nothing is rented before.
+
+## What would make it serious
+
+Not a lower number by itself. A claim others can use: *recognisers trained as p(text | signal) learn to guess, here is how much, and here is a model that cannot.* It would have to hold for three
+model families, on public data, with strong baselines, and ideally in a second field (speech in noise, handwriting). Most such bets fail. A clean failure is published here like everything else.

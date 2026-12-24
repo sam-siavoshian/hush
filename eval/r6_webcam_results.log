@@ -1,0 +1,111 @@
+== degraded NASA studio clips, dev, 8-bit, both models (eval/r6_webcam_degrade.py table)
+clean                                                WER  14.1 (10 to 19)  change  +0.0 (+0.0 to +0.0)  sharpness 27.6 (22.9, 30.8)  flicker 0.61  kbit/s []  no face 0
+size:240                                             WER  14.5 (11 to 20)  change  +0.4 (-1.1 to +1.6)  sharpness 28.5 (24.0, 31.7)  flicker 0.60  kbit/s []  no face 0
+size:240+vp8:300                                     WER  17.2 (13 to 24)  change  +3.1 (+1.0 to +6.3)  sharpness 25.5 (22.3, 27.5)  flicker 0.60  kbit/s [344]  no face 0
+size:240+vp8:150                                     WER  19.6 (15 to 26)  change  +5.5 (+3.0 to +8.4)  sharpness 24.0 (22.4, 26.6)  flicker 0.60  kbit/s [277]  no face 0
+size:240+vp8:300@360+x264:1000                       WER  16.6 (12 to 23)  change  +2.5 (+0.2 to +5.4)  sharpness 21.9 (18.9, 23.7)  flicker 0.55  kbit/s [308, 934]  no face 0
+size:240+blur:2                                      WER  16.0 (12 to 23)  change  +1.9 (-0.4 to +4.6)  sharpness 7.8 (6.9, 8.7)  flicker 0.45  kbit/s []  no face 0
+size:240+smear:4                                     WER  15.0 (10 to 22)  change  +0.9 (-1.0 to +3.2)  sharpness 26.7 (22.1, 29.7)  flicker 0.54  kbit/s []  no face 0
+size:240+vp8:100@240                                 WER  21.6 (16 to 30)  change  +7.5 (+5.2 to +11.6)  sharpness 14.8 (13.6, 17.0)  flicker 0.55  kbit/s [105]  no face 0
+size:240+dim:0.02                                    WER  71.8 (51 to 90)  change +57.7 (+36.2 to +76.4)  sharpness nan (nan, nan)  flicker 1.37  kbit/s []  no face 31
+size:240+drop:0.25                                   WER  17.6 (13 to 23)  change  +3.5 (+1.1 to +5.7)  sharpness 28.6 (24.0, 31.8)  flicker 0.55  kbit/s []  no face 0
+size:240+freeze:6                                    WER  24.9 (20 to 33)  change +10.8 (+7.8 to +14.8)  sharpness 28.5 (23.9, 31.7)  flicker 0.55  kbit/s []  no face 0
+size:240+dim:0.1+smear:4+drop:0.1+vp8:300@360+x264:1000 WER  25.2 (20 to 33)  change +11.1 (+7.0 to +16.3)  sharpness 20.7 (18.7, 22.6)  flicker 0.54  kbit/s [313, 965]  no face 0
+size:240+dim:0.03+smear:4+freeze:6+vp8:150@240+x264:600 WER  61.0 (50 to 73)  change +46.8 (+34.6 to +58.8)  sharpness 18.3 (16.8, 19.5)  flicker 0.56  kbit/s [164, 583]  no face 0
+
+== lips and detail (eval/r6_webcam_lips.py report)
+quarters                      NASA                 desk webcam
+open              0.24 / 0.31 / 0.35          0.19 / 0.23 / 0.28
+work              2.67 / 3.09 / 3.49          1.89 / 2.34 / 3.02
+wide              1.51 / 2.28 / 3.02          1.34 / 1.70 / 2.14
+pitch             0.24 / 0.27 / 0.29          0.25 / 0.29 / 0.33
+detail         19.05 / 21.65 / 23.78       11.89 / 15.28 / 20.61
+
+WER by open, quarters of both groups together
+    0.03 to   0.21  NASA  20.0% (6 clips, 5 speakers)   webcam  66.0% (50 clips, 19 speakers)
+    0.21 to   0.25  NASA  15.0% (21 clips, 7 speakers)   webcam  61.3% (35 clips, 15 speakers)
+    0.25 to   0.30  NASA  11.0% (12 clips, 7 speakers)   webcam  41.2% (44 clips, 13 speakers)
+    0.30 to   0.62  NASA  13.9% (48 clips, 15 speakers)   webcam  45.7% (8 clips, 8 speakers)
+
+WER by work, quarters of both groups together
+    0.49 to   2.10  NASA  32.9% (9 clips, 9 speakers)   webcam  66.9% (47 clips, 17 speakers)
+    2.10 to   2.68  NASA  18.4% (15 clips, 8 speakers)   webcam  58.0% (41 clips, 21 speakers)
+    2.68 to   3.28  NASA  14.5% (32 clips, 13 speakers)   webcam  48.0% (24 clips, 13 speakers)
+    3.28 to   4.49  NASA   8.4% (31 clips, 12 speakers)   webcam  38.0% (25 clips, 11 speakers)
+
+WER by wide, quarters of both groups together
+    0.64 to   1.35  NASA  18.5% (18 clips, 9 speakers)   webcam  47.2% (38 clips, 16 speakers)
+    1.35 to   1.85  NASA   5.3% (14 clips, 8 speakers)   webcam  47.7% (42 clips, 20 speakers)
+    1.85 to   2.60  NASA  14.2% (23 clips, 9 speakers)   webcam  48.0% (33 clips, 17 speakers)
+    2.60 to   5.63  NASA  15.9% (33 clips, 11 speakers)   webcam  91.7% (23 clips, 10 speakers)
+
+WER by pitch, quarters of both groups together
+    0.16 to   0.24  NASA  16.6% (24 clips, 9 speakers)   webcam  34.8% (32 clips, 8 speakers)
+    0.24 to   0.28  NASA  12.0% (28 clips, 12 speakers)   webcam  49.7% (28 clips, 9 speakers)
+    0.28 to   0.31  NASA  12.0% (30 clips, 10 speakers)   webcam  62.7% (26 clips, 12 speakers)
+    0.31 to   0.43  NASA  28.1% (5 clips, 5 speakers)   webcam  65.8% (51 clips, 17 speakers)
+
+WER by detail, quarters of both groups together
+    6.24 to  13.97  NASA  12.2% (3 clips, 1 speakers)   webcam  69.3% (53 clips, 12 speakers)
+   13.97 to  19.31  NASA   8.5% (22 clips, 8 speakers)   webcam  48.3% (34 clips, 16 speakers)
+   19.31 to  21.89  NASA  12.9% (21 clips, 11 speakers)   webcam  50.4% (35 clips, 10 speakers)
+   21.89 to  26.50  NASA  18.6% (41 clips, 14 speakers)   webcam  30.3% (15 clips, 6 speakers)
+
+Odds of a wrong word on a webcam against NASA at equal ... (95% interval over speakers); then each measure, per standard deviation
+nothing: webcam x6.2 (3.4 to 10.1); 
+open, work, wide: webcam x6.0 (3.1 to 9.8); open x1.00 (0.53 to 1.42), work x0.67 (0.44 to 1.11), wide x1.34 (0.97 to 1.85)
+detail: webcam x4.7 (2.5 to 8.1); detail x0.77 (0.53 to 1.01)
+detail, open, work, wide: webcam x5.2 (2.6 to 9.2); detail x0.86 (0.57 to 1.20), open x1.07 (0.55 to 1.57), work x0.66 (0.45 to 1.04), wide x1.29 (0.91 to 1.85)
+detail, open, work, wide, pitch, bits, own, rate, shake, live_fps: webcam x5.3 (2.4 to 9.8); detail x0.86 (0.50 to 1.28), open x1.36 (0.78 to 1.93), work x0.53 (0.31 to 0.82), wide x1.03 (0.76 to 1.36), pitch x0.98 (0.76 to 1.29), bits x1.39 (1.00 to 1.98), own x1.40 (1.07 to 2.23), rate x1.25 (0.93 to 1.98), shake x1.63 (1.12 to 2.30), live_fps x0.87 (0.68 to 1.18)
+
+== more degradations
+size:240+dim:0.03+smear:4+vp8:150@240+x264:600       WER  47.2 (37 to 58)  change +33.1 (+22.5 to +43.3)  sharpness 17.7 (16.5, 18.8)  flicker 0.59  kbit/s [164, 580]  no face 0
+size:240+vp8:60@180+x264:600                         WER  37.3 (30 to 51)  change +23.2 (+17.5 to +32.4)  sharpness 15.2 (14.5, 16.0)  flicker 0.57  kbit/s [65, 555]  no face 0
+size:240+blur:4                                      WER  17.7 (13 to 25)  change  +3.6 (+1.1 to +6.8)  sharpness 6.2 (5.3, 8.3)  flicker 0.42  kbit/s []  no face 0
+size:240+dim:0.03                                    WER  55.1 (39 to 70)  change +41.0 (+23.7 to +55.2)  sharpness nan (nan, nan)  flicker 1.35  kbit/s []  no face 13
+clean                                                          detail  19.0  21.6  23.7  noise  13.7  flicker 0.61  new/s 25.0  contrast 27
+desk webcams                                                   detail  11.9  15.3  20.6  noise   7.1  flicker 0.55  new/s 25.0  contrast 31
+size:240+blur:4                                                detail  12.2  14.1  16.6  noise   5.0  flicker 0.42  new/s 25.0  contrast 24
+size:240+dim:0.03                                              detail  18.2  20.2  22.2  noise  49.0  flicker 1.36  new/s 25.0  contrast 34
+size:240+dim:0.03+smear:4+vp8:150@240+x264:600                 detail  16.5  18.9  20.6  noise   8.9  flicker 0.59  new/s 25.0  contrast 26
+size:240+vp8:60@180+x264:600                                   detail  16.6  18.8  21.1  noise   8.4  flicker 0.57  new/s 25.0  contrast 25
+
+== accent (eval/r6_webcam_accent.py)
+NASA         p(English) quarters [0.989, 0.996, 0.997, 0.999]   loss [0.58, 0.75, 1.06]
+desk webcam  p(English) quarters [0.837, 0.925, 0.978, 0.992]   loss [0.74, 1.03, 1.46]
+NASA         WER by p_en: 0.86-1.00: 16.0% (18 speakers)  1.00-1.00: 11.9% (11 speakers)  1.00-1.00: 15.0% (12 speakers)
+NASA         WER by loss: 0.35-0.66: 10.8% (11 speakers)  0.66-0.94: 17.7% (16 speakers)  0.94-3.35: 16.5% (14 speakers)
+desk webcam  WER by p_en: 0.15-0.95: 52.0% (19 speakers)  0.95-0.99: 56.3% (21 speakers)  0.99-1.00: 56.2% (16 speakers)
+desk webcam  WER by loss: 0.35-0.79: 55.5% (20 speakers)  0.79-1.28: 48.9% (22 speakers)  1.28-3.59: 64.8% (20 speakers)
+nothing: webcam x6.2 (3.4 to 10.1); 
+foreign: webcam x6.5 (3.8 to 10.7); foreign x0.90 (0.78 to 1.74)
+foreign, loss: webcam x6.1 (3.6 to 10.1); foreign x0.89 (0.73 to 1.37), loss x1.33 (1.10 to 1.62)
+foreign, loss, work, detail, bits, own, shake: webcam x4.2 (2.3 to 7.7); foreign x0.93 (0.74 to 2.04), loss x1.16 (0.87 to 1.37), work x0.67 (0.41 to 0.83), detail x0.88 (0.56 to 1.18), bits x1.14 (0.84 to 1.70), own x1.41 (1.09 to 2.14), shake x1.57 (1.15 to 2.11)
+
+== pilot: hush.adapt recipe, 86 NASA clips x 3, both models, 32-bit reading (eval/r6_webcam_train.py table)
+desk webcams  trained on none      WER  53.9   against clean:  -6.5 (-10.1 to -2.5)
+desk webcams  trained on clean     WER  60.4   against none:  +6.5 (+2.5 to +10.1)
+desk webcams  trained on degraded  WER  57.2   against none:  +3.3 (-0.1 to +6.3)   against clean:  -3.2 (-6.4 to +0.3)
+CREMA-D       trained on none      WER   8.4   against clean:  +0.3 (-1.3 to +1.8)
+CREMA-D       trained on clean     WER   8.2   against none:  -0.3 (-1.8 to +1.3)
+CREMA-D       trained on degraded  WER   8.4   against none:  +0.0 (-1.0 to +1.3)   against clean:  +0.3 (+0.0 to +0.8)
+
+== camera damage only: exposure, then light and noise, then noise removal
+clean                                                WER  14.1 (10 to 19)  change  +0.0 (+0.0 to +0.0)  sharpness 27.6 (22.9, 30.8)  flicker 0.61  kbit/s []  no face 0
+size:240                                             WER  14.5 (11 to 20)  change  +0.4 (-1.1 to +1.6)  sharpness 28.5 (24.0, 31.7)  flicker 0.60  kbit/s []  no face 0
+size:240+smear:4                                     WER  15.0 (10 to 22)  change  +0.9 (-1.0 to +3.2)  sharpness 26.7 (22.1, 29.7)  flicker 0.54  kbit/s []  no face 0
+size:240+drop:0.25                                   WER  17.6 (13 to 23)  change  +3.5 (+1.1 to +5.7)  sharpness 28.6 (24.0, 31.8)  flicker 0.55  kbit/s []  no face 0
+size:240+smear:2+dim:0.3+nr:0.6                      WER  19.0 (14 to 28)  change  +4.9 (+1.5 to +9.2)  sharpness 24.8 (21.1, 26.8)  flicker 0.57  kbit/s []  no face 0
+size:240+smear:4+dim:0.1+nr:0.6                      WER  22.4 (18 to 29)  change  +8.2 (+5.1 to +11.4)  sharpness 30.4 (25.7, 33.0)  flicker 0.73  kbit/s []  no face 0
+size:240+smear:4+dim:0.05+nr:0.6                     WER  25.8 (20 to 34)  change +11.6 (+7.6 to +15.6)  sharpness 37.1 (31.1, 41.0)  flicker 0.90  kbit/s []  no face 0
+size:240+smear:4+dim:0.03+nr:0.6                     WER  31.6 (25 to 40)  change +17.5 (+10.5 to +24.4)  sharpness 43.2 (35.9, 48.2)  flicker 1.03  kbit/s []  no face 0
+size:240+smear:4+dim:0.1                             WER  23.0 (19 to 29)  change  +8.9 (+5.8 to +12.3)  sharpness 45.0 (38.4, 51.0)  flicker 1.24  kbit/s []  no face 0
+size:240+smear:4+dim:0.05+nr:0.6+drop:0.25           WER  29.8 (25 to 36)  change +15.7 (+12.0 to +19.8)  sharpness 36.9 (31.1, 41.0)  flicker 0.79  kbit/s []  no face 0
+desk webcams                                                   detail  11.9  15.3  20.6  noise   7.1  flicker 0.55  new/s 25.0  contrast 31
+clean                                                          detail  19.0  21.6  23.7  noise  13.7  flicker 0.61  new/s 25.0  contrast 27
+size:240+smear:2+dim:0.3+nr:0.6                                detail  18.3  20.8  23.0  noise  12.3  flicker 0.57  new/s 25.0  contrast 26
+size:240+smear:4+dim:0.1+nr:0.6                                detail  17.7  20.5  22.6  noise  13.3  flicker 0.73  new/s 25.0  contrast 26
+size:240+smear:4+dim:0.05+nr:0.6                               detail  17.3  20.0  22.2  noise  15.6  flicker 0.90  new/s 25.0  contrast 26
+size:240+smear:4+dim:0.03+nr:0.6                               detail  17.6  19.7  22.0  noise  19.4  flicker 1.03  new/s 25.0  contrast 26
+size:240+smear:4+dim:0.1                                       detail  18.3  21.1  23.0  noise  27.6  flicker 1.24  new/s 25.0  contrast 28
+size:240+smear:4+dim:0.05+nr:0.6+drop:0.25                     detail  17.4  20.0  22.3  noise  15.7  flicker 0.79  new/s 24.8  contrast 26

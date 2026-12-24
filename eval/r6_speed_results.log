@@ -1,0 +1,231 @@
+== training step, 32-bit vs bf16 (autocast; tried and removed): 8 clips x 5 passes of a CREMA-D speaker, first model; loss on 4 other sentences, seconds (1013 shared the machine)
+1001: before 0.9834, 32-bit 1.4906 (35 s), bf16 1.6367 (32 s), 32-bit, other seed 1.2641 (36 s)
+1007: before 1.4438, 32-bit 1.5261 (51 s), bf16 1.5420 (40 s), 32-bit, other seed 1.4066 (51 s)
+1013: before 0.9125, 32-bit 0.6352 (85 s), bf16 0.6821 (164 s), 32-bit, other seed 0.5623 (214 s)
+1022: before 0.3557, 32-bit 0.3432 (46 s), bf16 0.3593 (34 s), 32-bit, other seed 0.3300 (40 s)
+1031: before 1.5779, 32-bit 1.5065 (42 s), bf16 1.6207 (30 s), 32-bit, other seed 1.4970 (35 s)
+
+== WER against seconds, open benchmark dev, 130 clips (settings run on all of them); eval/r6_speed_curve.py table
+130 clips, 1705 words, 23 speakers; change against beam=20, 95% interval over speakers
+beam=20,lm=0.0                      0.461 s  WER  37.5   -3.5 (-6.6 to -1.3)  best of 10:  30.9  hypotheses 351
+beam=20,margin=5,lm=0.15            0.759 s  WER  37.9   -3.0 (-5.1 to -1.7)  best of 10:  32.2  hypotheses 281
+beam=20,lm=0.15                     0.770 s  WER  38.1   -2.9 (-5.2 to -1.3)  best of 10:  32.4  hypotheses 375
+beam=20                             0.845 s  WER  41.0   +0.0 (+0.0 to +0.0)  best of 10:  34.4  hypotheses 392
+beam=40,lm=0.15                     1.167 s  WER  37.3   -3.7 (-6.3 to -1.8)  best of 10:  31.1  hypotheses 722
+beam=40                             1.248 s  WER  40.4   -0.6 (-2.7 to +1.2)  best of 10:  33.4  hypotheses 757
+beam=20,lm=0.1                        nan s  WER  37.7   -3.3 (-6.1 to -1.2)  best of 10:  31.7  hypotheses 364
+beam=20,lm=0.2                        nan s  WER  39.6   -1.4 (-2.8 to -0.3)  best of 10:  33.7  hypotheses 382
+
+== the same, first 92 clips (all settings; enc8 = 8-bit conformers)
+92 clips, 1200 words, 15 speakers; change against beam=20, 95% interval over speakers
+beam=20,lm=0.0                      0.461 s  WER  42.1   -3.8 (-7.6 to -1.2)  best of 10:  35.5  hypotheses 357
+beam=5                              0.590 s  WER  47.9   +2.0 (+0.3 to +3.5)  best of 10:  44.4  hypotheses 108
+beam=10                             0.697 s  WER  48.2   +2.2 (-0.6 to +5.5)  best of 10:  43.0  hypotheses 209
+beam=15                             0.748 s  WER  45.8   -0.2 (-0.9 to +0.4)  best of 10:  39.9  hypotheses 305
+beam=20,margin=5                    0.756 s  WER  45.8   -0.1 (-0.8 to +0.5)  best of 10:  38.8  hypotheses 296
+beam=20,margin=5,lm=0.15            0.759 s  WER  42.3   -3.6 (-6.3 to -1.9)  best of 10:  37.6  hypotheses 302
+beam=20,lm=0.15                     0.770 s  WER  42.7   -3.2 (-6.3 to -1.4)  best of 10:  37.8  hypotheses 384
+beam=20                             0.845 s  WER  45.9   +0.0 (+0.0 to +0.0)  best of 10:  39.7  hypotheses 402
+beam=40,margin=5                    0.917 s  WER  45.2   -0.7 (-3.3 to +1.4)  best of 10:  38.3  hypotheses 489
+beam=30                             1.008 s  WER  45.5   -0.4 (-2.5 to +1.5)  best of 10:  39.3  hypotheses 593
+beam=40,lm=0.15                     1.167 s  WER  41.8   -4.2 (-7.4 to -2.1)  best of 10:  36.0  hypotheses 738
+beam=40                             1.248 s  WER  44.7   -1.2 (-4.2 to +1.2)  best of 10:  38.5  hypotheses 776
+beam=60                             1.613 s  WER  45.6   -0.3 (-3.4 to +2.6)  best of 10:  38.1  hypotheses 1138
+beam=20,enc8=1                        nan s  WER  44.8   -1.2 (-2.5 to -0.3)  best of 10:  38.8  hypotheses 402
+beam=20,lm=0.1                        nan s  WER  42.5   -3.4 (-7.0 to -0.8)  best of 10:  36.8  hypotheses 371
+beam=20,lm=0.25                       nan s  WER  43.8   -2.2 (-3.6 to -1.1)  best of 10:  38.8  hypotheses 396
+beam=20,lm=0.2,ctc=0.2                nan s  WER  44.0   -1.9 (-4.1 to -0.6)  best of 10:  38.2  hypotheses 380
+beam=20,lm=0.2,w2=0.65                nan s  WER  44.5   -1.4 (-3.9 to +1.2)  best of 10:  38.3  hypotheses 391
+beam=40,lm=0.2                        nan s  WER  42.5   -3.4 (-6.1 to -1.2)  best of 10:  36.4  hypotheses 750
+beam=40,margin=5,lm=0.2               nan s  WER  43.3   -2.6 (-5.6 to -0.4)  best of 10:  36.7  hypotheses 501
+beam=20,margin=8                      nan s  WER  45.7   -0.2 (-0.8 to +0.2)  best of 10:  39.6  hypotheses 373
+beam=40,margin=8                      nan s  WER  44.6   -1.3 (-4.4 to +1.4)  best of 10:  38.4  hypotheses 680
+beam=20,w2=0.35                       nan s  WER  48.2   +2.3 (-0.4 to +4.7)  best of 10:  41.6  hypotheses 405
+beam=20,w2=0.65                       nan s  WER  45.0   -0.9 (-2.6 to +0.2)  best of 10:  38.8  hypotheses 404
+beam=20,lm=0.2                        nan s  WER  44.2   -1.7 (-3.2 to -0.8)  best of 10:  38.9  hypotheses 391
+beam=20,lm=0.4                        nan s  WER  48.5   +2.6 (-1.3 to +5.9)  best of 10:  42.5  hypotheses 416
+beam=20,ctc=0.2                       nan s  WER  45.0   -0.9 (-2.2 to +0.3)  best of 10:  38.8  hypotheses 392
+beam=20,ctc=0.05                      nan s  WER  47.2   +1.3 (-0.6 to +3.2)  best of 10:  41.5  hypotheses 414
+beam=20,k=10                          nan s  WER  91.8  +45.9 (+29.0 to +59.4)  best of 10:  36.2  hypotheses 393
+beam=20,k=60                          nan s  WER  45.9   +0.0 (+0.0 to +0.0)  best of 10:  39.7  hypotheses 402
+beam=20,margin=3                      nan s  WER  48.0   +2.1 (+0.3 to +3.7)  best of 10:  42.8  hypotheses 160
+beam=40,margin=3                      nan s  WER  47.4   +1.5 (-3.2 to +5.1)  best of 10:  40.0  hypotheses 179
+
+== the 38 clips added later
+38 clips, 505 words, 10 speakers; change against beam=20, 95% interval over speakers
+beam=20,lm=0.0                      0.461 s  WER  26.5   -2.8 (-8.4 to +1.2)  best of 10:  19.8  hypotheses 336
+beam=20,margin=5,lm=0.15            0.759 s  WER  27.5   -1.8 (-4.5 to +0.5)  best of 10:  19.4  hypotheses 232
+beam=20,lm=0.15                     0.770 s  WER  27.1   -2.2 (-5.7 to +1.1)  best of 10:  19.6  hypotheses 354
+beam=20                             0.845 s  WER  29.3   +0.0 (+0.0 to +0.0)  best of 10:  21.8  hypotheses 368
+beam=40,lm=0.15                     1.167 s  WER  26.7   -2.6 (-7.4 to +1.0)  best of 10:  19.4  hypotheses 683
+beam=40                             1.248 s  WER  30.3   +1.0 (-1.6 to +3.2)  best of 10:  21.2  hypotheses 712
+beam=20,lm=0.1                        nan s  WER  26.1   -3.2 (-7.8 to +0.5)  best of 10:  19.8  hypotheses 349
+beam=20,lm=0.2                        nan s  WER  28.5   -0.8 (-3.8 to +1.8)  best of 10:  21.4  hypotheses 360
+
+== CREMA-D, 155 clips (sub / del / ins)
+beam=20            WER 4.6  sub 3.8 del 0.3 ins 0.5  same as default 155/155
+beam=20,lm=0.2     WER 4.3  sub 3.3 del 0.7 ins 0.3  same as default 151/155
+beam=20,lm=0.15    WER 4.4  sub 3.4 del 0.7 ins 0.3  same as default 150/155
+beam=20,lm=0.1     WER 4.4  sub 3.4 del 0.7 ins 0.3  same as default 150/155
+beam=20,lm=0.0     WER 5.0  sub 3.8 del 0.8 ins 0.3  same as default 144/155
+
+== real app, before and after (eval/r6_speed_wait.py): take s, then wait, encoders, search for each way, same text
+fosdem21-community-devroom-oss-more-than-licence-186736.mp4 [3.6  7.62 0.82 6.51 2.05 0.52 1.25 1.  ]
+fosdem21-community-devroom-oss-more-than-licence-251336.mp4 [ 7.36 20.05  1.12 18.66  3.71  0.78  2.65  0.  ]
+fosdem21-emu101-260760.mp4 [1.72 5.58 0.71 4.61 1.84 0.48 1.11 1.  ]
+fosdem21-foss-for-historians-050722.mp4 [3.84 9.15 0.89 8.01 2.27 0.6  1.42 1.  ]
+fosdem21-gfxprim-098074.mp4 [5.88 9.93 1.12 8.52 2.92 0.74 1.91 0.  ]
+fosdem21-introtothepowerdevroom-047931.mp4 [3.84 9.12 1.06 7.8  2.2  0.66 1.28 1.  ]
+fosdem21-osgeolive-129486.mp4 [2.24 7.13 0.91 5.93 1.86 0.53 1.08 1.  ]
+fosdem21-osgeolive-138021.mp4 [2.84 8.57 0.8  7.51 2.32 0.49 1.57 0.  ]
+fosdem21-sca-update-qna-013915.mp4 [ 7.04 19.37  1.17 17.93  4.13  0.94  2.91  1.  ]
+nasa-clip-002910.mp4 [ 5.12 10.27  1.1   8.91  2.44  0.75  1.43  1.  ]
+nasa-clip-005055.mp4 [ 6.88 16.7   1.49 14.95  3.19  0.81  2.13  1.  ]
+all: 11 clips of 4.6 s, same text 8
+   before                                            wait 11.23 s (slowest 20.05), encoders 1.02, search 9.94
+   now                                               wait 2.63 s (slowest 4.13), encoders 0.66, search 1.70
+under 5 s: 6 clips of 3.0 s, same text 5
+   before                                            wait 7.86 s (slowest 9.15), encoders 0.87, search 6.73
+   now                                               wait 2.09 s (slowest 2.32), encoders 0.55, search 1.29
+5 s and more: 5 clips of 6.5 s, same text 3
+   before                                            wait 15.26 s (slowest 20.05), encoders 1.20, search 13.79
+   now                                               wait 3.28 s (slowest 4.13), encoders 0.80, search 2.21
+
+== real app, thread layouts
+fosdem21-0ad-109242.mp4 [6.8  3.53 1.01 2.26 2.2  0.85 1.1  2.17 0.72 1.19 2.51 0.78 1.47 0.  ]
+fosdem21-community-devroom-oss-more-than-licence-251336.mp4 [7.36 7.22 1.28 5.67 3.94 1.19 2.49 3.73 0.77 2.65 4.64 1.2  3.16 0.  ]
+fosdem21-emu101-335832.mp4 [7.24 7.35 1.56 5.47 4.03 1.34 2.38 3.81 1.06 2.43 3.29 0.79 2.23 1.  ]
+fosdem21-foss-for-historians-052041.mp4 [6.16 5.14 1.01 3.86 3.45 1.12 2.08 3.1  0.77 2.06 3.74 1.16 2.32 1.  ]
+fosdem21-introtothepowerdevroom-011410.mp4 [5.92 4.54 1.12 3.16 2.96 1.1  1.6  2.49 0.77 1.46 2.74 0.77 1.71 1.  ]
+fosdem21-introtothepowerdevroom-059913.mp4 [8.28 5.41 1.71 3.45 3.58 1.74 1.58 3.07 1.19 1.61 3.46 1.3  1.9  1.  ]
+fosdem21-osgeolive-134762.mp4 [2.4  3.37 0.94 2.19 2.02 0.82 0.96 1.88 0.54 1.06 1.83 0.47 1.11 1.  ]
+fosdem21-postgresql-and-the-sql-standard-170056.mp4 [8.72 5.79 1.55 3.94 3.87 1.6  1.97 3.06 1.01 1.76 3.11 0.87 1.95 1.  ]
+nasa-clip-002682.mp4 [2.28 2.85 0.75 1.86 1.69 0.62 0.83 1.64 0.48 0.92 1.95 0.72 0.99 1.  ]
+nasa-clip-005055.mp4 [6.88 5.02 1.13 3.64 3.7  1.32 2.13 3.18 0.85 2.07 3.3  0.83 2.22 1.  ]
+all: 10 clips of 6.2 s, same text 8
+   all cores per product  wait 5.02 s (slowest 7.35), encoders 1.20, search 3.55
+   search side by side    wait 3.15 s (slowest 4.03), encoders 1.17, search 1.71
+   both side by side      wait 2.81 s (slowest 3.81), encoders 0.82, search 1.72
+   measured as it goes    wait 3.06 s (slowest 4.64), encoders 0.89, search 1.91
+under 5 s: 2 clips of 2.3 s, same text 2
+   all cores per product  wait 3.11 s (slowest 3.37), encoders 0.84, search 2.02
+   search side by side    wait 1.86 s (slowest 2.02), encoders 0.72, search 0.89
+   both side by side      wait 1.76 s (slowest 1.88), encoders 0.51, search 0.99
+   measured as it goes    wait 1.89 s (slowest 1.95), encoders 0.59, search 1.05
+5 s and more: 8 clips of 7.2 s, same text 6
+   all cores per product  wait 5.50 s (slowest 7.35), encoders 1.29, search 3.93
+   search side by side    wait 3.47 s (slowest 4.03), encoders 1.28, search 1.92
+   both side by side      wait 3.07 s (slowest 3.81), encoders 0.89, search 1.90
+   measured as it goes    wait 3.35 s (slowest 4.64), encoders 0.96, search 2.12
+
+== beside busy programs (eval/r6_speed_load.py): front and tail, then train; default and passive waiting
+wait policy: default
+0 busy programs, front by threads  1: 0.134 (worst 0.136)   2: 0.073 (worst 0.077)   3: 0.050 (worst 0.051)   4: 0.040 (worst 0.042)
+0 busy programs, tail  by threads  1: 0.443 (worst 0.510)   2: 0.320 (worst 0.344)
+2 busy programs, front by threads  1: 0.079 (worst 0.086)   2: 0.055 (worst 0.056)   3: 0.109 (worst 0.322)   4: 0.076 (worst 0.082)
+2 busy programs, tail  by threads  1: 0.495 (worst 0.574)   2: 0.632 (worst 0.803)
+4 busy programs, front by threads  1: 0.144 (worst 0.164)   2: 0.231 (worst 0.315)   3: 0.185 (worst 0.365)   4: 0.169 (worst 0.197)
+4 busy programs, tail  by threads  1: 0.790 (worst 0.929)   2: 1.000 (worst 1.977)
+wait policy: PASSIVE
+0 busy programs, front by threads  1: 0.089 (worst 0.112)   2: 0.076 (worst 0.089)   3: 0.059 (worst 0.064)   4: 0.061 (worst 0.072)
+0 busy programs, tail  by threads  1: 0.449 (worst 0.471)   2: 0.341 (worst 0.382)
+2 busy programs, front by threads  1: 0.138 (worst 0.141)   2: 0.077 (worst 0.087)   3: 0.093 (worst 0.098)   4: 0.084 (worst 0.094)
+2 busy programs, tail  by threads  1: 0.547 (worst 0.659)   2: 0.535 (worst 0.627)
+4 busy programs, front by threads  1: 0.173 (worst 0.193)   2: 0.128 (worst 0.133)   3: 0.148 (worst 0.192)   4: 0.157 (worst 0.168)
+4 busy programs, tail  by threads  1: 0.853 (worst 1.140)   2: 1.064 (worst 1.180)
+wait policy: default
+0 busy programs, train by threads  4: 1.117 (worst 1.183)   3: 1.543 (worst 1.628)   2: 1.790 (worst 1.862)
+2 busy programs, train by threads  4: 20.434 (worst 20.434)   3: 3.563 (worst 3.741)   2: 1.768 (worst 1.835)
+4 busy programs, train by threads  4: 21.534 (worst 21.534)   3: 13.376 (worst 13.376)   2: 4.272 (worst 8.638)
+passive, train:
+0 busy programs, train by threads  4: 1.327 (worst 1.380)   2: 1.757 (worst 1.836)
+2 busy programs, train by threads  4: 2.087 (worst 2.289)   2: 1.622 (worst 1.803)
+4 busy programs, train by threads  4: 4.150 (worst 4.377)   2: 4.220 (worst 4.365)
+
+== real app beside 0 and 2 busy programs
+0_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.38 s (slowest 3.36), encoders 0.71, search 1.40
+0_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 2.37 s (slowest 3.21), encoders 0.67, search 1.43
+2_PASSIVE.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.52 s (slowest 4.92), encoders 1.21, search 1.99
+2_default.log
+all: 6 clips of 5.2 s, same text 6
+   now                                               wait 3.66 s (slowest 4.79), encoders 1.22, search 2.08
+
+== one thread for the whole search, idle, paired
+32-bit old, auto 1.340 s
+32-bit one thread, auto 1.277 s
+32-bit old, side by side 1.276 s
+32-bit one thread, side by side 1.281 s
+8-bit old, auto 0.758 s
+8-bit one thread, auto 0.757 s
+8-bit old, side by side 0.732 s
+8-bit one thread, side by side 0.746 s
+
+== first sentence, 6 busy programs
+load 6, 32-bit, none    0.0 s then [5.16, 4.94, 4.09, 4.59] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 2.0s, 9 steps, 0 of them split over the cores (longest step 0.27s), encoders PyTorch on cpu, 4 threads, 32-bit
+load 6, 32-bit, warm-up 5.4 s then [4.85, 4.83, 4.38, 4.5] front end 2 0.0s, front end 1 0.0s, encoder 2 2.5s, encoder 1 2.6s, search 1.9s, 9 steps, 0 of them split over the cores (longest step 0.25s), encoders PyTorch on cpu, 4 threads, 32-bit
+
+== sentences over 5 s in the app: take, then wait / encoders / search without and with the depth limit and 8-bit conformers, same text
+fosdem21-0ad-088856.mp4 [5.68 1.93 0.58 1.1  1.58 0.42 0.91 1.  ]
+fosdem21-community-devroom-oss-more-than-licence-236540.mp4 [7.   2.66 0.75 1.63 2.39 0.51 1.6  0.  ]
+fosdem21-foss-for-historians-001853.mp4 [5.4  1.76 0.61 0.87 1.41 0.35 0.8  1.  ]
+fosdem21-hatchet-151283.mp4 [5.92 2.31 0.67 1.38 2.1  0.49 1.34 1.  ]
+fosdem21-introtothepowerdevroom-059913.mp4 [8.28 2.86 1.13 1.47 2.56 0.89 1.41 1.  ]
+fosdem21-porting-fwupd-to-the-bsd-105246.mp4 [6.08 3.08 0.76 2.05 2.28 0.49 1.53 0.  ]
+fosdem21-python-reloading-174032.mp4 [8.12 3.99 0.93 2.76 3.61 0.7  2.59 0.  ]
+fosdem21-ttddatascience-139081.mp4 [7.12 2.69 1.1  1.33 2.03 0.6  1.16 0.  ]
+nasa-08385631-012000.mp4 [5.48 3.   0.84 1.9  2.36 0.57 1.54 1.  ]
+nasa-7b4821eb-008312.mp4 [5.56 2.19 0.8  1.12 1.76 0.55 0.93 1.  ]
+nasa-clip-000269.mp4 [5.2  2.66 0.76 1.64 2.09 0.49 1.36 1.  ]
+nasa-clip-010120.mp4 [6.48 2.38 0.75 1.37 2.23 0.61 1.36 1.  ]
+all: 12 clips of 6.4 s, same text 8
+   no shortcuts                                      wait 2.63 s (slowest 3.99), encoders 0.81, search 1.55
+   depth 8, 8-bit conformers                         wait 2.20 s (slowest 3.61), encoders 0.56, search 1.38
+
+== 146 new dev clips, 36 new speakers, one look
+146 clips, 1794 words, 36 speakers; change against beam=20, 95% interval over speakers
+beam=20,margin=5                    0.756 s  WER  41.0   +0.1 (-1.2 to +1.5)  best of 10:  33.3  hypotheses 246
+beam=20,lm=0.15                     0.770 s  WER  38.4   -2.6 (-5.0 to +0.3)  best of 10:  31.0  hypotheses 334
+beam=20                             0.845 s  WER  41.0   +0.0 (+0.0 to +0.0)  best of 10:  32.7  hypotheses 350
+beam=20,enc8=1                        nan s  WER  40.2   -0.7 (-1.9 to +0.4)  best of 10:  33.6  hypotheses 351
+beam=20,margin=5,depth=8,enc8=1       nan s  WER  40.4   -0.6 (-1.5 to +0.5)  best of 10:  33.8  hypotheses 238
+
+== depth limit, 32-bit
+32-bit 31 clips; depth 8 keeps every candidate within 8 points, in order: 31 ; same best text with margin 5 too: 27 ; word choices identical with depth 8: 15 ; doubted words identical: 31
+   40 candidates 1.77 s (over 5 s of video: 2.17), hypotheses 12525
+   depth 8 1.49 s (over 5 s of video: 1.89), hypotheses 11050
+   depth 8, margin 5 1.41 s (over 5 s of video: 1.77), hypotheses 8311
+
+== draft coverage
+osdem21-0ad-088856 5.72 steps 19 nodes 327 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 215 | cut 2.0: hit 35%, steps all hit 1, few(<=4) 3, draft nodes 325 | cut 1.0: hit 68%, steps all hit 1, few(<=4) 8, draft nodes 475
+-historians-001853 5.44 steps 17 nodes 294 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 116 | cut 2.0: hit 37%, steps all hit 1, few(<=4) 3, draft nodes 231 | cut 1.0: hit 58%, steps all hit 2, few(<=4) 4, draft nodes 350
+m21-gfxprim-098074 5.88 steps 28 nodes 509 | cut 3.0: hit 24%, steps all hit 1, few(<=4) 2, draft nodes 232 | cut 2.0: hit 39%, steps all hit 1, few(<=4) 7, draft nodes 626 | cut 1.0: hit 53%, steps all hit 3, few(<=4) 9, draft nodes 907
+ipt-welcome-001608 7.76 steps 35 nodes 654 | cut 3.0: hit 33%, steps all hit 1, few(<=4) 2, draft nodes 368 | cut 2.0: hit 49%, steps all hit 1, few(<=4) 5, draft nodes 569 | cut 1.0: hit 66%, steps all hit 1, few(<=4) 20, draft nodes 770
+ql-standard-170056 8.76 steps 28 nodes 520 | cut 3.0: hit 48%, steps all hit 1, few(<=4) 6, draft nodes 366 | cut 2.0: hit 55%, steps all hit 1, few(<=4) 7, draft nodes 459 | cut 1.0: hit 72%, steps all hit 4, few(<=4) 13, draft nodes 602
+sa-0cce44ac-005478 6.44 steps 26 nodes 492 | cut 3.0: hit 49%, steps all hit 2, few(<=4) 7, draft nodes 313 | cut 2.0: hit 65%, steps all hit 4, few(<=4) 13, draft nodes 445 | cut 1.0: hit 81%, steps all hit 9, few(<=4) 10, draft nodes 597
+sa-9ef40caf-002910 5.16 steps 17 nodes 316 | cut 3.0: hit 26%, steps all hit 1, few(<=4) 0, draft nodes 124 | cut 2.0: hit 39%, steps all hit 1, few(<=4) 4, draft nodes 249 | cut 1.0: hit 68%, steps all hit 1, few(<=4) 7, draft nodes 405
+che-L30-UHD-322474 7.64 steps 38 nodes 720 | cut 3.0: hit 45%, steps all hit 1, few(<=4) 8, draft nodes 445 | cut 2.0: hit 62%, steps all hit 2, few(<=4) 19, draft nodes 633 | cut 1.0: hit 76%, steps all hit 5, few(<=4) 22, draft nodes 777
+
+== language-model weight 0.15 against 0.3, 38 dev clips added after the choice, 32-bit (eval/r6_speed_pool.py)
+130 first dev clips, 92 chose the weight, 38 added later
+speaker, clips, words, errors at 0.3, errors at 0.15, also among the 92
+spk057 5 66 49 47 no
+spk005 6 93 32 29 yes
+spk047 9 114 16 14 no
+spk048 3 53 8 8 no
+spk049 1 7 1 1 no
+spk007 2 23 1 0 yes
+spk016 2 25 6 4 no
+spk017 2 25 8 10 no
+spk033 4 51 27 23 no
+spk028 4 48 7 4 no
+all 38 505 155 140
+
+== depth limit by language-model weight, 32-bit (eval/r6_speed_depth.py)
+language-model weight 0.15, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 30, all other words offered 21. Search 1.81 -> 1.65 s
+language-model weight 0.3, depth 8, 31 clips. The same: candidates within the depth 31, best text 31, doubted words 31, all other words offered 15. Search 1.88 -> 1.63 s

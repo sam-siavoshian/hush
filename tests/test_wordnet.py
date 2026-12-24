@@ -196,7 +196,8 @@ def test_word_slots_are_built_for_the_typed_sentence_or_not_at_all():
 def test_the_words_a_front_end_shows_and_a_fix_by_pointing():
     """The app window picks a word by pointing at it (Hush.word_view, Hush.word_fix); the keys of the preview
     window and this end in the same place (_apply_words)."""
-    h = app(); applied = []
+    import threading
+    h = app(); h.lock = threading.Lock(); applied = []
     h._apply_words = lambda target, typed=False: applied.append(typed)
     r = dict(cands=[(h._words(t), s) for t, s in LIST], text=h.format(TEXTS[0]))
     r['words'] = h._word_edit(r, r['text']); h.pending, h.last = None, r
