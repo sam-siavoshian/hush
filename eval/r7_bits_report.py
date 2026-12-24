@@ -46,15 +46,15 @@ def with_rest(lp):
 REST = np.eye(101)[100]
 
 
-def newton(F, t, w=None, ridge=1e-6):
+def newton(F, t, w=None, ridge=1e-6, start=None):
     """Weights of the features F (each (N, 101)) and of an offset for 'anything else' that make the true entries t likeliest. Convex."""
-    N = len(t); X = np.stack([*F, np.broadcast_to(REST, F[0].shape)], -1); w = np.ones(N) if w is None else w; on = w > 0; X, t, w = X[on], t[on], w[on]; k = np.arange(len(t)); th = np.zeros(X.shape[-1]); th[0] = 1
+    N = len(t); X = np.stack([*F, np.broadcast_to(REST, F[0].shape)], -1); w = np.ones(N) if w is None else w; on = w > 0; X, t, w = X[on], t[on], w[on]; k = np.arange(len(t)); th = np.zeros(X.shape[-1]); th[0] = 1; th = th if start is None else start.copy()
     X = X - X.max(1, keepdims=True); cost = lambda th: (lambda s: -(w * (s[k, t] - add(s, 1))).sum() + ridge * th @ th)(X @ th); c = cost(th)
     for _ in range(60):
         s = X @ th; p = np.exp(s - add(s, 1)[:, None]); m = np.einsum('nv,nvf->nf', p, X); g = (w[:, None] * (m - X[k, t])).sum(0) + 2 * ridge * th; H = np.einsum('nv,nvf,nvg->fg', p * w[:, None], X, X) - np.einsum('n,nf,ng->fg', w, m, m) + 2 * ridge * np.eye(len(th))
         d = np.linalg.solve(H, g); step = 1.0
         while (n := cost(th - step * d)) > c and step > 1e-6: step /= 2
-        th = th - step * d; done = c - n < 1e-7 * abs(c); c = min(c, n)
+        th = th - step * d; done = c - n < 1e-6 * abs(c); c = min(c, n)
         if done: break
     return th
 
@@ -110,9 +110,9 @@ def report(lists, *folders):
             # too much trust in language?
             F = [with_rest(pv), -with_rest(pb)]
             for g, m in groups:
-                th = newton(F, S.t, m); D = np.array([newton(F, S.t, m * W[d]) for d in range(300)]); print(f'  {g:7s} best ranking a {show((th[0], D[:, 0]), 1, 2)}, b {show((th[1], D[:, 1]), 1, 2)}, b/a {show((th[1] / th[0], D[:, 1] / D[:, 0]), 1, 2)}')
-            e = pv - pb; lang = (e[:, 100] > e[:, 101]) * wrong; q = np.exp(pv[:, :100]); other = (np.array([[x == h.lower() for x in p['words']] for h, p in zip(S.h, words(S, lists))]) == 0) * q; want = (other * (e[:, :100] > e[:, 101:])).sum(1) / np.maximum(other.sum(1), 1e-9) * wrong
-            for g, m in groups: x, y = ratio(lang * m, wrong * m, W), ratio(want * m, wrong * m, W); print(f'  {g:7s} errors where the video spoke for the true word: {show(x)}%, expected of an ideal reader {show(y)}%, excess {show(minus(x, y))}')
+                th = newton(F, S.t, m); D = np.array([newton(F, S.t, m * W[d], start=th) for d in range(200)]) if way.endswith(('mixture', 'clips')) else th[None]; print(f'  {g:7s} best ranking a {show((th[0], D[:, 0]), 1, 2)}, b {show((th[1], D[:, 1]), 1, 2)}, b/a {show((th[1] / th[0], D[:, 1] / D[:, 0]), 1, 2)}')
+            e = pv - pb; near = wrong * (S.t < 100); lang = (e[:, 100] > e[:, 101]) * near; q = np.exp(pv[:, :100]); other = (np.array([[x == h.lower() for x in p['words']] for h, p in zip(S.h, words(S, lists))]) == 0) * q; want = (other * (e[:, :100] > e[:, 101:])).sum(1) / np.maximum(other.sum(1), 1e-9) * near
+            for g, m in groups: x, y = ratio(lang * m, near * m, W), ratio(want * m, near * m, W); print(f'  {g:7s} errors on listed words where the video spoke for the true word: {show(x)}%, expected of an ideal reader {show(y)}%, excess {show(minus(x, y))}')
         if S.ctc is not None:
             for i, way in ((-1, 'mixture'), (1, 'foreign'), (2, 'still'), (3, 'blank')): print(f'-- CTC head, {way}: bits seen per word ' + ', '.join(f'{g} {show(ratio((S.ctc[0] - S.ctc[i]) / L2 * m, m, W), 1, 2)}' for g, m in groups))
         explain(S, none['mixture'][:, 100], W, look)
@@ -124,11 +124,18 @@ def words(S, lists):
     return [p for c in meta('dev') if c['id'] in lists for w, p in zip(c['text'].split(), lists[c['id']]['places']) if not number(w)] if S.clips == len(lists) else sys.exit('some clips are missing')
 
 
-def bolted(S, G, lam):
+def bolted(S, G, lam, view=0):
     """The system with G^lam multiplied into it everywhere -> with video, without (both (N, 101)); the clips are weighed anew."""
-    f = lambda lp: (lambda s: s - add(s, -1)[..., None])(with_rest(lp) + lam * G); own, mix = f(S.own[0]), f(S.mix); n = np.arange(len(S.t)); step = mix[:, n, S.t]; w = np.zeros_like(step)
+    f = lambda lp: (lambda s: s - add(s, -1)[..., None])(with_rest(lp) + lam * G); own, mix = f(S.own[view]), f(S.mix); n = np.arange(len(S.t)); step = mix[:, n, S.t]; w = np.zeros_like(step)
     for i in range(1, len(n)): w[:, i] = 0 if S.clip[i] != S.clip[i - 1] else w[:, i - 1] + step[:, i - 1]
     return own, S.without(mix=mix, weight=w)
+
+
+def strengthen(S, G, L, i, view, base, mean):
+    """Check 2."""
+    e = with_rest(S.own[i]) - with_rest(S.without()); a0 = scored([L, e], S.t, S.speaker)[0] - base; p0 = scored([L, with_rest(S.own[i])], S.t, S.speaker)[0] - base; print(f'check 2, a stronger language model inside, video {view} (outside: the small one): without it {mean(a0)}, plain mix {mean(p0)}')
+    for lam in (0.25, 0.5, 1.0):
+        o, n = bolted(S, G, lam, i); x = scored([L, o - n], S.t, S.speaker)[0] - base; y = scored([L, o], S.t, S.speaker)[0] - base; print(f'  G^{lam:g}: {mean(x)}, change {mean(x - a0)} ({100 * (x - a0).mean() / a0.mean():+.1f}%); plain mix {mean(y)}, change {mean(y - p0)}')
 
 
 def beyond(lists, *folders):
@@ -140,9 +147,10 @@ def beyond(lists, *folders):
         main, th = scored([S.outside['big'], E(0)], S.t, S.speaker); bits = main - base['big'][0]; keep[S.name] = bits, W, S; print(f'BITS beyond the outside model: {mean(bits)} per word; studio {mean(bits, 1 - web)}, webcam {mean(bits, web)}; on listed words {mean(bits, (S.t < 100) * one)}, on the rest {mean(bits, (S.t == 100) * one)}; weights a {th[0]:.2f}, b {th[1]:.2f}, offset {th[2]:.2f}')
         print('check 1, no real video, fitted on it: ' + ', '.join(f'{n} {mean(scored([S.outside["big"], E(i)], S.t, S.speaker)[0] - base["big"][0])}' for i, n in ((1, 'foreign'), (2, 'still'), (3, 'blank'))))
         print('check 1b, the same with the weights of the real video: ' + ', '.join(f'{n} {mean(scored([S.outside["big"], E(0)], S.t, S.speaker, test=[S.outside["big"], E(i)])[0] - base["big"][0])}' for i, n in ((1, 'foreign'), (2, 'still'), (3, 'blank'))))
-        G, L = S.outside['big'], S.outside['small']; a0 = scored([L, E(0)], S.t, S.speaker)[0] - base['small'][0]; p0 = scored([L, with_rest(S.own[0])], S.t, S.speaker)[0] - base['small'][0]; print(f'check 2, a stronger language model inside (outside: the small one): without it {mean(a0)}, plain mix {mean(p0)}')
-        for lam in (0.25, 0.5, 1.0):
-            o, n = bolted(S, G, lam); x = scored([L, o - n], S.t, S.speaker)[0] - base['small'][0]; y = scored([L, o], S.t, S.speaker)[0] - base['small'][0]; print(f'  G^{lam:g}: {mean(x)}, change {mean(x - a0)} ({100 * (x - a0).mean() / a0.mean():+.1f}%); plain mix {mean(y)}, change {mean(y - p0)}')
+        for n, c in ((4, [0, 1, 8, 9]), (8, [0, 1, 2, 3, 8, 9, 10, 11]), (16, list(range(16)))):
+            w = S.weight[c]; w = np.exp(w - add(w, 0)); print(f'{n} clips: bits {mean(scored([S.outside["big"], with_rest(S.own[0]) - with_rest(S.without(c))], S.t, S.speaker)[0] - base["big"][0])}, clips that count {mean(1 / (w ** 2).sum(0))}')
+        G, L = S.outside['big'], S.outside['small']
+        for i, view in ((0, 'sharp'), (5, 'blurred by 3 pixels')): strengthen(S, G, L, i, view, base['small'][0], mean)
         B_ = [bits] + [scored([S.outside['big'], E(4 + k)], S.t, S.speaker)[0] - base['big'][0] for k in range(3)]; print('check 3, blur 0, 1.5, 3, 6: ' + ', '.join(mean(b) for b in B_) + '; steps ' + ', '.join(mean(y - x) for x, y in zip(B_, B_[1:])))
         for m in ('zipf', 'small', 'big'): x = scored([S.outside[m], E(0)], S.t, S.speaker)[0] - base[m][0]; keep[S.name, m] = x; print(f'check 5, outside model {m}: {mean(x)}')
         for n, c in (('8 studio clips', slice(0, 8)), ('8 webcam clips', slice(8, 16))): print(f'without video by {n}: {mean(scored([S.outside["big"], with_rest(S.own[0]) - with_rest(S.without(c))], S.t, S.speaker)[0] - base["big"][0])}')
@@ -151,6 +159,35 @@ def beyond(lists, *folders):
     for i, S in enumerate(SY):
         for T in SY[i + 1:]:
             assert (S.w == T.w).all(); W = keep[S.name][1]; one = np.ones(len(S.t)); print(f'\n{S.name} - {T.name}: words wrong after the true words {show(ratio(T.right - S.right, one, W))} points; bits ' + ', '.join(f'{m} {show(ratio(keep[S.name, m] - keep[T.name, m], one, W), 1, 3)}' for m in ('zipf', 'small', 'big')))
+
+
+def explained(X, y, w, who, draws=2000):
+    """Share of the variance of y explained on left-out people, for several sets of features; and people drawn anew. X: {name: (rows, features)}."""
+    P = sorted(set(who)); err = {}
+    def left_out(x):
+        x = np.column_stack([np.ones(len(y)), x]) if x is not None else np.ones((len(y), 1)); out = np.zeros(len(y))
+        for p in P: m = who != p; r = np.sqrt(w[m]); out[~m] = x[~m] @ np.linalg.lstsq(x[m] * r[:, None], y[m] * r, rcond=None)[0]
+        return w * (y - out) ** 2
+    null = left_out(None); err = {k: left_out(v) for k, v in X.items()}; rng = np.random.default_rng(0); at = np.array([P.index(p) for p in who]); D = np.stack([np.bincount(rng.integers(0, len(P), len(P)), minlength=len(P)) for _ in range(draws)])[:, at]
+    return {k: (1 - e.sum() / null.sum(), 1 - (D @ e) / (D @ null)) for k, e in err.items()}
+
+
+def decide(lists, *folders):
+    """Do bits on a person's expected words predict the errors on the unexpected ones better than simpler numbers?"""
+    from wordfreq import zipf_frequency
+    lists = json.load(open(lists)); SY = [System(f, lists) for f in folders]
+    for split in ('outside model', 'word frequency'):
+        rows = []
+        for s, S in enumerate(SY):
+            L = S.outside['big'][np.arange(len(S.t)), S.t] if split == 'outside model' else np.array([zipf_frequency(w.lower(), 'en') for w in S.w]); easy = L >= np.median(L); base = scored([S.outside['big']], S.t, S.speaker)[0]
+            bits = scored([S.outside['big'], with_rest(S.own[0]) - with_rest(S.without())], S.t, S.speaker)[0] - base; lp = S.own[0][:, 100] / L2
+            for p in sorted(set(S.speaker)):
+                a, b = (S.speaker == p) & easy, (S.speaker == p) & ~easy
+                if min(a.sum(), b.sum()) >= 10: rows.append((p, s, 1 - S.right[a].mean(), bits[a].mean(), lp[a].mean(), 1 - S.right[b].mean(), b.sum()))
+        who = np.array([r[0] for r in rows]); s, x, bits, lp, y, w = (np.array([r[k] for r in rows], float) for k in range(1, 7)); print(f'\nsplit by {split}: {len(rows)} pairs of person and system, {len(set(who))} people')
+        for title, m in [('all systems together', np.ones(len(y), bool))] + [(S.name, s == i) for i, S in enumerate(SY)]:
+            X = {'(i) words wrong': x[m, None], '(ii) bits': bits[m, None], '(iii) words wrong and bits': np.column_stack([x, bits])[m], '(iv) words wrong and own log-probability': np.column_stack([x, lp])[m]}; r = explained(X, y[m], w[m], who[m])
+            print(f' {title}: ' + ', '.join(f'{k} {show(v, 1, 3)}' for k, v in r.items())); k = list(r); print(f'   (iii) - (i) {show(minus(r[k[2]], r[k[0]]), 1, 3)}; (iii) - (iv) {show(minus(r[k[2]], r[k[3]]), 1, 3)}')
 
 
 def sounds(VISEME):

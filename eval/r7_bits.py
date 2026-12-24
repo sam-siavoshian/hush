@@ -4,6 +4,7 @@
   FLARE=flare.pt python eval/r7_bits.py read main|second|flare LISTS.json DIR [--jobs 4] [--first N]
   python eval/r7_bits.py report LISTS.json DIR/main DIR/second DIR/flare         # part A
   python eval/r7_bits.py beyond LISTS.json DIR/main DIR/second DIR/flare         # part C: checks and bits beyond the outside model
+  python eval/r7_bits.py decide LISTS.json DIR/main DIR/second DIR/flare         # part C: do bits predict what words wrong cannot?
 
 Another system: give read() a Reader (eval/r7_bits_lib.py) with encode, logp, ids, start, stop and end; without a fast network words_after() serves.
 DIR holds what depends on the texts, so it stays outside git; the reports print counts and rates only."""
@@ -70,7 +71,7 @@ def read(name, lists, folder, jobs, first=0, rd=None):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'report', 'beyond']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'report', 'beyond', 'decide']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
     if a.what == 'read': sys.exit(0 if read(*a.files, a.jobs, a.first) else 1)
     from eval import r7_bits_report as r
     getattr(r, a.what)(*a.files)

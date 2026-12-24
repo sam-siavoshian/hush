@@ -152,11 +152,28 @@ L is Qwen2.5-1.5B where nothing else is said; in check 2 it is the 0.5B one and 
 
 If check 1 or 2 fails, no systems are compared.
 
+**Added at 04:35 UTC, before any result,** after the sceptic showed on invented data (`r7_scout_mix_toy.py`, r6/scout) that the 16-clip estimate can favour a system: too few clips punish
+systems that see well (bits too low), and a bonus for language of 12 to 22% can return where the view is poor.
+
+- Every system also gets its bits with 4 and 8 of the 16 clips, and the number of clips that really count (1 / sum of squared weights). **Nothing is said about two systems that differ by less than either
+  one changes from 8 to 16 clips.**
+- Check 2 is repeated on video blurred with 3 pixels, with the same pass mark. A pass on sharp clips alone does not count.
+- Check 1 shows that nothing leaks in, not that the estimate is good: the fitted weight can go to zero.
+
 ### Then the deciding question
 
 Do bits predict something words wrong cannot? The plan's test is the order of systems on Grid's unusual texts. With three to five systems that is an anecdote, and it cannot be done per person: Grid's people
-and the benchmark's people are different. **Proposed beside it, on the same people:** split every person's words by L into expected and unexpected (at the middle). Predict errors on the *unexpected* words of a
-person and system from (i) its words wrong on the expected words, (ii) its bits on the expected words, (iii) both. The measure is worth something only if (iii) beats (i) on left-out people.
+and the benchmark's people are different. It is shown as such. **The deciding test uses the same people** (changed at 04:35 UTC, before any result):
+
+- Every person's words are split by L into expected and unexpected, at the middle of all words. People with at least 10 words on each side count, for each system.
+- **To predict:** the share of wrong words among a person's *unexpected* words, for that system. *Wrong* is counted after the true words before, so that both sides see the same situation; once more with free
+  reading.
+- **From the expected words only:** (i) words wrong; (ii) bits; (iii) words wrong and bits; (iv) words wrong and the system's plain log-probability of the true words with video. (iv) is the real opponent: it
+  is as fine a number as bits and needs no outside model.
+- Straight-line fits on all people but one, tested on that one, all systems together, weighted by words. Score: share of the variance explained on left-out people.
+- **Bits are worth something only if (iii) explains at least 0.03 more than (i) and than (iv), with both intervals (people drawn anew) above zero.** Otherwise bits measure nothing useful that a simpler number
+  does not, and that will be the result.
+- The split uses the same L that is inside the bits. So it is repeated with a split by word frequency alone; if that changes the answer, the answer is "open".
 
 ## Results
 
