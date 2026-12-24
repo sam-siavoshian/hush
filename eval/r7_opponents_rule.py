@@ -2,6 +2,7 @@
 
   python eval/r7_opponents_rule.py run --jobs 4        # main rule (command decides preposition): trainings, then readings of the TUNING people. Resumable, $R7_OPP/b
   python eval/r7_opponents_rule.py letters --jobs 4    # second rule (colour tells which of two letters), after `run`
+  python eval/r7_opponents_rule.py seeds --jobs 4      # after `run`: names the best with the whole view, the best with the short view, and trains both and their controls with seeds 1 and 2
   python eval/r7_opponents_rule.py report
 The test people are not touched by this file yet: their reading is added once the best are named in a push.
 """
@@ -135,6 +136,18 @@ def summary(folder, sight):
     return out
 
 
+def named(folder, sight, q=0.9):
+    """{view: (name, method)}: the least plain error after planting, tuning people, seed 0. The better of the two is "best of all"."""
+    d = {n: v[q][0] for n, v in summary(folder, sight).items() if q in v}; out = {}
+    for v in ('whole', 'short'): n = min((n for n in d if n.startswith(v)), key=d.get); out[v] = (n, next((m for m, w in (('prior', 'trained'), ('balanced', 'balanced')) if w in n), 'plain'))
+    return out
+
+
+def seed_jobs(folder, best, sight, q=0.9):
+    take = named(folder, sight, q); js = [j for v, (_, m) in take.items() for j in jobs(folder, best, sight, {(v, 'plain', 'none'), (v, m, q)})]
+    return [dict(j, f=f'{j["f"]}_seed{k}', c=dict(j['c'], seed=k)) for k in (1, 2) for j in js]
+
+
 def letter_summary(folder, sight):
     """name, pairing -> {strength: (letters wrong where broken, where the rule holds, wrong inside the pair where broken), mean over people and seeds}."""
     out = {}
@@ -161,6 +174,7 @@ def main(a):
         err = {s: rate([file(a.folder, 'short', 'plain', t, 0.9, s) + '.json' for t in TURNS]) for s in SIGHTS}; sight = min(err, key=err.get); print('preposition errors by sight:', err, '-> chosen', sight, flush=True)
         json.dump(sight, open(f, 'w')); pool(jobs(a.folder, best, sight), a.jobs)
     sight = json.load(open(f))
+    if a.what == 'seeds': print('named (tuning people, plain error at 90%):', named(a.folder, sight), flush=True); pool(seed_jobs(a.folder, best, sight), a.jobs)
     if a.what == 'letters': pool(letter_jobs(a.folder, best, sight), a.jobs)
     print('Tuning people, preposition, sentences that break the rule: errors % after planting (planted minus control)')
     for n, d in summary(a.folder, sight).items(): print(f'{n:<36}' + ' | '.join(f'{q}: {v[0]:5.1f} ({v[1]:+5.1f})' + (f' w {v[2]}' if len(v) > 2 else '') for q, v in d.items()))
@@ -170,5 +184,5 @@ def main(a):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['run', 'letters', 'report', 'one']); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--job'); ap.add_argument('--sight', type=int); ap.add_argument('--folder', default=f'{OUT}/b'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['run', 'seeds', 'letters', 'report', 'one']); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--job'); ap.add_argument('--sight', type=int); ap.add_argument('--folder', default=f'{OUT}/b'); a = ap.parse_args()
     train(json.loads(a.job)) if a.what == 'one' else main(a)
