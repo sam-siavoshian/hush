@@ -4,6 +4,8 @@ Status, 2026-12-24: **done.** 15 people, 920 test clips, 13,372 words. The plan 
 
 **Short answer: about half, and the gain is smaller to begin with.** 20 clips from the same recording lower the word error rate by 7.2 points, 20 clips from another year by 4.2 (interval over people 1.9 to 7.3). Share kept: 58%, interval 35% to 76%.
 
+**The gain is personal.** 20 clips of another person do not help; they make reading worse by 2.6 points (0.4 to 4.7). Own old clips are 6.8 points better than somebody else's (4.9 to 9.0), for all 15 people.
+
 What lip models did with these talks before the freeze: up to 12 clips per talk were used to measure the delay between sound and picture (timing only, no words read). Separately, r6/retake's sentence-sequence study had read five sentences in a row, and up to 45 s before them, from two of the talks used here (the 2022 talks of P08 and P13) with the untrained models. Nothing was trained on them, and we have not seen those results.
 
 ## Question
@@ -120,7 +122,7 @@ Checks added after seeing the result:
 
 ## Control: how much of it is the person?
 
-Status, 2026-12-24, 06:15 UTC: **plan, fixed before the first number.**
+Status, 2026-12-24: **done.** The plan below was fixed at 06:15 UTC, before the first number; the result follows it.
 
 The 4.2 points of the other day may be the person, or "webcam talks in general". So the same 920 test clips of the same 15 people are read again after training on 20 clips of **another person**. Same recipe, two models, weight 0.15, one run.
 
@@ -139,14 +141,50 @@ The 4.2 points of the other day may be the person, or "webcam talks in general".
 
 P03 is run on two machines as the check: at most 2 of 40 clips may differ. The trained weights are not saved and are used nowhere else.
 
+### Result of the control
+
+All 920 test clips, change against the untrained models in points of WER (untrained: 42.4%). 95% intervals.
+
+| 20 training clips from | Change | Over clips | Over people | People who got better |
+|---|---|---|---|---|
+| oneself, the same day | -7.2 | -8.3 to -6.1 | -10.0 to -5.0 | 15 of 15 |
+| oneself, the other day | -4.2 | -5.3 to -3.1 | -7.3 to -1.9 | 13 of 15 |
+| **another person** | **+2.6** | +1.6 to +3.6 | +0.4 to +4.7 | 4 of 15 |
+| **Personal part: own other day minus another person** | **-6.8** | -7.9 to -5.7 | -9.0 to -4.9 | 15 of 15 |
+
+By the table above this is its first row: **what lasts is the person, and others' clips do not replace one's own.** It goes further than the row expected: another person's clips do harm. The personal part is therefore larger than the whole gain, and "share of the gain" (162%) says nothing useful here.
+
+| Change per person | P01 | P02 | P03 | P04 | P05 | P06 | P07 | P08 | P09 | P10 | P11 | P12 | P13 | P14 | P15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Own other day | +0.3 | -0.8 | -5.7 | -4.4 | -2.1 | -1.8 | -19.9 | -2.2 | -0.6 | -8.7 | -4.6 | -6.8 | +1.8 | -7.5 | -2.6 |
+| Another person | +4.1 | +3.3 | -1.1 | +7.1 | +6.4 | +1.0 | -7.8 | +1.9 | +4.3 | +4.4 | +11.2 | -0.4 | +2.5 | -1.0 | +4.4 |
+| Personal part | -3.8 | -4.1 | -4.5 | -11.5 | -8.5 | -2.8 | -12.1 | -4.1 | -4.9 | -13.1 | -15.8 | -6.4 | -0.7 | -6.5 | -7.0 |
+
+| Planned cuts | Another person (over people) | Personal part (over people) |
+|---|---|---|
+| Without P07 | +3.4 (+1.9 to +5.1) | -6.4 (-8.7 to -4.5) |
+| Heard alike by both recognizers | +2.4 (+0.5 to +4.4) | -6.5 (-9.1 to -4.6) |
+| Tested on 2021 | +3.5 (+1.5 to +5.6) | -8.1 (-10.7 to -5.7) |
+| Tested on 2022 | +1.8 (-1.5 to +4.5) | -5.7 (-8.3 to -3.7) |
+
+P07 stands out: another person's clips help P07 by 7.8 points, so for the person read worst a part of the gain is general.
+
+What it does not show:
+
+- It is one donor per person. It does not test training on **many** other webcam speakers, which is a different thing and may well help. It only says that one other person's 20 clips are no substitute.
+- "Personal" includes everything the two talks of one person share: face and way of speaking, but also subject, words, and sometimes the same room.
+- Aloud, not mouthed.
+
+Checks: P03 has the same error count on 40 of 40 clips on two machines. All 920 readings match the frozen list. Setting tried: one. 8 random sentences read by eye: ordinary mistakes; none of the 507 readings on the first machine is empty. Test people per machine: P01 to P05, P08, P10, P14, P15 on the first; P06, P07 (r6/corrector, 2effc4c); P09, P11, P12, P13 (r6/retake, f057257). Two trainings and the lip features take about 19 minutes per person. Repeat the tables: `python eval/r6_days_run.py control`.
+
 ## What this changes
 
 - **The earlier -15.3 was too high for a typical person.** It came from four people, three of them read very badly (interval over speakers -24.3 to -4.0). On these 15 the same recipe gives -7.2 on the same day. -7 today and -4 on a far-off day are the better numbers to quote.
 - For the app: keep the personal profile between days, and offer to add about ten new clips when the setting changes. That beats keeping only the old ones. We tested training from scratch on 10 old + 10 new clips, not adding ten clips to an already trained profile.
+- **A profile belongs to one person.** On a shared computer each person needs their own; reading somebody with another person's profile is on average worse than with no profile.
 
 ## Limits of the result
 
-- We did not train on *another* person's clips. So the 4.2 points may partly be "webcam talks in general" and not the person.
 - "Same day" also means the same talk: the models can learn how its repeated words look. That part is lost on another day for a reason that has nothing to do with light or camera.
 - A year apart, often with a new camera or room, is harder than "tomorrow". Nothing here measures a day or a week.
 - Aloud, not mouthed; conference speakers; one training run per person and setting.
