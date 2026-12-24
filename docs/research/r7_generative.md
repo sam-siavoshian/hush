@@ -32,6 +32,26 @@ Checked against counting every sentence and every path by hand, against the inte
 - **For (c), at most 6:** which numbers may move (z alone; z and a shift per feature; everything with a pull to the start), step count, strength of the prior. Chosen on tuning people.
 - **Ends the idea** (from the round's plan): it wins neither b nor c against the best opponent with an interval over people that excludes zero.
 
+## Added before any training (2026-12-24 04:15 UTC), after r6/scout's and the coordinator's criticism
+
+- **b needs a generative reader that *can* fall for the rule.** A state that sees only its own word and a few past frames cannot learn command -> preposition at all, and neither can
+  a short-sighted discriminative reader (r6/scout's toy: at 100% only the short view protects). So b has three generative arms: *short* (the main model), *long
+  history* (window reaching the command), and *far* (every state knows the command; the sum stays exact, one pass per command). **Only if *far* or *long* resists better than the
+  best long-sighted opponent is b credited to p(video | text).** If only *short* resists, b is a result about short views, and I say so.
+- **90% is the main case of b.** At 100% the exceptions have planted probability zero, so dividing the prior out is undefined for the opponents. 100% is reported next to it.
+- **Both priors for both sides:** every reader in b is read with the true uniform prior and with the planted one.
+- **The whole curve in c** (0, 5, 10, 25, 50), not its best point: likelihood training without text can make a wrong model worse (Merialdo 1994). Steps are chosen on tuning people.
+- **The 1990s method as my own baseline in c:** no past (window 0) and one affine transform of the features per person, fitted by the same likelihood (constrained MLLR). If the
+  neural model with z does not beat it, the result is the old method again. A person vector for a new speaker fitted by a generative model of lip features also exists
+  already (Kandala et al., Interspeech 2019, pointed out by r6/scout, not read by me yet).
+- **Control on features that never saw text:** `r7_grid.py pixels`: the crop at 48 x 48, PCA from the training people, 64 numbers, no network. Only b and c, with the
+  settings chosen on the main features, plus at most 3 variants (32/64/128 numbers) chosen by test a on tuning people.
+- **Samples:** the trained model draws features for a sentence and reads them back. If it cannot read its own samples, something is wrong. If it reads them far better than real
+  video, the model is too simple, and the gap in bits says by how much.
+- **Why 64 numbers:** a guess, nothing more; 32 and 128 are among the variants. Whitening gives light and identity the same weight as speech.
+- **"The person" may be "the recording":** the unlabelled and the test clips of a person come from one session, one camera, one light. Lombard Grid cannot
+  separate the two. The claim will be worded so.
+
 ## Where I expect to be wrong, written before the numbers
 
 1. **It may read much worse in (a).** Most of the 64 numbers per frame describe skin, light and pose. A generative model pays for them all; a discriminative one ignores

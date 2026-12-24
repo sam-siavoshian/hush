@@ -8,12 +8,12 @@ import numpy as np, torch
 import r7_grid as G, r7_generative as R
 
 OUT = os.path.join(G.OUT, 'gen')
-CFG = dict(dim=64, hidden=128, emb=64, window=5, mix=1, z=16, full=0, sub=2, drop=0.1, lr=2e-3, epochs=30, batch=32, wd=1e-4, norm='none')
+CFG = dict(dim=64, hidden=128, emb=64, window=5, mix=1, z=16, full=0, sub=2, drop=0.1, lr=2e-3, epochs=30, batch=32, wd=1e-4, far=-1, kind='net')
 _MEM = {}
 
 
 def x_of(r, dim):
-    if (r['id'], dim) not in _MEM: _MEM[r['id'], dim] = torch.from_numpy(G.feats(r['id'], dim))
+    if (r['id'], dim) not in _MEM: _MEM[r['id'], dim] = torch.from_numpy(G.feats(r['id'], dim, CFG['kind']))
     return _MEM[r['id'], dim]
 
 
@@ -28,7 +28,7 @@ def batches(rs, size, rng):
 
 
 def build(c):
-    return R.Reader(R.Graph(G.WORDS, sub=c['sub']), dim=c['dim'], hidden=c['hidden'], emb=c['emb'], window=c['window'], mix=c['mix'], z=c['z'], full=bool(c['full']), drop=c['drop'])
+    return R.Reader(R.Graph(G.WORDS, sub=c['sub']), dim=c['dim'], hidden=c['hidden'], emb=c['emb'], window=c['window'], mix=c['mix'], z=c['z'], full=bool(c['full']), drop=c['drop'], far=None if c['far'] < 0 else c['far'])
 
 
 def train(model, rs, c, seed, log=print, watch=None):
@@ -82,7 +82,7 @@ if __name__ == '__main__':
     ap.add_argument('--threads', type=int, default=1); ap.add_argument('--clips', type=int, default=0); a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); np.random.seed(a.seed)
     os.makedirs(OUT, exist_ok=True); f = f'{OUT}/{a.name}_s{a.seed}'
     if os.path.exists(f + '.json'): sys.exit()
-    c = parse(a.set); CFG['dim'] = c['dim']; rs = [r for s in G.people('train') for r in G.items(s)]; tune = {s: G.items(s, 'test') for s in G.people('tune')}; allt = [r for v in tune.values() for r in v]
+    c = parse(a.set); CFG.update(dim=c['dim'], kind=c['kind']); rs = [r for s in G.people('train') for r in G.items(s)]; tune = {s: G.items(s, 'test') for s in G.people('tune')}; allt = [r for v in tune.values() for r in v]
     if a.clips: rs = rs[::max(1, len(rs) // a.clips)][:a.clips]
     m = build(c); n = sum(p.numel() for p in m.parameters()); print(a.name, c, n, 'numbers;', len(rs), 'clips', flush=True); t = time.time()
     fit = train(m, rs, c, a.seed, watch=lambda ep: dict(tune=round(score(m, allt, c['dim']), 3)) if ep % 3 == 0 or ep == c['epochs'] else {})

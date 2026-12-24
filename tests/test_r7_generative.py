@@ -63,3 +63,23 @@ def test_lengths_sum_to_one():
 def test_lexicon_covers_the_grammar():
     from r7_grid import WORDS
     g = R.Graph(WORDS); assert len(g.words) == 51 and all(w in R.LEX for s in WORDS for w in s)
+
+
+def test_a_state_that_knows_a_far_word():
+    m = model(window=1, far=0); T = 4; x, z = torch.randn(1, T, 2).double(), torch.randn(1, 3).double(); S = list(itertools.product(*SLOTS)); L = torch.tensor([T])
+    with torch.no_grad():
+        one = torch.stack([m.loglik(x, L, [s], z)[0] for s in S]); assert torch.allclose(m.total(x, L, z)[0], torch.logsumexp(one, 0) - math.log(6), atol=1e-9)
+        cond = torch.log_softmax(torch.randn(2, 3).double(), 1); tied = [math.log(.5) + float(cond[SLOTS[0].index(a), SLOTS[1].index(b)]) for a, b in S]
+        for q in (m, model(window=1)):       # a prior that ties the second word to the first, with and without far
+            one = torch.stack([q.loglik(x, L, [s], z)[0] for s in S]); got = q.total(x, L, z, pair=(0, 1, cond + math.log(3)))[0]
+            assert torch.allclose(got, torch.logsumexp(one + torch.tensor(tied).double(), 0), atol=1e-9)
+    p = m.word_posterior(x, L, z)[0]; assert abs(float(p[m.g.slot_of == 0].sum()) - 1) < 1e-9 and abs(float(p[m.g.slot_of == 1].sum()) - 1) < 1e-9
+
+
+def test_samples_follow_the_model():
+    m = model(window=1, full=True); g = torch.Generator().manual_seed(1); z = torch.zeros(1, 3).double()
+    with torch.no_grad():
+        n = [len(m.sample(('A', 'C'), z, g)) for _ in range(300)]; x = torch.zeros(1, 40, 2).double(); i = m.g.states(('A', 'C'))
+        init, A, final = m.arcs(m.state_vectors(), torch.zeros(5).double()); a, want = init[i], 0.       # mean length by the arcs alone
+        for t in range(1, 300): want += t * float(torch.logsumexp(a + final[i], 0).exp()); a = torch.logsumexp(a[:, None] + A[i][:, i], 0)
+        assert abs(sum(n) / len(n) - want) < .15 * want

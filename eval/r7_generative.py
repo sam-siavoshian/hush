@@ -82,9 +82,12 @@ def forward(init, A, final, e, T):
 
 
 class Reader(nn.Module):
-    """dim: numbers a frame; window: past frames an emission may look at; mix: Gaussians; full: one learned square matrix first (a shared full covariance)."""
-    def __init__(self, graph, dim=64, hidden=128, emb=64, window=5, mix=1, z=16, full=False, drop=0.0):
-        super().__init__()
+    """dim: numbers a frame; window: past frames an emission may look at; mix: Gaussians; full: one learned square matrix first (a shared full covariance);
+    far: slot whose word every state of the sentence knows (None: a state knows only its own word). It makes the model able to learn a rule between far words;
+    the sum over sentences stays exact: one pass for each word of that slot."""
+    def __init__(self, graph, dim=64, hidden=128, emb=64, window=5, mix=1, z=16, full=False, drop=0.0, far=None):
+        super().__init__(); self.far = far
+        if far is not None: self.e_far = nn.Embedding(len(graph.slots[far]), hidden); nn.init.normal_(self.e_far.weight, std=.1)
         self.g, self.dim, self.window, self.mix = graph, dim, window, mix
         self.e_phone, self.e_left, self.e_right, self.e_place = nn.Embedding(graph.n_phones, emb), nn.Embedding(graph.n_phones, emb), nn.Embedding(graph.n_phones, emb), nn.Embedding(graph.sub, emb)
         self.text = nn.Sequential(nn.Linear(emb, hidden), nn.SiLU(), nn.Linear(hidden, hidden))
@@ -123,25 +126,50 @@ class Reader(nn.Module):
     def loglik(self, x, T, sentences, z):
         """log p(x | text, z) for a batch; sentences: lists of words."""
         idx = [self.g.states(s) for s in sentences]; n = max(map(len, idx)); h = self.state_vectors()
-        init, A, final = self.arcs(h, x.new_zeros(len(self.g.words))); pad = torch.stack([F.pad(i, (0, n - len(i)), value=0) for i in idx]); ok = torch.stack([torch.arange(n) < len(i) for i in idx])
+        init, A, final = self.arcs(h, x.new_zeros(len(self.g.words)))
+        pad = torch.stack([F.pad(i, (0, n - len(i)), value=0) for i in idx]); ok = torch.stack([torch.arange(n) < len(i) for i in idx])
         no = lambda v, m: v.masked_fill(~m, -INF)
-        return forward(no(init[pad], ok), no(A[pad[:, :, None], pad[:, None]], ok[:, :, None] & ok[:, None]), no(final[pad], ok), self.emissions(x, h[pad], z).masked_fill(~ok[:, None], 0.), T)
+        v = h[pad] if self.far is None else h[pad] + self.e_far(torch.tensor([self.g.slots[self.far].index(s[self.far]) for s in sentences]))[:, None]
+        return forward(no(init[pad], ok), no(A[pad[:, :, None], pad[:, None]], ok[:, :, None] & ok[:, None]), no(final[pad], ok), self.emissions(x, v, z).masked_fill(~ok[:, None], 0.), T)
 
-    def total(self, x, T, z, word_logp=None):
-        """log sum over all sentences of p(text) p(x | text, z). word_logp: (words,), default uniform in every slot."""
-        h = self.state_vectors(); init, A, final = self.arcs(h, self.g.uniform if word_logp is None else word_logp)
-        return forward(init.expand(len(x), -1), A, final.expand(len(x), -1), self.emissions(x, h.expand(len(x), -1, -1), z), T)
+    def total(self, x, T, z, word_logp=None, pair=None):
+        """log sum over all sentences of p(text) p(x | text, z). word_logp: (words,), default uniform in every slot.
+        pair: (slot a, slot b, table of log p(word of b | word of a) - log p(word of b)), a prior that ties b to a; needs far == a."""
+        h = self.state_vectors(); lp = self.g.uniform.to(x.dtype) if word_logp is None else word_logp; out = []
+        for k in ([None] if self.far is None and pair is None else range(len(self.g.slots[self.far if pair is None else pair[0]]))):
+            q, v = lp, h
+            if k is not None:
+                a = self.far if pair is None else pair[0]; other = (self.g.slot_of == a) & (torch.arange(len(lp)) != self.g.word_at[a, self.g.slots[a][k]])
+                q = torch.where(other, torch.full_like(lp, -INF), lp); v = h if self.far is None else h + self.e_far.weight[k]
+                if pair is not None: q = q + torch.zeros_like(q).index_put((torch.tensor([self.g.word_at[pair[1], w] for w in self.g.slots[pair[1]]]),), pair[2][k].to(q.dtype))
+            init, A, final = self.arcs(h, q); out.append(forward(init.expand(len(x), -1), A, final.expand(len(x), -1), self.emissions(x, v.expand(len(x), -1, -1), z), T))
+        return out[0] if len(out) == 1 else torch.logsumexp(torch.stack(out), 0)
 
-    def word_posterior(self, x, T, z):
+    def word_posterior(self, x, T, z, pair=None):
         """(B, words): exact p(word in its slot | x, z), one clip at a time through the derivative."""
         out = []
         for b in range(len(x)):
             lp = self.g.uniform.to(x.dtype).clone().requires_grad_(True)
-            with torch.enable_grad(): t = self.total(x[b:b + 1, :T[b]], T[b:b + 1], z[b:b + 1], lp)
+            with torch.enable_grad(): t = self.total(x[b:b + 1, :T[b]], T[b:b + 1], z[b:b + 1], lp, pair)
             out.append(torch.autograd.grad(t.sum(), lp)[0])
         return torch.stack(out)
 
-    def read(self, x, T, z):
-        p = self.word_posterior(x, T, z); r = []
+    def read(self, x, T, z, pair=None):
+        p = self.word_posterior(x, T, z, pair); r = []
         for q in p: r.append([s[int(q[self.g.slot_of == i].argmax())] for i, s in enumerate(self.g.slots)])
         return r, p
+
+    @torch.no_grad()
+    def sample(self, sentence, z, gen=None, longest=400):
+        """Draw a video (its features) for a sentence: walk through the states, draw every frame from its own past."""
+        i = self.g.states(sentence); h = self.state_vectors(); init, A, final = self.arcs(h, h.new_zeros(len(self.g.words))); v = h[i][None]
+        if self.far is not None: v = v + self.e_far.weight[self.g.slots[self.far].index(sentence[self.far])]
+        init, A, final = init[i], A[i][:, i], final[i]; pick = lambda lp: int(torch.multinomial(torch.softmax(lp.double(), 0), 1, generator=gen)); s, x, D = pick(init), h.new_zeros(0, self.dim), self.dim
+        back = None if self.L is None else torch.linalg.inv(self.L)
+        while True:
+            y = torch.cat([x, x.new_zeros(1, D)])[None]; y = y if self.L is None else y @ self.L.T; u = v[:, s:s + 1] + self.person(z)[:, None]; base = 0.
+            if self.window: q = self.history(y)[:, -1:]; u = u + self.past(q); base = self.carry(q)[0, 0]
+            o = self.out(F.silu(u)).view(self.mix, 2 * D + 1); k = pick(o[:, -1]); f = base + o[k, :D] + torch.exp(3 * torch.tanh(o[k, D:2 * D] / 3)) * torch.randn(D, generator=gen, dtype=h.dtype)
+            x = torch.cat([x, (f if back is None else f @ back.T)[None]]); step = torch.cat([A[s], final[s:s + 1]]); n = pick(step)
+            if n == len(i) or len(x) >= longest: return x
+            s = n

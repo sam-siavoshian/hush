@@ -3,12 +3,14 @@
   python eval/r7_grid.py crops [--part 0/4]     # needs lombardgrid_front.zip, _json.zip, _alignment.zip in $LOMBARD; 25 frames a second, the app's own pipeline
   python eval/r7_grid.py features [--part 0/4]  # frozen front-end of Hush's main model, 512 numbers a frame
   python eval/r7_grid.py pca                    # mean, directions and scale from the training people only -> 64 numbers a frame
+  python eval/r7_grid.py pixels                 # control features that never saw text: the crop's own pixels, PCA from the training people only
   python eval/r7_grid.py check                  # is everything here, and the same as on other machines?
 
   from eval import r7_grid as G
   G.people('train'|'tune'|'test')               # by hash; fixed
   G.items('s2', 'test')                         # [{id, text (six words), cond p|l}]; parts of a tune/test person: 'test', 'known', 'silent'; train people: 'all'
   G.feats(id, dim=64)                           # (frames, dim) float32, whitened PCA; dim=None: the 512 raw numbers
+  G.feats(id, dim=64, kind='pixels')            # the same from pixels (48 x 48, at most 128 directions); no network, no text, one frame at a time
 
 What the features know: conv3d + ResNet-18 of the main lip model, before its projection and before any layer that looks along time, except that
 the first convolution spans 5 frames. They were trained by reading speech (LRS3 and others, not Grid), for BOTH readers alike.
@@ -119,7 +121,24 @@ def _pca():
     z = np.load(f'{OUT}/pca.npz'); return z['mean'], z['V'], z['var']
 
 
-def feats(id, dim=64):
+def small(id):
+    """The crop at 48 x 48 as numbers around 0 (one frame at a time, nothing normalised per clip)."""
+    x = np.load(f'{OUT}/crops/{id}.npy').astype(np.float32); return (x.reshape(len(x), 48, 2, 48, 2).mean((2, 4)).reshape(len(x), -1) / 255 - .5)
+
+
+def pixels(keep=128):
+    n, m, C = 0, 0., 0.
+    for s in people('train'):
+        for r in items(s): x = small(r['id']).astype(np.float64); n += len(x); m = m + x.sum(0); C = C + x.T @ x
+    m = m / n; w, V = np.linalg.eigh(C / n - np.outer(m, m)); o = np.argsort(-w)[:keep]; total = w.sum(); w, V = w[o], V[:, o]; V = V * np.sign(V[np.abs(V).argmax(0), range(keep)])
+    np.savez(f'{OUT}/pca_pixels.npz', mean=m, V=V, var=w); os.makedirs(f'{OUT}/feat_pixels', exist_ok=True)
+    for s in people():
+        for r in items(s): np.save(f'{OUT}/feat_pixels/{r["id"]}.npy', ((small(r['id']) - m) @ V / np.sqrt(w)).astype(np.float32))
+    print('pixels: frames', n, 'variance kept by 16/32/64/128:', [round(float(w[:k].sum() / total), 3) for k in (16, 32, 64, 128)])
+
+
+def feats(id, dim=64, kind='net'):
+    if kind == 'pixels': return np.load(f'{OUT}/feat_pixels/{id}.npy')[:, :dim]
     h = np.load(f'{OUT}/feat/{id}.npy').astype(np.float64)
     if dim is None: return h.astype(np.float32)
     m, V, w = _pca(); return ((h - m) @ V[:, :dim] / np.sqrt(w[:dim])).astype(np.float32)
@@ -131,9 +150,11 @@ def check():
     print(f'split {d} (must be the same everywhere); {have} of {n} recordings have features')
     for g in ('train', 'tune', 'test'): print(g, len(people(g)), 'people,', sum(len(items(s)) for s in people(g)), 'recordings:', ' '.join(people(g)))
     f = [np.load(f'{OUT}/feat/{r["id"]}.npy') for s in people('tune') for r in items(s)[:3]]
+    p = [feats(r['id'], 128, 'pixels') for s in people('tune') for r in items(s)[:3]] if os.path.exists(f'{OUT}/feat_pixels') else []
+    if p: print('pixel features of the same: mean', round(float(np.mean([x.mean() for x in p])), 5), 'spread', round(float(np.mean([x.std() for x in p])), 5))
     if f: print('features of 30 recordings: mean', round(float(np.mean([x.mean() for x in f])), 5), 'spread', round(float(np.mean([x.std() for x in f])), 5), '(compare to 3 digits)')
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['crops', 'features', 'pca', 'check']); ap.add_argument('--part', default='0/1'); a = ap.parse_args(); p = tuple(map(int, a.part.split('/')))
-    dict(crops=lambda: crops_part(*p), features=lambda: features_part(*p), pca=pca, check=check)[a.step]()
+    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['crops', 'features', 'pca', 'pixels', 'check']); ap.add_argument('--part', default='0/1'); a = ap.parse_args(); p = tuple(map(int, a.part.split('/')))
+    dict(crops=lambda: crops_part(*p), features=lambda: features_part(*p), pca=pca, pixels=pixels, check=check)[a.step]()
