@@ -42,12 +42,16 @@ Checked against counting every sentence and every path by hand, against the inte
 - **Verdict for b, agreed with r6/subspace (their plan: 71fda7c), both needed, both at 90%, interval over people without zero:** (i) *principle*: planted minus control on the
   preposition, my best reader that can learn the rule against their best that can, the one trained with the exact prior included; (ii) *use*: plain error on the
   preposition after planted training, on clips that break the rule, my best reader against their best of all, short view included. The best ones are chosen on tuning people by
-  these numbers and named in a push before the test people are read. If only (i) holds, the finding is that looking less far does as well. Shares 50% and 100% are shown next to it.
+  these numbers and named in a push before the test people are read. If only (i) holds, the finding is that looking less far does as well.
+  Tightened before any training (r6/scout): a bad reader has less room to rise, since guessing among four prepositions gives 75% errors. So (i) counts only if my reader's plain error
+  after planted training is also not higher than that of the opponent it is compared with (same people); each side's reader that can learn the rule is chosen on tuning people by plain
+  error after planted training, not by the difference; and every control error stands beside its rise. Difference won but plain error lost means: it falls less, from a lower
+  height, and b does not count. Shares 50% and 100% are shown next to it.
 - **Both priors for both sides:** every reader in b is read with the true uniform prior and with the planted one.
 - **The whole curve in c** (0, 5, 10, 25, 50), not its best point: likelihood training without text can make a wrong model worse (Merialdo 1994). Steps are chosen on tuning people.
 - **The 1990s method as my own baseline in c:** no past (window 0) and one affine transform of the features per person, fitted by the same likelihood (constrained MLLR). If the
   neural model with z does not beat it, the result is the old method again. A person vector for a new speaker fitted by a generative model of lip features also exists
-  already (Kandala et al., Interspeech 2019, pointed out by r6/scout, not read by me yet).
+  already (Kandala et al., Interspeech 2019, read in full by r6/scout, not by me: four unseen GRID speakers, 8.6 to 7.3% words wrong at best).
 - **Control on features that never saw text:** `r7_grid.py pixels`: the crop at 48 x 48, PCA from the training people, 64 numbers, no network. Only b and c, with the
   settings chosen on the main features, plus at most 3 variants (32/64/128 numbers) chosen by test a on tuning people.
 - **Samples:** the trained model draws features for a sentence and reads them back. If it cannot read its own samples, something is wrong. If it reads them far better than real
