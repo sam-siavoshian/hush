@@ -156,7 +156,7 @@ check 2, a stronger language model inside, video blurred by 6 pixels : without i
   the 1.5B outside model, extra 30%: all a 0.94 [0.92, 0.97], b 0.12 [0.09, 0.15]; webcam a 0.92 [0.90, 0.94], b 0.11 [0.08, 0.14]; errors 37.2 [33.4, 41.3] - 36.5 [33.6, 39.7] = 0.6 [-2.6, 3.6]; first choice in the list wrong 17.6 [14.4, 20.9]%
   the 1.5B outside model, extra 50%: all a 0.93 [0.91, 0.96], b 0.19 [0.16, 0.21]; webcam a 0.91 [0.89, 0.93], b 0.17 [0.14, 0.20]; errors 42.0 [38.3, 46.0] - 40.1 [36.5, 43.8] = 2.0 [-0.7, 4.6]; first choice in the list wrong 17.6 [14.4, 21.2]%
 
-=== deciding test, main model alone (seen early), 2026-12-24 08:05 UTC
+=== deciding test, main model alone (seen early), 2026-12-24 07:59 UTC
 
 split by outside model: 43 pairs of person and system, 43 people
  all systems together: (i) words wrong 0.569 [0.362, 0.674], (ii) bits 0.675 [0.485, 0.771], (iii) words wrong and bits 0.740 [0.532, 0.836], (iv) words wrong and own log-probability 0.661 [0.377, 0.799]

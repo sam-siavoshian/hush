@@ -194,6 +194,19 @@ def explained(X, y, w, who, draws=2000):
     return {k: (1 - e.sum() / null.sum(), 1 - (D @ e) / (D @ null)) for k, e in err.items()}
 
 
+def missed(true, read):
+    """For each true word, 1 if it is replaced or missing when the two are lined up with the fewest changes; and the number of extra words. On ties: replaced, then missing, then extra."""
+    n, m = len(true), len(read); D = np.zeros((n + 1, m + 1), int); D[:, 0] = range(n + 1); D[0] = range(m + 1)
+    for i in range(1, n + 1):
+        for j in range(1, m + 1): D[i, j] = min(D[i - 1, j - 1] + (true[i - 1] != read[j - 1]), D[i - 1, j] + 1, D[i, j - 1] + 1)
+    out, i, j, extra = [1] * n, n, m, 0
+    while i or j:
+        if i and j and D[i, j] == D[i - 1, j - 1] + (true[i - 1] != read[j - 1]): out[i - 1] = int(true[i - 1] != read[j - 1]); i -= 1; j -= 1
+        elif i and D[i, j] == D[i - 1, j] + 1: i -= 1
+        else: extra += 1; j -= 1
+    return out, extra
+
+
 SPLITS = dict(outside='outside model', common='word frequency')
 
 
@@ -201,25 +214,32 @@ def sums(lists, *folders):
     """FOLDER.sums.json: sums per clip and counts of words, no word and no name; clips are numbered in the benchmark's order. This is all that has to travel between machines whose word lists differ."""
     lists = json.load(open(lists))
     for f in folders:
-        S = System(f, lists); out = clip_sums(S); path = f.rstrip('/') + '.sums.json'; json.dump(out, open(path, 'w')); T = {k: sum(r[k] for r in out['clips']) for k in out['clips'][0]}
+        S = System(f, lists); out = clip_sums(S, f); path = f.rstrip('/') + '.sums.json'; json.dump(out, open(path, 'w')); T = {k: sum(r[k] for r in out['clips']) for k in out['clips'][0]}
         print(f'{path}: {len(out["clips"])} clips; per word ' + ', '.join(f'{k} {T[k] / T["words"]:.3f}' for k in ('wrong', 'listed', 'need zipf', 'need small', 'need big', 'bits zipf', 'bits small', 'bits big', 'own')), T['words'], 'words')
 
 
-def clip_sums(S):
+def clip_sums(S, folder=''):
     from eval.openbench import meta
     from wordfreq import zipf_frequency
     v = dict(words=np.ones(len(S.t)), wrong=1 - S.right, listed=(S.t < 100).astype(float), own=S.own[0][:, 100] / L2); e = with_rest(S.own[0]) - with_rest(S.without())
     for m, L in S.outside.items(): base = scored([L], S.t, S.speaker)[0]; v['need ' + m] = -base; v['bits ' + m] = scored([L, e], S.t, S.speaker)[0] - base
+    halves = dict(words='words', wrong='wrong', bits='bits big', own='own'); path = folder.rstrip('/') + '.free.jsonl'
+    if os.path.exists(path):
+        R = {r['id']: re.sub(r'\bTO MORROW\b', 'TOMORROW', r['text']).split() for r in map(json.loads, open(path))}; miss = []; extra = 0
+        if set(S.clip) <= R.keys():
+            for c in meta('dev'):
+                if c['id'] in set(S.clip): t = c['text'].split(); x, e_ = missed(t, R[c['id']]); extra += e_; miss += [a for a, w in zip(x, t) if not number(w)]
+            v['free'] = np.array(miss, float); assert len(miss) == len(S.t); halves['free'] = 'free'; print(f'{S.name}, free reading: {100 * v["free"].mean():.1f}% of the true words wrong, {100 * extra / len(miss):.1f} extra words per 100')
     for k, L in (('outside', S.outside['big'][np.arange(len(S.t)), S.t]), ('common', np.array([zipf_frequency(w.lower(), 'en') for w in S.w]))):
         easy = L >= np.median(L)
-        for half, m in (('expected', easy), ('unexpected', ~easy)): v.update({f'{k} {half} {n}': v[q] * m for n, q in (('words', 'words'), ('wrong', 'wrong'), ('bits', 'bits big'), ('own', 'own'))})
+        for half, m in (('expected', easy), ('unexpected', ~easy)): v.update({f'{k} {half} {n}': v[q] * m for n, q in halves.items()})
     at = {c['id']: i for i, c in enumerate(meta('dev'))}; i = np.array([at[c] for c in S.clip]); return dict(system=S.name, clips=[dict(clip=int(c), **{k: round(float(x[i == c].sum()), 6) for k, x in v.items()}) for c in sorted(set(i))])
 
 
 def loaded(lists, paths):
     """Sums of each system, from its folder or from a .sums.json made on another machine."""
     out = []
-    for p in paths: out.append(json.load(open(p)) if p.endswith('.json') else clip_sums(System(p, json.load(open(lists)))))
+    for p in paths: out.append(json.load(open(p)) if p.endswith('.json') else clip_sums(System(p, json.load(open(lists))), p))
     return out
 
 
@@ -238,16 +258,18 @@ def decide(lists, *paths):
     """Do bits on a person's expected words predict the errors on the unexpected ones better than simpler numbers?"""
     from eval.openbench import meta
     M = meta('dev'); SY = loaded(lists, paths)
-    for key, split in SPLITS.items():
-        rows = []
-        for s, S in enumerate(SY):
-            for p in sorted({M[r['clip']]['speaker'] for r in S['clips']}):
-                R = [r for r in S['clips'] if M[r['clip']]['speaker'] == p]; a, b = ({n: sum(r[f'{key} {half} {n}'] for r in R) for n in ('words', 'wrong', 'bits', 'own')} for half in ('expected', 'unexpected'))
-                if min(a['words'], b['words']) >= 10: rows.append((p, s, *(a[n] / a['words'] for n in ('wrong', 'bits', 'own')), b['wrong'] / b['words'], b['words']))
-        who = np.array([r[0] for r in rows]); s, x, bits, lp, y, w = (np.array([r[k] for r in rows], float) for k in range(1, 7)); print(f'\nsplit by {split}: {len(rows)} pairs of person and system, {len(set(who))} people')
-        for title, m in [('all systems together', np.ones(len(y), bool))] + [(S["system"], s == i) for i, S in enumerate(SY)]:
-            X = {'(i) words wrong': x[m, None], '(ii) bits': bits[m, None], '(iii) words wrong and bits': np.column_stack([x, bits])[m], '(iv) words wrong and own log-probability': np.column_stack([x, lp])[m]}; r = explained(X, y[m], w[m], who[m])
-            print(f' {title}: ' + ', '.join(f'{k} {show(v, 1, 3)}' for k, v in r.items())); k = list(r); print(f'   (iii) - (i) {show(minus(r[k[2]], r[k[0]]), 1, 3)}; (iii) - (iv) {show(minus(r[k[2]], r[k[3]]), 1, 3)}')
+    for wrong, title_ in (('wrong', 'words wrong after the true words'), ('free', 'words wrong in free reading')):
+        if not all(f"outside expected {wrong}" in S["clips"][0] for S in SY): continue
+        for key, split in SPLITS.items():
+            rows = []
+            for s, S in enumerate(SY):
+                for p in sorted({M[r['clip']]['speaker'] for r in S['clips']}):
+                    R = [r for r in S['clips'] if M[r['clip']]['speaker'] == p]; a, b = ({n: sum(r[f'{key} {half} {n}'] for r in R) for n in ('words', wrong, 'bits', 'own')} for half in ('expected', 'unexpected'))
+                    if min(a['words'], b['words']) >= 10: rows.append((p, s, *(a[n] / a['words'] for n in (wrong, 'bits', 'own')), b[wrong] / b['words'], b['words']))
+            who = np.array([r[0] for r in rows]); s, x, bits, lp, y, w = (np.array([r[k] for r in rows], float) for k in range(1, 7)); print(f'\n{title_}, split by {split}: {len(rows)} pairs of person and system, {len(set(who))} people')
+            for title, m in [('all systems together', np.ones(len(y), bool))] + [(S["system"], s == i) for i, S in enumerate(SY)]:
+                X = {'(i) words wrong': x[m, None], '(ii) bits': bits[m, None], '(iii) words wrong and bits': np.column_stack([x, bits])[m], '(iv) words wrong and own log-probability': np.column_stack([x, lp])[m]}; r = explained(X, y[m], w[m], who[m])
+                print(f' {title}: ' + ', '.join(f'{k} {show(v, 1, 3)}' for k, v in r.items())); k = list(r); print(f'   (iii) - (i) {show(minus(r[k[2]], r[k[0]]), 1, 3)}; (iii) - (iv) {show(minus(r[k[2]], r[k[3]]), 1, 3)}')
 
 
 def sounds(VISEME):

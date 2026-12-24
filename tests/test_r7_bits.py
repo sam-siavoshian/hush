@@ -63,3 +63,11 @@ def test_yardstick_on_invented_readers():
     assert abs(bits(nl(L + see), L) - true) < 0.15 and abs(bits(nl(P + see), P) - true) < 0.15          # both readers see the same
     blind = nl(P + 1.5 * r.normal(size=(N, V))); assert bits(blind, P) < 0.02
     assert (scored([L, P], t, who)[0] - base).mean() > 0.1          # the plain mix would credit language alone
+
+
+def test_lining_up():
+    from eval.r7_bits_report import missed
+    assert missed('A B C'.split(), 'A B C'.split()) == ([0, 0, 0], 0)
+    assert missed('A B C'.split(), 'A X C D'.split()) == ([0, 1, 0], 1)
+    assert missed('A B C'.split(), 'A C'.split()) == ([0, 1, 0], 0)
+    assert missed('A B'.split(), []) == ([1, 1], 0)

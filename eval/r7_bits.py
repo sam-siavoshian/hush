@@ -2,6 +2,7 @@
 
   python eval/r7_bits_outside.py LISTS.json                                      # once: the common word lists
   FLARE=flare.pt python eval/r7_bits.py read main|second|flare LISTS.json DIR [--jobs 4] [--first N]
+  FLARE=flare.pt python eval/r7_bits.py free main|second|flare LISTS.json DIR    # DIR/main.free.jsonl: the same system reading without the true words before
   python eval/r7_bits.py report LISTS.json DIR/main DIR/second DIR/flare         # part A
   python eval/r7_bits.py beyond LISTS.json DIR/main DIR/second DIR/flare         # part C: checks and bits beyond the outside model
   python eval/r7_bits.py decide LISTS.json DIR/main DIR/second DIR/flare         # part C: do bits predict what words wrong cannot?
@@ -73,8 +74,36 @@ def read(name, lists, folder, jobs, first=0, rd=None):
     bad = sum(bool(os.waitpid(p, 0)[1]) for p in pids); print('BITSFAILED' if bad else 'BITSREAD', name, flush=True); return not bad
 
 
+def free(name, lists, folder, jobs, first=0, rd=None):
+    """FOLDER/NAME.free.jsonl: what the system reads when it gets only its own words before, one likeliest word after another. Holds texts: outside git."""
+    import torch
+    from eval.openbench import load
+    from eval.r7_bits_lib import first_choice, reader
+    torch.set_num_threads(1); clips = load('dev'); path = f'{folder}/{name}.free.jsonl'; done = {json.loads(l)['id'] for l in open(path)} if os.path.exists(path) else set(); rd = rd or reader(name)
+    todo = [int(i) for i in np.random.default_rng(0).permutation(len(clips))[:first or None] if clips[i]['id'] not in done]; pids = []; print(name, len(todo), 'to read freely', flush=True)
+    for j in range(jobs):
+        pid = os.fork()
+        if pid: pids.append(pid); continue
+        code = 1
+        try:
+            with torch.no_grad():
+                for i in todo[j::jobs]:
+                    mem = rd.encode(clips[i]['crops']); ids, words, most = [], [], max(1, len(clips[i]['crops']) // 5)
+                    while len(words) < most:
+                        w = first_choice(rd, [mem], [ids])[0]
+                        if w == [rd.end]: break
+                        ids = ids + w; words.append(rd.word(w))
+                    with open(path, 'a') as f: f.write(json.dumps(dict(id=clips[i]['id'], text=' '.join(words), full=len(words) == most)) + '\n')
+            code = 0
+        except BaseException:
+            import traceback; traceback.print_exc()
+        finally: os._exit(code)
+    bad = sum(bool(os.waitpid(p, 0)[1]) for p in pids); print('FREEFAILED' if bad else 'FREEREAD', name, flush=True); return not bad
+
+
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'report', 'beyond', 'harder', 'planted', 'sums', 'compare', 'decide']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'free', 'report', 'beyond', 'harder', 'planted', 'sums', 'compare', 'decide']); ap.add_argument('files', nargs='+'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); a = ap.parse_args()
     if a.what == 'read': sys.exit(0 if read(*a.files, a.jobs, a.first) else 1)
+    if a.what == 'free': sys.exit(0 if free(*a.files, a.jobs, a.first) else 1)
     from eval import r7_bits_report as r
     getattr(r, a.what)(*a.files)
