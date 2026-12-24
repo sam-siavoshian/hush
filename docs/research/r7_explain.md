@@ -9,8 +9,9 @@ engineering. No new architecture, no new principle. A reviewer would say so, and
 
 ## The question
 
-A recent study (arXiv 2606.07435; only its abstract is read so far) reports that lip readers' errors follow how frequent a word was in training more than how visible it is: they rely
-on language more than on the lips. Our own results fit: a language model with seven billion parameters adds nothing to the vote (`r6_judge.md`); untrained models fail on webcams and on silent mouthing.
+A recent study (arXiv 2606.07435, read in full by the T1 team) reports that lip readers' errors on single words follow how frequent a word was in training (rank correlation up to 0.35) more than how visible it is
+(0.22). That is indirect: it tests isolated words and never takes the video away from a model. So it suggests a reliance on language and does not measure it in running speech; T1 does. Our own results point
+the same way: a language model with seven billion parameters adds nothing to the vote (`r6_judge.md`); untrained models fail on webcams and on silent mouthing.
 Every strong lip reader today learns p(text | video). Such a model may ignore the video wherever language alone predicts the text. Nothing in its training forbids that.
 
 **The idea: turn it round.** Learn p(video | text, person): how this mouth moves when it says these words. Read by asking which sentence explains the video best: p(video | text, person) x p(text).
@@ -48,6 +49,7 @@ T1 and T2 start now. T3 starts with a small model at once, because it is the lik
 
 ## Rules
 
+- Each team works on its own branch (r6/objective, r6/subspace, r6/silent, r6/frames, r6/scout), in files named r7_*.
 - Each test's plan, splits, baselines and number of variants are pushed before its results. Tuning people never appear in a test. Every failed variant is reported.
 - A result counts only if a second session reproduces it with its own code.
 - Data rules of round 6 stay: nothing licensed or spoken on GitHub, only counts. All weights of this round are for research.
