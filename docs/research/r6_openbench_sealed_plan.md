@@ -48,4 +48,8 @@ final recipe again from the public videos, and the two arms are called "the reci
 Done 2026-12-24: r6/opentrain's final version is c25 (5883d0f). Trained again here it gives 1160 wrong words on dev against its own 1169 and today's 1295, so A and B
 are in the sitting (sha256 of the weights c803c2d2...; eval/r6_openbench_results.log).
 
+A and B run with `eval/r6_openbench_arms.py` in a checkout of main at 1dde5ae, which can load c25 and FLARE together; same settings, 4 threads, and it stops when a
+model or the weights file is not in use. Before the sitting, on dev, clip by clip: both + FLARE must equal r6/flare's own reading (1121) and A must equal 1160.
+c25 changes both Hush models, so B has both and is compared with 3b.
+
 Not open yet: the coordinator says when.
