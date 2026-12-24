@@ -175,36 +175,43 @@ and the benchmark's people are different. It is shown as such. **The deciding te
   does not, and that will be the result.
 - The split uses the same L that is inside the bits. So it is repeated with a split by word frequency alone; if that changes the answer, the answer is "open".
 
-## Report (24 December 2026; two rows still open)
+## Report (24 December 2026, five systems)
 
-**Bits per word do not earn a place as a yardstick for lip readers.** For my three models they fail the test fixed beforehand in all four versions, and they cannot rank systems a few percent apart. **No model shows a language
-shortcut at webcams.** 258 clips of the open benchmark's dev part, 55 people, 3,297 words, people speaking aloud. Intervals are 95%, people drawn anew. Details and history are under "Results, in the order they came".
+**Bits per word do not earn a place as a yardstick for lip readers.** With five systems they fail the test fixed beforehand in all four versions, and they cannot rank systems a few percent apart. **No shortcut at webcams in the three
+models tested for it.** 258 clips of the open benchmark's dev part, 55 people, 3,297 words, people speaking aloud. Intervals are 95%, people drawn anew. Details and history are under "Results, in the order they came".
 
 ### 1. The yardstick: bits per word beyond an outside language model
 
 | System | Outside: word frequencies | Qwen2.5-0.5B | Qwen2.5-1.5B | Words wrong, true words before | Words wrong, free reading |
 |---|---|---|---|---|---|
-| Hush main | 3.39 | 2.68 | 2.59 [2.37, 2.79] | 28.0% | 37.8% |
-| Hush second | 3.32 | 2.74 | 2.65 [2.42, 2.86] | 25.8% | 35.2% |
-| FLARE Large, lips only | 3.46 | 2.79 | 2.70 [2.47, 2.92] | 25.4% | 32.4% |
-| ViSpeR | open | | | | |
-| BRAVEn | open | | | | |
+| Hush main | 3.39 | 2.68 | 2.59 [2.37, 2.79] | 28.0% [24.1, 32.2] | 37.8% [32.3, 43.9] |
+| Hush second | 3.32 | 2.74 | 2.65 [2.42, 2.86] | 25.8% [22.0, 30.2] | 35.2% [30.1, 40.6] |
+| FLARE Large, lips only | 3.46 | 2.79 | 2.70 [2.47, 2.92] | 25.4% [20.8, 30.4] | 32.4% [26.2, 38.6] |
+| ViSpeR | 3.17 | 2.49 | 2.41 [2.17, 2.64] | 35.3% [30.6, 40.6] | 47.7% [41.3, 54.4] |
+| BRAVEn | 3.04 | 2.50 | 2.41 [2.18, 2.60] | 29.4% [25.5, 33.9] | 38.3% [32.7, 44.3] |
 
-- **It fails its own fifth check.** The two Hush models change places when the outside model is plain word frequencies. So bits seen must not be used to compare systems whose gap is a few percent.
-  All gaps here are under 5%, the size below which nothing was to be claimed.
+ViSpeR and BRAVEn were read on another machine; only sums per clip came here. ViSpeR's weights are for research only: they are neither shipped with Hush nor stored in this repository. Neither are BRAVEn's.
+
+- **It fails its own fifth check: the order of the systems turns with the outside model.** Hush's two models change places when it is plain word frequencies. ViSpeR and BRAVEn do so as well, though their differences are within
+  chance. So bits seen must not be used to compare systems whose gap is a few percent; under 5%, nothing was to be claimed, and that covers every gap among Hush main, Hush second and FLARE.
+- **Larger gaps hold.** Hush's two models and FLARE are above ViSpeR and BRAVEn with every outside model, by 0.15 to 0.41 bits, all six intervals above zero each time (one gap, second - ViSpeR with word frequencies, is 4.5% and
+  so under the limit). It is no surprise that better readers come out on top; words wrong says the same in five of the six pairs, and nearly so for main - BRAVEn (1.4 points fewer [0.0, 2.9]).
+- **It misses a difference that plain counting sees.** BRAVEn gets 5.9 [3.6, 8.6] points fewer words wrong than ViSpeR, with the same number of bits (difference 0.006 [-0.089, 0.098]).
 - It passes the others: no bits without a real video, at most 4.3% gained from a strong language model hidden inside a system, and fewer bits with every step of blur. On Lombard Grid, where the randomness of the texts is
-  known, the main model reads 13.2 [12.9, 13.5] of 15.4 bits, under the ceiling as it must be. Only the main model has finished Grid.
+  known, the main model reads 13.2 [12.9, 13.5] of 15.4 bits, under the ceiling as it must be. Only the main model's Grid is given here. These
+  other checks were run for Hush's two models and FLARE (Grid: main only), not for ViSpeR and BRAVEn.
 - **It fails the deciding test.** Do bits on a person's expected words help to predict that person's errors on unexpected ones? Needed: 0.03 more explained variance than *both* opponents, intervals above zero.
 
 | Errors counted | Expected words chosen by | Gain over words wrong | Gain over words wrong + the system's own log-probability |
 |---|---|---|---|
-| true words before | outside model | 0.085 [0.014, 0.158] | 0.005 [-0.100, 0.121] |
-| true words before | word frequency | 0.010 [-0.017, 0.040] | -0.031 [-0.075, 0.006] |
-| free reading | outside model | -0.002 [-0.033, 0.018] | -0.011 [-0.052, 0.026] |
-| free reading | word frequency | 0.000 [-0.007, 0.008] | -0.024 [-0.069, 0.006] |
+| true words before | outside model | 0.064 [0.003, 0.121] | 0.020 [-0.052, 0.099] |
+| true words before | word frequency | 0.006 [-0.016, 0.027] | -0.028 [-0.067, 0.006] |
+| free reading | outside model | -0.001 [-0.027, 0.014] | -0.002 [-0.030, 0.021] |
+| free reading | word frequency | -0.002 [-0.005, 0.001] | -0.012 [-0.040, 0.008] |
 
-**Verdict for three models: fails in all four versions.** Only ViSpeR and BRAVEn could still rescue it, and they would have to turn every number in the last column. The intervals are wide (43 or 44 people), so a small use of
-bits is not disproved; it is just not shown. Until then: count words wrong, and add the system's own log-probability if one number more is wanted. Both are cheaper.
+**Verdict, five systems together: it fails, in all four versions.** The last column is under 0.03 and its interval includes zero every time. Nor does any system pass by itself in any version (all in the log). Bits do add something
+to words wrong alone in the first row, where the same outside model picks the expected words and is inside the bits; that is gone in the other three. The intervals are wide (43 or 44 people), so a small use of bits is not disproved;
+it is just not shown. So: count words wrong, and add the system's own log-probability if one number more is wanted. Both are cheaper.
 
 ### 2. Seen or guessed
 
@@ -237,11 +244,13 @@ This does not contradict the paper: its words stood alone, where being common an
 - 55 people, speaking aloud, English, clips whose text speech recognizers agree on. Nothing here is about silent speech.
 - The true words before are given everywhere except in free reading. Free reading is a bare decoder; it is not the app's accuracy.
 - "Without video" is a mix of 16 other people's clips, of which only 3 to 4 carry the weight. From 8 to 16 clips the bits change by 0.02 to 0.03.
-- Two machines built slightly different word lists. ViSpeR and BRAVEn come with 40 clips of the main model read on the other machine, to show how much that matters.
+- Two machines built slightly different word lists. It does not matter: the main model on the same 40 clips (513 words) with either list gives the same words wrong, and bits that differ by less than 0.0001 per word
+  ([-0.0001, 0.0001]; at most 0.02 in any clip). Every gap between systems above is far larger.
+- Five systems is few, and they differ in size and training. What makes one better than another was not studied here.
 
-### Still open
+### Not done
 
-ViSpeR, BRAVEn, the 40 clips, and Lombard Grid for the second model (it changes no verdict).
+Lombard Grid for Hush's second model and FLARE was planned. The second model's reading was stopped at 401 of 1,291 sentences and nothing of it has been looked at; FLARE's has not started. It changes no verdict.
 
 ## Results, in the order they came
 
@@ -368,3 +377,7 @@ It passes in none of the four. The verdict waits for the other two systems, as w
 It sits mostly in studio clips, 0.19 [0.07, 0.33], the opposite of "language takes over when little is seen". At webcams it is 0.05 [-0.01, 0.10] with the mixture (1,000 draws; 200 draws gave 0.00 as lower end), and with studio clips alone the interval includes zero (0.02 [-0.03, 0.07]). So FLARE does not meet the rule for the shortcut at webcams either,
 and the claim stays closed: none of the three models shows it there. The count of overturned errors shows no excess (-0.2 points [-2.6, 2.2]), but that count is blunt. The Hush models have b = 0.02 and 0.00 on all clips.
 With 10%, 30%, 50% more of its own language planted, FLARE's b is 0.15, 0.29, 0.38. The limits are as before: true earlier words given; training by likelihood pushes b towards 0.
+
+### Five systems, 2026-12-24 14:55 UTC
+
+The sums for ViSpeR and BRAVEn arrived. First the machine check, then the comparison, then the deciding test, with nothing changed in the rules. The numbers are in the report above; every pair and every system alone is in the log.
