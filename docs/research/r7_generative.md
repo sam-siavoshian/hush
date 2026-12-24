@@ -42,6 +42,19 @@ flattering: seeds 1 and 2 gave 21.8% and 20.3%, **mean of the three seeds 20.6%*
 
 The arms of b are therefore: *short* `window=0 mix=4`, *long* `window=16 mix=4`, *far* `window=0 mix=4 far=0`; everything else as in test a, the same 30 passes over the 398 sentences.
 
+**4. A generative reader that can learn the planted rule does learn some of it.** (Test b, tuning people, one seed, rule true in 90% of the training sentences, clips that break it, read with the true
+uniform prior.)
+
+| Arm | Preposition wrong, control | Planted | Rise [95%, over people] |
+|---|---|---|---|
+| *short* (cannot learn it) | 24.7% | 24.2% | -0.5 [-2.1, +1.0] |
+| *far* (every state knows the command) | 21.6% | 23.8% | **+2.3 [+0.4, +4.4]** |
+| *long* (16 past frames; 2 of 4 rules) | 37.4% | 39.1% | +1.7 [-2.7, +5.6] |
+
+So the form p(video | text) alone gives no immunity: the preposition's states learned the rare commands from few examples, as feared in point 2 below. Whether it falls *less* than the opponents
+is open; their numbers are not looked at before the freeze. On tuning people *far* has the lowest plain error after planted training, by 0.4 points over *short*, which is nothing. Read with the
+planted prior every arm is worse (*far* 26.1%), as it should be on clips that break the rule.
+
 **How c is chosen on tuning people (written 2026-12-24 10:30 UTC, before any reading of c).** Reader: seed 0 of the chosen one. Ways 1 to 3: `z`, `zb`, `affine`, each with 30 steps, step size 0.1, pull 10. Each is read at
 two points only, K=5 without silent clips and N=50 without known ones. The way with the lowest mean of the two errors is kept; ways 4 to 6 change only its steps or its pull. The best of the six is then
 read on the whole plan (K = 0, 1, 2, 5, 10; N = 5, 10, 25, 50; K=2 with N=50) with all three seeds, and that is what is frozen. The error without adaptation stands beside it.
