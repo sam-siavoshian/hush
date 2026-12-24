@@ -47,7 +47,7 @@ One reading per method, fixed beforehand. Nobody else reads it without asking th
 | when | method | fixed in commit | by | result |
 |---|---|---|---|---|
 | 2026-12-23 | `main`, both models, weight 0.15, 32-bit | a2cc2e5 | r6/speed | 51.9% (42.2 to 61.5) |
-| to come, once | r6/opentrain's recipe | | r6/opentrain | |
+| released 2026-12-24, once | r6/opentrain's recipe, c25 | 5883d0f (r6/opentrain) | r6/opentrain | to come |
 | 2026-12-23 | FLARE, PRIMARY (main model + FLARE) | 8a30efe (r6/flare) | r6/flare | 46.5% (37.8 to 55.1) |
 | 2026-12-23 | FLARE, SECONDARY (both Hush models + FLARE) | 8a30efe (r6/flare) | r6/flare | 44.5% (35.8 to 52.8) |
 
