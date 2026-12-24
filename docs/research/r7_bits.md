@@ -177,7 +177,7 @@ and the benchmark's people are different. It is shown as such. **The deciding te
 
 ## Results
 
-**Interim, 2026-12-24 06:50 UTC: Hush's main model only. Two models are still being read, so nothing is concluded yet.** All numbers: `eval/r7_bits_results.log`.
+**Interim, 2026-12-24 06:48 UTC: Hush's main model only. Two models are still being read, so nothing is concluded yet.** All numbers: `eval/r7_bits_results.log`.
 
 | Hush's main model | All | Studio | Webcam |
 |---|---|---|---|

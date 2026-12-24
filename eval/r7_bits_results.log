@@ -1,0 +1,146 @@
+##### grid_main
+entropy of a sentence, bits, from 2590 texts: strict 15.43, likely 15.53; slots alone [2.    2.    2.    4.644 3.322 2.   ] dependences {'command-colour': 0.003, 'command-preposition': 0.002, 'command-letter': 0.356, 'command-digit': 0.008, 'command-adverb': 0.003, 'colour-preposition': 0.002, 'colour-letter': 0.022, 'colour-digit': 0.008, 'colour-adverb': 0.002, 'preposition-letter': 0.018, 'preposition-digit': 0.008, 'preposition-adverb': 0.003, 'letter-digit': 0.066, 'letter-adverb': 0.02, 'digit-adverb': 0.012} triples (found, 95% by chance) {(0, 1, 2): (0.013, 0.02), (0, 1, 5): (0.015, 0.02), (0, 2, 5): (0.014, 0.021), (1, 2, 5): (0.017, 0.021)}
+  Hush main, main: a 0.98, b 0.25 (mean of 9 folds)
+  Hush main, offsets: a 1.10, b 0.06 (mean of 9 folds)
+=== Hush main: 1291 sentences, 54 people
+  raw      bits read per sentence: strict 12.97 [12.66, 13.26], likely 13.07 [12.76, 13.36]; words right in their slot 90.7 [89.5, 91.8]%
+           per slot: command 1.91 [1.89, 1.94] of 2.00, right 98%; colour 1.93 [1.90, 1.95] of 2.00, right 99%; preposition 1.62 [1.53, 1.70] of 2.00, right 90%; letter 2.61 [2.43, 2.80] of 4.29, right 62%; digit 3.10 [3.05, 3.14] of 3.26, right 97%; adverb 1.90 [1.86, 1.93] of 1.99, right 98%
+  main     bits read per sentence: strict 13.21 [12.92, 13.47], likely 13.31 [13.02, 13.57]; words right in their slot 91.7 [90.6, 92.7]%
+           per slot: command 1.91 [1.88, 1.94] of 2.00, right 99%; colour 1.90 [1.86, 1.93] of 2.00, right 98%; preposition 1.62 [1.53, 1.70] of 2.00, right 90%; letter 2.88 [2.72, 3.03] of 4.29, right 68%; digit 3.09 [3.04, 3.13] of 3.26, right 97%; adverb 1.91 [1.88, 1.93] of 1.99, right 99%
+  offsets  bits read per sentence: strict 13.66 [13.41, 13.88], likely 13.76 [13.50, 13.98]; words right in their slot 93.1 [92.1, 93.9]%
+           per slot: command 1.93 [1.89, 1.95] of 2.00, right 99%; colour 1.93 [1.90, 1.96] of 2.00, right 99%; preposition 1.70 [1.63, 1.75] of 2.00, right 92%; letter 3.14 [2.99, 3.28] of 4.29, right 74%; digit 3.12 [3.07, 3.16] of 3.26, right 97%; adverb 1.95 [1.93, 1.96] of 1.99, right 99%
+  number of pictures alone: strict -0.63 [-0.67, -0.60], likely -0.54 [-0.58, -0.50] bits
+  per person, main, strict: lowest 9.8, quarter 12.6, median 13.4, three quarters 13.9, highest 15.0 bits ; rank correlation of bits and words right over people 0.94
+##### a_main
+
+=== Hush main: 258 clips, 55 people, 3297 words
+right after the true words before: all 72.0 [67.8, 75.9]%, studio 86.0 [82.3, 89.0]%, webcam 66.1 [60.6, 70.8]%
+-- video taken away: mixture
+  all     guessable share of right words 9.8 [8.9, 10.7]%, of all words 7.9 [7.2, 8.5]%, lift 2.0 [1.5, 2.5]; first choice already right 21.1 [19.0, 23.4]% (all 17.4 [15.9, 18.8]%); bits per word: needed 8.44 [8.14, 8.73], seen 6.31 [5.90, 6.71]; of the bits right words need, seen 94.5 [93.6, 95.2]%
+  studio  guessable share of right words 8.9 [7.9, 10.4]%, of all words 8.0 [7.1, 9.2]%, lift 0.9 [0.7, 1.3]; first choice already right 18.6 [15.8, 22.7]% (all 17.2 [14.7, 20.8]%); bits per word: needed 8.66 [8.24, 9.07], seen 7.72 [7.23, 8.14]; of the bits right words need, seen 96.8 [96.2, 97.2]%
+  webcam  guessable share of right words 10.4 [9.1, 11.5]%, of all words 7.8 [7.0, 8.6]%, lift 2.5 [1.8, 3.3]; first choice already right 22.6 [19.8, 25.2]% (all 17.5 [15.7, 18.9]%); bits per word: needed 8.34 [8.00, 8.75], seen 5.71 [5.23, 6.16]; of the bits right words need, seen 93.0 [91.5, 94.0]%
+  webcam - studio, share: 1.5 [-0.5, 3.1]
+  webcam - studio, lift: 1.6 [0.8, 2.4]
+  all     best ranking a 0.96 [0.93, 0.99], b 0.02 [-0.01, 0.06], b/a 0.03 [-0.01, 0.06]
+  studio  best ranking a 1.07 [1.03, 1.16], b 0.06 [-0.03, 0.14], b/a 0.06 [-0.03, 0.13]
+  webcam  best ranking a 0.93 [0.91, 0.96], b 0.01 [-0.03, 0.05], b/a 0.01 [-0.03, 0.06]
+  all     errors on listed words where the video spoke for the true word: 23.3 [19.3, 27.2]%, expected of an ideal reader 23.6 [19.8, 27.6]%, excess -0.3 [-2.5, 1.6]
+  studio  errors on listed words where the video spoke for the true word: 22.1 [8.7, 36.1]%, expected of an ideal reader 20.3 [9.1, 31.3]%, excess 1.8 [-3.1, 6.8]
+  webcam  errors on listed words where the video spoke for the true word: 23.5 [19.4, 27.6]%, expected of an ideal reader 24.2 [20.1, 28.3]%, excess -0.6 [-3.0, 1.4]
+-- video taken away: 8 studio clips
+  all     guessable share of right words 8.9 [8.1, 9.6]%, of all words 7.1 [6.6, 7.7]%, lift 1.7 [1.3, 2.2]; first choice already right 20.4 [18.8, 22.1]% (all 16.4 [15.3, 17.5]%); bits per word: needed 8.95 [8.66, 9.25], seen 6.82 [6.41, 7.22]; of the bits right words need, seen 94.8 [94.0, 95.5]%
+  studio  guessable share of right words 7.9 [7.1, 9.0]%, of all words 7.1 [6.3, 7.9]%, lift 0.9 [0.6, 1.2]; first choice already right 18.8 [16.7, 21.5]% (all 16.6 [14.9, 18.8]%); bits per word: needed 8.99 [8.59, 9.42], seen 8.06 [7.58, 8.47]; of the bits right words need, seen 96.9 [96.3, 97.3]%
+  webcam  guessable share of right words 9.4 [8.3, 10.4]%, of all words 7.2 [6.5, 7.8]%, lift 2.2 [1.6, 2.9]; first choice already right 21.3 [19.0, 23.4]% (all 16.3 [14.9, 17.6]%); bits per word: needed 8.93 [8.55, 9.36], seen 6.29 [5.79, 6.77]; of the bits right words need, seen 93.6 [92.2, 94.5]%
+  webcam - studio, share: 1.5 [-0.1, 2.8]
+  webcam - studio, lift: 1.4 [0.7, 2.0]
+  all     best ranking a 0.95 [0.93, 0.98], b 0.00 [-0.03, 0.03], b/a 0.00 [-0.03, 0.03]
+  studio  best ranking a 1.07 [1.03, 1.17], b 0.06 [-0.02, 0.14], b/a 0.06 [-0.02, 0.13]
+  webcam  best ranking a 0.92 [0.90, 0.95], b -0.01 [-0.04, 0.02], b/a -0.01 [-0.05, 0.02]
+  all     errors on listed words where the video spoke for the true word: 23.7 [19.6, 27.8]%, expected of an ideal reader 26.0 [22.0, 30.3]%, excess -2.4 [-5.2, -0.0]
+  studio  errors on listed words where the video spoke for the true word: 23.4 [11.1, 36.1]%, expected of an ideal reader 20.2 [10.5, 29.7]%, excess 3.2 [-4.4, 9.1]
+  webcam  errors on listed words where the video spoke for the true word: 23.7 [19.6, 28.2]%, expected of an ideal reader 26.9 [22.6, 31.5]%, excess -3.2 [-6.2, -0.8]
+-- video taken away: 8 webcam clips
+  all     guessable share of right words 9.9 [8.9, 10.8]%, of all words 7.9 [7.2, 8.6]%, lift 2.0 [1.5, 2.5]; first choice already right 21.1 [18.9, 23.4]% (all 17.3 [15.8, 18.8]%); bits per word: needed 8.41 [8.12, 8.71], seen 6.28 [5.88, 6.68]; of the bits right words need, seen 94.5 [93.6, 95.2]%
+  studio  guessable share of right words 8.9 [7.8, 10.4]%, of all words 8.0 [7.1, 9.3]%, lift 0.9 [0.6, 1.3]; first choice already right 18.3 [15.4, 22.7]% (all 16.9 [14.3, 20.6]%); bits per word: needed 8.67 [8.24, 9.07], seen 7.73 [7.24, 8.14]; of the bits right words need, seen 96.8 [96.2, 97.2]%
+  webcam  guessable share of right words 10.4 [9.1, 11.5]%, of all words 7.8 [6.9, 8.6]%, lift 2.5 [1.8, 3.3]; first choice already right 22.6 [20.0, 25.1]% (all 17.5 [15.7, 19.0]%); bits per word: needed 8.30 [7.95, 8.70], seen 5.66 [5.19, 6.12]; of the bits right words need, seen 93.0 [91.5, 94.0]%
+  webcam - studio, share: 1.5 [-0.5, 3.1]
+  webcam - studio, lift: 1.6 [0.8, 2.4]
+  all     best ranking a 0.96 [0.93, 0.99], b 0.02 [-0.01, 0.07], b/a 0.02 [-0.02, 0.07]
+  studio  best ranking a 1.07 [1.02, 1.16], b 0.04 [-0.05, 0.12], b/a 0.04 [-0.05, 0.12]
+  webcam  best ranking a 0.93 [0.91, 0.96], b 0.01 [-0.03, 0.06], b/a 0.01 [-0.03, 0.06]
+  all     errors on listed words where the video spoke for the true word: 23.3 [19.4, 27.2]%, expected of an ideal reader 23.5 [19.7, 27.0]%, excess -0.1 [-2.9, 2.4]
+  studio  errors on listed words where the video spoke for the true word: 20.8 [8.5, 33.3]%, expected of an ideal reader 19.3 [8.7, 30.0]%, excess 1.5 [-3.1, 6.2]
+  webcam  errors on listed words where the video spoke for the true word: 23.7 [19.6, 28.0]%, expected of an ideal reader 24.1 [20.3, 27.7]%, excess -0.4 [-3.4, 2.5]
+-- video taken away: foreign
+  all     guessable share of right words 9.2 [8.2, 10.0]%, of all words 7.3 [6.6, 8.1]%, lift 1.8 [1.4, 2.2]; first choice already right 19.2 [17.2, 21.2]% (all 15.7 [14.0, 17.3]%); bits per word: needed 9.22 [8.94, 9.52], seen 7.10 [6.70, 7.49]; of the bits right words need, seen 95.0 [94.3, 95.6]%
+  studio  guessable share of right words 8.1 [6.9, 9.3]%, of all words 7.3 [6.3, 8.4]%, lift 0.8 [0.4, 1.2]; first choice already right 16.9 [14.9, 18.9]% (all 15.7 [13.5, 17.6]%); bits per word: needed 9.33 [8.96, 9.74], seen 8.40 [7.95, 8.79]; of the bits right words need, seen 97.0 [96.5, 97.5]%
+  webcam  guessable share of right words 9.7 [8.5, 10.8]%, of all words 7.3 [6.3, 8.2]%, lift 2.4 [1.8, 3.0]; first choice already right 20.5 [17.6, 23.3]% (all 15.7 [13.4, 17.8]%); bits per word: needed 9.18 [8.83, 9.58], seen 6.54 [6.05, 7.01]; of the bits right words need, seen 93.8 [92.5, 94.6]%
+  webcam - studio, share: 1.6 [-0.1, 3.2]
+  webcam - studio, lift: 1.6 [0.9, 2.3]
+  all     best ranking a 0.95 [0.95, 0.95], b -0.01 [-0.01, -0.01], b/a -0.01 [-0.01, -0.01]
+  studio  best ranking a 1.06 [1.06, 1.06], b 0.01 [0.01, 0.01], b/a 0.01 [0.01, 0.01]
+  webcam  best ranking a 0.92 [0.92, 0.92], b -0.01 [-0.01, -0.01], b/a -0.02 [-0.02, -0.02]
+  all     errors on listed words where the video spoke for the true word: 24.4 [20.4, 28.5]%, expected of an ideal reader 23.9 [20.2, 27.7]%, excess 0.4 [-1.4, 2.4]
+  studio  errors on listed words where the video spoke for the true word: 23.4 [14.6, 32.3]%, expected of an ideal reader 19.8 [11.9, 28.0]%, excess 3.6 [-1.7, 8.2]
+  webcam  errors on listed words where the video spoke for the true word: 24.5 [20.0, 29.1]%, expected of an ideal reader 24.6 [20.5, 28.7]%, excess -0.1 [-2.1, 2.0]
+-- video taken away: still
+  all     guessable share of right words 12.2 [11.1, 13.2]%, of all words 9.6 [8.8, 10.3]%, lift 2.6 [2.1, 3.2]; first choice already right 26.7 [24.6, 29.1]% (all 21.8 [20.5, 23.1]%); bits per word: needed 7.38 [7.12, 7.68], seen 5.26 [4.84, 5.65]; of the bits right words need, seen 93.6 [92.5, 94.4]%
+  studio  guessable share of right words 10.9 [9.6, 12.7]%, of all words 9.7 [8.4, 11.2]%, lift 1.2 [0.9, 1.7]; first choice already right 24.7 [21.7, 28.8]% (all 22.7 [20.2, 25.9]%); bits per word: needed 7.47 [7.01, 7.95], seen 6.53 [6.02, 7.00]; of the bits right words need, seen 96.2 [95.5, 96.8]%
+  webcam  guessable share of right words 12.9 [11.4, 14.1]%, of all words 9.5 [8.5, 10.4]%, lift 3.4 [2.6, 4.2]; first choice already right 27.9 [25.1, 30.8]% (all 21.4 [19.8, 22.9]%); bits per word: needed 7.35 [7.02, 7.73], seen 4.71 [4.19, 5.17]; of the bits right words need, seen 91.9 [90.1, 93.1]%
+  webcam - studio, share: 2.0 [-0.4, 3.9]
+  webcam - studio, lift: 2.1 [1.2, 3.1]
+  all     best ranking a 0.96 [0.96, 0.96], b 0.02 [0.02, 0.02], b/a 0.02 [0.02, 0.02]
+  studio  best ranking a 1.07 [1.07, 1.07], b 0.05 [0.05, 0.05], b/a 0.05 [0.05, 0.05]
+  webcam  best ranking a 0.93 [0.93, 0.93], b 0.01 [0.01, 0.01], b/a 0.01 [0.01, 0.01]
+  all     errors on listed words where the video spoke for the true word: 20.2 [16.3, 23.9]%, expected of an ideal reader 20.3 [17.2, 23.2]%, excess -0.1 [-2.3, 2.0]
+  studio  errors on listed words where the video spoke for the true word: 22.1 [12.5, 31.9]%, expected of an ideal reader 18.5 [10.8, 26.4]%, excess 3.6 [-1.2, 8.1]
+  webcam  errors on listed words where the video spoke for the true word: 19.9 [15.6, 24.0]%, expected of an ideal reader 20.5 [17.4, 23.8]%, excess -0.6 [-3.0, 1.7]
+-- video taken away: blank
+  all     guessable share of right words 11.8 [10.8, 12.8]%, of all words 9.3 [8.5, 10.0]%, lift 2.5 [2.0, 3.1]; first choice already right 27.1 [24.8, 29.5]% (all 22.1 [20.7, 23.5]%); bits per word: needed 7.33 [7.05, 7.63], seen 5.20 [4.79, 5.60]; of the bits right words need, seen 93.5 [92.5, 94.3]%
+  studio  guessable share of right words 10.5 [9.4, 12.1]%, of all words 9.4 [8.3, 10.7]%, lift 1.1 [0.8, 1.6]; first choice already right 24.9 [22.1, 28.5]% (all 22.9 [20.5, 25.9]%); bits per word: needed 7.40 [6.99, 7.84], seen 6.46 [6.00, 6.89]; of the bits right words need, seen 96.2 [95.5, 96.7]%
+  webcam  guessable share of right words 12.5 [11.1, 13.7]%, of all words 9.2 [8.3, 10.1]%, lift 3.2 [2.5, 4.1]; first choice already right 28.3 [25.2, 31.6]% (all 21.7 [19.9, 23.4]%); bits per word: needed 7.29 [6.96, 7.69], seen 4.66 [4.13, 5.12]; of the bits right words need, seen 91.8 [90.1, 93.0]%
+  webcam - studio, share: 2.0 [-0.1, 3.6]
+  webcam - studio, lift: 2.1 [1.3, 3.0]
+  all     best ranking a 0.95 [0.95, 0.95], b 0.01 [0.01, 0.01], b/a 0.02 [0.02, 0.02]
+  studio  best ranking a 1.07 [1.07, 1.07], b 0.05 [0.05, 0.05], b/a 0.04 [0.04, 0.04]
+  webcam  best ranking a 0.93 [0.93, 0.93], b 0.00 [0.00, 0.00], b/a 0.00 [0.00, 0.00]
+  all     errors on listed words where the video spoke for the true word: 19.5 [16.1, 22.9]%, expected of an ideal reader 19.8 [16.7, 22.8]%, excess -0.3 [-2.3, 1.6]
+  studio  errors on listed words where the video spoke for the true word: 19.5 [8.1, 31.3]%, expected of an ideal reader 16.9 [7.7, 26.0]%, excess 2.6 [-1.8, 7.3]
+  webcam  errors on listed words where the video spoke for the true word: 19.5 [16.0, 23.1]%, expected of an ideal reader 20.2 [17.0, 23.5]%, excess -0.7 [-3.0, 1.4]
+-- video taken away: app's language model
+  all     guessable share of right words 10.5 [9.4, 11.5]%, of all words 8.4 [7.7, 9.1]%, lift 2.1 [1.6, 2.6]; bits per word: needed 7.86 [7.58, 8.16]
+  studio  guessable share of right words 9.2 [8.0, 10.6]%, of all words 8.4 [7.3, 9.7]%, lift 0.8 [0.5, 1.1]; bits per word: needed 7.91 [7.44, 8.45]
+  webcam  guessable share of right words 11.2 [9.7, 12.4]%, of all words 8.4 [7.4, 9.2]%, lift 2.8 [2.1, 3.5]; bits per word: needed 7.83 [7.50, 8.20]
+  webcam - studio, share: 2.0 [-0.1, 3.7]
+  webcam - studio, lift: 2.0 [1.2, 2.8]
+-- CTC head, mixture: bits seen per word all 9.51 [8.84, 10.18], studio 12.27 [11.31, 13.06], webcam 8.33 [7.52, 9.02]
+-- CTC head, foreign: bits seen per word all 15.84 [14.78, 16.81], studio 18.93 [17.41, 20.15], webcam 14.53 [13.22, 15.65]
+-- CTC head, still: bits seen per word all 6.76 [6.09, 7.36], studio 9.35 [8.53, 10.00], webcam 5.65 [4.84, 6.31]
+-- CTC head, blank: bits seen per word all 6.83 [6.16, 7.44], studio 9.36 [8.58, 9.98], webcam 5.76 [4.94, 6.44]
+-- what explains errors (3257 words with a pronunciation; together 9.5 [8.1, 11.5]% of the deviance)
+  how common (zipf)          effect on the odds of an error per s.d. -0.11 [-0.31, 0.08]; lost without it 0.05 [0.00, 0.39]%; rank correlation alone -0.15 [-0.20, -0.10]
+  bits needed (mixture)      effect on the odds of an error per s.d. 0.82 [0.68, 0.97]; lost without it 4.46 [3.05, 5.95]%; rank correlation alone 0.25 [0.20, 0.30]
+  share of visible sounds    effect on the odds of an error per s.d. -0.24 [-0.33, -0.15]; lost without it 0.75 [0.32, 1.36]%; rank correlation alone -0.14 [-0.18, -0.09]
+  look-alikes (log2)         effect on the odds of an error per s.d. 0.02 [-0.09, 0.13]; lost without it 0.00 [0.00, 0.15]%; rank correlation alone -0.01 [-0.06, 0.03]
+  number of sounds           effect on the odds of an error per s.d. -0.41 [-0.58, -0.26]; lost without it 0.90 [0.38, 1.75]%; rank correlation alone 0.07 [0.03, 0.12]
+##### c_main
+
+=== Hush main: 3297 words, 55 people; true word in the list 79.0%
+outside model alone, bits still needed per word: zipf 5.486 [5.409, 5.554], small 4.040 [3.958, 4.125], big 3.907 [3.829, 3.989]
+BITS beyond the outside model: 2.591 [2.370, 2.787] per word; studio 3.149 [2.985, 3.315], webcam 2.354 [2.046, 2.618]; on listed words 3.105 [2.859, 3.322], on the rest 0.665 [0.475, 0.827]; weights a 1.07, b 0.91, offset 0.73
+check 1, no real video, fitted on it: foreign -0.001 [-0.002, 0.000], still 0.000 [-0.001, 0.001], blank -0.000 [-0.001, 0.000]
+check 1b, the same with the weights of the real video: foreign -1.231 [-1.343, -1.138], still -0.547 [-0.612, -0.496], blank -0.539 [-0.598, -0.491]
+4 clips: bits 2.531 [2.292, 2.737], clips that count 1.631 [1.592, 1.672]
+8 clips: bits 2.568 [2.336, 2.766], clips that count 2.207 [2.145, 2.280]
+16 clips: bits 2.591 [2.370, 2.787], clips that count 3.103 [3.000, 3.226]
+check 2, a stronger language model inside, video sharp (outside: the small one): without it 2.683 [2.445, 2.894], plain mix 2.972 [2.755, 3.176]
+  G^0.25: 2.705 [2.463, 2.921], change 0.022 [0.001, 0.041] (+0.8%); plain mix 2.988 [2.773, 3.192], change 0.017 [0.012, 0.021]
+  G^0.5: 2.706 [2.465, 2.921], change 0.024 [0.001, 0.043] (+0.9%); plain mix 2.996 [2.776, 3.201], change 0.024 [0.016, 0.032]
+  G^1: 2.701 [2.458, 2.917], change 0.019 [-0.005, 0.039] (+0.7%); plain mix 2.982 [2.758, 3.193], change 0.011 [-0.006, 0.026]
+check 2, a stronger language model inside, video blurred by 3 pixels (outside: the small one): without it 2.420 [2.179, 2.640], plain mix 2.709 [2.477, 2.924]
+  G^0.25: 2.442 [2.198, 2.665], change 0.022 [-0.002, 0.044] (+0.9%); plain mix 2.728 [2.497, 2.942], change 0.019 [0.014, 0.024]
+  G^0.5: 2.444 [2.198, 2.668], change 0.023 [-0.001, 0.046] (+1.0%); plain mix 2.737 [2.506, 2.950], change 0.027 [0.017, 0.036]
+  G^1: 2.439 [2.191, 2.664], change 0.019 [-0.006, 0.041] (+0.8%); plain mix 2.719 [2.482, 2.933], change 0.010 [-0.010, 0.028]
+check 3, blur 0, 1.5, 3, 6: 2.591 [2.370, 2.787], 2.529 [2.307, 2.728], 2.338 [2.116, 2.543], 1.663 [1.401, 1.903]; steps -0.062 [-0.083, -0.042], -0.191 [-0.226, -0.160], -0.676 [-0.802, -0.558]
+check 5, outside model zipf: 3.388 [3.076, 3.667]
+check 5, outside model small: 2.683 [2.445, 2.894]
+check 5, outside model big: 2.591 [2.370, 2.787]
+without video by 8 studio clips: 2.513 [2.268, 2.717]
+without video by 8 webcam clips: 2.598 [2.380, 2.799]
+without video by still: 2.703 [2.510, 2.881]
+without video by blank: 2.720 [2.517, 2.903]
+##### c2_main
+
+=== Hush main, harder check 2
+check 2, a stronger language model inside, video sharp : without it 3.388 [3.076, 3.667], plain mix 4.378 [4.145, 4.585]
+  G^0.25: 3.448 [3.145, 3.723], change 0.060 [0.034, 0.085] (+1.8%); plain mix 4.458 [4.233, 4.654], change 0.080 [0.066, 0.095]
+  G^0.5: 3.462 [3.157, 3.735], change 0.074 [0.048, 0.098] (+2.2%); plain mix 4.482 [4.261, 4.676], change 0.104 [0.081, 0.130]
+  G^1: 3.476 [3.166, 3.754], change 0.088 [0.062, 0.113] (+2.6%); plain mix 4.413 [4.192, 4.608], change 0.035 [-0.002, 0.073]
+check 2, a stronger language model inside, video blurred by 3 pixels : without it 3.045 [2.741, 3.340], plain mix 4.114 [3.873, 4.332]
+  G^0.25: 3.105 [2.800, 3.386], change 0.059 [0.030, 0.088] (+1.9%); plain mix 4.207 [3.980, 4.416], change 0.093 [0.078, 0.109]
+  G^0.5: 3.119 [2.812, 3.402], change 0.074 [0.045, 0.101] (+2.4%); plain mix 4.234 [4.010, 4.437], change 0.120 [0.093, 0.146]
+  G^1: 3.136 [2.824, 3.420], change 0.091 [0.062, 0.118] (+3.0%); plain mix 4.154 [3.935, 4.354], change 0.040 [-0.001, 0.082]
+check 2, a stronger language model inside, video blurred by 6 pixels : without it 2.166 [1.820, 2.499], plain mix 3.371 [3.080, 3.656]
+  G^0.25: 2.224 [1.883, 2.553], change 0.058 [0.028, 0.085] (+2.7%); plain mix 3.506 [3.227, 3.779], change 0.135 [0.113, 0.157]
+  G^0.5: 2.240 [1.901, 2.566], change 0.074 [0.043, 0.101] (+3.4%); plain mix 3.552 [3.283, 3.818], change 0.181 [0.144, 0.219]
+  G^1: 2.259 [1.916, 2.586], change 0.093 [0.061, 0.121] (+4.3%); plain mix 3.491 [3.239, 3.745], change 0.119 [0.060, 0.183]
