@@ -36,3 +36,12 @@ user ends lower.
   proven) cannot be excluded by one person.
 - **Known tilt:** the webcam weights learned from the same event (FOSDEM 2021: same kind of calls and video files) as W01 to W04. That flatters C
   and D against a user's own camera. Training and test clips of a person come from one recording, which flatters B and D alike.
+
+## The version, recorded before anybody was read (2026-12-24 05:23 UTC)
+
+- r6/opentrain's **final** version *c25*: frozen at 5883d0f, code 3893ded, packed file sha256 3b6cd80828c8a27b5b770a5d71ecc902c6e643e0aa1854f014020150054bf51f (2,119,245 bytes), 506,112
+  numbers a model, 75% of the way from the published to the trained weights. It passed r6/opentrain's own rule on the benchmark's dev part, so this comparison is the main one, not the
+  exploratory fallback.
+- **Closest face similarity** of anybody left in its training clips: W01 0.44, W02 0.40, W03 0.45, W04 0.44 (limit 0.45; known repeats 0.70 or more; checked on a limited number of
+  pictures).
+- It is run on r6/opentrain's machine with `eval/r6_objective_webstart.sh` of commit 285b5f6, seeds 0, 1, 2, after that session has read its own two final sets.
