@@ -156,7 +156,7 @@ Number per piece: share of pairs ordered rightly with same-letter donors minus w
 - No sign that "before" or "closure" matters: more than about 5 points is excluded for each.
 - Cuts cost something by themselves: 73.2% untouched, 60.6% with all four pieces from the same letter.
 
-### The sceptic's attack and two rules, written 2026-12-24 06:27 UTC, before either is computed (the reverse: 98 of 824 scored, unread)
+### The sceptic's attack and two rules, written 2026-12-24 06:25 UTC, before either is computed (the reverse: 98 of 824 scored, unread)
 
 A partner's piece may simply fit worse. Then the reader gets unsure, the order moves towards 50%, and the difference is positive without any letter in the piece. "All four" at 38% cannot come about like that; "release" (67.1 against 59.8, both over 50) can.
 
@@ -164,6 +164,33 @@ A partner's piece may simply fit worse. Then the reader gets unsure, the order m
   whatever s is. Interval of a over people: 98.75% for the four pieces, 95% for "all four", which must come out above zero or this check says nothing. **If the release's interval holds zero, "the release carries the difference" is withdrawn** to "not settled".
   Beside it: the mean of d for clips FLARE got wrong untouched (s < 0), where damage would give a negative d.
 - **Rule 2, the reverse.** Damage also lifts 38% towards 50%. So one own piece counts as *enough* only if the order with it is itself wholly above 50% (98.75%); between 38 and 50% means undecided.
+
+**Rule 1, result, 06:26 UTC** (`python eval/r7_alike.py piecefit`; 824 recordings, 53 people; scores in natural-log units, positive = towards the clip's own letter):
+
+| Piece | a: what damage cannot explain | Mean difference d | Mean d where FLARE was wrong untouched (35% of clips) |
+|---|---|---|---|
+| before | +0.02 (-0.10 to 0.12) | +0.03 | -0.02 (-0.20 to 0.15) |
+| closure | -0.03 (-0.10 to 0.04) | -0.03 | -0.08 (-0.19 to 0.02) |
+| **release** | **+0.22 (0.10 to 0.34)** | +0.26 (0.13 to 0.39) | +0.15 (-0.04 to 0.34) |
+| vowel | +0.11 (-0.07 to 0.30) | +0.13 | +0.08 (-0.22 to 0.35) |
+| all four | +0.76 (0.49 to 1.01) | +0.87 (0.60 to 1.12) | +0.63 (0.27 to 0.98) |
+
+The check passes on "all four", and **the release stays**: a worse fit alone does not explain it. In the clips FLARE got wrong the sign is right, but the interval holds zero, so that part gives no support of its own. The rule assumes that damage shrinks a score in proportion.
+
+**The pieces work together.** In scores, where effects would add up, the four single pieces give +0.38 and all four +0.87; the difference, 0.48 (0.27 to 0.68, 95%), is not chance. Three readings are open: the same news stands in two pieces; it lies in the join from
+release to vowel, which every single graft cuts; or the reader discounts a piece that does not fit its surroundings.
+
+**Also said more carefully after the attack:** the release differs from zero, but that it matters *more than the vowel* is not shown (3.6 points apart, about -3 to 10). For B/P its place is right on average and scatters by about a frame; for D/T the place cannot be
+checked in the picture, so there it means "40 to 120 ms after the marked place".
+
+
+### Two halves, planned 2026-12-24 06:30 UTC, before any is scored
+
+Only one half of the moment comes from the partner letter, the other stays the clip's own: **up to** the release (frames -6 to 0) or **after** it (1 to 9). Both have one cut in the middle, at the same place, so damage there is the same. Damage alone moves both towards
+50% and never past it. Read against 50%, 97.5% intervals (two tests):
+
+- "after" from the partner wholly under 50% and "up to" from the partner wholly over 50%: **the letter FLARE follows is the one after the release.**
+- The opposite: it is the one before. Anything else: not settled, or both halves matter.
 
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 

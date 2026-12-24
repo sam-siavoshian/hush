@@ -247,6 +247,38 @@ def piecetable():
 
 
 
+HALVES = dict(upto=(-6, 0), after=(1, 9))
+
+
+def half(jobs):
+    """One half of the moment from the partner letter, the other the clip's own: the same cut in the middle for both."""
+    import torch
+    from hush.flare import Flare
+    PIECES.update(HALVES); T, N = donors(); C = {r[0]: r[3] for r in recordings()}; p = f'{OUT}/half.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set(); todo = [i for i in N if i not in done]; torch.set_num_threads(1); m = Flare.load(os.environ['FLARE']).eval()
+    def work(j):
+        with open(p, 'a') as f, torch.no_grad():
+            for i in todo[j::jobs]:
+                x = np.load(f'{OUT}/crops/{i}.npy'); q, same, other = N[i]; row = dict(id=i)
+                for n in HALVES:
+                    y = graft(x, i, np.load(f'{OUT}/crops/{other[0]}.npy'), other[0], T, n)
+                    if y is not None: row[n] = dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0])))
+                f.write(json.dumps(row) + '\n'); f.flush()
+    fork(jobs, work)
+
+
+def halftable():
+    D = load('flare'); W = {v['id']: v for v in map(json.loads, open(f'{OUT}/half.jsonl')) if v['id'] in D and all(n in v for n in HALVES)}; print(len(W), 'recordings with both halves')
+    for n in HALVES:
+        r = []
+        for p in ('bp', 'dt'):
+            g = lambda q: q[p[1]] - q[p[0]]; o = {}
+            for s in {D[i][0] for i in W}:
+                q = [[g(W[i][n]) - np.mean([g(z['flare']) for z in D[i][4]]) for i in W if D[i][0] == s and D[i][2] == x] for x in p]
+                if q[0] and q[1]: o[s] = float(np.mean([(b > a) + .5 * (b == a) for a in q[0] for b in q[1]]))
+            r.append(o)
+        both = {s: (r[0][s] + r[1][s]) / 2 for s in r[0] if s in r[1]}; print(f'{n:6s} from the partner: ordered by the clip\'s own letter {line(both, .975)}   B/P {line(r[0], .975)}   D/T {line(r[1], .975)}')
+
+
 def piecefit():
     """Is it the letter in the piece, or only that a partner's piece fits worse? d = a + b s per clip, both signed towards its letter; damage alone gives a = 0."""
     D = load('flare'); W = [v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and all(n in v for n in PIECES)]; R = {}
@@ -268,8 +300,10 @@ def piecefit():
             c = np.concatenate([P[t] for t in i]); bs.append([*fit(c, j), c[:, j].mean(), c[c[:, 0] < 0, j].mean()])
         lo, hi = np.percentile(bs, q, axis=0); e = [*fit(A, j), A[:, j].mean(), A[A[:, 0] < 0, j].mean()]
         print(f'{n:8s}', '   '.join(f'{t} {v:+.3f} ({l:+.3f} to {h:+.3f})' for t, v, l, h in zip(('a', 'b', 'mean d', 'mean d where s < 0'), e, lo, hi)))
+    A = [a[:, 6] - a[:, 2:6].sum(1) for a in P]; bs = [np.concatenate([A[t] for t in i]).mean() for i in B]
+    print('all four minus the sum of the four, mean score: %+.3f (%+.3f to %+.3f)' % (np.concatenate(A).mean(), *np.percentile(bs, [2.5, 97.5])))
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]; n = int(a.pop(a.index('--jobs') + 1)) if '--jobs' in a else 4; a = [x for x in a if x != '--jobs']
-    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piece(n, True) if a[0] == 'keep' else piecetable() if a[0] == 'piecetable' else piecefit() if a[0] == 'piecefit' else table() if a[0] == 'table' else score(a[1], n)
+    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piece(n, True) if a[0] == 'keep' else piecetable() if a[0] == 'piecetable' else piecefit() if a[0] == 'piecefit' else half(n) if a[0] == 'half' else halftable() if a[0] == 'halftable' else table() if a[0] == 'table' else score(a[1], n)
