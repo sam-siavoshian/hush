@@ -93,3 +93,13 @@ def test_a_persons_transform_keeps_the_density():
         for n in ('z', 'b', 's', 'M'): setattr(me, n, (torch.randn_like(getattr(me, n)) * .2).double())
         y, jac = me.map(x); J = torch.autograd.functional.jacobian(lambda v: me.map(v[None, None])[0][0, 0], x[0, 0])
         assert abs(float(jac) - float(torch.linalg.slogdet(J)[1])) < 1e-9
+
+
+def test_fast_sum_equals_the_plain_one_on_the_real_grammar():
+    from r7_grid import WORDS
+    for sub in (1, 2):
+        torch.manual_seed(0); m = R.Reader(R.Graph(WORDS, sub=sub), dim=4, hidden=8, emb=4, z=3).double(); torch.nn.init.normal_(m.out.weight, std=.5); torch.nn.init.normal_(m.sil_in); torch.nn.init.normal_(m.sil_stay)
+        x = torch.randn(3, 30, 4).double(); T = torch.tensor([30, 21, 25]); z = torch.zeros(3, 3).double()
+        assert torch.allclose(m.total(x, T, z), m.total_square(x, T, z), atol=1e-8)
+        p = m.word_posterior(x, T, z); assert all(torch.allclose(p[:, m.g.slot_of == i].sum(1), torch.ones(3).double()) for i in range(6))
+        assert torch.allclose(p[1:2], m.word_posterior(x[1:2, :21], T[1:2], z[1:2]), atol=1e-9)

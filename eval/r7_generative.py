@@ -133,26 +133,43 @@ class Reader(nn.Module):
         return forward(no(init[pad], ok), no(A[pad[:, :, None], pad[:, None]], ok[:, :, None] & ok[:, None]), no(final[pad], ok), self.emissions(x, v, z).masked_fill(~ok[:, None], 0.), T)
 
     def total(self, x, T, z, word_logp=None, pair=None):
-        """log sum over all sentences of p(text) p(x | text, z). word_logp: (words,), default uniform in every slot.
-        pair: (slot a, slot b, table of log p(word of b | word of a) - log p(word of b)), a prior that ties b to a; needs far == a."""
-        h = self.state_vectors(); lp = self.g.uniform.to(x.dtype) if word_logp is None else word_logp; out = []
-        for k in ([None] if self.far is None and pair is None else range(len(self.g.slots[self.far if pair is None else pair[0]]))):
-            q, v = lp, h
-            if k is not None:
-                a = self.far if pair is None else pair[0]; other = (self.g.slot_of == a) & (torch.arange(len(lp)) != self.g.word_at[a, self.g.slots[a][k]])
-                q = torch.where(other, torch.full_like(lp, -INF), lp); v = h if self.far is None else h + self.e_far.weight[k]
-                if pair is not None: q = q + torch.zeros_like(q).index_put((torch.tensor([self.g.word_at[pair[1], w] for w in self.g.slots[pair[1]]]),), pair[2][k].to(q.dtype))
-            init, A, final = self.arcs(h, q); out.append(forward(init.expand(len(x), -1), A, final.expand(len(x), -1), self.emissions(x, v.expand(len(x), -1, -1), z), T))
-        return out[0] if len(out) == 1 else torch.logsumexp(torch.stack(out), 0)
+        """log sum over all sentences of p(text) p(x | text, z). word_logp: (words,) or (B, words), default uniform in every slot.
+        pair: (slot a, slot b, table of log p(word of b | word of a) - log p(word of b)), a prior that ties b to a; with `far` a must be that slot."""
+        h = self.state_vectors(); lp = self.g.uniform.to(x.dtype) if word_logp is None else word_logp; lp = lp.expand(len(x), -1); a = self.far if pair is None else pair[0]
+        if a is None: return self.sweep(self.emissions(x, h.expand(len(x), -1, -1), z), h, T, lp)
+        assert self.far in (None, a); out = []; e = self.emissions(x, h.expand(len(x), -1, -1), z) if self.far is None else None
+        for k, w in enumerate(self.g.slots[a]):                      # one pass for each word of slot a
+            other = (self.g.slot_of == a) & (torch.arange(lp.shape[1]) != self.g.word_at[a, w]); q = torch.where(other, torch.full_like(lp, -INF), lp)
+            if pair is not None: q = q + torch.zeros(lp.shape[1], dtype=lp.dtype).index_put((torch.tensor([self.g.word_at[pair[1], v] for v in self.g.slots[pair[1]]]),), pair[2][k].to(lp.dtype))
+            ek = e if self.far is None else self.emissions(x, (h + self.e_far.weight[k]).expand(len(x), -1, -1), z); out.append(self.sweep(ek, h, T, q))
+        return torch.logsumexp(torch.stack(out), 0)
+
+    def sweep(self, e, h, T, lp):
+        """The forward sum over the whole grammar, using its shape (stay, step, skip inside a word; one door between slots) instead of a full square of moves. lp: (B, words)."""
+        g, n, B = self.g, self.g.n_word_states, len(e); m = F.log_softmax(self.moves(h[:n]), 1); si, ss = F.log_softmax(self.sil_in, 1), F.log_softmax(self.sil_stay, 1); i = torch.arange(n); last = g.last[g.word_of[:n]]
+        no = m.new_full((n,), -INF); out = torch.where(i == last, torch.logsumexp(m[:, 1:], 1), torch.where(i + 1 == last, m[:, 2], no)); first = g.first[g.word_of[:n]]
+        step, skip = torch.where(i >= first + 1, m[(i - 1).clamp(min=0), 1], no), torch.where(i >= first + 2, m[(i - 2).clamp(min=0), 2], no); K = g.n_sil - 1; slot = g.slot_of[g.word_of[:n]]
+        away = m.new_full((n, K), -INF).index_put((i, slot), m.new_zeros(n)); isfirst = i == first; w = g.word_of[:n]; enter = torch.where(isfirst, lp[:, w], no)       # (B, n): log p(word) at its first state
+        def doors(a, s):                                              # what waits before slot 0..K: (words' way in, silence's way in); slot K is the end
+            left = torch.logsumexp((a + out)[:, :, None] + away, 1); left = torch.cat([left.new_full((B, 1), -INF), left], 1)       # (B, K+1): left the slot before the gap
+            return torch.logaddexp(left + si[:, 0], s + ss[:, 1]), left + si[:, 1]
+        a, s = torch.where(slot == 0, enter + si[0, 0], no) + e[:, 0, :n], torch.cat([si[0, 1].expand(B, 1), m.new_full((B, K), -INF)], 1) + e[:, 0, n:]; ends = []
+        for t in range(1, e.shape[1] + 1):
+            into, sil = doors(a, s); ends.append(into[:, K])
+            if t < e.shape[1]:
+                b = torch.stack([a + m[:, 0], F.pad(a, (1, 0))[:, :n] + step, F.pad(a, (2, 0))[:, :n] + skip, into[:, slot] + enter]); a = torch.logsumexp(b, 0) + e[:, t, :n]
+                s = torch.logaddexp(s + ss[:, 0], sil) + e[:, t, n:]
+        return torch.stack(ends, 1)[torch.arange(B), T - 1]
+
+    def total_square(self, x, T, z):
+        """The same sum the plain way (for the tests)."""
+        h = self.state_vectors(); init, A, final = self.arcs(h, self.g.uniform); return forward(init.expand(len(x), -1), A, final.expand(len(x), -1), self.emissions(x, h.expand(len(x), -1, -1), z), T)
 
     def word_posterior(self, x, T, z, pair=None):
-        """(B, words): exact p(word in its slot | x, z), one clip at a time through the derivative."""
-        out = []
-        for b in range(len(x)):
-            lp = self.g.uniform.to(x.dtype).clone().requires_grad_(True)
-            with torch.enable_grad(): t = self.total(x[b:b + 1, :T[b]], T[b:b + 1], z[b:b + 1], lp, pair)
-            out.append(torch.autograd.grad(t.sum(), lp)[0])
-        return torch.stack(out)
+        """(B, words): exact p(word in its slot | x, z), through the derivative."""
+        lp = self.g.uniform.to(x.dtype).repeat(len(x), 1).requires_grad_(True)
+        with torch.enable_grad(): t = self.total(x, T, z.expand(len(x), -1), lp, pair).sum()
+        return torch.autograd.grad(t, lp)[0]
 
     def read(self, x, T, z, pair=None):
         p = self.word_posterior(x, T, z, pair); r = []

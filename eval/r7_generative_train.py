@@ -58,13 +58,13 @@ def score(model, rs, dim, z=None):
     return tot / n
 
 
-def read(model, rs, dim, z=None):
+def read(model, rs, dim, z=None, pair=None, size=16):
     """[(id, [wrong per slot], log p of the reading's words)]"""
-    model.eval(); out = []
-    for r in rs:
-        x = x_of(r, dim)[None]; h, p = model.read(x, torch.tensor([x.shape[1]]), torch.zeros(1, model.nz) if z is None else z)
-        out.append((r['id'], [int(a != b) for a, b in zip(h[0], r['text'])], round(float(sum(torch.log(p[0][model.g.slot_of == i].max() + 1e-30) for i in range(6))), 3)))
-    return out
+    model.eval(); out = {}; o = sorted(rs, key=lambda r: len(x_of(r, dim)))
+    for i in range(0, len(o), size):
+        b = o[i:i + size]; x, T = pad(b, dim); hs, ps = model.read(x, T, torch.zeros(1, model.nz) if z is None else z, pair)
+        for r, h, p in zip(b, hs, ps): out[r['id']] = (r['id'], [int(a != b) for a, b in zip(h, r['text'])], round(float(sum(torch.log(p[model.g.slot_of == i].max() + 1e-30) for i in range(6))), 3))
+    return [out[r['id']] for r in rs]
 
 
 def wer(rows):
