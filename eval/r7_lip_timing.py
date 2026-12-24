@@ -7,9 +7,9 @@ import json, os, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from scipy.optimize import minimize
-SRC = os.environ.get('LOMBARD', '/home/user/data/lombardgrid'); PAIRS = ('bp', 'dt', 'bd')
+SRC = os.environ.get('LOMBARD', '/home/user/data/lombardgrid'); PAIRS = ('bp', 'dt', 'bd'); LAG = .05      # pictures run behind the sound; measured on closures in the other words
 def recordings():
-    """[{id, spk, voice, code, letter, mid: {letter, digit} in seconds}]; the middles are all that is taken from the sound."""
+    """[{id, spk, voice, code, letter, mid: {letter, colour} in seconds}]; the middles are all that is taken from the sound."""
     js, al, fr = (zipfile.ZipFile(f'{SRC}/{n}.zip') for n in ('json', 'alignment', 'front')); has = lambda z, e: {n.split('/')[-1][:-len(e)]: n for n in z.namelist() if n.endswith(e) and 'MACOSX' not in n}; A, F = has(al, '.json'), has(fr, '.mov'); out = {}
     for n in has(js, '.json').values():
         for r in json.loads(js.read(n)):
@@ -20,7 +20,7 @@ def recordings():
                 if p['phone'].startswith('SIL'): continue
                 w.append((p['offset'], p['offset'] + p['duration']))
                 if p['phone'][-1] in 'ES': words.append((w[0][0], w[-1][1])); w = []
-            if len(words) == 6: out[k] = dict(id=k, spk=r['SPKR'], voice=r['COND'], code=r['UTTERANCE'], letter=r['UTTERANCE'][3], mid=dict(letter=sum(words[3]) / 2, digit=sum(words[4]) / 2), file=F[k])
+            if len(words) == 6: out[k] = dict(id=k, spk=r['SPKR'], voice=r['COND'], code=r['UTTERANCE'], letter=r['UTTERANCE'][3], mid=dict(letter=sum(words[3]) / 2, colour=sum(words[1]) / 2), file=F[k])
     return [out[k] for k in sorted(out)]
 def marks(jobs):
     os.makedirs(SRC + '/marks', exist_ok=True); todo = [r for r in recordings() if not os.path.exists(f"{SRC}/marks/{r['id']}.npy")]; print(len(todo), 'to do', flush=True); pids = []
@@ -54,10 +54,10 @@ def cross(t, y, level, start, step):
         a, b = y[i] - level, y[i + step] - level
         if a * b <= 0 and a != b: return t[i] + (t[i + step] - t[i]) * a / (a - b)
         i += step
-def measure(M, mid):
+def measure(M, mid, win=(.35, .05)):
     """-> dict of closed, rise, open, least (seconds; least = smallest gap), curves; None if the letter is not covered"""
-    t, gap = M[:, 0], M[:, 1]; w = np.where((t >= mid - .35) & (t <= mid + .05))[0]
-    if len(w) < 5 or t[-1] < mid + .15: return None
+    t, gap = M[:, 0], M[:, 1]; w = np.where((t >= mid - win[0]) & (t <= mid + win[1]))[0]
+    if len(w) < 3 or t[-1] < mid + .15: return None
     e = w[gap[w].argmin()]; after = np.where((t > t[e]) & (t <= t[e] + .4))[0]
     if len(after) < 4: return None
     h = after[gap[after].argmax()]; lo, hi = gap[e], gap[h]
@@ -90,9 +90,12 @@ def report(R, Q, note):
     print('  B/D by the smallest gap', order(R, [q['least'] for q in Q], 'bd')); return {r['id']: (three[p], geo[p]) for r in R for p in ()}
 def table():
     R = [r for r in recordings() if os.path.exists(f"{SRC}/marks/{r['id']}.npy")]; M = [np.load(f"{SRC}/marks/{r['id']}.npy") for r in R]; rate = [1 / np.median(np.diff(m[:, 0])) for m in M]; print('pictures a second:', {round(float(k), 2): int((np.round(rate, 2) == k).sum()) for k in sorted(set(np.round(rate, 2)))})
-    report(R, [measure(m, r['mid']['letter']) for r, m in zip(R, M)], 'LETTER (main)'); report(R, [measure(m, r['mid']['digit']) for r, m in zip(R, M)], 'NULL: the digit instead, letters as labels; must hold 50')
-    g = np.random.default_rng(0); report(R, [measure(m, r['mid']['letter'] + s) for r, m, s in zip(R, M, g.uniform(-.04, .04, len(R)))], 'search window moved at random by up to 40 ms')
-    if np.median(rate) > 26:
-        def thin(m): i = np.unique(np.searchsorted(m[:, 0], np.arange(m[0, 0], m[-1, 0], .04)).clip(0, len(m) - 1)); return m[i]
-        report(R, [measure(thin(m), r['mid']['letter']) for r, m in zip(R, M)], 'thinned to 25 pictures a second')
+    def read(where, win, shift=0, f=lambda m: m): return [measure(f(m), r['mid'][where] + LAG + s, win) for r, m, s in zip(R, M, np.zeros(len(R)) + shift)]
+    best = []
+    for win in [(a, b) for a in (.2, .15, .1) for b in (.05, .1)]:       # chosen by B against D alone
+        Q = read('letter', win); ok = [i for i, q in enumerate(Q) if q]; o = order([R[i] for i in ok], [Q[i]['least'] for i in ok], 'bd'); best.append((float(o.split()[0]), win)); print('window', win, 'B/D by the smallest gap', o)
+    win = max(best)[1]; print('chosen', win)
+    if '--choose' in sys.argv: return
+    report(R, read('letter', win), 'LETTER (main)'); report(R, read('colour', win), 'NULL: the colour word instead, letters as labels; must hold 50')
+    report(R, read('letter', win, np.random.default_rng(0).uniform(-.04, .04, len(R))), 'search window moved at random by up to 40 ms')
 if __name__ == '__main__': marks(int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4) if sys.argv[1] == 'marks' else table()

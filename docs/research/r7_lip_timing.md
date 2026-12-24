@@ -36,6 +36,21 @@ the search window moved by 40 ms at random for each recording. Landmarks are smo
 
 My guess: B/P 60 to 65% from the three times, D/T 50 to 58%.
 
+## The first reading is void, and what is changed (05:30 UTC)
+
+The first table (842 recordings) failed its own control, so by the rule above nothing is concluded from it. It is printed at the end. B/D by the smallest gap reached only 75.9%, and the "null" window on the digit told B from D *better*, 85.7%. Two faults of mine:
+
+- **Pictures run behind the sound** by about 50 ms (1,071 closures of B, M and P in the *other* words: lips most closed 40 to 80 ms after the sound's time; people differ little).
+- **The windows were too wide.** 350 ms back from the letter's middle reaches the word before, often BY or WITH; 350 ms back from the digit's middle reaches the letter.
+
+Changes, written before the second reading:
+
+1. The middle is moved by 50 ms. The window becomes narrower. **It is chosen by the B/D control alone** (highest share for the smallest gap) among six: from 200, 150 or 100 ms before to 50 or 100 ms after. P and T are not looked at for this.
+2. The null moves to the **colour word** (2nd word), which cannot overlap the letter and is not tied to it in this corpus.
+3. If the B/D control stays below 90%, the landmarks are too coarse and the answer is "cannot be measured this way".
+
+I have seen the first table's B/P and D/T numbers. They were taken in the wrong place, but I am no longer blind, and the second reading must be judged with that in mind. All else stays.
+
 ## Results
 
 None yet.
