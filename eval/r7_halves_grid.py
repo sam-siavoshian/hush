@@ -1,0 +1,292 @@
+"""Two halves on GRID: which letter does a reader follow, the one before the release of the lips or the one after it? Plan: docs/research/r7_halves_grid.md.
+Repeats "Two halves" of docs/research/r7_alike.md (Lombard Grid, FLARE) on GRID's 33 people, with the crops, choice of recordings and stored scores of eval/r7_alike_grid.py.
+
+Run from a checkout of main (needs eval/r7_alike.py, hush/flare.py) with eval/r7_alike_grid.py and this file copied into its eval/; ALIKE holds crops/, alignments.zip, flare.jsonl, hush.jsonl:
+  python eval/r7_halves_grid.py check                       # pictures only: is the lips' closure where the moved word times put it? No reader is run.
+  python eval/r7_halves_grid.py pace flare|hush             # seconds per clip, on 3 clips; the scores are thrown away unread
+  python eval/r7_halves_grid.py score flare|hush main|curve [--jobs 3] [--cells N] [--pairs bp,dt]   # resumable: appends to $ALIKE/halves_<reader>_<part>.jsonl
+  python eval/r7_halves_grid.py table                       # all numbers of the plan
+  python eval/r7_halves_grid.py public                      # scores per clip, numbers and GRID file codes only -> eval/r7_halves_grid_scores.json
+"""
+import json, math, os, sys, time, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import numpy as np
+
+OUT = os.environ.get('ALIKE', '/home/user/data/r7grid')
+CLOSED = ('bin', 'place', 'blue', 'by', 'please')     # other words that start with closed lips; the tested letter is never among them
+PARTNER = dict(b='p', p='b', d='t', t='d')
+HALVES = dict(upto=(-6, 0), after=(1, 9))             # frames of 40 ms from frame 0 (the closure), both ends included; the same as on Lombard Grid
+CURVE = (3, 5, 7)                                     # the partner's (and twin's) film from this frame to 9; from 1 it is "after"
+LATE = 9                                              # the control: 9 frames, starting at frame 10 or at the first frame after both letters end, whichever is later
+MOUTH = (slice(36, 60), slice(30, 66))                # the mouth's middle in the app's 96x96 crop, as eval/r7_alike.py measures it
+WINDOW = (-4, 8)                                      # where the closure is looked for, frames around the moved time, as eval/r7_alike.py
+
+
+def H(*x):
+    import hashlib
+    return hashlib.sha256('|'.join(x).encode()).hexdigest()
+
+
+# ------------------------------------------------------------------ times and the closure
+def words():
+    """{id: [(start s, end s, word)]} for every chosen recording, by GRID's word times (25,000 units a second; sil and sp left out)."""
+    import r7_alike_grid as G
+    z = zipfile.ZipFile(f'{OUT}/alignments.zip'); A = {n.split('/')[-1][:-6]: n for n in z.namelist() if n.endswith('.align') and 'MACOSX' not in n}; out = {}
+    for i, p, _, c in G.chosen():
+        if c in A:
+            w = [l.split() for l in z.read(A[c]).decode().split('\n') if l.strip()]
+            w = [(int(a) / 25000, int(b) / 25000, x) for a, b, x in w if x not in ('sil', 'sp')]
+            if len(w) == 6: out[i] = w
+    return out
+
+
+def opening(i):
+    """the mouth's openness per frame: the spread of grey values in its middle (smallest when the lips are shut)."""
+    return np.load(f'{OUT}/crops/{i}.npy')[:, MOUTH[0], MOUTH[1]].astype(np.float32).std((1, 2))
+
+
+def closure(d, t):
+    """frame of the smallest openness within WINDOW of the time t (in frames); None at the edges"""
+    f = np.arange(int(t) + WINDOW[0], int(t) + WINDOW[1] + 1)
+    return None if f[0] < 0 or f[-1] >= len(d) else int(f[np.argmin(d[f])])
+
+
+def lateness(Wd, ids):
+    """{person: [(id, word, seconds from the word's start to the middle of the most closed frame)]}, on the other words only"""
+    out = {}
+    for i in ids:
+        d = opening(i)
+        for a, b, x in Wd[i]:
+            if x in CLOSED:
+                t = a * 25; k = closure(d, t)
+                if k is not None: out.setdefault(i.split('_')[0], []).append((i, x, (k + .5 - t) / 25))
+    return out
+
+
+def offsets(L, half=None):
+    """{person: median lateness}; half 0/1: only the recordings whose hash is even/odd (for the held-out check)"""
+    return {p: float(np.median([v for i, x, v in q if half is None or int(H('half', i), 16) % 2 == half])) for p, q in L.items()}
+
+
+def frame0(Wd, o, i):
+    """(frame 0 of the letter, frame of the letter's end, both counted from the clip's start) with the person's offset o"""
+    a, b, _ = Wd[i][3]; s = o[i.split('_')[0]]
+    return int((a + s) * 25), int(math.ceil((b + s) * 25))
+
+
+def check():
+    """The check of the plan, pictures only. Prints the numbers and whether scoring may start."""
+    import r7_alike_grid as G
+    Wd = words(); ids = [i for i in Wd if os.path.exists(f'{OUT}/crops/{i}.npy')]; L = lateness(Wd, ids); o = offsets(L)
+    print(f'{len(ids)} recordings with crops and word times; {sum(len(v) for v in L.values())} closed-lip words in {len(L)} people')
+    print('lateness of the closure after the word start, ms: median over people', f'{1000 * np.median(list(o.values())):.0f}', 'range', f'{1000 * min(o.values()):.0f} to {1000 * max(o.values()):.0f}')
+    # (1) held out: offset from one half of the recordings, residual measured on the other half, per word
+    res = {}
+    for h in (0, 1):
+        oh = offsets(L, 1 - h)
+        for p, q in L.items():
+            for i, x, v in q:
+                if int(H('half', i), 16) % 2 == h: res.setdefault(x, []).append(round((v - oh[p]) * 25))
+    ok1 = True
+    for x in CLOSED:
+        r = np.array(res[x]); m = float(np.median(r)); ok1 &= abs(m) <= 1
+        print(f'  other word {x:7s} held-out residual, frames: median {m:+.1f}, within one frame {100 * np.mean(np.abs(r) <= 1):.0f}%, n {len(r)}')
+    # (2) the tested B and P: is the mouth most closed at frame 0?
+    r = []
+    for i in ids:
+        if i.split('_')[1][3] in 'bp':
+            f, _ = frame0(Wd, o, i); d = opening(i); k = closure(d, f)
+            if k is not None: r.append(k - f)
+    r = np.array(r); m = float(np.median(r)); ok2 = abs(m) <= 1
+    print(f'  tested B and P: most closed frame minus frame 0: median {m:+.1f}, within one frame {100 * np.mean(np.abs(r) <= 1):.0f}%, n {len(r)}')
+    print('CHECK', 'PASSES: scoring may start' if ok1 and ok2 else 'FAILS: nothing is scored')
+    return ok1 and ok2
+
+
+# ------------------------------------------------------------------ donors and grafts
+def donors(Wd, o, cells=None, pairs=('bp', 'dt')):
+    """{id: (twin, partner)}: both from the SAME other cell of the same person, chosen by hash among the person's cells; only the letters of pairs.
+    cells: use only each person's first N cells by the existing hash order (r7_alike_grid.chosen)."""
+    import r7_alike_grid as G
+    C = {}; order = {}
+    for i, p, _, c in G.chosen():
+        if i in Wd and os.path.exists(f'{OUT}/crops/{i}.npy'): C.setdefault(p, {}).setdefault(G.cell(c), {})[c[3]] = i
+    for p in C: order[p] = sorted(C[p], key=lambda c: H('grid-cell', p, c))
+    keep = {p: set(order[p][:cells] if cells else order[p]) for p in C}; out = {}
+    for p, by in C.items():
+        for c in keep[p]:
+            for l, i in by[c].items():
+                if not any(l in q for q in pairs): continue
+                q = PARTNER[l]; other = sorted((d for d in keep[p] if d != c and l in by[d] and q in by[d]), key=lambda d: H('donor', i, d))
+                if other: out[i] = (by[other[0]][l], by[other[0]][q])
+    return out
+
+
+def graft(x, f, y, g, lo, hi):
+    """clip x (frame 0 at f) with frames lo..hi (from frame 0, both included) taken from clip y (frame 0 at g); None if they do not fit"""
+    if f + lo < 0 or g + lo < 0 or f + hi >= len(x) or g + hi >= len(y): return None
+    z = x.copy(); z[f + lo:f + hi + 1] = y[g + lo:g + hi + 1]; return z
+
+
+def variants(Wd, o, i, ks, part):
+    """{name: (lo, hi)} of the grafts for clip i with donors ks (twin, partner); the same frames for both donors.
+    main: the two halves and the late control (9 frames from frame 10, or from the first frame after the letter ends in the clip and in both donors, whichever is later);
+    curve: the film from frame 3, 5, 7 to 9."""
+    if part == 'curve': return {f'from{s}': (s, 9) for s in CURVE}
+    s = max([10] + [e - f for f, e in (frame0(Wd, o, k) for k in (i,) + tuple(ks))])
+    return dict(HALVES, late=(s, s + LATE - 1))
+
+
+# ------------------------------------------------------------------ scoring
+def reader(name):
+    """(encode, {key: score(e, sentences)}) for flare (key flare) or hush (keys decoder, decoder2: Hush main and second)"""
+    import torch
+    torch.set_num_threads(1)
+    if name == 'flare':
+        from hush.flare import Flare
+        m = Flare.load(os.environ['FLARE']).eval()
+        return (lambda x: m.encode(m.normalize(x), None)), (lambda e, t: dict(flare=[float(v) for v in m.score(e, [s.lower() for s in t])[0]]))
+    from hush.ensemble import SECOND_MODEL
+    from hush.flare_vote import HushScores
+    from hush.recognizer import Recognizer
+    r = Recognizer(beam=20, second_model=SECOND_MODEL, quantize=False); h = HushScores(r)
+    return r.encode, (lambda e, t: (lambda q: {k: [float(z['scores'][k]) for z in q] for k in ('decoder', 'decoder2')})(h(e, t)))
+
+
+def rows(i, Wd, o, N, part, enc, sc):
+    """one output row: for every variant, [twin, partner] each {key: {letter: log p}}; a variant that does not fit in all three clips is left out"""
+    from r7_alike import text
+    c = i.split('_')[1]; l = c[3]; q = sorted({l, PARTNER[l]}); t = [text(c, x) for x in q]; x = np.load(f'{OUT}/crops/{i}.npy'); f = frame0(Wd, o, i)[0]; row = dict(id=i)
+    D = [(np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0]) for k in N[i]]
+    for n, (lo, hi) in variants(Wd, o, i, N[i], part).items():
+        z = [graft(x, f, y, g, lo, hi) for y, g in D]
+        if all(v is not None for v in z): row[n] = [{key: dict(zip(q, v)) for key, v in sc(enc(v), t).items()} for v in z]
+    return row
+
+
+def setup(cells=None, pairs=('bp', 'dt')):
+    Wd = words(); ids = [i for i in Wd if os.path.exists(f'{OUT}/crops/{i}.npy')]; o = offsets(lateness(Wd, ids)); return Wd, o, donors(Wd, o, cells, pairs)
+
+
+def score(name, part, jobs, cells=None, pairs=('bp', 'dt')):
+    import r7_alike as A
+    Wd, o, N = setup(cells, pairs); p = f'{OUT}/halves_{name}_{part}.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set()
+    todo = sorted((i for i in N if i not in done), key=lambda i: H('todo', i)); print(len(N), 'clips with donors;', len(todo), 'to do', flush=True)
+    def work(j):
+        enc, sc = reader(name)
+        import torch
+        with open(p, 'a') as f, torch.no_grad():
+            for i in todo[j::jobs]: f.write(json.dumps(rows(i, Wd, o, N, part, enc, sc)) + '\n'); f.flush()
+    A.fork(jobs, work)
+
+
+def pace(name):
+    """seconds per clip for the main part (6 grafts read), on 3 clips; nothing is written or shown but the time"""
+    import torch
+    Wd, o, N = setup(); enc, sc = reader(name); ids = sorted(N, key=lambda i: H('pace', i))[:3]; t = time.time()
+    with torch.no_grad():
+        for i in ids: rows(i, Wd, o, N, 'main', enc, sc)
+    print(f'{name}: {(time.time() - t) / len(ids):.1f} s per clip (one process); {len(N)} clips with donors')
+
+
+# ------------------------------------------------------------------ numbers
+def signed(v, key, pair):
+    """s of one reading: log p(second letter of the pair) - log p(first)"""
+    return v[key][pair[1]] - v[key][pair[0]]
+
+
+def rates(R, F, letter, pair, n, which, key):
+    """{person: share of pairs (one clip of each letter of pair, same person, all cells) ordered by the clips' OWN letters} for variant n read with donor which (0 twin, 1 partner).
+    R: {id: row}; F: {id: mean of the foreign s for that pair} (the language part, from the stored scores); letter: {id: letter}"""
+    by = {}
+    for i, r in R.items():
+        if n in r and letter[i] in pair and i in F: by.setdefault(i.split('_')[0], {}).setdefault(letter[i], []).append(signed(r[n][which], key, pair) - F[i])
+    out = {}
+    for p, q in by.items():
+        a, b = q.get(pair[0], []), q.get(pair[1], [])
+        if a and b: out[p] = float(np.mean([(y > z) + .5 * (y == z) for z in a for y in b]))
+    return out
+
+
+def interval(r, level, seed=0):
+    v = np.array(list(r.values())); g = np.random.default_rng(seed); m = v[g.integers(len(v), size=(10000, len(v)))].mean(1)
+    lo, hi = np.quantile(m, [(1 - level) / 2, (1 + level) / 2]); return float(v.mean()), float(lo), float(hi), len(v)
+
+
+def verdict(R, F, letter, key, pair='bp', level=.975):
+    """The decision of the plan for one reader and one pair, and every number it rests on."""
+    I = {(n, w): interval(rates(R, F, letter, pair, n, w, key), level) for n in ('upto', 'after', 'late') for w in (0, 1)}
+    over, under = lambda n, w: I[n, w][1] > .5, lambda n, w: I[n, w][2] < .5
+    blind = [n for n in ('upto', 'after') if not over(n, 0)]
+    if blind: v = 'could have shown nothing (twin not wholly over 50%: ' + ', '.join(blind) + ')'
+    elif under('after', 1) and over('upto', 1): v = 'AFTER: the letter followed is the one after the release'
+    elif under('upto', 1) and over('after', 1): v = 'BEFORE: the letter followed is the one up to the release'
+    else: v = 'not settled'
+    d = {p: a - b for p, a in rates(R, F, letter, pair, 'late', 0, key).items() for q, b in rates(R, F, letter, pair, 'late', 1, key).items() if p == q}
+    c = I['late', 1][1] > .5; dl = interval(d, .95)
+    ctl = ('passes: the late film from the partner leaves the order wholly over 50%' + ('' if dl[1] <= 0 <= dl[2] else f'; it moves it by {100 * dl[0]:+.1f} points against the twin (described)')
+           if c else 'FAILS: the late film from the partner does not leave the order wholly over 50%')
+    return v, ctl, I, dl
+
+
+def stored(name, key):
+    """F, letter from the stored whole-clip scores: {id: mean foreign s} per pair"""
+    import r7_alike_grid as G
+    S = G.scores(name, key); F = {pair: {i: float(np.mean(v[4][pair][1:])) for i, v in S.items() if pair in v[4]} for pair in ('bp', 'dt')}
+    return F, {i: v[2] for i, v in S.items()}
+
+
+def fmt(x): return f'{100 * x[0]:5.1f}% ({100 * x[1]:.1f} to {100 * x[2]:.1f}), {x[3]} people'
+
+
+def table():
+    for name, keys in (('flare', dict(flare='FLARE Large (decides)')), ('hush', dict(decoder2='Hush second (second reader, own yes or no)', decoder='Hush main (described)'))):
+        p = f'{OUT}/halves_{name}_main.jsonl'
+        if not os.path.exists(p): continue
+        R = {v['id']: v for v in map(json.loads, open(p))}
+        for key, title in keys.items():
+            F, letter = stored(name, key)
+            for pair in ('bp', 'dt'):
+                RR = {i: r for i, r in R.items() if letter.get(i, '') in pair}
+                if not RR: continue
+                v, ctl, I, dl = verdict(RR, F[pair], letter, key, pair, .975 if pair == 'bp' else .95)
+                print(f'\n{title}, {pair.upper()}{" (decides)" if pair == "bp" else " (described only, 95%)"}: {len(RR)} clips')
+                for n in ('upto', 'after', 'late'):
+                    print(f'  {n:6s} from the twin {fmt(I[n, 0])}   from the partner {fmt(I[n, 1])}')
+                print(f'  late: twin minus partner {100 * dl[0]:+.1f} points ({100 * dl[1]:+.1f} to {100 * dl[2]:+.1f}), 95%')
+                print(f'  -> {v}' if pair == 'bp' else f'  (as the rule would read: {v})'); print(f'  control: {ctl}')
+            pc = f'{OUT}/halves_{name}_curve.jsonl'
+            if os.path.exists(pc):
+                C = {v['id']: v for v in map(json.loads, open(pc))}
+                for pair in ('bp', 'dt'):
+                    CC = {i: r for i, r in C.items() if letter.get(i, '') in pair}
+                    if not CC: continue
+                    print(f'  curve {pair.upper()}, partner film from frame s to 9 (twin beside it), 95%:', '; '.join(
+                        f's={s}: twin {100 * interval(rates(CC, F[pair], letter, pair, f"from{s}", 0, key), .95)[0]:.1f}, partner {fmt(interval(rates(CC, F[pair], letter, pair, f"from{s}", 1, key), .95))}' for s in CURVE))
+
+
+def public():
+    out = {}
+    for name in ('flare', 'hush'):
+        for part in ('main', 'curve'):
+            p = f'{OUT}/halves_{name}_{part}.jsonl'
+            if os.path.exists(p):
+                for v in map(json.loads, open(p)):
+                    d = out.setdefault(v['id'], {})
+                    for n, w in v.items():
+                        if n != 'id': d.setdefault(n, {})[name] = [{k: {x: round(y, 4) for x, y in z.items()} for k, z in u.items()} for u in w]
+    json.dump(dict(note='per clip: variant -> reader -> [twin, partner] -> model -> letter -> log p of the sentence with that letter', scores=out),
+              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r7_halves_grid_scores.json'), 'w'))
+
+
+if __name__ == '__main__':
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('step', choices=['check', 'pace', 'score', 'table', 'public']); ap.add_argument('what', nargs='*')
+    ap.add_argument('--jobs', type=int, default=3); ap.add_argument('--cells', type=int); ap.add_argument('--pairs', default='bp,dt'); a = ap.parse_args()
+    if a.step == 'check': check()
+    elif a.step == 'pace': pace(a.what[0])
+    elif a.step == 'score': score(a.what[0], a.what[1], a.jobs, a.cells, tuple(a.pairs.split(',')))
+    elif a.step == 'table': table()
+    else: public()
