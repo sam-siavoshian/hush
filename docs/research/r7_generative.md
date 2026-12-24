@@ -51,9 +51,20 @@ uniform prior.)
 | *far* (every state knows the command) | 21.6% | 23.8% | **+2.3 [+0.4, +4.4]** |
 | *long* (16 past frames; 2 of 4 rules) | 37.4% | 39.1% | +1.7 [-2.7, +5.6] |
 
-So the form p(video | text) alone gives no immunity: the preposition's states learned the rare commands from few examples, as feared in point 2 below. Whether it falls *less* than the opponents
+So the strong claim, immune by construction, is refuted on tuning people for a reader that can hold the rule (a likely reason is point 2 below; not tested). Whether it falls *less* than the opponents
 is open; their numbers are not looked at before the freeze. On tuning people *far* has the lowest plain error after planted training, by 0.4 points over *short*, which is nothing. Read with the
 planted prior every arm is worse (*far* 26.1%), as it should be on clips that break the rule.
+
+**What b still asks, fixed 2026-12-24 10:45 UTC, before any opponent's number was seen (with the coordinator):**
+
+- **The one main comparison:** the rise of *far* (planted minus control, preposition, rule-breaking clips, share 90%, true uniform prior, four rules and three seeds averaged per person) minus the same rise
+  of the opponent that can learn the rule and is best on tuning people by plain error after planted training, named by r6/subspace; paired over the ten test people, 95% bootstrap over people.
+  The same difference is shown for every other opponent that can learn the rule, without a verdict of its own.
+- **Yes** means both: the interval lies wholly below zero, and the plain error of *far* after planted training is not higher than that opponent's. **Anything else is written as "the immunity is not there".**
+- ***short* is no evidence for the generative idea.** A reader that cannot learn the rule is immune for a trivial reason. Its fair partner is an equally short-sighted opponent; the two are shown side by
+  side. The part "use" of the verdict (plain error of the best reader of each side) stays, but if *short* wins it, that is a statement about short views.
+- My arms are final: *far* `window=0 mix=4 far=0`, *short* `window=0 mix=4`. *long* reads too badly to compete; its last runs are finished only for the table. **No new variants of b.** What
+  is still added: seeds 1 and 2 of *far* and *short* at 90% and their controls, and shares 50% and 100% with one seed.
 
 **How c is chosen on tuning people (written 2026-12-24 10:30 UTC, before any reading of c).** Reader: seed 0 of the chosen one. Ways 1 to 3: `z`, `zb`, `affine`, each with 30 steps, step size 0.1, pull 10. Each is read at
 two points only, K=5 without silent clips and N=50 without known ones. The way with the lowest mean of the two errors is kept; ways 4 to 6 change only its steps or its pull. The best of the six is then
