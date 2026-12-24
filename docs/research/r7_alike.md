@@ -10,6 +10,27 @@ the sceptic after the plan's changes, still before any score was looked at):
 
 *Correction:* the first version of this page cited Files et al. 2015 for these pairs. They did not test P/B or D/T, but other sounds of one lip group.
 
+## Result, 2026-12-24: all three readers tell them apart
+
+2,109 recordings (2 videos of the archive are broken), 54 people, nothing trained. Share of pairs in the right order, 50% is chance, 95% intervals over people (single pairs B/P and D/T: 97.5%).
+
+| | FLARE Large (counts) | Hush main | Hush second |
+|---|---|---|---|
+| **Look-alikes: B/P and D/T** | **72.2%** (67.6 to 76.5) | 68.8% (63.8 to 73.6) | 74.3% (69.8 to 78.6) |
+| nothing to see (must hold 50%) | 49.3% (45.6 to 52.8) | 51.7% (46.5 to 56.7) | 51.2% (47.0 to 55.2) |
+| B/P | 74.8% (67.6 to 81.6) | 66.0% (58.4 to 73.3) | 73.0% (65.3 to 80.3) |
+| D/T | 69.5% (62.2 to 76.2) | 71.5% (63.4 to 79.2) | 75.5% (69.6 to 80.9) |
+| plain voice only | 70.3% | 69.3% | 76.2% |
+| Q/U | 89.9% | 77.8% | 72.9% |
+| S/X | 93.5% | 90.1% | 94.6% |
+| B/D, M/N (visibly different) | 100% | 100%, 99.8% | 100% |
+
+**In words:** letter names that count as look-alikes can be told apart from silent video well above chance by lip readers that were never trained for it. The three share training data and are not three independent proofs.
+**Not shown:** that this holds inside words of fluent speech; that the voice itself is seen (at the start of a syllable English B and P differ more in the puff of air and in length than in the throat).
+**Not new:** that the picture differs: Abel et al. 2011 measured it for P, B and M with two talkers and expected machines to be able to use it (`r7_related.md` on r6/scout). FLARE's paper does not list this corpus as training data.
+Subtracting the foreign videos was needed: for Hush's models some foreign columns alone leave 50% (S/X 59.8%, D/T 60.1%), which is language and not sight.
+My guess (D/T at chance, B/P 55 to 60%) was wrong. Scores per recording: `eval/r7_alike_scores.json` (own video first, then the foreign ones).
+
 ## Changes to the plan, 2026-12-24 04:22 UTC, after the sceptic's attack; crops were being made, no clip had been scored
 
 1. **The main number is now voicing as such:** per person the mean of B/P and D/T, FLARE Large, 95% interval over people. Reason: there are about four recordings per letter and person; by the sceptic's simulation a single
