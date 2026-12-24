@@ -59,8 +59,8 @@ Same model, same weights. The bugs that were fixed:
   sentences: 24.7% → 23.1% of words wrong, at about 1.5x the decoding time (details below;
   `--single-model` for speed).
 - **An optional third lip reader, FLARE** (`--flare`, off by default, experimental). In two one-time tests on people it had
-  never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
-  Mac. See "FLARE" below, also for its licence.
+  never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. A third, on 43 other people, did not confirm it:
+  28.6% to 26.5%, narrowly inside chance (`docs/research/r7_sealed.md`). Not tested on silent mouthing or on a Mac. See "FLARE" below, also for its licence.
 - **On a public benchmark, ahead of the published results we know of.** WildVSR is 2,854 clips from YouTube, 4.8 hours. Hush's two models and
   FLARE voting together get 31.7% of words wrong (32.2% by the strictest count); the best published result we found is 34.3%. `--three-models` runs
   these three in the app (slower, 7.5 GB of free memory); `--flare`, which leaves out Hush's second model, gets 33.3%. Method and scoring were fixed before any clip was read. It is a vote of three published models, not a better single one, and everybody
@@ -433,7 +433,8 @@ Tips that matter a lot for accuracy:
 `python -m hush.app --flare` (or `python -m hush.ui --flare`) adds a third lip reader. It is experimental and off by default. FLARE (Zhang et al., 2026) was trained separately from Hush's models. With this
 option it reads the same mouth crops beside Hush's main model, in place of the second model: each side proposes 10 sentences, and the one both find most likely is
 typed. In two tests that were opened only once, words wrong fell from 40.6% to 35.7% (41 people of the open benchmark; 95% interval of the change -8.6 to -1.7) and from
-51.9% to 46.5% (26 people at webcams of other conferences; -10.0 to -0.9). Not everybody gains: 18 of these 67 people were read worse. All of them spoke
+51.9% to 46.5% (26 people at webcams of other conferences; -10.0 to -0.9). **In a third such test the gain was not certain:** 28.6% to 26.5% (43 people; -4.6 to +0.1).
+So expect less than the first two say (`docs/research/r7_sealed.md`). Not everybody gains: 31 of these 110 people were read worse. All of them spoke
 aloud; **silent mouthing has not been tested.** On our 4-core test machine the text came 0.2 to 0.3 s later. Not tried on a Mac.
 
 *The first start* downloads 1.7 GB from the authors' page and keeps 0.8 GB. Nothing you record leaves your computer, and Hush keeps no new kind of recording.
