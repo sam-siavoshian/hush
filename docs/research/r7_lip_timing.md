@@ -51,6 +51,56 @@ Changes, written before the second reading:
 
 I have seen the first table's B/P and D/T numbers. They were taken in the wrong place, but I am no longer blind, and the second reading must be judged with that in mind. All else stays.
 
-## Results
+## Results (second reading, 05:28 UTC, 836 of 843 recordings, 54 people)
 
-None yet.
+Pairs in the right order, 95% interval over people. The control works: B/D by the smallest gap 96.5% (94.1 to 98.4) with the window it chose, 100 ms to each side.
+
+| | B/P | D/T |
+|---|---|---|
+| **three times together (main)** | **49.4 (41.6 to 57.1)** | **46.5 (39.1 to 53.9)** |
+| all lip geometry, 600 ms | 55.9 (49.5 to 62.6) | 56.6 (48.7 to 64.6) |
+| closed / rise / open, each alone | 44.0 / 56.3 / 48.3 | 47.4 / 49.6 / 52.2 |
+| window moved at random by up to 40 ms: main | 51.3 (43.4 to 59.3) | 49.0 (41.9 to 56.3) |
+| null, colour word: main | 43.7 (36.3 to 51.3) | 52.8 (45.9 to 59.8) |
+| null, colour word: all lip geometry | 51.1 (44.5 to 57.5) | **59.9 (54.2 to 65.2), fails** |
+| *for comparison:* length from the sound | 86 (82 to 90) | 83 (77 to 87) |
+| *for comparison:* FLARE on the same letters | 74.8 | 69.5 |
+
+**What it says**
+
+1. **The letters' length, as the sound gives it, is not found in these lip times.** By the rule fixed beforehand: *these lip times do not show it; the 86% is mostly in the sound.* Smaller than 57% for B/P and 54% for D/T. My guess of 60 to 65% was wrong.
+2. **The picture rate is not the reason.** The files hold 24 pictures a second, no more. If lengths from the sound are counted in whole pictures, they still give 81% for both pairs, and with a random error of 40 ms still 77 to 78%. What is missing is a visible *end or beginning*, not finer time.
+3. **So I found no unused timing cue in the lips' outline.** A reader that measures these times would gain nothing here.
+4. **FLARE sees something these measures do not hold.** Lip gap, width and jaw over 600 ms give at most weak signs. Candidates, none tested: teeth and tongue, how hard the lips are pressed, small movement of cheeks and skin, or movement before the closure.
+
+**Limits.** Landmarks are points drawn by a network and may miss small movements; pressed lips look shut to them. "Open" ends with whatever sound follows. The null for D/T fails on all lip geometry, so that D/T number must not be used; with the few letters of each
+person, D and T sentences may by chance hold different colours. The second reading was not blind (see above). Timing in the tongue is not measured at all.
+
+**Useful for others:** in this corpus the pictures run about 50 ms behind the alignment files. Whoever cuts or freezes pictures by those times must add it.
+
+### The void first table, for the record
+
+```
+pictures a second: {23.83: 18, 23.92: 119, 23.98: 246, 24.0: 288, 24.08: 146, 24.17: 10, 24.42: 7, 24.58: 8}
+
+LETTER (main): 842 recordings
+  BP  three times  51.4 (43.4 to 59.3) 54   without BY  54.5 (43.4 to 65.2) 47   plain  51.9 (42.9 to 60.8) 53   all lip geometry  59.0 (53.0 to 64.8) 54
+      closed  42.8 (36.9 to 48.7) 54   rise  53.4 (46.3 to 60.4) 54   open  45.3 (37.5 to 53.3) 54
+  DT  three times  53.2 (47.0 to 59.7) 54   without BY  54.2 (45.8 to 62.5) 51   plain  56.6 (49.5 to 63.7) 53   all lip geometry  58.9 (51.2 to 66.7) 54
+      closed  55.8 (49.2 to 61.9) 54   rise  49.4 (42.6 to 56.1) 54   open  46.9 (39.3 to 54.6) 54
+  B/D by the smallest gap  75.9 (69.8 to 81.6) 54
+
+NULL: the digit instead, letters as labels; must hold 50: 826 recordings
+  BP  three times  50.9 (43.8 to 58.2) 54   without BY  54.1 (44.8 to 63.4) 47   plain  52.8 (43.9 to 61.8) 53   all lip geometry  50.8 (45.0 to 56.6) 54
+      closed  48.4 (41.9 to 55.0) 54   rise  53.3 (47.2 to 59.6) 54   open  47.1 (39.2 to 55.0) 54
+  DT  three times  57.1 (50.7 to 63.5) 54   without BY  52.6 (43.4 to 61.7) 50   plain  55.7 (46.7 to 64.6) 53   all lip geometry  52.3 (45.9 to 58.8) 54
+      closed  51.2 (43.7 to 58.9) 54   rise  55.3 (48.8 to 62.0) 54   open  49.1 (41.8 to 56.2) 54
+  B/D by the smallest gap  85.7 (80.6 to 90.3) 54
+
+search window moved at random by up to 40 ms: 842 recordings
+  BP  three times  52.2 (44.0 to 60.1) 54   without BY  53.1 (42.2 to 63.9) 47   plain  52.8 (43.4 to 61.8) 53   all lip geometry  54.0 (47.7 to 60.4) 54
+      closed  42.8 (36.7 to 48.8) 54   rise  54.5 (47.7 to 61.1) 54   open  44.5 (37.0 to 52.5) 54
+  DT  three times  52.3 (45.4 to 59.5) 54   without BY  52.2 (43.5 to 61.0) 51   plain  53.8 (45.8 to 61.8) 53   all lip geometry  60.6 (52.8 to 68.4) 54
+      closed  55.4 (48.5 to 61.9) 54   rise  49.7 (42.6 to 56.7) 54   open  46.1 (38.3 to 54.1) 54
+  B/D by the smallest gap  74.5 (68.2 to 80.4) 54
+```
