@@ -1,0 +1,48 @@
+# T2: a lip reader that has to explain the video
+
+(Round 7, plan of the generative side, pushed before any model was trained. The opponents: `docs/research/r7_opponents.md` on r6/subspace. Both plans share
+`eval/r7_grid.py`, split c9b0030aecbb.)
+
+## The model
+
+p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
+neighbours inside the word and the place in the phone; optional silence between words; per frame stay, step or skip. A frame is explained by its
+state, the last W observed frames and a person vector z: a Gaussian (or several) whose mean and spread come from one hidden layer. The sum over all 64,000
+sentences and all alignments is exact, because the words of a slot run side by side. Reading takes the likeliest word in every slot, from the exact
+posterior with the true, uniform p(text). No weight between p(video | text) and p(text) is tuned: a proper model needs none.
+Checked against counting every sentence and every path by hand, against the integral of the density, and for looking ahead (`tests/test_r7_generative.py`).
+
+- **Person in training:** one z per training person with a normal prior, its uncertainty learned (variational). New person: z = 0.
+- **K known sentences:** z that maximises log p(video | text, z) + log p(z).
+- **N sentences without text:** z that maximises log sum over the grammar of p(text) p(video | text, z), + log p(z). The model's own likelihood; no guesses are
+  written down.
+
+## What I fix now
+
+- **Data:** the frozen features of `r7_grid.py`. Choices on the 10 tuning people only. The 10 test people are read once, after the opponents and this side are
+  both frozen and pushed.
+- **a. Matched.** Trained on all 34 people, both voices. Words wrong of six on the 'test' part.
+- **b. Planted shortcut.** `eval/r7_shortcut.py` of r6/subspace (4ce5557): in training, the command decides the preposition (four one-to-one rules; q = 1.0 and 0.9),
+  control of the same size (398 sentences). Test: all sentences of the test people that break the rule. Main number: errors on the preposition, planted minus control,
+  mean of the four rules. **Also with a history long enough to reach back to the command**: that shows whether the generative form protects, or only the short view.
+- **c. New person.** K = 0, 1, 2, 5, 10; N = 0, 5, 10, 25, 50; and K=2 with N=50. Main numbers: the gain from N=50 at K=0, and the gain from K=5.
+- **Intervals:** bootstrap over people (10), seeds averaged per person; 3 seeds for what goes to the test people.
+- **Variants I may try on tuning people for (a), at most 12:** states per phone 1/2; numbers a frame 32/64/128; window 0/3/5/10; Gaussians 1/4; one learned square matrix;
+  hidden 128/256; dropout. Chosen by words wrong, likelihood per frame given next to it.
+- **For (c), at most 6:** which numbers may move (z alone; z and a shift per feature; everything with a pull to the start), step count, strength of the prior. Chosen on tuning people.
+- **Ends the idea** (from the round's plan): it wins neither b nor c against the best opponent with an interval over people that excludes zero.
+
+## Where I expect to be wrong, written before the numbers
+
+1. **It may read much worse in (a).** Most of the 64 numbers per frame describe skin, light and pose. A generative model pays for them all; a discriminative one ignores
+   them. If (a) is lost by a wide margin, gains in (c) can come simply from having more to gain. So (c) is also reported as the final error, not only the gain.
+2. **"Free of the shortcut" is not automatic.** Through its view of the past, the state of the preposition learns only from frames that follow *one* command; after
+   another command it must extrapolate. The variant with the long history tests this.
+3. **Dividing out the prior is cheap for the opponent.** Where the rule holds in 90% of the clips, a discriminative reader that divides by the planted prior may be just as
+   immune. Then b shows a property of training data, not of the form.
+4. **Learning a speaker from unlabelled signal by its likelihood is not new.** Speech recognisers with Gaussian mixtures did it in the 1990s (maximum likelihood linear
+   regression, with and without text). New at most: for lip reading, with a neural model and the exact sum over texts. To be checked in the literature part of the round.
+5. **Simple normalisation may do the same.** Taking a new person's own mean and spread from the same silent clips needs no text either. r6/subspace should have it as an opponent, and I test my
+   model with it too.
+6. **The features were trained to read.** Both sides use a front end that already learned p(text | video) on other data. "No shortcut" can only be claimed for what is learned on top.
+7. **54 people, clean studio, 51 words.** A win here says that the principle can work, not that it does for open speech.
