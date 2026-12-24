@@ -117,7 +117,9 @@ If time is left: five splits, so that every person is a test person once.
 Order and a gate, 24 December, 16:15 UTC, on the coordinator's advice, before any reader of ours was trained on pixel numbers: r6/objective reports readers on them close to guessing. So first **one** plain reader (the chosen one, seed 0) is trained on the
 64 pixel numbers. Guessing gets 81% of the words wrong. If ours removes less than a quarter of that (more than 61% wrong on the tuning people), the control on pixels is *not possible*: it is dropped for a, b, c and the HMM, and it is **not** counted as passed.
 The front end was trained to read text, so then nothing here says whether a result would hold on features that never saw text.
-What is left runs in this order: c; seeds 1 and 2 of b; the HMM in b; the second rule; the reader with its own eyes. If the last two are not done when the rest is, the freeze goes ahead without them and says so.
+*Outcome, 16:36 UTC: far inside the limit, so the control on pixels is possible and is done in full* (numbers after both sides are frozen). To save time b on pixels is trained on a second machine (r6/silent's) from the same pushed code and features computed anew there; the numbers of
+one training on both machines are compared first.
+What is left on the front end's features runs in this order: c; seeds 1 and 2 of b; the HMM in b; the second rule; the reader with its own eyes. If the last two are not done when the rest is, the freeze goes ahead without them and says so.
 
 ## The older generative baseline (`eval/r7_hmm.py`)
 
