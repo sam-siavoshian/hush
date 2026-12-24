@@ -75,10 +75,11 @@ Checked against counting every sentence and every path by hand, against the inte
   already (Kandala et al., Interspeech 2019, read in full by r6/scout, not by me: four unseen GRID speakers, 8.6 to 7.3% words wrong at best).
 - **Control on features that never saw text:** `r7_grid.py pixels`: the crop at 48 x 48, PCA from the training people, 64 numbers, no network. Only b and c, with the
   settings chosen on the main features, plus at most 3 variants (32/64/128 numbers) chosen by test a on tuning people.
-- **The corpus is not random** (found by r6/activity; 05:30 UTC, after test a began, before b and c): the first word tells 0.35 bits about the letter (chance level 0.02), the only
-  such pair among the six slots. LAY goes with T (50 against 4 D), SET with D (49 against 4 T). **My language part is the uniform grammar and is never fitted**, and no state of the main model knows another word, so
-  it cannot use this; a whole-sentence reader can. The *far* arm of b, whose states know the command, can. Letter errors in all tests are therefore given twice: plain, and with weights that make
-  first word and letter independent (`r7_grid.letter_weight`; weights 0.45 to 6.9, which leaves an effective 46% of the clips, so this second number is noisier).
+- **The corpus is not random** (found by r6/activity; agreed with r6/subspace 05:35 UTC, after test a began, before b and c): the first word tells about the letter, 0.35 bits (chance level 0.02 to 0.03),
+  the only such pair among the six slots; LAY goes with T, SET with D. **My language part is the uniform grammar and is never fitted**, and the main model's states know only their own word; the
+  *far* arm of b knows the command and can learn the link. Treatment, the same on both sides (r6/subspace's proposal): every reader is read twice, with uniform words (this one counts) and with
+  p(letter | first word) added, counted on the training sentences plus 1 in every cell; the letter is always shown apart, and beside the six-word error stands the one of the five other words.
+  My own first idea, weighting the clips (`r7_grid.letter_weight`), leaves an effective 46% of them and is not used.
 - **Samples:** the trained model draws features for a sentence and reads them back. If it cannot read its own samples, something is wrong. If it reads them far better than real
   video, the model is too simple, and the gap in bits says by how much.
 - **Why 64 numbers:** a guess, nothing more; 32 and 128 are among the variants. Whitening gives light and identity the same weight as speech.
