@@ -6,7 +6,7 @@ data per person. Code: `eval/r7_alike_grid.py`, which uses main's `eval/r7_alike
 
 **What a yes would answer:** it holds for other people and another camera. With the extra data per person, also: do people differ, are some mouths readable and others not?
 
-## Plan 2, 2026-12-24 07:40 UTC: the choice of recordings changed after r6/scout's check; no video scored, nothing read but file names
+## Plan 2, 2026-12-24 07:11 UTC (pushed; the heading first said 07:40, corrected after the result): the choice of recordings changed after r6/scout's check; no video scored, nothing read but file names
 
 r6/scout (`eval/r7_scout_grid.py`, end of `docs/research/r7_related.md` on r6/scout e798797), counted from file names and the authors' word times only:
 1. **Same first word is not enough in GRID.** Among plan 1's same-first-word pairs the other words still order B/P in 90% and D/T in 83%. Foreign videos take language off, but the word *before* the letter and the digit *after* it
@@ -81,8 +81,8 @@ My guess, before anything: FLARE about 65% on the main number (lower than Lombar
 
 ## Result (written after scoring; FLARE first, Hush's two models when they finish)
 
-Plan 2 ("Plan 2, 2026-12-24 07:40 UTC" above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,807 cropped and scored (one of s15 has no face found, skipped; `broken.json`
-also lists a second s15 clip that was found faceless during the abandoned plan 1 cropping and is not among plan 2's recordings). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main.
+Plan 2 (above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,807 cropped and scored (one of s15 has no face found, skipped; `broken.json`
+also lists a second s15 clip that was found faceless during the abandoned plan 1 cropping and is not among plan 2's recordings). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main, shown beside it only for reference: the recordings were chosen differently there (same first word, about four per letter and person) and here (balanced cells, twenty per letter and person), so the heights are not compared.
 
 | | FLARE Large (counts) | Hush main | Hush second | Lombard Grid: FLARE / main / second |
 |---|---|---|---|---|
@@ -100,8 +100,9 @@ also lists a second s15 clip that was found faceless during the abandoned plan 1
 | S/X | 95.8% | | | 93.5% / 90.1% / 94.6% |
 
 - **Giveaway check:** within one letter, s against the naive-Bayes odds from other people's first word and colour: Spearman -0.100 (-0.146 to -0.056). The reader does not lean on GRID's grammar; if anything slightly against it.
-- **People differ?** (a) split-half Spearman +0.33 (-0.03 to +0.65): not decided. (b) All 33 people have their own 95% interval wholly above 50%.
-- My guess (65%) was too low; GRID gives a larger number than Lombard Grid, not a smaller one.
+- Whether people differ is not shown: split-half Spearman +0.33, interval -0.03 to +0.65, holds zero. Each of the 33 people's own 95% interval lies wholly above 50% (description).
+- My guess before scoring was 65%; the result lies above it.
+- Hush's two models share training data with each other and with FLARE (above): they are not independent proofs.
 
 ### Length of the letter (asked after the result was read, coordinator 10:08 UTC; `lengths` in the script)
 
@@ -115,7 +116,7 @@ The letter word's length by GRID's word times orders voicing in 73.2% of pairs b
 | (b) length points the wrong way (B or D longer by more than one picture) | **75.7%** (70.4 to 80.8), 28 people, 1,716 pairs | | |
 | (c) length points the usual way | 85.6% (83.3 to 87.9), 33 people, 9,299 pairs | | |
 
-(b) stays well above 50%: FLARE does not merely time the letter. Length helps a little ((c) against (b)), as it did on Lombard Grid (main's check (b): 72.9% within 20 ms).
+FLARE: 80.9% with lengths within one picture, 75.7% where length points the wrong way, 85.6% where it points the usual way. (b) stays well above 50%: FLARE does not merely time the letter; length adds a few points.
 
 ### Training data, checked by GRID's own name (after the result)
 
