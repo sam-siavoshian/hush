@@ -61,6 +61,10 @@ Same model, same weights. The bugs that were fixed:
 - **An optional third lip reader, FLARE** (`--flare`, off by default, experimental). In two one-time tests on people it had
   never been tuned on, wrong words fell from 40.6% to 35.7% and from 51.9% to 46.5%. Not tested on silent mouthing or on a
   Mac. See "FLARE" below, also for its licence.
+- **On a public benchmark, ahead of the published results we know of.** WildVSR is 2,854 clips from YouTube, 4.8 hours. Hush's two models and
+  FLARE voting together get 31.7% of words wrong (32.2% by the strictest count); the best published result we found is 34.3%. With `--flare`, which leaves out
+  Hush's second model, it is 33.3%. Method and scoring were fixed before any clip was read. It is a vote of three published models, not a better single one, and everybody
+  in it speaks aloud (`docs/research/r6_wildvsr.md`).
 - **Push-to-talk** (hold right Alt / Option) or **hands-free** (`--handsfree`): it starts and stops
   when your lips move, with an adaptive noise floor. On a small or distant face, landmark jitter could keep a take
   going into the next sentence; movement under 0.4 pixels a frame no longer counts. On 480x360 video with a 1.6 s
