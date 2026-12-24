@@ -74,3 +74,14 @@ language knows the answer. In a trial on *noise* instead of video, FLARE preferr
 With two nulls per position, each tested at 95%, a good run is called void by chance in roughly one case in ten. That is accepted.
 
 **What it stores and prints:** numbers only. The stored lines carry clip names and scores and stay on the machine; the table has no clip names.
+
+## Counts, and the portion that is scored (24 December, before any clip was scored)
+
+r6/opentrain counted: 6,217 clips, 504 people; starts 2,063 (lips 782, tongue tip 688, tongue back 593), ends 1,670 (tip 1,475, back 155, lips 40); controls 3,453 and 2,211. My estimate above (920 and 1,240) was for its first 3,341 clips.
+
+**Scored are 800 words and 400 controls per position,** to save machine time. The choice is made by the script (`portion`), by a hash of clip and word, never by a score; controls come first from clips that are already in. Foreign videos are taken from the same clips. Small words are not scored.
+The result about ends is almost only about T and D. Per place, 40 lip words at the end say nothing and will not be quoted.
+
+**What 800 words can show.** Roughly, before the spread between people: 97.5% interval +-4.6 points. A true 56 to 57% is found four times in five; "not shown" therefore means "below about 55 to 57%", not "nothing there".
+
+**Two guards, because the first version assumed the full set:** every stored line carries the mark of its choice of words, and the table refuses a file made for another choice or a file that is not finished. An outside choice could have paired scores with the wrong words without a sound.

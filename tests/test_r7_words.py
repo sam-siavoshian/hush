@@ -31,3 +31,21 @@ def test_word_is_hidden_and_placed():
 def test_items():
     pytest.importorskip('cmudict'); pytest.importorskip('wordfreq'); t = {(i, c, w, k, y) for i, c, w, p, k, y in W.items('THE BILL WAS BIG')}; assert (1, 'pill', 'start', 'voicing', 0) in t and (3, 'pig', 'start', 'voicing', 0) in t and (3, 'dig', 'start', 'control', 0) in t
     ends = lambda s: [q for q in W.items(s) if q[2] == 'end' and q[4] == 'voicing' and q[0] == 1]; assert ends('PLEASE FEED THEM') and not ends('PLEASE FEED IT'); assert W.swapped('THE BILL WAS BIG', 1, 'pill') == 'THE PILL WAS BIG'
+
+def clips_(n=300):
+    g = np.random.default_rng(3); return [dict(id=f'c{i:03d}', n=int(g.integers(40, 200)), person=str(i % 60), split='talk', text='', words=[], tests=[(k, 'x', ('start', 'end')[g.integers(2)], ('lips', 'tip')[g.integers(2)], ('voicing', 'control', 'small')[g.integers(3)], int(g.integers(2))) for k in range(g.integers(0, 4))]) for i in range(n)]
+def test_portion():
+    C = clips_(); Q = W.portion(C, dict(voicing=40, control=20)); got = [(t[4], t[2]) for c in Q for t in c['tests']]
+    assert {k: got.count(k) for k in set(got)} == {('voicing', 'start'): 40, ('voicing', 'end'): 40, ('control', 'start'): 20, ('control', 'end'): 20} and all(c['tests'] for c in Q)
+    assert W.plan(Q) == W.plan(W.portion(C, dict(voicing=40, control=20)))
+    word = {c['id'] for c in Q if any(t[4] == 'voicing' for t in c['tests'])}; full = {c['id']: c['tests'] for c in C}      # a control from another clip only when the clips already in are used up
+    for where in ('start', 'end'):
+        inside = [t for i in word for t in full[i] if t[4] == 'control' and t[2] == where]; took = [t for c in Q if c['id'] in word for t in c['tests'] if t[4] == 'control' and t[2] == where]; assert len(took) == min(20, len(inside))
+def test_rows_belong_to_their_words(tmp_path, monkeypatch):
+    """every score carries its own address; a file for other words, or an unfinished one, is refused"""
+    import json; monkeypatch.setattr(W, 'OT', str(tmp_path)); C = W.portion(clips_(), dict(voicing=40, control=20)); F = W.foreigners(C); p = tmp_path / 'r7_words_flare.jsonl'; code = lambda j, i, n: j * 1e6 + i * 10 + n
+    L = [json.dumps(dict(plan=W.plan(C), video=C[j]['id'], hidden={}, d={C[i]['id']: dict(flare=[code(j, i, n) for n in range(len(C[i]['tests']))]) for i in F if j == i or j in F[i]})) for j in range(len(C))]; p.write_text('\n'.join(L))
+    R = W.rows(C, 'flare', 'flare'); want = [(code(i, i, n), [code(j, i, n) for j in F[i]], t[5], t[2]) for i in F for n, t in enumerate(C[i]['tests'])]; assert [(r['own'], r['foreign'], r['truth'], r['where']) for r in R] == want
+    with pytest.raises(SystemExit): W.rows(W.portion(clips_(), dict(voicing=30, control=20)), 'flare', 'flare')
+    p.write_text('\n'.join(L[:-5]))
+    with pytest.raises(SystemExit): W.rows(C, 'flare', 'flare')

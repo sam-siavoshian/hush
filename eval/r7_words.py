@@ -14,6 +14,7 @@ import difflib, hashlib, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, 'eval')]
 import numpy as np
 OT = os.environ.get('OT', '/home/user/data/ot'); FOREIGN = 8; LEAST = 3.0; FLOOR = 80.0
+PORTION = dict(voicing=800, control=400)                                  # words per position (start, end), chosen by hash before anything is scored
 PLACE = dict(B='D', D='B', P='T', T='P', M='N', N='M')                     # positive control: another place, seen on the lips
 NUMBER = set('zero one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion oh'.split())
 def items(text):
@@ -41,6 +42,19 @@ def span(text, words, i, n):
         if m.a <= i < m.a + m.size:
             k = m.b + i - m.a; t0 = words[k][1]; t1 = min(words[k + 1][1] if k + 1 < len(words) else t0 + .6, t0 + 1.); a, b = max(0, int((t0 - .1) * 25)), min(n, int(np.ceil((t1 + .1) * 25))); return (a, b) if b > a else None
 def hidden(x, ab): x = x.copy(); x[ab[0]:ab[1]] = x[max(0, ab[0] - 1)]; return x
+def portion(C, quota=PORTION):
+    """the same portion on every machine: tested words by hash; then place controls by hash, first from clips already in it, so that few videos are read. Never looks at a score. Clips without a chosen test go."""
+    T = [(hashlib.md5(f"{c['id']}|{t[0]}|{t[1]}|{t[2]}|{t[4]}".encode()).hexdigest(), i, n) for i, c in enumerate(C) for n, t in enumerate(c['tests'])]; keep = set(); used = set()
+    for kind in ('voicing', 'control'):
+        for where in ('start', 'end'): keep |= {q[1:] for q in sorted((q for q in T if C[q[1]]['tests'][q[2]][2] == where and C[q[1]]['tests'][q[2]][4] == kind), key=lambda q: (q[1] not in used, q[0]))[:quota[kind]]}
+        if kind == 'voicing': used = {i for i, _ in keep}
+    return [dict(c, tests=[t for n, t in enumerate(c['tests']) if (i, n) in keep]) for i, c in enumerate(C) if any((i, n) in keep for n in range(len(c['tests'])))]
+def plan(C): return hashlib.md5(json.dumps([[c['id'], c['n'], c['person'], c['tests']] for c in C]).encode()).hexdigest()[:12]
+def readings(p, C):
+    """video -> its line; stops if the file was made for other words or another corpus"""
+    V = {r['video']: r for r in map(json.loads, open(p))} if os.path.exists(p) else {}
+    if any(r.get('plan') != plan(C) for r in V.values()): sys.exit('this file was scored for another choice of words: move it away and score again')
+    return V
 def corpus():
     """[clip with person, tests]; without the open benchmark's reserved people, other studies' people and the 'held' part"""
     from r6_opentrain_data import clips, norm, study, talks
@@ -57,11 +71,11 @@ def foreigners(C):
     return out
 def score(name, jobs, C=None, crops=None):
     import torch
-    if C is None: from r6_opentrain_data import crops; C = corpus()
+    if C is None: from r6_opentrain_data import crops; C = portion(corpus())
     F = foreigners(C); asked = {}
     for i, o in F.items():
         for j in [i] + o: asked.setdefault(j, []).append(i)
-    p = f'{OT}/r7_words_{name}.jsonl'; done = {json.loads(l)['video'] for l in open(p)} if os.path.exists(p) else set(); todo = [j for j in sorted(asked) if C[j]['id'] not in done]; torch.set_num_threads(1); print(len(asked), 'videos,', len(todo), 'to read', flush=True)
+    p = f'{OT}/r7_words_{name}.jsonl'; sig = plan(C); done = set(readings(p, C)); todo = [j for j in sorted(asked) if C[j]['id'] not in done]; torch.set_num_threads(1); print(len(asked), 'videos,', len(todo), 'to read', flush=True)
     if name == 'flare':
         from hush.flare import Flare
         m = Flare.load(os.environ['FLARE']).eval(); enc = lambda x: m.encode(m.normalize(x), None); read = lambda e, t: dict(flare=[float(v) for v in m.score(e, [s.lower() for s in t])[0]])
@@ -87,17 +101,17 @@ def score(name, jobs, C=None, crops=None):
                         for n, t in enumerate(C[j]['tests']):          # own video with only this word hidden; not for small words
                             ab = span(C[j]['text'], C[j]['words'], t[0], len(x)) if t[4] == 'voicing' else None
                             if ab: hide[n] = {k: v[n] for k, v in ds(enc(hidden(x, ab)), j).items()}
-                    f.write(json.dumps(dict(video=C[j]['id'], d=out, hidden=hide)) + '\n'); f.flush()
+                    f.write(json.dumps(dict(plan=sig, video=C[j]['id'], d=out, hidden=hide)) + '\n'); f.flush()
             code = 0
         except BaseException as err: print('stopped:', type(err).__name__, flush=True)      # the message could hold a sentence
         finally: os._exit(code)
     print('done' if not [q for q in pids if os.waitpid(q, 0)[1]] else 'a process failed', flush=True)
 def rows(C, name, key):
     """one row per test: person, where, place, kind, truth, own, foreign (8), hidden or nan, source"""
-    V = {r['video']: r for r in map(json.loads, open(f'{OT}/r7_words_{name}.jsonl'))}; out = []
-    for i, o in foreigners(C).items():
+    V = readings(f'{OT}/r7_words_{name}.jsonl', C); out = []; F = foreigners(C); short = len({j for i, o in F.items() for j in [i] + o} - {j for j, c in enumerate(C) if c['id'] in V})
+    if short: sys.exit(f'{short} videos are not scored yet: no table before the end')
+    for i, o in F.items():
         c = C[i]
-        if any(C[j]['id'] not in V for j in [i] + o): continue
         for n, t in enumerate(c['tests']):
             g = lambda j: V[C[j]['id']]['d'][c['id']][key][n]; h = V[c['id']]['hidden'].get(str(n))
             out.append(dict(person=c['person'], where=t[2], place=t[3], kind=t[4], truth=t[5], own=g(i), foreign=[g(j) for j in o], hidden=h[key] if h else np.nan, clear=c['split'].startswith('clear')))
@@ -139,11 +153,13 @@ def verdict(R, say=print):
         say(f'    small words {show(auc([r for r in Q if r["kind"] == "small"], own, mean8))}')
     return out
 def table():
-    C = corpus(); have = [(n, k) for n, ks in (('flare', ['flare']), ('hush', ['decoder', 'decoder2'])) if os.path.exists(f'{OT}/r7_words_{n}.jsonl') for k in ks]
+    C = portion(corpus()); have = [(n, k) for n, ks in (('flare', ['flare']), ('hush', ['decoder', 'decoder2'])) if os.path.exists(f'{OT}/r7_words_{n}.jsonl') for k in ks]
     for n, (f, k) in enumerate(have): print(f"\n{k}{'  <- THE READER THAT COUNTS' if n == 0 else ''}"); verdict(rows(C, f, k))
 def count():
-    C = corpus(); n = {}
-    for c in C:
-        for t in c['tests']: n.setdefault((t[4], t[2], t[3]), []).append((c['person'], t[5]))
-    print(len(C), 'clips,', len({c['person'] for c in C}), 'people'); [print(*k, len(v), 'words,', len({p for p, _ in v}), 'people, truth 1:', sum(t for _, t in v)) for k, v in sorted(n.items())]
+    A = corpus()
+    for name, C in (('ALL', A), ('THE PORTION THAT IS SCORED', portion(A))):
+        n = {}
+        for c in C:
+            for t in c['tests']: n.setdefault((t[4], t[2], t[3]), []).append((c['person'], t[5]))
+        print(name, len(C), 'clips,', len({c['person'] for c in C}), 'people, plan', plan(C)); [print('  ', *k, len(v), 'words,', len({p for p, _ in v}), 'people, truth 1:', sum(t for _, t in v)) for k, v in sorted(n.items())]
 if __name__ == '__main__': count() if sys.argv[1] == 'count' else table() if sys.argv[1] == 'table' else score(sys.argv[2], int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4)
