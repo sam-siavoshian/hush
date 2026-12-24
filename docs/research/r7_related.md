@@ -313,3 +313,23 @@ Three additions, before scoring: (1) if both hold 50%: "not settled; the news ma
 6. **A trap in the archive:** in `alignments.zip` 19 of the 33 people have *another number* than in the video zips (video s5 is alignment s6, video s10 is alignment s13, and so on). Match by sentence name, which occurs for one person only.
 7. **Compare with the right number.** Lombard Grid with the same person and first word gave 75.0% and 75.0% (FLARE), not 69 to 74%.
 8. **No grafting here now.** GRID has word times only, so neither the 85 ms delay nor the place of the closure carries over. If wanted later: B/P only, the closure read from the picture, the person's delay measured on the other words with B and P. Donors would then come from the same cell or its neighbours.
+
+## Attack on the GRID repetition, FLARE's part (24 December, 10:15 UTC)
+
+Attacked: 82.5% (80.2 to 84.7), 33 people, `r7_alike_grid.md` at f967c01 on r6/corrector. Used: its printed numbers and code, file names, file sizes, the authors' word times (`eval/r7_scout_grid_check.py`) and their paper (in the same Zenodo record). No new reading. **Verdict: stands, with the words below.**
+
+- **Rule kept.** Plan 2 is commit 625423a, 07:11 UTC; choice, main number and controls in the code are unchanged since. The length tables were added after the result and are marked so.
+- **(1) Order.** The files' times only follow the alphabet, so they say nothing about the order of recording, and the paper does not state it. A drift tied to the sentence's name would show between first words, and it does not help: same first word 84.1%, same cell 85.1%, and within one letter the score runs slightly *against* what first word and colour say (-0.10).
+  That is not "zero", as the plan asked, but it can only lower the 82.5%. A likely reason is the noise of the foreign mean, which holds the expectation and is subtracted.
+- **(2) Cuts.** None by letter. Every clip is the authors' 3-second window (75 pictures), found by the loudness of the *whole* sentence; the app's crops use the face only; whole clips are scored; the word times enter nothing but the length tables.
+- **(3) Coding.** File size orders 51.6% (B/P) and 51.4% (D/T), the start of the letter 48.4 and 48.9%, its place in a group of 12 pictures 48.7 and 50.7%; the intervals of all six hold 50%. (12 is ffmpeg's usual group; the real one was not read.)
+- **(4) Neighbours.** Word before and digit after are 50.0% exactly. The digit is *spoken* a little shorter after P (45.7%) and the word before a little shorter ahead of T (42.8%); that is speech, it comes from the consonant, and it is far too small for 82.5%.
+- **(5) Unnatural clarity.** Less than feared: the talkers were told to speak in a natural style and fast enough for 3 seconds. They are still letter names in a fixed sentence.
+- **Language.** Foreign videos alone 51.6% (50.1 to 53.0): a trace, 1 to 3 points at most.
+- **Length.** By the word times it orders 68% (B/P) and 78% (D/T) here. Among letters of equal length FLARE keeps 80.9%, against the length 75.7%. So "not merely the length of the letter" is right. "Length helps only a little" is not: 75.7 against 85.6 is ten points.
+
+**What cannot be closed: training data.** GRID is old, famous and copied everywhere. Neither FLARE's paper nor the web sets it used rule GRID out. That the score does not follow GRID's grammar speaks a little against it. No stored score can settle it, and Hush's two models cannot either, because they share web sets with FLARE.
+
+**Words that must stay:** (a) "repeated with other people and another camera, *same reader, same kind of sentence*"; (b) not "GRID is higher than Lombard Grid": the choice of recordings differs, so 82.5 and 75.0 are not two values of one measure; (c) "people differ" is not decided (+0.33, -0.03 to +0.65); (d) letter names, not words in speech; (e) after Hush's two: three readers, not three proofs.
+Offered: *"Repeated on GRID with 33 other people and another camera: FLARE orders B/P and D/T rightly in 82.5% of pairs (80.2 to 84.7), every single person above chance, with the words on both sides of the letter exactly balanced. It is not merely the length of the letter. Whether GRID clips were among FLARE's web training videos is not known."*
+**What would kill it:** the statement of a source that GRID was in the training data, or a balanced recording of new people, made after the readers were trained, that holds 50%.
