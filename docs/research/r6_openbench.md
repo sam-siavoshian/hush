@@ -3,8 +3,50 @@
 Question: how good is Hush on data that anyone may use and check? LRS3 is no longer distributed, and Hush was tuned on parts of it.
 
 Frozen 2026-12-23, corrected three times (below): dev 258 sentences by 55 speakers, report 185 by 41, sealed 222 by 43. Together 665 sentences, 139 speakers, 55 minutes.
+The sealed part was opened once, on 2026-12-24, for all finished methods (next section). It is used up.
 
-## Results
+## The sealed test (2026-12-24): one sitting, seven methods
+
+222 sentences, 43 speakers nobody had tuned on, 2,793 words. Methods, code, switches, comparisons and the pass rule were public before the opening (`r6_openbench_sealed_plan.md`,
+ea49e84); no partial count was looked at, nothing had to be resumed, no model dropped out. 32-bit, beam 20.
+
+| | Words wrong (95% over speakers) | Webcam (19 speakers) | Studio or field (24) |
+|---|---|---|---|
+| 1. Hush before this round (language-model weight 0.3) | 30.8% (22.8 to 40.4) | 52.4% | 12.1% |
+| 2. Hush today, before c25 (0.15) | 28.6% (20.7 to 38.0) | 49.8% | 10.3% |
+| 3. Main model + FLARE | 26.5% (19.2 to 35.2) | 45.8% | 9.9% |
+| 3b. Both models + FLARE | 25.3% (17.9 to 34.4) | 44.9% | 8.4% |
+| A. c25, trained again | 26.2% (19.5 to 33.8) | 43.9% | 10.9% |
+| B. Both c25 models + FLARE | 24.7% (17.8 to 33.1) | 44.2% | 7.9% |
+| B1. Main c25 model + FLARE | 25.6% (18.7 to 33.8) | 44.2% | 9.5% |
+
+| Change in points (95% over speakers) | All | Webcam | Studio or field | Verdict by the rule |
+|---|---|---|---|---|
+| **c25** (A against 2) | -2.4 (-5.2 to -0.4) | -5.9 (-11.3 to -1.7) | +0.6 (-0.3 to +1.5) | **passes** |
+| **FLARE** (3 against 2) | -2.1 (-4.6 to +0.1) | -4.0 (-8.4 to +0.5) | -0.4 (-2.1 to +1.2) | **does not pass**, narrowly |
+| **c25 beside FLARE** (B against 3b) | -0.6 (-2.4 to +0.9) | -0.7 (-4.6 to +2.5) | -0.5 (-1.1 to +0.2) | **does not pass** |
+| Weight 0.15 instead of 0.3 (2 against 1) | -2.2 (-3.5 to -0.9) | -2.6 (-5.2 to -0.2) | -1.9 (-2.9 to -0.9) | described |
+| Both models + FLARE (3b against 2) | -3.3 (-5.9 to -1.3) | -4.9 (-9.7 to -1.1) | -1.9 (-3.2 to -0.8) | described |
+| Main c25 + FLARE (B1 against 3) | -0.9 (-2.5 to +0.7) | -1.6 (-4.9 to +1.9) | -0.3 (-1.1 to +0.4) | described |
+| Main + FLARE against before the round (3 against 1) | -4.3 (-6.3 to -2.5) | -6.6 (-9.7 to -3.9) | -2.3 (-4.4 to -0.1) | described |
+
+What it says
+- c25 helps new people at webcams. On all clips the gain is smaller than on dev (-4.1), where webcams were 70% of the words; here they are 46%. On webcams alone it is the same (-5.9 and -5.8).
+- FLARE beside the main model probably helps, but this test does not confirm it. Its author had expected -4 to -5. Beside both models its interval lies below zero in every column. That
+  comparison was named as not counting before the opening, so it is a good question for new data, not a confirmed result.
+- That c25 adds anything where FLARE already votes is not shown.
+- The lower language-model weight is right: the third part of the benchmark that says so.
+
+Read with care
+- A and B test the recipe trained again on another machine, not the exact file for the app. That file had its own single look at the report part.
+- Three comparisons count, and each is judged alone at 95%, without a correction for three. With a strict correction (98.3%, computed afterwards) c25's interval would be -5.9 to +0.1.
+- 19 webcam speakers are few, and all clips are of people who speak aloud. Compare changes, not the rates between dev, report and sealed: the parts hold different shares of webcams.
+- FLARE's code in arms 2, 3 and 3b (add63a0, 8b72937) is no longer on its branch, whose history was replaced; the commits are listed by date and title in r6/flare's 7c6c026.
+
+Counts per clip for the 214 published clips: `eval/r6_openbench_sealed_counts.json`; the full print: `eval/r6_openbench_results.log`. 8 clips are not published, because of personal
+details in what is said (`eval/openbench/sealed.sha256`).
+
+## Results on dev and report
 
 Words wrong in percent, the app's defaults at the time (beam 20, 8-bit decoder, **language-model weight 0.3**; since 4701166 it is 0.15, see below), 95% interval from
 resampling speakers:
@@ -135,7 +177,7 @@ This repository holds no video and no pictures, only links (for NASA a hash of i
 source. Speakers are numbered; their names are on the linked pages. Wikimedia Commons (429) and CDC, NIH, NOAA, State (403) refused
 automated requests and were left alone. The lip models' training sets (VoxCeleb2, AVSpeech) were collected before 2020, so these recordings cannot be in them.
 
-`eval/openbench/dev.jsonl` and `report.jsonl` list the clips. For the sealed part only a hash is published. No speaker and
+`eval/openbench/dev.jsonl` and `report.jsonl` list the clips. `sealed.jsonl` was published after its one use; before, only its hash was. No speaker and
 no recording is in two parts. `reserved.txt` lists every recording used or tried and hashes of their speakers, without the part: do not train on those (`is_reserved(address or name)`).
 
 ## How a sentence gets in

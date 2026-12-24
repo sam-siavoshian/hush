@@ -67,4 +67,4 @@ Done 2026-12-24: all of these counts came out the same, clip by clip. New on dev
 The scoring is fixed too: `eval/r6_openbench_sealed_score.py`. An arm that counts passes when the 95% interval of its change over speakers lies below zero on all
 222 clips; webcam, studio, and with or without a rare word are described. The list was checked again: 222 clips, 43 speakers, the hash above, every clip's crops there.
 
-READY. Not open yet: the coordinator says when.
+Opened 2026-12-24, 09:19 UTC, after the coordinator's word; finished 10:29. Nothing above was changed afterwards. Result: `r6_openbench.md`.

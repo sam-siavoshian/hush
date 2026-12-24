@@ -20,7 +20,7 @@ def test_fingerprint_tolerance():
 
 def test_public_lists_do_not_share_speakers_or_recordings():
     import os
-    L = {s: ob.meta(s) for s in ('dev', 'report') if os.path.exists(f'{ob.LISTS}/{s}.jsonl')}
+    L = {s: ob.meta(s) for s in ('dev', 'report', 'sealed') if os.path.exists(f'{ob.LISTS}/{s}.jsonl')}
     for f in ('speaker', 'page', 'id'):
         s = [{c[f] for c in v} for v in L.values()]
         assert len(set().union(*s)) == sum(map(len, s)) if s else True
@@ -30,7 +30,7 @@ def test_public_lists_do_not_share_speakers_or_recordings():
 
 def test_what_was_said_before_a_clip_is_not_published(tmp_path, monkeypatch):
     import pytest
-    for s in ('dev', 'report'): assert not any('context' in json.loads(l) for l in open(f'{ob.LISTS}/{s}.jsonl'))
+    for s in ('dev', 'report', 'sealed'): assert not any('context' in json.loads(l) for l in open(f'{ob.LISTS}/{s}.jsonl'))
     monkeypatch.setattr(ob, 'DATA', str(tmp_path)); i = ob.meta('dev')[0]['id']; run = tmp_path / 'run.jsonl'
     run.write_text(json.dumps(dict(id=i, nbest=[])) + '\n')
     with pytest.raises(SystemExit): ob.rerank(str(run), str(tmp_path / 'out'), ob.meta('dev'))
@@ -43,7 +43,7 @@ def test_reserved_list_and_no_names_in_addresses(tmp_path, monkeypatch):
     assert ob.is_reserved(k) and ob.is_reserved('https://images.nasa.gov/details/GSFC_x%20Jane%20Doe') and ob.is_reserved('Jane  Doe')
     assert ob.is_reserved('https://video.fosdem.org/2021/D.zig/zig_android.mp4') and not ob.is_reserved('https://video.fosdem.org/2021/D.zig/other.mp4')
     monkeypatch.undo()
-    for s in ('dev', 'report'):
+    for s in ('dev', 'report', 'sealed'):
         import os
         if os.path.exists(f'{ob.LISTS}/{s}.jsonl'): assert 'nasa.gov/' not in open(f'{ob.LISTS}/{s}.jsonl').read()
 

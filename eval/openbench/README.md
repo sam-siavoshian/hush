@@ -7,7 +7,8 @@ limits and the results: `docs/research/r6_openbench.md`.
   on the speakers added later: `score RUN --part new`.
 - `report.jsonl` (185 clips, 41 speakers): **spent per method.** Fix everything first, look once, and add a line to `report_log.md`
   whatever comes out. A second look at the same method with other settings is tuning, and must be called that.
-- `sealed.sha256` (222 clips, 43 speakers): only the hash is public. One agent scores finished methods on it, once.
+- `sealed.jsonl` (214 of its 222 clips, 43 speakers): **used up on 2026-12-24**, one sitting for seven finished methods, and published afterwards. A look at it now is no
+  longer a blind test. `sealed.sha256` holds the hash that was public before, and says why 8 clips are missing.
 - `reserved.txt`: recordings and speakers nobody may train on (`from eval.openbench import is_reserved`).
 
 Do not quote the WER as real-life accuracy. A sentence is in only if speech recognizers agree on it. That leaves out rare words (40% of the
