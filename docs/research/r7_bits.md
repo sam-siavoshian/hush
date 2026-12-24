@@ -218,3 +218,12 @@ foreign language of that size. (Here the first choice is taken from the list, no
 
 Bits beyond the outside model: 2.59 [2.37, 2.79] per word, of 3.91 that the outside model still needs; studio 3.15, webcam 2.35. With 4, 8, 16 clips: 2.53, 2.57, 2.59, though only 3.1 of the 16 clips carry
 the weight on average. The plain mix would say more: 4.38 instead of 3.39 with word frequencies outside.
+
+**Two machines, two word lists (24 December, 08:05 UTC, before any second system).** BRAVEn and ViSpeR are read on another machine, where the outside model gives slightly different lists. The true word is in the list
+equally often (2,621 of 3,320), and the outside models need the same number of bits to two decimals, but the lists are not identical. The likely cause is rounding at half precision on another processor; that is not proven.
+Each machine therefore computes the bits with its own lists, and only sums per clip travel (`r7_bits.py sums`, then `compare` and `decide`; no texts). Before systems from two machines are compared, 40 clips of the main
+model are to be read with the other list as well: a difference between systems smaller than that change is not claimed.
+
+**Seen early.** While checking that the deciding test gives the same output from these sums, I saw it for the main model alone (43 and 44 people). The rule was fixed beforehand and stays as it is. With expected words chosen by
+the outside model, words wrong plus bits explain 0.171 [0.048, 0.300] more than words wrong alone, and 0.080 [-0.089, 0.280] more than words wrong plus the model's own log-probability. Chosen by word frequency: 0.023
+[-0.014, 0.066] and -0.040 [-0.103, 0.014]. So this model alone does not pass. The verdict waits for all systems.
