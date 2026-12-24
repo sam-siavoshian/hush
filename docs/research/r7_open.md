@@ -121,3 +121,27 @@ That is a property of the goal (likelihood of all features), not a fault of the 
 **Last round:** the guide stays on for the whole training (12 passes, `--context 1`); scoring stays free of it. On this base (`g12`) the five planned variants `k64`, `noar`,
 `noperson`, `two`, `lda`; `lda` takes the phoneme reader's alignments, since the model's own are poor. **Ten variants with g12's five and the failed four.**
 The condition of 95% against strangers stays. If none meets it this part ends here, with the benchmark unread. No further repairs.
+
+## Last round on the tuning clips, and the choice (2026-12-24, open benchmark still unread)
+
+Ten variants, 535 pairs (true text against the vote's wrong reading), intervals over 36 talks:
+
+| variant | against strangers' sentences | raw | corrected |
+|---|---|---|---|
+| flat start | 60.2% [55.5, 64.9]* | 46.4% [41.5, 51.1] | 46.7% [43.1, 50.8] |
+| guided start | 64.7% [60.6, 68.6] | 51.6% [45.8, 56.9] | 51.6% [48.0, 55.6] |
+| `ctx0` | 66.7% [62.9, 70.1] | 46.7% [41.5, 51.8] | 49.9% [46.6, 53.1] |
+| `ctx1` | 76.4% [72.1, 80.2] | 49.9% [44.1, 56.0] | 53.8% [49.9, 57.8] |
+| `g12` (guide throughout) | 77.2% [72.4, 81.3] | 46.7% [41.4, 52.3] | 51.0% [46.5, 55.8] |
+| **`noar`** | **95.9% [93.5, 97.7]** | 48.0% [43.5, 52.6] | 46.9% [42.9, 51.2] |
+| `noperson` | 76.2% [72.1, 79.9] | 49.2% [44.6, 53.5] | 50.8% [46.8, 54.9] |
+| `k64` | 69.8% [65.7, 73.7] | 50.1% [45.1, 54.8] | 52.9% [48.2, 57.6] |
+| `two` | 77.3% [72.7, 81.5] | 47.5% [42.7, 52.0] | 49.2% [46.0, 52.1] |
+| `lda` | 82.4% [78.7, 86.0] | 49.7% [44.9, 54.6] | 52.7% [48.5, 57.1] |
+
+\* on 250 random clips, 969 pairs; the others on every second clip, 1,085 pairs.
+
+Only `noar` meets the condition: looking back at the previous frames was what drowned the sounds. **Choice: `noar`.** The two rules
+("highest raw share" and "at least 95%") would pick different models; read together they can only mean the highest raw share *among those that meet the
+condition*, because a model that does not hear cannot answer the question. Written before the benchmark is opened. The tuning pairs give no reason to expect
+more than 50% from it.
