@@ -79,28 +79,29 @@ of the same person whose letter is from another family (B P D T are one family; 
 
 My guess, before anything: FLARE about 65% on the main number (lower than Lombard because of the picture), people differ (a) weakly.
 
-## Result (written after scoring; FLARE first, Hush's two models when they finish)
+## Result (written after scoring)
 
 Plan 2 (above, pushed 07:11 UTC before any video was cropped or scored) was followed unchanged. 5,808 recordings chosen, 5,807 cropped and scored (one of s15 has no face found, skipped; `broken.json`
 also lists a second s15 clip that was found faceless during the abandoned plan 1 cropping and is not among plan 2's recordings). Share of pairs in the right order, 50% is chance, 95% intervals by drawing people (single pairs 97.5%). Lombard Grid from `r7_alike.md` on main, shown beside it only for reference: the recordings were chosen differently there (same first word, about four per letter and person) and here (balanced cells, twenty per letter and person), so the heights are not compared.
 
 | | FLARE Large (counts) | Hush main | Hush second | Lombard Grid: FLARE / main / second |
 |---|---|---|---|---|
-| **MAIN: voicing, B/P and D/T, own minus foreign** | **82.5%** (80.2 to 84.7), 33 people | running | running | 72.2% / 68.8% / 74.3% |
-| B/P (97.5%) | 82.5% (79.4 to 85.5) | | | 74.8% / 66.0% / 73.0% |
-| D/T (97.5%) | 82.4% (78.5 to 86.5) | | | 69.5% / 71.5% / 75.5% |
-| same first word only | 84.1% (81.0 to 87.0), 22 people | | | 75.0% / 59.8% / 76.8% (B/P); 75.0% / 66.4% / 80.0% (D/T) |
-| same cell only (word before and digit after the same) | 85.1% (82.5 to 87.6) | | | |
-| null: one foreign minus the other foreign (must hold 50%) | 49.7% (47.6 to 51.7) | | | 49.3% / 51.7% / 51.2% |
-| own video alone | 84.6% (82.4 to 86.9) | | | |
-| foreign videos alone | 51.6% (50.1 to 53.0) | | | |
-| clip length alone (must hold 50%) | 50.2% (49.9 to 50.6) | | | |
-| B/D, M/N (visibly different) | 100%, 100% | | | 100% |
-| Q/U | 96.3% | | | 89.9% / 77.8% / 72.9% |
-| S/X | 95.8% | | | 93.5% / 90.1% / 94.6% |
+| **MAIN: voicing, B/P and D/T, own minus foreign** | **82.5%** (80.2 to 84.7), 33 people | 78.0% (75.3 to 80.7) | 78.8% (76.3 to 81.2) | 72.2% / 68.8% / 74.3% |
+| B/P (97.5%) | 82.5% (79.4 to 85.5) | 77.0% (73.3 to 80.7) | 77.5% (73.9 to 80.9) | 74.8% / 66.0% / 73.0% |
+| D/T (97.5%) | 82.4% (78.5 to 86.5) | 79.0% (75.1 to 82.9) | 80.0% (75.4 to 84.5) | 69.5% / 71.5% / 75.5% |
+| same first word only | 84.1% (81.0 to 87.0), 22 people | 76.8% (73.1 to 80.8) | 79.4% (75.6 to 83.2) | 75.0% / 59.8% / 76.8% (B/P); 75.0% / 66.4% / 80.0% (D/T) |
+| same cell only (word before and digit after the same) | 85.1% (82.5 to 87.6) | 81.5% (78.6 to 84.5) | 81.4% (79.2 to 83.7) | |
+| null: one foreign minus the other foreign (must hold 50%) | 49.7% (47.6 to 51.7) | 48.2% (45.9 to 50.4) | 48.8% (46.9 to 50.8) | 49.3% / 51.7% / 51.2% |
+| own video alone | 84.6% (82.4 to 86.9) | 79.3% (76.4 to 82.1) | 78.3% (75.8 to 80.8) | |
+| foreign videos alone | 51.6% (50.1 to 53.0) | 49.7% (47.4 to 52.0) | 46.9% (45.1 to 48.7) | |
+| clip length alone (must hold 50%) | 50.2% (49.9 to 50.6) | 50.2% | 50.2% | |
+| B/D, M/N (visibly different) | 100%, 100% | 100%, 99.9% | 100%, 99.8% | 100% |
+| Q/U | 96.3% | 91.4% | 92.2% | 89.9% / 77.8% / 72.9% |
+| S/X | 95.8% | 93.4% | 93.4% | 93.5% / 90.1% / 94.6% |
 
-- **Giveaway check:** within one letter, s against the naive-Bayes odds from other people's first word and colour: Spearman -0.100 (-0.146 to -0.056). The reader does not lean on GRID's grammar; if anything slightly against it.
-- Whether people differ is not shown: split-half Spearman +0.33, interval -0.03 to +0.65, holds zero. Each of the 33 people's own 95% interval lies wholly above 50% (description).
+- **Giveaway check:** within one letter, s against the naive-Bayes odds from other people's first word and colour: Spearman FLARE -0.100 (-0.146 to -0.056), Hush main -0.065 (-0.104 to -0.027), Hush second +0.003 (-0.040 to +0.043). No reader leans on GRID's grammar.
+- Whether people differ is not shown: FLARE decides by the plan, and its split-half Spearman is +0.33, interval -0.03 to +0.65, holds zero. Each of the 33 people's own 95% interval lies wholly above 50% for FLARE (description).
+  Hush's models, for the record only: +0.58 (+0.28 to +0.78) and +0.44 (+0.08 to +0.74); own intervals above 50% for 32 and 33 people.
 - My guess before scoring was 65%; the result lies above it.
 - Hush's two models share training data with each other and with FLARE (above): they are not independent proofs.
 
@@ -111,10 +112,10 @@ The letter word's length by GRID's word times orders voicing in 73.2% of pairs b
 
 | pairs | FLARE Large | Hush main | Hush second |
 |---|---|---|---|
-| all | 82.5% (80.2 to 84.7), 33 people, 26,380 pairs | running | running |
-| (a) the two letters' lengths within one picture | **80.9%** (78.5 to 83.4), 33 people, 15,365 pairs | | |
-| (b) length points the wrong way (B or D longer by more than one picture) | **75.7%** (70.4 to 80.8), 28 people, 1,716 pairs | | |
-| (c) length points the usual way | 85.6% (83.3 to 87.9), 33 people, 9,299 pairs | | |
+| all | 82.5% (80.2 to 84.7), 33 people, 26,380 pairs | 78.0% (75.3 to 80.7) | 78.8% (76.3 to 81.2) |
+| (a) the two letters' lengths within one picture | **80.9%** (78.5 to 83.4), 33 people, 15,365 pairs | 76.7% (73.7 to 79.7) | 77.2% (74.2 to 80.0) |
+| (b) length points the wrong way (B or D longer by more than one picture) | **75.7%** (70.4 to 80.8), 28 people, 1,716 pairs | 73.9% (68.1 to 79.7) | 71.6% (64.8 to 77.7) |
+| (c) length points the usual way | 85.6% (83.3 to 87.9), 33 people, 9,299 pairs | 80.6% (78.0 to 83.1) | 82.7% (80.3 to 85.2) |
 
 FLARE: 80.9% with lengths within one picture, 75.7% where length points the wrong way, 85.6% where it points the usual way. (b) stays well above 50%: FLARE does not merely time the letter; length adds a few points.
 
@@ -128,3 +129,5 @@ FLARE: 80.9% with lengths within one picture, 75.7% where length points the wron
 - **Hush second** (`vsr_trlrs2lrs3vox2avsp_base`, Auto-AVSR model zoo README): LRS2, LRS3, VoxCeleb2, AVSpeech, 3,291 hours.
 - **But:** the same authors' toolkit (Visual_Speech_Recognition_for_Multiple_Languages, README "Model zoo") ships separate models trained **on GRID** and on Lombard GRID. Hush uses neither; they are other checkpoints.
 - Whether any GRID clip sits inside the scraped YouTube sets (VoxCeleb2, AVSpeech, AVYT-talking) or in Whisper's data is **not stated**. GRID is studio recordings distributed as a corpus, so it is unlikely, but it cannot be excluded from the papers.
+
+Scores per recording (numbers and GRID's own file codes only): `eval/r7_alike_grid_scores.json`; per reader and letter pair, own video first, then the foreign ones.
