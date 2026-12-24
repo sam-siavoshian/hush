@@ -49,7 +49,7 @@ Test: 74 and 78 of 500 sentences break it. Numbers: letters right where the rule
 
 Letter rule, exactly (07:55 UTC): 6 trainings for every view, pairing and seed, 72 in all: plain at s = 0, 0.9, 1; trained with the prior at 0.9 and 1; balanced at 0.9. Three seeds for the second rule; for the main rule the four rotations take the place of seeds.
 
-Seeds for the main rule (24 December, 10:50 UTC, at r6/objective's request; the only results seen are the three widths of the short view on tuning people): the best reader with the whole view and the best with the short view,
+Seeds for the main rule (24 December, 10:45 UTC, at r6/objective's request; the only results seen are the three widths of the short view on tuning people): the best reader with the whole view and the best with the short view,
 chosen with seed 0 as below, and the control of each, are trained again with seeds 1 and 2 at 90%: 32 more trainings, no new variant. The test uses the mean of the three seeds. The short view chosen is 7 frames (0.28 s) to each side,
 plus the 2 of the front end; one seed, the three widths were close, so the choice between them is loose (numbers after both sides are frozen).
 
