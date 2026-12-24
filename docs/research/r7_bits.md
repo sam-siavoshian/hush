@@ -241,7 +241,7 @@ This is not the app's accuracy, which has a beam, two models and a language mode
 | b at webcams (0 = no fault) | Mixture | Studio clips only | Webcam clips only |
 |---|---|---|---|
 | Hush second | -0.01 [-0.06, 0.04] | -0.03 [-0.07, 0.02] | -0.01 [-0.06, 0.04] |
-| Hush main | 0.01 [-0.03, 0.05] | | |
+| Hush main | 0.01 [-0.03, 0.05] | -0.01 [-0.04, 0.02] | 0.01 [-0.03, 0.06] |
 
 As for the main model, this holds with the true earlier words given, and training by likelihood itself pushes b towards 0. On all clips the second model has b = 0.00 [-0.04, 0.05]; with 10%, 30%, 50% more of its own language
 planted, the test finds 0.09 [0.05, 0.14], 0.22 [0.19, 0.26], 0.32 [0.29, 0.36]. The second model is right after the true words at 74.2% (studio 88.6, webcam 68.0); the guessable share of its right words is 11.5% [10.4, 12.6]
