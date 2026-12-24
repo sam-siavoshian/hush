@@ -152,6 +152,33 @@ def verdict(R, say=print):
             say(f'    talks {show(auc([r for r in V if not r["clear"]], own, mean8))}\n    films {show(auc([r for r in V if r["clear"]], own, mean8))}')
         say(f'    small words {show(auc([r for r in Q if r["kind"] == "small"], own, mean8))}')
     return out
+def paired(R, level=.95, adjust=True, draws=2000, seed=0):
+    """What the sight of the word itself adds: d = own video - own video with only this word hidden. Sentence, context and language are the same in both.
+    If the reader leans on language differently once the word is hidden, d still holds b x hidden; b = cov(d, foreign) / cov(hidden, foreign) within the same truth: the foreign mean is only the instrument, so its noise does no harm.
+    -> (percent, low, high, words, people), mean d towards the truth (low, high), b"""
+    R = [r for r in R if np.isfinite(r['hidden'])]
+    if not R: return None
+    h, L = np.array([r['hidden'] for r in R]), np.array([mean8(r) for r in R]); d = np.array([r['own'] for r in R]) - h; ppl = {p: n for n, p in enumerate(sorted({r['person'] for r in R}))}; P = np.array([ppl[r['person']] for r in R]); Y = np.array([r['truth'] for r in R]); K = np.array([r['place'] for r in R]); cells = [np.where((K == k) & (Y == y))[0] for k in sorted(set(K)) for y in (0, 1)]
+    def stat(w):
+        up = down = 0.
+        for c in cells:
+            q = w[c]
+            if q.sum() > 0: l = L[c] - (q @ L[c]) / q.sum(); up += q @ (l * d[c]); down += q @ (l * h[c])
+        b = up / down if adjust and abs(down) > 1e-9 else 0.; v = d - b * h; num = den = gap = 0.
+        for lo, hi in zip(cells[::2], cells[1::2]):
+            a, c = w[lo], w[hi]
+            if a.sum() > 0 and c.sum() > 0:
+                o = lo[np.argsort(v[lo])]; cw = np.r_[0, np.cumsum(w[o])]; left, right = np.searchsorted(v[o], v[hi], 'left'), np.searchsorted(v[o], v[hi], 'right'); u = c @ (cw[left] + cw[right]) / 2 / a.sum() / c.sum(); z = a.sum() * c.sum() / (a.sum() + c.sum()); num += z * u; den += z; gap += z * ((c @ v[hi]) / c.sum() - (a @ v[lo]) / a.sum()) / 2
+        return (100 * num / den, gap / den, b) if den else (np.nan,) * 3
+    g = np.random.default_rng(seed); m = np.array([stat(np.bincount(g.integers(len(ppl), size=len(ppl)), minlength=len(ppl))[P].astype(float)) for _ in range(draws)]); lo, hi = np.nanquantile(m, [(1 - level) / 2, (1 + level) / 2], axis=0); a = stat(np.ones(len(R))); return (a[0], lo[0], hi[0], len(R), len(ppl)), (a[1], lo[1], hi[1]), (a[2], lo[2], hi[2])
+def second():
+    """second look at the first portion, rule written down before it is run (docs/research/r7_word_pairs.md); can only stop the question or send it to new words"""
+    C = portion(corpus()); R = [r for r in rows(C, 'flare', 'flare') if r['kind'] == 'voicing']; tri = lambda a: f'{a[0]:+.2f} ({a[1]:+.2f} to {a[2]:+.2f})'
+    for where in ('start', 'end'):
+        V = [r for r in R if r['where'] == where]; ok = lambda Q, **k: paired(Q, **k)
+        for name, Q, k in (('MAIN, 97.5%', V, dict(level=.975)), ('without the slope b', V, dict(adjust=False)), ('talks', [r for r in V if not r['clear']], {}), ('films', [r for r in V if r['clear']], {}), ('language for the word', [r for r in V if mean8(r) * (2 * r['truth'] - 1) > 0], {}), ('language against the word', [r for r in V if mean8(r) * (2 * r['truth'] - 1) <= 0], {})):
+            a = ok(Q, **k); print(f'{where:5s} {name:26s}', 'none' if a is None else f'{show(a[0])}; mean {tri(a[1])}; b {tri(a[2])}')
+        t = lambda f: np.mean([f(r) * (2 * r['truth'] - 1) for r in V if np.isfinite(r['hidden'])]); print(f"{where:5s} mean score towards the truth: own {t(own):+.2f}, word hidden {t(lambda r: r['hidden']):+.2f}, foreign {t(mean8):+.2f}")
 def table():
     C = portion(corpus()); have = [(n, k) for n, ks in (('flare', ['flare']), ('hush', ['decoder', 'decoder2'])) if os.path.exists(f'{OT}/r7_words_{n}.jsonl') for k in ks]
     for n, (f, k) in enumerate(have): print(f"\n{k}{'  <- THE READER THAT COUNTS' if n == 0 else ''}"); verdict(rows(C, f, k))
@@ -162,4 +189,4 @@ def count():
         for c in C:
             for t in c['tests']: n.setdefault((t[4], t[2], t[3]), []).append((c['person'], t[5]))
         print(name, len(C), 'clips,', len({c['person'] for c in C}), 'people, plan', plan(C)); [print('  ', *k, len(v), 'words,', len({p for p, _ in v}), 'people, truth 1:', sum(t for _, t in v)) for k, v in sorted(n.items())]
-if __name__ == '__main__': count() if sys.argv[1] == 'count' else table() if sys.argv[1] == 'table' else score(sys.argv[2], int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4)
+if __name__ == '__main__': count() if sys.argv[1] == 'count' else table() if sys.argv[1] == 'table' else second() if sys.argv[1] == 'second' else score(sys.argv[2], int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4)

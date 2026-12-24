@@ -85,3 +85,23 @@ The result about ends is almost only about T and D. Per place, 40 lip words at t
 **What 800 words can show.** Roughly, before the spread between people: 97.5% interval +-4.6 points. A true 56 to 57% is found four times in five; "not shown" therefore means "below about 55 to 57%", not "nothing there".
 
 **Two guards, because the first version assumed the full set:** every stored line carries the mark of its choice of words, and the table refuses a file made for another choice or a file that is not finished. An outside choice could have paired scores with the wrong words without a sound.
+
+## First table: void, and why (24 December, 07:25 UTC)
+
+r6/opentrain read the table once (FLARE, 800 starts and 800 ends). Main 89.3% and 91.8%, controls 99.7%, but the null "own video with only the tested word hidden" is at 76.9% (69.7 to 83.2) and 80.2% (74.2 to 85.2) instead of 50%. **By the rule written beforehand: void, for starts and ends. Nothing is concluded about fluent speech, and 89% must not be quoted.**
+
+**The fault is in my correction for language.** It fits how the score grows with the mean of the foreign videos. That mean is a noisy measure of what the reader expects, and the score is own *minus* that mean, so its noise makes the slope negative; taking a negative slope off *adds* the expectation, and in real speech the expectation knows the answer.
+On invented scores a reader that sees nothing gets 81 to 92% this way once the foreign videos are noisy (`test_first_correction_makes_language_look_like_sight`). My first test had almost no such noise, so it did not show this. It is the same kind of mistake as in my damage test for the grafting the same morning.
+The table without the correction (51.0% and 48.3%) is no answer either: there the foreign videos' noise drowns everything. The null of the hidden word caught it, as it was meant to.
+
+## Second look, rule written before it is computed
+
+**Statistic** (`paired`): d = own video minus *own video with only this word hidden*. Sentence, context and language are the same in both. If hiding a word changes how much the reader leans on language, d still holds a share b of the hidden-word score; b is estimated with the foreign mean as an instrument only, where its noise does no harm.
+On invented scores of a blind reader: mean 49.6 to 49.7% in 150 runs, whether it leans more, less or equally with the word hidden; a wrong yes in 4 to 5 of 100, more than the 1 or 2 it should be. That is one reason why one table is not enough.
+
+**Rule.** The first table stays void whatever comes out.
+1. `python eval/r7_words.py second` on the stored scores: exploratory, because the rule was made after a look at the first table. For a position whose 97.5% interval does not lie wholly above 50%, the question ends there: "not shown".
+2. Only for a position that passes: the same statistic on **words not yet scored** (1,263 starts and 870 ends remain), once. *Yes* needs the whole 97.5% interval above 50% there. Two checks are added to that run: hiding a *neighbouring* word instead must hold 50%, and big/dig with the word hidden the same way must reach 80%; else void.
+3. The slope b, the mean of d in score units, and the words where language speaks for and against the word are shown and decide nothing.
+
+What it could still not exclude: a hidden word is frozen for its own length, so length is in both videos and is taken off; the number says what the *look* of the word adds beyond that.

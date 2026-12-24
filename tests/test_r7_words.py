@@ -49,3 +49,19 @@ def test_rows_belong_to_their_words(tmp_path, monkeypatch):
     with pytest.raises(SystemExit): W.rows(W.portion(clips_(), dict(voicing=30, control=20)), 'flare', 'flare')
     p.write_text('\n'.join(L[:-5]))
     with pytest.raises(SystemExit): W.rows(C, 'flare', 'flare')
+
+def blind_or_not(sight, foreign_noise=4., own=1., hid=1., n=800, seed=0, reread=.7):
+    """language knows the word; foreign videos show it only noisily; the hidden word changes how much the reader leans on language (own, hid)"""
+    g = np.random.default_rng(seed); R = []
+    for _ in range(n):
+        y = int(g.random() < .5); t = 2 * y - 1; l = 4 * t + 3 * g.normal(); c = g.normal(); shared = foreign_noise * g.normal()
+        R.append(dict(person=str(g.integers(320)), where='start', place='lips', kind='voicing', truth=y, own=own * l + sight * t + c + reread * g.normal(), foreign=list(l + shared + foreign_noise * g.normal(size=8)), hidden=hid * l + c + reread * g.normal(), clear=False))
+    return R
+def test_first_correction_makes_language_look_like_sight():
+    """why the first table was void: with noisy foreign videos the correction itself orders the words of a blind reader"""
+    R = blind_or_not(0.); assert W.auc(R, W.own, W.mean8)[0] > 85 and abs(W.auc(R, W.own, W.mean8, adjust=False)[0] - 50) < 6
+@pytest.mark.parametrize('own,hid', [(1., 1.), (1.3, 1.), (1., 1.3)])
+def test_paired_is_fair_to_a_blind_reader(own, hid):
+    a = W.paired(blind_or_not(0., own=own, hid=hid, n=20000), draws=100)[0]; assert abs(a[0] - 50) < 2 and a[1] < 50 < a[2]      # 150 runs of 800 words: mean 49.6 to 49.7, wrong yes in 4 to 5 of 100 (97.5% interval, 100 draws)
+def test_paired_finds_sight():
+    for own, hid in ((1., 1.), (1.3, 1.), (1., 1.3)): assert W.paired(blind_or_not(.8, own=own, hid=hid), draws=200)[0][1] > 55
