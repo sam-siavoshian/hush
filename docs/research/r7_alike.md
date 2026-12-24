@@ -90,6 +90,21 @@ it, a swap moves the timing only roughly: some of the old timing can survive in 
 *Checked before scoring:* with the times moved, the mouth of the tested B and P is most closed in the very frame of the marked middle (420 letters). 824 of 842 letters have donors: one with the same letter, one or two with
 the partner. The two partners are counted one at a time and their rates averaged, so that "Same" and "Other" carry equal noise.
 
+### Result, 05:41 UTC: both, and mostly not timing
+
+824 recordings, FLARE, share of pairs in the right order (95%; single pairs 97.5%):
+
+| The letter's timing comes from | Look-alikes together | B/P | D/T |
+|---|---|---|---|
+| itself (untouched; rebuilding with its own times changes nothing) | 73.2% (68.6 to 77.7) | 75.2% | 71.1% |
+| another recording of the same letter | 69.6% (65.3 to 74.0) | 68.6% | 70.6% |
+| **a recording of the partner letter** | **65.3%** (60.9 to 69.9) | 64.3% | 66.3% |
+| same minus partner | **4.3 points** (1.6 to 7.2) | | |
+
+By the table fixed beforehand this is "both": with the partner's timing the reader is still wholly above 50%, and the timing makes a difference that is wholly above zero. In size, what is left without helpful timing (15 points above chance)
+is several times what the timing moves. The limit named beforehand holds: a swap moves the timing only roughly, so the part of "shape" is somewhat too large and that of timing too small.
+The lengths of the letters by the sound (84%, first sound 92%) would tell far more than the reader uses, but the lips' outline does not show them (above).
+
 ### Is it the letter's length? Two checks without new reading, 05:20 UTC
 
 The sceptic could not break the effect but offered an explanation (r6/scout, `eval/r7_scout_timing.py`): by the aligner's times P lasts 41 ms longer than B and T 59 ms longer than D, and the length of the letter alone would order 86% of the
