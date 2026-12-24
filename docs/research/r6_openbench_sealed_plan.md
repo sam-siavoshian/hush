@@ -45,4 +45,7 @@ final recipe again from the public videos, and the two arms are called "the reci
 4. Anything in its lists from report or sealed talks or speakers, or from State of the Map 2021, DebConf 20 or DebConf 21: stop.
 5. The weights stay on this machine and are not published. Whether anything trained on conference video goes into Hush is for the project's owner to decide.
 
-Not open yet: the final version of r6/opentrain is still to come, and the coordinator says when.
+Done 2026-12-24: r6/opentrain's final version is c25 (5883d0f). Trained again here it gives 1160 wrong words on dev against its own 1169 and today's 1295, so A and B
+are in the sitting (sha256 of the weights c803c2d2...; eval/r6_openbench_results.log).
+
+Not open yet: the coordinator says when.
