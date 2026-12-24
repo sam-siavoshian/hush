@@ -246,6 +246,30 @@ def piecetable():
             if n != 'all': a = rate(n, 0, K); d = [{s: u[s] - v[s] for s in u} for u, v in zip(a, b)]; print(f'only {n:8s} own {line(a[2], .95)}   difference {line(d[2], .9875)}   B/P {line(d[0], .9875)}   D/T {line(d[1], .9875)}')
 
 
+
+def piecefit():
+    """Is it the letter in the piece, or only that a partner's piece fits worse? d = a + b s per clip, both signed towards its letter; damage alone gives a = 0."""
+    D = load('flare'); W = [v for v in map(json.loads, open(f'{OUT}/piece.jsonl')) if v['id'] in D and all(n in v for n in PIECES)]; R = {}
+    for v in W:
+        sp, x = D[v['id']][0], D[v['id']][2]
+        for p in ('bp', 'dt'):
+            if x in p:
+                g = lambda q: (q[p[1]] - q[p[0]]) * (1 if x == p[1] else -1); f = float(np.mean([g(z['flare']) for z in D[v['id']][4]]))
+                R.setdefault(sp, []).append([g(D[v['id']][3]['flare']) - f, x == p[1]] + [g(v[n][0]) - g(v[n][1]) for n in PIECES])
+    P = [np.array(r, float) for r in R.values()]; rng = np.random.default_rng(0); B = [rng.integers(0, len(P), len(P)) for _ in range(4000)]
+    def fit(a, j):      # both letters count the same, so a general liking for one of them cancels
+        w = np.where(a[:, 1] == 1, 1 / max(a[:, 1].sum(), 1), 1 / max((1 - a[:, 1]).sum(), 1)); X = np.c_[np.ones(len(a)), a[:, 0]]; y = a[:, j]
+        return np.linalg.solve(X.T @ (X * w[:, None]), X.T @ (y * w))
+    print(len(W), 'recordings,', len(P), 'people; share with s < 0:', round(float((np.concatenate(P)[:, 0] < 0).mean()), 3))
+    for k, n in enumerate(PIECES):
+        j = k + 2; al = .05 if n == 'all' else .0125; q = [100 * al / 2, 100 - 100 * al / 2]; A = np.concatenate(P)
+        bs = []
+        for i in B:
+            c = np.concatenate([P[t] for t in i]); bs.append([*fit(c, j), c[:, j].mean(), c[c[:, 0] < 0, j].mean()])
+        lo, hi = np.percentile(bs, q, axis=0); e = [*fit(A, j), A[:, j].mean(), A[A[:, 0] < 0, j].mean()]
+        print(f'{n:8s}', '   '.join(f'{t} {v:+.3f} ({l:+.3f} to {h:+.3f})' for t, v, l, h in zip(('a', 'b', 'mean d', 'mean d where s < 0'), e, lo, hi)))
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]; n = int(a.pop(a.index('--jobs') + 1)) if '--jobs' in a else 4; a = [x for x in a if x != '--jobs']
-    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piece(n, True) if a[0] == 'keep' else piecetable() if a[0] == 'piecetable' else table() if a[0] == 'table' else score(a[1], n)
+    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else piece(n) if a[0] == 'piece' else piece(n, True) if a[0] == 'keep' else piecetable() if a[0] == 'piecetable' else piecefit() if a[0] == 'piecefit' else table() if a[0] == 'table' else score(a[1], n)

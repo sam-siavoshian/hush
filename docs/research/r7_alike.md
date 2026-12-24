@@ -156,6 +156,15 @@ Number per piece: share of pairs ordered rightly with same-letter donors minus w
 - No sign that "before" or "closure" matters: more than about 5 points is excluded for each.
 - Cuts cost something by themselves: 73.2% untouched, 60.6% with all four pieces from the same letter.
 
+### The sceptic's attack and two rules, written 2026-12-24 06:27 UTC, before either is computed (the reverse: 98 of 824 scored, unread)
+
+A partner's piece may simply fit worse. Then the reader gets unsure, the order moves towards 50%, and the difference is positive without any letter in the piece. "All four" at 38% cannot come about like that; "release" (67.1 against 59.8, both over 50) can.
+
+- **Rule 1, stored scores.** Per clip, signed towards its own letter: s = its untouched score, d = score with the twin's piece minus score with the partner's. Fit d = a + b s. Pure damage shrinks what is there: a = 0. A letter in the piece gives a > 0,
+  whatever s is. Interval of a over people: 98.75% for the four pieces, 95% for "all four", which must come out above zero or this check says nothing. **If the release's interval holds zero, "the release carries the difference" is withdrawn** to "not settled".
+  Beside it: the mean of d for clips FLARE got wrong untouched (s < 0), where damage would give a negative d.
+- **Rule 2, the reverse.** Damage also lifts 38% towards 50%. So one own piece counts as *enough* only if the order with it is itself wholly above 50% (98.75%); between 38 and 50% means undecided.
+
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.
