@@ -18,6 +18,14 @@ CLOSED = ('bin', 'place', 'blue', 'by', 'please')     # other words that start w
 PARTNER = dict(b='p', p='b', d='t', t='d')
 HALVES = dict(upto=(-6, 0), after=(1, 9))             # frames of 40 ms from frame 0 (the closure), both ends included; the same as on Lombard Grid
 CURVE = (3, 5, 7)                                     # the partner's (and twin's) film from this frame to 9; from 1 it is "after"
+def _box(r0, r1, c0, c1):
+    m = np.zeros((96, 96), bool); m[r0:r1, c0:c1] = True; return m
+
+
+# follow-up B: regions of the 96x96 crop, fixed boxes chosen from the mean crop and where it moves over time (400 crops by hash, before any region was scored)
+LIPS = _box(36, 56, 18, 78)                             # rows of the lips and the opening (motion over 8 grey levels at rows 38 to 54, columns 22 to 72), with a margin
+BELOW = _box(56, 96, 0, 96)                             # from the lower lip's edge to the bottom of the crop (jaw and chin)
+REGIONS = dict(lips=LIPS, below=BELOW, rest=~(LIPS | BELOW))   # rest: cheeks, the upper lip's area up to the nose, the sides of the mouth's rows
 LATE = 9                                              # the control: 9 frames, starting at frame 10 or at the first frame after both letters end, whichever is later
 MOUTH = (slice(36, 60), slice(30, 66))                # the mouth's middle in the app's 96x96 crop, as eval/r7_alike.py measures it
 WINDOW = (-4, 8)                                      # where the closure is looked for, frames around the moved time, as eval/r7_alike.py
@@ -151,10 +159,12 @@ def donors(Wd, o, cells=None, pairs=('bp', 'dt')):
     return out
 
 
-def graft(x, f, y, g, lo, hi):
-    """clip x (frame 0 at f) with frames lo..hi (from frame 0, both included) taken from clip y (frame 0 at g); None if they do not fit"""
+def graft(x, f, y, g, lo, hi, mask=None):
+    """clip x (frame 0 at f) with frames lo..hi (from frame 0, both included) taken from clip y (frame 0 at g); None if they do not fit.
+    mask: only these pixels of those frames come from y (follow-up B); the rest stays x's own"""
     if f + lo < 0 or g + lo < 0 or f + hi >= len(x) or g + hi >= len(y): return None
-    z = x.copy(); z[f + lo:f + hi + 1] = y[g + lo:g + hi + 1]; return z
+    z = x.copy(); a, b = slice(f + lo, f + hi + 1), slice(g + lo, g + hi + 1)
+    z[a] = y[b] if mask is None else np.where(mask, y[b], z[a]); return z
 
 
 def variants(Wd, o, i, ks, part):
@@ -162,6 +172,8 @@ def variants(Wd, o, i, ks, part):
     main: the two halves and the late control (9 frames from the first frame after the letter ends in the clip and in both donors; r6/scout's change 2, no floor);
     curve: the film from frame 3, 5, 7 to 9."""
     if part == 'curve': return {f'from{s}': (s, 9, ks['after']) for s in CURVE}
+    if part == 'regions':     # follow-up B: frames 1 to 9, only the region from the donor (r_), or everything but the region (x_)
+        return {f'{w}_{g}': HALVES['after'] + (ks['after'], m if w == 'r' else ~m) for g, m in REGIONS.items() for w in ('r', 'x')}
     s = max([1] + [e - f for f, e in (frame0(Wd, o, k) for k in (i,) + tuple(ks['after']))])
     return dict(upto=HALVES['upto'] + (ks['upto'],), after=HALVES['after'] + (ks['after'],), late=(s, s + LATE - 1, ks['after']))
 
@@ -186,8 +198,8 @@ def rows(i, Wd, o, N, part, enc, sc):
     """one output row: for every variant, [twin, partner] each {key: {letter: log p}}; donors and frames kept; a variant that does not fit in all three clips is left out"""
     from r7_alike import text
     c = i.split('_')[1]; l = c[3]; q = sorted({l, PARTNER[l]}); t = [text(c, x) for x in q]; x = np.load(f'{OUT}/crops/{i}.npy'); f = frame0(Wd, o, i)[0]; row = dict(id=i, donors={}, frames={})
-    for n, (lo, hi, ks) in variants(Wd, o, i, N[i], part).items():
-        z = [graft(x, f, np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0], lo, hi) for k in ks]
+    for n, (lo, hi, ks, *m) in variants(Wd, o, i, N[i], part).items():
+        z = [graft(x, f, np.load(f'{OUT}/crops/{k}.npy'), frame0(Wd, o, k)[0], lo, hi, *m) for k in ks]
         if all(v is not None for v in z): row[n] = [{key: dict(zip(q, v)) for key, v in sc(enc(v), t).items()} for v in z]; row['donors'][n] = list(ks); row['frames'][n] = [lo, hi]
     return row
 
@@ -342,10 +354,60 @@ def length():
             print(f'  wrong way (described, 95%; all pairs among them): clips B {nw["b"]}, P {nw["p"]}: from the twin {fmt(J[0])}   from the partner {fmt(J[1])}')
 
 
+# ------------------------------------------------------------------ follow-up B: what in the picture (regions of frames 1 to 9)
+TESTS = 6                                               # per reader: 3 regions x (region from the partner wholly under 50%; everything but it from the partner wholly over 50%)
+LEVEL_B = 1 - .05 / TESTS                               # each interval at 99.17%, as 97.5% was 1 - .05 / 2 for the two tests of the main rule
+
+
+def region_verdict(R, F, letter, key, pair='bp', level=LEVEL_B):
+    """{region: (verdict, intervals)}: r_ = only the region from the donor, x_ = everything but the region; [twin, partner] each."""
+    out = {}
+    for g in REGIONS:
+        I = {(w, d): interval(rates(R, F, letter, pair, f'{w}_{g}', d, key), level) for w in 'rx' for d in (0, 1)}
+        over, under = lambda w, d: I[w, d][1] > .5, lambda w, d: I[w, d][2] < .5
+        t1 = ('could have shown nothing' if not over('r', 0) else under('r', 1))
+        t2 = ('could have shown nothing' if not over('x', 0) else over('x', 1))
+        if t1 is True and t2 is True: v = 'CARRIES THE LETTER: from the partner it turns the order, and everything else from the partner does not'
+        elif t1 is True: v = 'TURNS IT, NOT ALONE: from the partner it turns the order, but everything else from the partner is not wholly over 50% either'
+        elif t2 is True: v = 'NEEDED, NOT ENOUGH: everything else from the partner leaves the order, but the region alone does not turn it'
+        elif 'could have shown nothing' in (t1, t2): v = 'could have shown nothing (a twin not wholly over 50%)'
+        elif over('r', 1) and under('x', 1): v = 'DOES NOT CARRY IT: from the partner it leaves the order, and everything else from the partner turns it'
+        else: v = 'not settled'
+        out[g] = (v, I)
+    return out
+
+
+def mismatch(Wd, o, i, k):
+    """mean |openness of clip i - openness of donor k| over frames 1 to 9 from frame 0 (grey-level spread of the mouth's middle)"""
+    x, y, f, g = opening(i), opening(k), frame0(Wd, o, i)[0], frame0(Wd, o, k)[0]
+    return float(np.abs(x[f + 1:f + 10] - y[g + 1:g + 10]).mean()) if f + 10 <= len(x) and g + 10 <= len(y) and f >= 0 and g >= 0 else None
+
+
+def regions():
+    Wd, o, _ = setup(pairs=('bp',)); M = {}
+    for name, keys in (('flare', dict(flare='FLARE Large (decides)')), ('hush', dict(decoder2='Hush second (own yes or no)', decoder='Hush main (described)'))):
+        p = f'{OUT}/halves_{name}_regions.jsonl'
+        if not os.path.exists(p): continue
+        R = {v['id']: v for v in map(json.loads, open(p))}
+        for key, title in keys.items():
+            F, letter = stored(name, key); RR = {i: r for i, r in R.items() if letter.get(i, '') in 'bp'}
+            print(f'\n{title}, B/P, frames 1 to 9, {len(RR)} clips, intervals {100 * LEVEL_B:.2f}% ({TESTS} tests):')
+            for g, (v, I) in region_verdict(RR, F['bp'], letter, key).items():
+                print(f'  {g:5s} only it from the donor: twin {fmt(I["r", 0])}  partner {fmt(I["r", 1])}')
+                print(f'  {"":5s} all but it from the donor: twin {fmt(I["x", 0])}  partner {fmt(I["x", 1])}\n  {"":5s} -> {v}')
+            # the trap of mismatched opening (described, 95%): only clips whose partner differs in openness no more than the median twin does
+            for i, r in RR.items():
+                if i not in M: M[i] = [mismatch(Wd, o, i, k) for k in r['donors']['r_lips']]
+            t = np.median([m[0] for m in M.values() if m[0] is not None]); Q = {i: r for i, r in RR.items() if M[i][1] is not None and M[i][1] <= t}
+            print(f'  described: partner opening within the median twin mismatch ({t:.1f} grey levels): {len(Q)} clips, 95%')
+            for g in REGIONS:
+                print(f'  {g:5s} partner: only it {fmt(interval(rates(Q, F["bp"], letter, "bp", f"r_{g}", 1, key), .95))}   all but it {fmt(interval(rates(Q, F["bp"], letter, "bp", f"x_{g}", 1, key), .95))}')
+
+
 def public():
     out = {}
     for name in ('flare', 'hush'):
-        for part in ('main', 'curve'):
+        for part in ('main', 'curve', 'regions'):
             p = f'{OUT}/halves_{name}_{part}.jsonl'
             if os.path.exists(p):
                 for v in map(json.loads, open(p)):
@@ -360,11 +422,12 @@ def public():
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=['check', 'pace', 'score', 'table', 'length', 'public']); ap.add_argument('what', nargs='*')
+    ap.add_argument('step', choices=['check', 'pace', 'score', 'table', 'length', 'regions', 'public']); ap.add_argument('what', nargs='*')
     ap.add_argument('--jobs', type=int, default=3); ap.add_argument('--cells', type=int); ap.add_argument('--pairs', default='bp,dt'); a = ap.parse_args()
     if a.step == 'check': check()
     elif a.step == 'pace': pace(a.what[0])
     elif a.step == 'score': score(a.what[0], a.what[1], a.jobs, a.cells, tuple(a.pairs.split(',')))
     elif a.step == 'table': table()
     elif a.step == 'length': length()
+    elif a.step == 'regions': regions()
     else: public()

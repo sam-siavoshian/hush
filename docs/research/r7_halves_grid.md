@@ -146,6 +146,35 @@ Wrong way, described (95%; clips B 178, P 171: the partner donor's letter is the
 Hush main 66.9 / 32.1% (25.7 to 39.1). The order still turns where the partner's length points the other way: the strongest form, described.
 So the turn from frames 1 to 9 is **not merely** the letter's length as GRID's sound-based times measure it. Not excluded: a length the mouth shows that the sound times miss, and how far the mouth opens.
 
+## Follow-up B: what in the picture, plan (before any region is scored), 2026-12-24 20:05 UTC
+
+Asked by the coordinator; goes to r6/scout for one attack, and is scored only after D/T and the curve. Code: `score <reader> regions`, then `regions` (`eval/r7_halves_grid.py`); tests on invented scores in `tests/test_r7_halves_grid.py`.
+
+**Grafts.** Frames 1 to 9 from the closure, the same donors as "after" (same digit after the letter where it exists), but only a **region** of the 96x96 crop comes from the donor, the rest of those frames stays the clip's own. Twin and partner get the very same seam.
+Each region twice: **only the region** from the donor (`r_`), and **everything but the region** from the donor (`x_`). The whole crop from the donor is the check, and it is already scored: it is "after" above (FLARE twin 69.2%, partner 38.2%).
+
+**Regions**, fixed boxes (the crops are aligned), chosen from the mean crop and from where it moves over time (400 crops by hash; pictures only, no reader). The lips move (spread over time above 8 grey levels) in rows 38 to 54, columns 22 to 72:
+1. **lips**: rows 36 to 55, columns 18 to 77 (the lips and the opening, with a margin);
+2. **below**: rows 56 to 95, all columns (from the lower lip's edge to the crop's bottom: jaw and chin; where the chin ends inside the crop is not measured);
+3. **rest**: everything else (cheeks, the upper lip's area up to the nose, the sides of the mouth's rows). The three cover the crop exactly once (a test checks it).
+
+**Tests and the correction.** Per reader, **6 tests**: for each region, (a) only the region from the partner leaves the order **wholly under 50%**, and (b) everything but the region from the partner leaves it **wholly over 50%**.
+Bonferroni: each interval at **99.17%** (1 - 0.05/6), as 97.5% was 1 - 0.05/2 for the two tests of the main rule. FLARE Large decides; Hush second gets its own answer by the same rule; Hush main described.
+
+**Verdict per region** (a test whose twin is not wholly over 50% could have shown nothing):
+- (a) and (b): **carries the letter**; (a) only: **turns it, not alone**; (b) only: **needed, not enough**;
+- (a)'s partner wholly over 50% and (b)'s partner wholly under 50%: **does not carry it**;
+- anything else: **not settled**. Named now as a likely answer: a patch moved onto a jaw that opens differently makes a picture that cannot exist, and the readers may simply be hurt by it.
+
+**The traps, and why the rule is one-sided against them.** Seams cost twin and partner alike. A mismatch in opening costs the partner more, but damage moves the order towards 50% and never past it. So damage can turn "carries" into "not settled", never the reverse:
+(a) needs the partner wholly **under** 50%, (b) needs it wholly **over** 50%, and damage pulls both towards 50%. Beside the table, described (95%): only the clips whose partner differs in mouth opening over frames 1 to 9 no more than the median twin does
+(mean absolute difference of the openness measure above).
+
+**Cost**: 12 readings per clip, twice the main part: about 2.2 h for FLARE and 3.4 h for Hush with 3 processes, B/P only, all 20 cells; resumable, in steps under 2 h.
+**What a yes would still not show**: which movement inside the region (opening, rounding, the lips' shape or their edge), silent mouthing, or fluent speech.
+
+My guess: lips "turns it, not alone" or "carries the letter"; below and rest "not settled" or "does not carry it".
+
 ## Order of work
 
 1. Check (pictures). 2. This plan to r6/scout for one attack, answered here. 3. FLARE B/P, Hush B/P (main test). 4. FLARE D/T, Hush D/T. 5. Curve, FLARE B/P, then the rest if time allows.

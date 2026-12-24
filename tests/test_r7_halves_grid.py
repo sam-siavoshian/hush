@@ -76,3 +76,41 @@ def test_length_planted_both_ways():
 def test_length_nothing():
     R, F, L = invented(lambda n, w: 0.)
     assert T.length_verdict(R, F, L, 'flare', lengths(R, L))[0].startswith('could have shown nothing')
+
+
+def test_regions_cover_the_crop_once():
+    m = sum(v.astype(int) for v in T.REGIONS.values())
+    assert (m == 1).all()
+
+
+def test_graft_with_a_region():
+    x = np.zeros((30, 96, 96), np.uint8); y = np.full((30, 96, 96), 7, np.uint8)
+    z = T.graft(x, 10, y, 12, 1, 9, T.LIPS)
+    assert z[11][T.LIPS].min() == 7 and z[11][~T.LIPS].max() == 0 and z[10].max() == 0 and z[20].max() == 0
+
+
+def regions_invented(effect, seed=0, people=33, per=20):
+    """as invented(), for the region variants; effect(variant, which)"""
+    g = np.random.default_rng(seed); R, F, L = {}, {}, {}
+    for p in range(people):
+        for l in 'bp':
+            for k in range(per):
+                i = f's{p}_x{l}{k}'; sign = -1 if l == 'b' else 1; f = g.normal(0, .5); R[i] = dict(id=i); F[i] = f; L[i] = l
+                for n in [f'{w}_{r}' for r in T.REGIONS for w in 'rx']:
+                    R[i][n] = [dict(flare=dict(b=0., p=f + sign * effect(n, w) + g.normal(0, 1))) for w in (0, 1)]
+    return R, F, L
+
+
+def test_regions_planted_lips():
+    # the letter sits in the lips: lips from the partner turn it; everything but the lips from the partner does not; other regions the reverse
+    turn = lambda n, w: -.8 if w == 1 and n in ('r_lips', 'x_below', 'x_rest') else .8
+    V = T.region_verdict(*regions_invented(turn), 'flare')
+    assert V['lips'][0].startswith('CARRIES'), V['lips'][0]
+    assert V['below'][0].startswith('DOES NOT CARRY') and V['rest'][0].startswith('DOES NOT CARRY'), (V['below'][0], V['rest'][0])
+    assert all(v[0].startswith('could have shown nothing') for v in T.region_verdict(*regions_invented(lambda n, w: 0.), 'flare').values())
+
+
+def test_regions_damage_only():
+    # every partner graft merely damaged (towards 50%), twins fine: nothing is claimed
+    V = T.region_verdict(*regions_invented(lambda n, w: 0. if w == 1 else .8), 'flare')
+    assert all(v[0] == 'not settled' for v in V.values()), V
