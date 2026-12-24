@@ -27,11 +27,13 @@ class Recognizer:
     fusion = None  # a hush.fusion.Fusion: a second search with the text before the cursor (hush/beam.py only)
     weights_version = 0
     auto_lm = False
+    base, _base, _published = '', {}, {}   # starting weights (hush/webcam_base.py); class defaults, as for plm
     plm = None  # optional personal language model (hush/plm.py); a class default, so objects built without __init__ work
     def __init__(self, model_path=f'{B}/models/LRS3_V_WER19.1/model.pth', model_conf=f'{B}/models/LRS3_V_WER19.1/model.json',
                  lm_path=f'{B}/language_models/lm_en_subword/model.pth', lm_conf=f'{B}/language_models/lm_en_subword/model.json',
                  beam=40, ctc_weight=0.1, lm_weight=None, penalty=0.0, device='cpu', adapter_path=None,
-                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False, flare=None):
+                 vocabulary=None, vocab_weight=1.0, second_model=None, second_weight=0.5, fast=True, quantize=False, flare=None,
+                 base_adapter=None):
         args = json.load(open(model_conf)); args = args if isinstance(args, dict) else args[2]
         self.train_args = argparse.Namespace(**args)
         self.accel = None  # optional faster encoder engines (hush/accel.py); see enable_accel
@@ -51,6 +53,10 @@ class Recognizer:
                 print(f'Second model not used ({e}); continuing with one model')
                 self.model2 = None
         self.voting = self.model2 is not None  # off while a personal model trained for the first model only is loaded
+        # optional other starting weights for some layers (hush/webcam_base.py). They go in before the originals are remembered, so
+        # training on a person starts from them and unload_adapter comes back to them. _published: what they replaced.
+        self.base, self._base, self._published = '', {}, {}
+        if base_adapter: self._load_base(base_adapter)
         # original weights of every parameter an adapter replaced, to swap adapters cleanly
         self._orig, self._orig2, self._small = {}, {}, {}
         self.adapter_loaded = False
@@ -148,6 +154,24 @@ class Recognizer:
     def models(self):
         return [self.model] + ([self.model2] if self.model2 is not None else [])
 
+    def _load_base(self, path):
+        """Copy a file of hush/webcam_base.py over the published weights. An unusable file changes nothing."""
+        from hush.webcam_base import name, read
+        try:
+            sd = read(path)
+            for key, m in (('main', self.model), ('second', self.model2)):
+                if m is not None: _check(m, sd[key])
+            self.base, self._base = name(path), sd
+        except Exception as e:
+            print(f'Hush starts from the published models ({path}: {e})'); return False
+        for key, m in (('main', self.model), ('second', self.model2)):
+            if m is not None: self._start(key, m)
+        return True
+
+    def _start(self, key, model):
+        self._published[key] = {}
+        _swap_in(model, self._base[key], self._published[key])
+
     def load_adapter(self, path):
         """Load (or replace) a personal adapter saved by hush.adapt. Returns False and keeps the current weights if
         the file is unusable. An adapter holds the first model's trained weights ('main') and, when training covered
@@ -161,6 +185,9 @@ class Recognizer:
             if second is not None and (not flare or self.three and self._room_for_three()): self._bring_second()
             if second is not None and self.model2 is not None:
                 _check(self.model2, second)
+            if sd.get('base', '') != self.base:     # made from another start: layers it does not have go back to the published ones
+                main = {**self._published.get('main', {}), **main}
+                if second is not None: second = {**self._published.get('second', {}), **second}
         except Exception as e:
             print(f'Ignoring personal adapter {path}: {e}. Re-run: python -m hush.train --fit')
             return False
@@ -205,7 +232,9 @@ class Recognizer:
         if self.model2 is not None or not self.second_path: return
         from hush.ensemble import load_second_model
         from hush.fast import speed_up
-        m = load_second_model(self.second_path, len(self.token_list), self.train_args).to(self.device).eval()
+        m = load_second_model(self.second_path, len(self.token_list), self.train_args)
+        if self._base: _check(m, self._base['second']); self._start('second', m)
+        m = m.to(self.device).eval()
         speed_up(m)
         if self.quantize: _quantize(m.decoder)
         if self.enc_device == 'mps': m.encoder.to('mps')

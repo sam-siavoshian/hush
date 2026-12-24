@@ -94,7 +94,8 @@ def train(a, pairs, first, fit, check=None):
     from hush import adapt
     from hush.ensemble import SECOND_MODEL
     from hush.flare_vote import give_back, open_voter
-    make = lambda voter=None: adapt.Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, flare=voter); res = {}
+    from hush.webcam_base import shipped
+    make = lambda voter=None: adapt.Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, flare=voter, base_adapter=shipped()); res = {}
     give_back()          # what the caller has just let go of: the three untrained models
     rec = make(); have = dict(adapt.train_models(a, rec, pairs, first, fit))
     if check: res['both'] = check(rec)

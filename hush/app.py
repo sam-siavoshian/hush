@@ -189,6 +189,7 @@ class Hush:
         from hush.bias import written_forms
         self.forms = written_forms(words)  # DB stays DB, OAuth stays OAuth when typed
         from hush.ensemble import SECOND_MODEL
+        from hush.webcam_base import shipped
         second = SECOND_MODEL if a.ensemble else None
         if a.ensemble and not os.path.exists(SECOND_MODEL):
             print('Tip: ./setup_hush.sh downloads a second model; with both voting, about 6% fewer words come out wrong.')
@@ -211,7 +212,8 @@ class Hush:
             print(f'--flare waits, and Hush reads with its own trained models: {why_no_flare(adapter)}')
         if voter is not None and not three:
             second = None
-        self.rec = Recognizer(device=dev, beam=a.beam, vocabulary=words, vocab_weight=a.vocab_weight, second_model=second, quantize=q8, flare=voter)
+        self.rec = Recognizer(device=dev, beam=a.beam, vocabulary=words, vocab_weight=a.vocab_weight, second_model=second, quantize=q8, flare=voter,
+                              base_adapter=shipped())
         self.rec.flare_path = a.flare
         if (voter is not None or three) and a.ensemble and os.path.exists(SECOND_MODEL): self.rec.second_path = SECOND_MODEL
         if os.path.exists(adapter):

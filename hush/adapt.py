@@ -18,6 +18,7 @@ import sentencepiece as spm
 from espnet.nets.pytorch_backend.transformer.add_sos_eos import add_sos_eos
 from espnet.nets.pytorch_backend.transformer.mask import target_mask
 from hush.recognizer import LET_FLARE_LEARN, ROOT, Recognizer, _swap_in
+from hush.webcam_base import save_personal, shipped
 
 SPM = os.path.join(ROOT, 'models', 'spm', 'unigram5000.model')
 MIN_FRAMES = 10
@@ -337,12 +338,12 @@ def training_recognizer(a):
         except MemoryError as e: raise SystemExit(f'{e}. Close other programs, browsers and Hush itself first. {NOTHING_TRAINED}') from None
         voter = open_voter(a.flare)
         if voter is None: raise SystemExit(NOTHING_TRAINED)
-        return Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, flare=voter)
+        return Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, flare=voter, base_adapter=shipped())
     if getattr(a, 'flare', ''):
         from hush.flare_vote import open_voter
         voter = open_voter(a.flare)
         if voter is None and getattr(a, 'flare_or_stop', False): raise SystemExit(NOTHING_TRAINED)
-    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model or voter is not None else SECOND_MODEL, flare=voter)
+    rec = Recognizer(device='cpu', beam=10, second_model=None if a.single_model or voter is not None else SECOND_MODEL, flare=voter, base_adapter=shipped())
     rec.flare, rec.flare_path = voter, getattr(a, 'flare', '')
     if voter is not None:
         try: voter.check_room()      # now, not after Hush's training
@@ -439,7 +440,7 @@ def fit_from_use(a, named, auto_named, report_path):
     report['installed'] = install
     if install:
         tmp = a.out + '.tmp'
-        torch.save(sd, tmp); os.replace(tmp, a.out)
+        save_personal(sd, tmp); os.replace(tmp, a.out)
         print('INSTALLED', a.out, '(from normal use; no before/after check is possible without recorded clips)', flush=True)
     else:
         print('NOT INSTALLED: the new model looks broken on unseen sentences, so nothing changes (--force installs it anyway).', flush=True)
@@ -529,7 +530,7 @@ def _run(a):
             elif os.path.exists(a.out) and unseen != [] and all(is_heldout(n) or n in (unseen or ()) for n in names):
                 from hush.app import knows_flare
                 if rec.flare is not None and not getattr(a, 'three_models', False) and not knows_flare(a.out):  # today's model has no part for FLARE: the app reads without it
-                    now = Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL)
+                    now = Recognizer(device='cpu', beam=10, second_model=SECOND_MODEL, base_adapter=shipped())
                     if now.load_adapter(a.out): cur_wer = report['current_wer'] = word_error(now, held)
                     del now
                 elif rec.load_adapter(a.out):  # measured the way the app would use it
@@ -575,7 +576,7 @@ def _run(a):
         report['model_held'] = sorted(n for n in names if is_heldout(n))
     if install:
         tmp = a.out + '.tmp'
-        torch.save(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
+        save_personal(sd, tmp); os.replace(tmp, a.out)  # never leave a half-written adapter behind
         print('INSTALLED', a.out, f'({sum(v.numel() for part in sd.values() for v in part.values()) / 1e6:.1f}M params)', flush=True)
     else:
         print('NOT INSTALLED: the new model was not better on your held-out clips, so the previous one stays. '

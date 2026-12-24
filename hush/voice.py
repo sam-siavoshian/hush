@@ -31,6 +31,7 @@ import cv2
 
 from hush.prompts import HOME
 from hush.trainer import TrainingSession, ROOT, clip_count, load_report, describe_report, model_options, wrap, ascii_only
+from hush.webcam_base import save_personal
 
 VOICE_DIR = os.path.join(HOME, 'voice')
 CONSENT = os.path.join(VOICE_DIR, 'opted_in.txt')
@@ -451,7 +452,7 @@ def fit_with_voice(a, named, voice_named, report_path):
           f'mouthing is not checked until you have 60+ recorded clips)', flush=True)
     if install:
         tmp = a.out + '.tmp'
-        torch.save(sd, tmp); os.replace(tmp, a.out)
+        save_personal(sd, tmp); os.replace(tmp, a.out)
         print('INSTALLED', a.out, flush=True)
     else:
         print('NOT INSTALLED: the new model was not better on unseen voice clips, so nothing changes (--force installs it anyway).', flush=True)

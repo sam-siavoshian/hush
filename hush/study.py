@@ -198,10 +198,12 @@ def build(adapter):
     from hush.recognizer import Recognizer
     from hush.ensemble import SECOND_MODEL
     from hush.bias import load_words
+    from hush.webcam_base import shipped
     from hush import tune
     q8 = tune.choose()
     two = SECOND_MODEL if os.path.exists(SECOND_MODEL) else None
-    return Recognizer(device='cpu', beam=20, adapter_path=adapter, vocabulary=load_words(), second_model=two, quantize=q8)
+    return Recognizer(device='cpu', beam=20, adapter_path=adapter, vocabulary=load_words(), second_model=two, quantize=q8,
+                      base_adapter=shipped())
 
 
 def read(rec, crops):

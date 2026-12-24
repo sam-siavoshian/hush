@@ -12,6 +12,7 @@ from hush.app import CALIB_DIR, HOME
 from hush.bias import VOCAB_FILE, load_words
 from hush.ensemble import SECOND_MODEL
 from hush.recognizer import Recognizer
+from hush.webcam_base import shipped
 
 
 def clips(n=2):
@@ -35,7 +36,7 @@ def run(name, data, **kw):
     t = time.time()
     accel = kw.pop('accel', False)
     try:
-        rec = Recognizer(**kw)
+        rec = Recognizer(base_adapter=shipped(), **kw)
         if accel:  # the fastest encoder engine that reproduces PyTorch here (hush/accel.py), as the app picks it
             if not rec.enable_accel(warm=True):
                 print(f'  {name:<34} no faster engine here (python -m hush.accel_bench shows why)'); return
@@ -65,7 +66,7 @@ def three_models(clip, q8, adapter, words):
         print(f'  all three models (--three-models)  not timed: it needs {three.READING} GB of free memory, there is {free:.1f} GB'); return
     voter = open_voter(path, q8)
     if voter is None: return
-    rec = Recognizer(beam=20, device='cpu', second_model=SECOND_MODEL, quantize=q8, flare=voter, vocabulary=words); rec.depth, rec.small_conformers = 8.0, True
+    rec = Recognizer(beam=20, device='cpu', second_model=SECOND_MODEL, quantize=q8, flare=voter, vocabulary=words, base_adapter=shipped()); rec.depth, rec.small_conformers = 8.0, True
     if three.parts(adapter) == set(three.PARTS): rec.load_adapter(adapter)
     rec(clip[:50], nbest=1); took = []
     for s in (3, 5, 10):

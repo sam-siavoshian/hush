@@ -615,9 +615,11 @@ def app_recognizer(single=False, **kw):
     """The recognizer as the app builds it (both models if present, personal adapter if present), accel off."""
     from hush.ensemble import SECOND_MODEL
     from hush.recognizer import Recognizer
+    from hush.webcam_base import shipped
     adapter = os.path.join(os.path.expanduser('~'), '.hush', 'adapter.pt')
     two = SECOND_MODEL if (os.path.exists(SECOND_MODEL) and not single) else None
-    return Recognizer(beam=20, second_model=two, adapter_path=adapter if os.path.exists(adapter) else None, **kw)
+    return Recognizer(beam=20, second_model=two, adapter_path=adapter if os.path.exists(adapter) else None,
+                      base_adapter=shipped(), **kw)
 
 
 def print_rows(rows):
