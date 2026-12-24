@@ -237,3 +237,30 @@ My order: **A**, then B, then C. A is cheapest, its answer is interesting either
 - Not searched well: work before 2000, books, papers behind IEEE pages, work in other languages. arXiv's search refused me part of the time.
 - I could not list who cites Li et al. 2025: the citation service had nothing for it.
 - The hours, words wrong and licences in section 3 are the authors' own statements.
+
+## Attack on the third idea paper: "one steep curve" (24 December, before the results of its second test)
+
+Paper: `r7_idea_people.md` on r6/cohort, 123f008. Numbers below: `eval/r7_scout_curve_check.py`, from that paper's own printed values; no new reading.
+
+**Verdict: a rank relation, not yet one curve; and the sentence "strange people and blur lie on one curve" does not follow from these people.**
+
+1. **The strange people are also the badly filmed ones.** W01 and W02 have faces 83 and 56 pixels wide, W03 is a dark picture (r6_cohort.md says so and says the cause was not studied). W04, webcam but with a large bright face, is read with 13% wrong.
+   So "a strange mouth behaves like a bad camera" may only say "a bad camera behaves like a bad camera". Pixels alone are probably not it, since 40 across the crop cost S03, S04 and S07 nothing; compression and light remain. No person in the data is known to be hard *and* well filmed.
+2. **Is x made from the errors?** Not directly: no recognized word enters it. But it is not independent either: same clips, same first stage, and the ruler is seven people *whom this reader reads well*. x therefore says "looks like the people this reader reads well",
+   not "how much the lips give". Two unequal treatments: word borders come from the clean picture for blurred clips, from a trained model for W01 to W04, and from the untrained reader for the others. And y is from two models, x from one (the new plan corrects this).
+3. **x cannot see some damage.** It standardizes the features per person and condition; the reader does not. A shift or a loss of scale common to all of a person's clips is removed from x and still hurts the reader. *My prediction, written before I saw any result:* low contrast lies **above** the curve (more words wrong than x says). That would be a fault of x, not a finding about contrast.
+4. **More than a rank correlation?** Ten people: rank correlation -0.70. Without W01 to W03: -0.14 (seven people). For those seven the curve is 11.1 points off; saying the same number for everybody (their median, which the curve did not have) is 3.9 off.
+   The curve sorts badly read from well read. Among the well read it predicts nothing in this run.
+5. **x of a person is not stable enough for so steep a curve.** The paper's other run (all clips, twelve people as the ruler) agrees with this one only at rank correlation 0.50 over the ten. There W01 has 72.4 and 57% wrong, *above* S08, S09, S12, S06 and S10 (70.3 to 72.3, 11 to 22% wrong).
+   In fairness, in that run the ten well-read people do line up (-0.75), so the relation is probably real; it is W01 that leaves it.
+6. **Seven of ten below, by 9.4 points on average for all ten: not one curve.** A curve fitted to one blurred person at a time leaves W01 to W03 8.5 to 13.8 points off and all ten 7.5 to 13.5. The limit of 15 was passed whichever person is taken, but it is as wide as the effect of one whole point of x, and the lean to one side was not part of the limit.
+   Ask for the signed distance too. The left-over of 8.6 is partly an artefact: the logistic stops at 100 and three points lie at 105 to 117 (the new plan caps them). Speaking rate does not explain the errors (rank correlation -0.17, 13 people).
+
+**What is published.**
+- *Phone against word accuracy, across systems:* correlation 0.78 between phone and word errors over the systems of a Switchboard evaluation ([ICSI, 2000](https://www1.icsi.berkeley.edu/ftp/pub/speech/papers/isca00-sw.pdf); **search excerpt only, the file could not be fetched**). Systems, not speakers.
+- *Per speaker:* phone errors beside word errors for varieties of English ([COLING 2022](https://aclanthology.org/2022.coling-1.628/), search excerpt only); no correlation found in the excerpt. Why speakers differ so much stayed largely open in [Goldwater and others 2010](https://nlp.stanford.edu/~manning/papers/goldwater10.pdf) (excerpt).
+- *The shape of the curve:* the power law of Boothroyd and Nittrouer, and for recognizers [2407.16537](https://arxiv.org/abs/2407.16537) (method, limits and discussion read). It **already reports the weakness**: the exponent is not constant, it changes with the noise level, in people and in machines. A search did not find
+  one network's phone separability against words wrong over speakers, nor damage and strange speakers compared on one curve. Four short searches: not evidence that there is none.
+
+**What would make it worth a page.** (a) Hard but well-filmed people, or matched pictures: bring the well-read people to the same face size, light and compression as W01 to W03. If they are then read as badly, there is no strange mouth to explain. This is the first thing to do; it needs no new model.
+(b) x with the reader's own scaling as well as standardized. (c) Signed distance per kind of damage and per person, beside "the same number for everybody". (d) W01 under the all-pairs x of the new plan: at 72 or above it stays far from any curve that also holds the others.
