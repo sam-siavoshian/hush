@@ -2,8 +2,11 @@
 
 Textbooks and most lip reading papers say that some sounds are the same on the lips (B, P and M; D and T): voicing happens in the throat, so only context can tell them apart. "Homophenes" are the usual
 explanation for the limit of lip reading. No test of today's machines on voicing alone against chance was found so far (three searches and five papers, by the sceptic, r6/scout). Machines are known to *confuse* B/P and
-D/T most (Petridis et al. 2019, arXiv 1904.01954), which is not a test against chance. About people the sources disagree: voicing is said to be visible at the end of a syllable and not at its start
-(Hnath-Chisolm and Kishon-Rabin 1988, second hand), and a pilot found adults above chance (Jerger et al. 2009, second hand).
+D/T most (Petridis et al. 2019, arXiv 1904.01954), which is not a test against chance. About people the sources disagree (found by
+the sceptic after the plan's changes, still before any score was looked at):
+- Jerger et al. 2009 (https://pmc.ncbi.nlm.nih.gov/articles/PMC2612128/, the pilot in footnote 1): 20 adults sorted silent videos of words with B, D, P or T at the start into voiced or not, 65.0% right. That is about 71% on the scale used here
+  (share of pairs in the right order), if both kinds spread alike and nobody favours an answer. But these were whole words from a short list, so whoever recognised the word knew the answer.
+- Hnath-Chisolm and Kishon-Rabin 1988 (abstract only): six people; all contrasts except voicing at the start of a syllable were partly visible.
 
 *Correction:* the first version of this page cited Files et al. 2015 for these pairs. They did not test P/B or D/T, but other sounds of one lip group.
 
