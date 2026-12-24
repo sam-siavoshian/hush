@@ -24,6 +24,31 @@ the sceptic after the plan's changes, still before any score was looked at):
 7. *04:50 UTC:* some videos of the archive are broken and stopped two or more of the cropping processes, so a first scoring ran on 1,520 of 2,111 clips. It was stopped before any table was made and its files are thrown away unread;
    broken videos are now skipped and counted, and everything is scored again. Nothing else changed.
 
+## Second question: timing or shape? Plan, 2026-12-24 05:16 UTC
+
+Written after FLARE's table was read (voicing 72.2%, 67.6 to 76.5; the full result follows when Hush's two models are done) and before anything below was computed.
+
+The corpus gives the time of every sound. For a recording with B, P, D or T the stretch of the letter is: the pause before it if marked, its consonant, its vowel. **The timing of that stretch is replaced by the timing of another recording**
+of the same person and voice (pictures between two frames are blended); the rest of the clip stays as it is.
+
+- **Same:** the other recording has the same letter. Timing still tells the letter; this shows what the blending costs.
+- **Other:** the other recording has the partner letter (P for B). Now timing says the opposite of the shape.
+- Up to three donors each, scores averaged. FLARE Large, main number as before (B/P and D/T, per person, minus the same foreign mean), 95% intervals over people.
+
+How it will be read, fixed now:
+
+| Other | Same minus Other | Then |
+|---|---|---|
+| wholly above 50% | holds zero | shape carries it; timing at most a little |
+| wholly above 50% | wholly above zero | both |
+| holds 50% or lies below | wholly above zero | mostly timing |
+| anything else | | open |
+
+Also shown: how well the pairs are ordered by timing alone (pause, consonant, vowel, whole letter, whole clip), without any model. First a check that the times fit the pictures: at the consonant of B and P the
+mouth must be at its most closed. If they do not fit, nothing is scored.
+Limits known beforehand: times come from a sound aligner and are rough to a frame; blending also softens the picture; "shape" here means everything that is not the length of these three pieces, so also the speed
+inside a piece.
+
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.
