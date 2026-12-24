@@ -33,6 +33,18 @@ Two limits, raised by the T2 team before any result:
 - *The frozen front-end was itself trained as p(text | video).* So "cannot take the shortcut" holds only for what is learned on top of it. T2 therefore repeats its deciding test on features that never saw text
   (the mouth crop's own pixels, reduced by PCA). If the two disagree, the pixels count for the claim and the front-end for usefulness.
 
+**Correction after the sceptic's first findings (still before any result; sources in `r7_related.md` on r6/scout).**
+- *Parts called new above exist.* A person vector for unseen speakers learned from lip video by a generative model's likelihood (Kandala et al., Interspeech 2019), then given to a discriminative reader. Unlabelled lip video used
+  through a text-to-lips model (DualLip, arXiv 2009.05784). A neural recogniser of sounds with exact likelihood (arXiv 2107.00730; single phones). Adapting without text by summing over it (Berg-Kirkpatrick et al.,
+  ACL 2013, for old printed fonts). Nobody was found so far who reads lips by a modern p(video | text) x p(text), and adapts it so.
+- *The shortcut argument is weaker than it was written.* The published result on shortcuts is about misleading features inside the input. Ours sits in the order of the words, which is the prior, and a wrong prior can be
+  divided out of a discriminative reader. On invented data the generative reader falls just as deep when a planted rule never fails and both readers see the whole sentence. It helped only when the rule had
+  exceptions (16% errors against 20% for the best opponent).
+- *So the claim is now this, in order of weight:* (1) today's lip readers rely on language to a degree that can be measured in bits (T1); (2) a generative reader can learn a new mouth from silent video without text, better
+  than today's adaptation (T2c); (3) it resists a language shortcut that has exceptions better than opponents that know the cure (T2b). If only (1) holds, the round yields a measurement, not a model.
+- T2b compares both kinds of reader with the same view, once over the whole sentence and once over a short stretch. One more opponent: a discriminative reader trained together with a fixed language model,
+  so that it is only rewarded for what language cannot tell it.
+
 ## Three tests, each able to end it
 
 **T1. Bits (is there a shortcut, and how large?).** For each model and word: how much does the video change its belief, log p(word | video, words before) - log p(word | empty or foreign video, words before)?
