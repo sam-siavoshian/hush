@@ -24,7 +24,7 @@ the sceptic after the plan's changes, still before any score was looked at):
 7. *04:50 UTC:* some videos of the archive are broken and stopped two or more of the cropping processes, so a first scoring ran on 1,520 of 2,111 clips. It was stopped before any table was made and its files are thrown away unread;
    broken videos are now skipped and counted, and everything is scored again. Nothing else changed.
 
-## Second question: timing or shape? Plan, 2026-12-24 05:16 UTC
+## Second question: timing or shape? Plan, 2026-12-24 05:13 UTC
 
 Written after FLARE's table was read (voicing 72.2%, 67.6 to 76.5; the full result follows when Hush's two models are done) and before anything below was computed.
 
@@ -49,12 +49,28 @@ mouth must be at its most closed. If they do not fit, nothing is scored.
 Limits known beforehand: times come from a sound aligner and are rough to a frame; blending also softens the picture; "shape" here means everything that is not the length of these three pieces, so also the speed
 inside a piece.
 
-*Change before scoring, 05:18 UTC:* the times run ahead of the pictures. At the B and P of the *other* words (bin, place, blue, by, please; 1,771 sounds, never the tested letter) the lips are most closed 85 ms after the middle of the marked sound,
+*Change before scoring, 05:14 UTC:* the times run ahead of the pictures. At the B and P of the *other* words (bin, place, blue, by, please; 1,771 sounds, never the tested letter) the lips are most closed 85 ms after the middle of the marked sound,
 the same at every place in the clip, 0 to 155 ms by person. So each person's times are moved by that person's own median, measured on the other words only. What is left is about one frame of scatter. Because of
 it, a swap moves the timing only roughly: some of the old timing can survive in "Other", which makes shape look a little stronger than it is.
 
 *Checked before scoring:* with the times moved, the mouth of the tested B and P is most closed in the very frame of the marked middle (420 letters). 824 of 842 letters have donors: one with the same letter, one or two with
 the partner. The two partners are counted one at a time and their rates averaged, so that "Same" and "Other" carry equal noise.
+
+### Is it the letter's length? Two checks without new reading, 05:20 UTC
+
+The sceptic could not break the effect but offered an explanation (r6/scout, `eval/r7_scout_timing.py`): by the aligner's times P lasts 41 ms longer than B and T 59 ms longer than D, and the length of the letter alone would order 86% of the
+B/P and 83% of the D/T pairs rightly, the first sound alone 88% and 94%. Clip length and order of recording tell nothing. The sceptic proposed two checks before either was run (`eval/r7_alike_length.py`, FLARE, 95% intervals over people):
+
+| | |
+|---|---|
+| (a) Two recordings of the *same* letter and voice: the one with the longer letter looks more like P/T | 53.1% (48.2 to 58.1) |
+| the same with the longer first sound / the longer vowel | 47.1% (41.2 to 52.9) / 52.7% (47.6 to 57.7) |
+| (b) Only pairs whose letters differ by at most 20 ms: ordered rightly | **72.9%** (66.4 to 79.4), 410 pairs |
+| only pairs whose first sounds differ by at most 20 ms | **71.1%** (64.4 to 77.5), 492 pairs |
+
+So length explains little or nothing of FLARE's 72%. Two things follow, both to be tested: the reader uses something else in the picture, and it hardly uses a cue that may be stronger.
+*Careful with the second:* the lengths come from an aligner that was told the text and hears the sound. It counts the puff of air to the P, so its first-sound lengths partly repeat the answer. Whether the *pictures* show the length is not known.
+First version of (a), corrected the same minute: ties had counted as "no". Intervals here are not adjusted for the number of checks.
 
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
