@@ -23,7 +23,7 @@ Clips are cut by r6/cohort's rules (`eval/r6_cohort_webcam_make.py`: one face, m
 **Result of the freeze: 15 people, 1,520 clips (920 test).** 14 of the 29 gave too few clips in one of the years. Every sentence was read before the list was published; eight that name or describe other people were left out. The list has a hash per sentence, not the text.
 
 | | Test clips 2021 / 2022 | Face width in pixels 2021 / 2022 |
-|---|---|---|---|
+|---|---|---|
 | P01 | 40 / 37 | 57 / 76 |
 | P02 | 31 / 40 | 83 / 108 |
 | P03 | 20 / 20 | 80 / 90 |
@@ -138,7 +138,7 @@ Checks added after seeing the result:
 - P03 was trained and read on all three machines: 160 of 160 error counts are the same on each. After P03, the people were shared out again: P01 to P05, P09, P10, P14, P15 on the first machine, P06 to P08 (r6/corrector, 428de82) and P11 to P13 (r6/retake, 5333e4b).
 - All 3,680 readings match the frozen list in clip, word count and "heard alike" mark; none is missing or double.
 - 14 random sentences, all four versions, read by eye: ordinary lip-reading mistakes, nothing broken. 1 of the first 1,804 readings is empty.
-- Repeat the tables: `python eval/r6_days_run.py report` (from `eval/r6_days_counts.jsonl`).
+- Repeat the tables: `python eval/r6_days_run.py report` (from `eval/r6_days_counts.jsonl`; the script and the clip list are on branch r6/memory).
 
 ## Privacy
 
