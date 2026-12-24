@@ -17,3 +17,11 @@ def test_split_keeps_both_voices_of_a_sentence_together(monkeypatch):
 
 def test_grammar():
     assert [len(w) for w in G.WORDS] == [4, 4, 4, 25, 10, 4] and G.words('pbbj3n') == ['PLACE', 'BLUE', 'BY', 'J', 'THREE', 'NOW']
+
+
+def test_weights_make_first_word_and_letter_independent(monkeypatch):
+    codes = ['bbax1n'] * 0 + [a + 'ba' + l + str(k) + 'n' for a, l, m in (('b', 'x', 6), ('b', 'y', 2), ('l', 'x', 1), ('l', 'y', 3)) for k in range(m)]
+    G._pair_weights.cache_clear(); monkeypatch.setattr(G, 'table', lambda: {'s1': [dict(code=c) for c in codes]})
+    w = {}
+    for c in codes: w[c[0] + c[3]] = w.get(c[0] + c[3], 0) + G.letter_weight(c)
+    assert all(abs(w[k] - t) < 1e-9 for k, t in dict(bx=8 * 7 / 12, by=8 * 5 / 12, lx=4 * 7 / 12, ly=4 * 5 / 12).items()); G._pair_weights.cache_clear()

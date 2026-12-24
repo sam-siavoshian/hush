@@ -68,6 +68,20 @@ def items(person, part='all', ready=True):
     return sorted((r for r in d if r['code'] in part), key=lambda r: (part.index(r['code']), r['cond'] != 'p'))
 
 
+@functools.lru_cache(1)
+def _pair_weights():
+    S = {(s, r['code']) for s, d in table().items() for r in d}; n = len(S); pair, a, b = ({} for _ in range(3))
+    for _, c in S:
+        for d, k in ((pair, c[0] + c[3]), (a, c[0]), (b, c[3])): d[k] = d.get(k, 0) + 1
+    return {k: a[k[0]] * b[k[1]] / (n * v) for k, v in pair.items()}
+
+
+def letter_weight(code):
+    """The corpus is not random: the first word tells 0.35 bits about the letter (LAY goes with T, SET with D; found by r6/activity). Weight of a clip that
+    makes the two independent, p(word) p(letter) / p(word, letter) over all 54 people. Letter errors are given plain and with these weights."""
+    return _pair_weights()[code[0] + code[3]]
+
+
 def phones(id):
     """[(phone, start, seconds)] from the corpus's own forced alignment of the sound (for looking, never for reading)."""
     return [(p['phone'], p['offset'], p['duration']) for p in json.loads(_align().read(f'lombardgrid/alignment/{id}.json'))[id]]
