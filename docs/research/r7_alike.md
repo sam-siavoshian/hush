@@ -138,6 +138,24 @@ Number per piece: share of pairs ordered rightly with same-letter donors minus w
   63 ms longer. So B/P and D/T are shown apart, and an effect of "before" or "vowel" in D/T only would be suspicious.
 - The sceptic's bet: the release. Mine: the release, and the closure less.
 
+### Result of the first way (is a piece needed?), 2026-12-24 06:23 UTC. The reverse is still being scored.
+
+824 recordings, FLARE Large, share of pairs ordered rightly. Untouched clips: 73.2%.
+
+| Piece from another recording | Same letter | Partner letter | Difference (98.75%; the check 95%) | B/P | D/T |
+|---|---|---|---|---|---|
+| before, frames -6 to -2 | 66.3 | 64.9 | 1.4 (-2.2 to 5.2) | 2.5 (-3.4 to 8.0) | 0.4 (-4.8 to 5.8) |
+| closure, -1 to 0 | 65.9 | 67.2 | -1.3 (-4.5 to 1.9) | -4.2 (-9.9 to 1.1) | 1.7 (-2.6 to 6.2) |
+| **release, 1 to 3** | 67.1 | 59.8 | **7.3 (3.1 to 12.0)** | 10.1 (2.9 to 18.6) | 4.5 (-1.1 to 10.6) |
+| vowel, 4 to 9 | 63.7 | 60.0 | 3.7 (-3.7 to 10.3) | 3.4 (-6.7 to 11.8) | 4.0 (-5.1 to 13.6) |
+| all four (check) | 60.6 | 38.0 | 22.6 (14.3 to 31.0) | 23.3 (11.8 to 35.0) | 21.9 (11.3 to 32.5) |
+
+- **The check passes:** with all four pieces from the partner letter FLARE leans to the partner letter (38%, under 50). So what it uses lies in these 16 frames, not in the rest of the sentence.
+- **The release carries the difference,** the only piece whose interval lies above zero: the 120 ms after the closure. For B/P alone it holds as well; for D/T alone it is not shown.
+- **It is not all of it.** The four single differences add up to 11.1 of 22.6 points. The rest is spread, or shows only when several pieces agree. The vowel is open (up to 10 points).
+- No sign that "before" or "closure" matters: more than about 5 points is excluded for each.
+- Cuts cost something by themselves: 73.2% untouched, 60.6% with all four pieces from the same letter.
+
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.
