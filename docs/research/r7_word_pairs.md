@@ -106,7 +106,7 @@ On invented scores of a blind reader: mean 49.6 to 49.7% in 150 runs, whether it
 
 What it could still not exclude: a hidden word is frozen for its own length, so length is in both videos and is taken off; the number says what the *look* of the word adds beyond that.
 
-### Result of the second look: passes by the letter of the rule, and proves nothing (24 December, 07:20 UTC)
+### Result of the second look: passes by the letter of the rule, and proves nothing (24 December, 07:16 UTC)
 
 FLARE, stored scores: starts 79.1% (67.5 to 87.4), ends 81.7% (73.4 to 88.1), both 97.5%. By rule 1 both would go on to new words. **I stop it here.** r6/opentrain, who ran it, saw the reason: *the whole effect comes from the slope b* (-0.21, -0.20). Without it the numbers are 42.0% and 43.1%, *below* 50%,
 and the score towards the word said is not higher with the word visible (9.2 and 9.6) than hidden (9.7 and 9.9).
