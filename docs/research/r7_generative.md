@@ -24,6 +24,24 @@ hidden layer spends itself on that. This does not show that every model with a p
 **2. The sums are right, the model is too simple.** Each variant reads features it has drawn itself with 0.3 to 1.9% errors and real clips of the same sentences with 23 to 38% (60 clips each). On real
 clips the true word gets 2^-4 to 2^-8 on (geometric) average: far too sure of itself.
 
+**3. Chosen by test a: no past, four Gaussians a state (`w0mix4`), 19.6% of words wrong.** (Tuning people, one seed; two more seeds before it meets the opponents.) All twelve allowed variants
+are used; ten were read, two stopped unread because they share the full covariance that hurt.
+
+| No past, and | Words wrong of six |
+|---|---|
+| **4 Gaussians a state** | **19.6%** |
+| 32 numbers a frame | 21.1% |
+| (nothing else) | 21.9% |
+| hidden layer of 256 (run name `w0drop`, a wrong name) | 23.1% |
+| 128 numbers a frame | 27.4% |
+| shared full covariance | 35.4% |
+| shared full covariance, 1 state per phone | 44.4% |
+
+The lead of the first over the third is not certain: -2.3 points, 95% interval over the ten people [-5.6, +0.2]; over the second -1.5 [-4.6, +1.6]. As the best of twelve on these same people, 19.6% is
+flattering. No thirteenth variant (4 Gaussians on 32 numbers) will be tried on the main features.
+
+The arms of b are therefore: *short* `window=0 mix=4`, *long* `window=16 mix=4`, *far* `window=0 mix=4 far=0`; everything else as in test a, the same 30 passes over the 398 sentences.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
