@@ -265,7 +265,7 @@ Paper: `r7_idea_people.md` on r6/cohort, 123f008. Numbers below: `eval/r7_scout_
 **What would make it worth a page.** (a) Hard but well-filmed people, or matched pictures: bring the well-read people to the same face size, light and compression as W01 to W03. If they are then read as badly, there is no strange mouth to explain. This is the first thing to do; it needs no new model.
 (b) x with the reader's own scaling as well as standardized. (c) Signed distance per kind of damage and per person, beside "the same number for everybody". (d) Under the all-pairs x of the new plan: do W01 and well-read people still share the same x? If so, x alone cannot tell 57% wrong from 15%, whatever the curve.
 
-## Attack on the grafting result (24 December, 06:35 UTC, before the reverse has a result)
+## Attack on the grafting result (24 December, 06:25 UTC, before the reverse has a result)
 
 Result attacked: `r7_alike.md`, third question, first way (main, 2345c26). **What stands without reserve:** with all four pieces from the partner letter FLARE leans to the partner (38%). Damage can only push towards 50%, so the letter lies in these 16 frames. **What does not yet stand:** that the *release* piece hands over a letter.
 
@@ -283,3 +283,15 @@ Result attacked: `r7_alike.md`, third question, first way (main, 2345c26). **Wha
 The clean version of the reverse separates (a) from (b): under (a) one own piece is enough, under (b) no single piece is, but release *and* vowel together are. That pair (frames 1 to 9) is the one extra piece worth scoring. First look at the sum on the scores themselves (mean of d per piece, not percent of pairs), since evidence adds up there and shares of pairs do not.
 
 **My order of work:** point 1 and the interval of the sum (stored scores, minutes); the rule of point 2 before the table; then release and vowel together. **If point 1 gives an intercept that holds zero, "the release carries the difference" must be withdrawn.** That would be against my own bet.
+
+### My first test was too lenient (06:30 UTC)
+
+The coordinator computed point 1: a = +0.22 for the release (0.10 to 0.34), mean d +0.26, and +0.15 where FLARE was wrong (r7_alike.md, d52e128). **That does not rule damage out. The fault is in the test I proposed.** The untouched score s is itself noisy, a noisy s flattens the fitted slope, and what the slope does not take
+turns up as a. In a toy with *nothing but damage* (`eval/r7_scout_damage_toy.py`) the same table appears, +0.22, +0.26 and +0.14, if 17% of the spread of s is more than noise; with 37% it still gives +0.16. For the real scores the three readers agree with each other at only 0.35 to 0.41 within a letter, so noise of that order is possible.
+*Repair, stored scores only:* slope = cov(d, z) / cov(s, z), with z = the untouched score of one of Hush's models for the same clip. In the toy that brings a back to 0.00 whatever the noise. Until then the release is "not settled".
+
+### The two halves (plan in d52e128): sound where it says yes, with one hole
+
+*Sound:* damage never carries a result past 50%, so "after, from the partner, wholly under 50%" is the clean proof that the rejected slope was not. *The hole:* the one cut lies between frame 0 and 1, in the middle of the opening movement, in **both** halves. If the news is in that movement, both halves lose it and land near 50%, and the plan would read "both halves matter".
+Three additions, before scoring: (1) if both hold 50%: "not settled; the news may lie in the cut", never "both matter". (2) The same two halves from the *twin*: they show what the cut alone costs; if a twin half is not itself wholly above 50%, that half could not have shown anything. (3) If the first round is not settled, one second round with the cut two frames earlier
+(between -2 and -1), where the mouth is still closed, so that closure, opening and vowel stay together; this also takes care of the scatter of one frame. Nothing else after that.
