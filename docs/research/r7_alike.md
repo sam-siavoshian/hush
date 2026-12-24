@@ -199,6 +199,18 @@ is **taken back** until the repaired version is read: b = cov(d, z) / cov(s, z) 
 
 By the rule the release stays. But it is **weaker than it looked**: with the main model's slope the interval holds zero. So: probably the release, not proven; the two halves below decide.
 
+**The reverse, result, 06:38 UTC** (824 recordings; every piece from the partner letter, except one that stays the clip's own; all four from the partner: 38.0%):
+
+| The one own piece | Ordered by the clip's own letter (95%) | Difference to all from the partner (98.75%) | B/P | D/T |
+|---|---|---|---|---|
+| before | 37.2 (32.7 to 41.7) | -0.8 (-5.7 to 4.0) | 1.9 | -3.4 |
+| closure | 41.0 (36.4 to 45.9) | 3.0 (-1.3 to 7.3) | 2.9 | 3.1 |
+| release | 48.7 (43.6 to 54.0) | 10.7 (5.3 to 16.5) | 9.3 (1.7 to 17.2) | 12.1 (5.3 to 18.6) |
+| vowel | 45.8 (40.8 to 50.7) | 7.8 (0.6 to 14.9) | 11.9 (3.2 to 20.5) | 3.7 (-7.0 to 13.8) |
+
+By rule 2 **no single piece is enough**: none is wholly over 50%, so all of them are undecided; the release and the vowel move the order most. A hint, noticed after seeing the numbers: the closure has the same two extra cuts as the release and lifts the order by 3 points,
+not 11, so cuts alone do not seem to do it.
+
 ### Two halves, planned 2026-12-24 06:26 UTC, before any is scored
 
 Only one half of the moment comes from the partner letter, the other stays the clip's own: **up to** the release (frames -6 to 0) or **after** it (1 to 9). Both have one cut in the middle, at the same place, so damage there is the same. Damage alone moves both towards
