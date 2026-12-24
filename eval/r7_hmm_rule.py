@@ -10,9 +10,13 @@ def one(j):
     with claim(out) as mine:
         if not mine: return
         rec = B.chosen('main', turn, q); h = H.Hmm(c['units'], c['states']); t = time.time(); tr = [(x, r['text']) for x, r in feats(rec, c, j['kind']) if len(x) >= len(h.path(r['text'])) - 2]
-        h.fit(tr, [m for m in MIX if m <= M]); torch.save(dict(c=c, w=h.w, mu=h.mu, var=h.var, stay=h.stay), out[:-5] + '.pt'); te = feats(recordings('tune'), c, j['kind']); recs = [r for _, r in te]
-        s = flat(torch.stack([h.scores(h.emit(x.double())) for x, _ in te]) * b['scale']); p = B.rule_table('main', turn, q, rec)
-        json.dump(dict(config=c, rule='main', turn=turn, q=q, train_s=round(time.time() - t), clips_used=len(tr), ids=[r['id'] for r in recs], broken=[int(not B.R.holds4(r['code'], turn)) for r in recs], read={'+0.00': judge(s, recs), '+1.00': judge(flat(s + p), recs)}), open(out + '.tmp', 'w')); os.replace(out + '.tmp', out)
+        h.fit(tr, [m for m in MIX if m <= M]); torch.save(dict(c=c, w=h.w, mu=h.mu, var=h.var, stay=h.stay), out[:-5] + '.pt'); te = feats(recordings('tune'), c, j['kind'])
+        read(h, b, turn, q, rec, te, out, dict(train_s=round(time.time() - t), clips_used=len(tr)))
+
+
+def read(h, b, turn, q, rec, te, out, extra):
+    recs = [r for _, r in te]; s = flat(torch.stack([h.scores(h.emit(x.double())) for x, _ in te]) * b['scale']); p = B.rule_table('main', turn, q, rec)
+    json.dump(dict(extra, config=b['c'], rule='main', turn=turn, q=q, ids=[r['id'] for r in recs], broken=[int(not B.R.holds4(r['code'], turn)) for r in recs], read={'+0.00': judge(s, recs), '+1.00': judge(flat(s + p), recs)}), open(out + '.tmp', 'w')); os.replace(out + '.tmp', out)
 
 
 def main(a):

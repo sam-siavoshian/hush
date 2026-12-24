@@ -128,6 +128,13 @@ so the coordinator asked for it from this side. Same split and features, front e
   with the probabilities of all sentences (in practice the likeliest 20, or as many as hold 99%), three rounds each. The two settings with and without text are chosen apart.
 - In b it is read like the others. Its size is reported; it is not held to the parameter budget.
 
+## Naming and reading (`eval/r7_opponents_test.py`, 24 December, before anything was named)
+
+- The names are made by the program from the tuning results: a, the chosen reader with three seeds; b, least preposition errors after planting at 90% on all sentences; c, for every number of recordings the method with the fewest words wrong, *not learning at all* included.
+- The test people are read once with everything trained for the test (all methods of b, all chosen settings of c), only the named ones count, the others stand beside them.
+- For the paired comparison both sides exchange values per recording with sentences numbered, not spelled.
+- Rehearsed on tuning people: readings through the new program are equal to the stored ones for a, b and the HMM's c (one reading each).
+
 ## What will be reported
 
 Every variant, failed ones too. Counts only: no video, no features. All models are for research.

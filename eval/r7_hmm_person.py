@@ -77,23 +77,25 @@ def prior_file(b, kind, out):
 
 @torch.no_grad()
 def person(j):
+    """j['settings']: only these ways of learning (the test people); without it all of them."""
     torch.set_num_threads(1); b, kind, spk, out = j['best'], j['kind'], j['spk'], j['out']
     with claim(out) as mine:
         if not mine: return
         h = H.Hmm.load(b['file']); prior = torch.load(j['prior']); get = lambda part: feats(G.items(spk, part), b['c'], kind); te, silent, known = get('test'), [x for x, _ in get('silent')], [(x, r['text']) for x, r in get('known') if r['cond'] == 'p']
         recs = [r for _, r in te]; R, t = {}, time.time()
         def put(name, n, W): R.setdefault(name, {})[str(n)] = judge(flat(torch.stack([h.scores(h.emit(H.apply(W, x))) for x, _ in te]) * b['scale']), recs)
+        want = lambda k: 'settings' not in j or k in j['settings']
         put('none', 0, nothing(h)); I = nothing(h)
         for f, tau in FORMS:
-            for n in KS[1:]: put(f'text, {f}, {tau}', n, fit_text(h, known[:n], prior, f, tau))
+            for n in KS[1:] if want(f'text, {f}, {tau}') else (): put(f'text, {f}, {tau}', n, fit_text(h, known[:n], prior, f, tau))
         for how in ('best', 'all'):
             single = [of_guesses(h, [x], I, b['scale'], how) for x in silent[:NS[-1]]]
             for n in NS[1:]:
                 first = None
                 for s in single[:n]: first = s if first is None else add(first, s) if s is not None else first
                 for f, tau in FORMS:
-                    if first is not None: put(f'silent {how}, {f}, {tau}', n, fit_silent(h, silent[:n], prior, f, tau, b['scale'], how, first))
-            for f, tau in FORMS: put(f'both {how}, {f}, {tau}', 52, fit_silent(h, silent[:50], prior, f, tau, b['scale'], how, start=fit_text(h, known[:2], prior, f, tau), known=known[:2]))
+                    if first is not None and want(f'silent {how}, {f}, {tau}'): put(f'silent {how}, {f}, {tau}', n, fit_silent(h, silent[:n], prior, f, tau, b['scale'], how, first))
+            for f, tau in [x for x in FORMS if want(f'both {how}, {x[0]}, {x[1]}')]: put(f'both {how}, {f}, {tau}', 52, fit_silent(h, silent[:50], prior, f, tau, b['scale'], how, start=fit_text(h, known[:2], prior, f, tau), known=known[:2]))
         json.dump(dict(person=spk, seed=0, best=b, ids=[r['id'] for r in recs], read=R, seconds=round(time.time() - t)), open(out + '.tmp', 'w')); os.replace(out + '.tmp', out); print(spk, round(time.time() - t), 's', flush=True)
 
 
