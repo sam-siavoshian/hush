@@ -53,8 +53,8 @@ Read with care
 - 19 webcam speakers are few, and all clips are of people who speak aloud. Compare changes, not the rates between dev, report and sealed: the parts hold different shares of webcams.
 - FLARE's code in arms 2, 3 and 3b (add63a0, 8b72937) is no longer on its branch, whose history was replaced; the commits are listed by date and title in r6/flare's 7c6c026.
 
-Counts per clip for the 214 published clips: `eval/r6_openbench_sealed_counts.json`; the full print: `eval/r6_openbench_results.log`. 8 clips are not published, because of personal
-details in what is said (`eval/openbench/sealed.sha256`).
+Counts per clip for the 210 published clips: `eval/r6_openbench_sealed_counts.json`; the full print: `eval/r6_openbench_results.log`. 12 clips are not published, because of names or
+personal details in what is said (`eval/openbench/sealed.sha256`).
 
 ## Results on dev and report
 
