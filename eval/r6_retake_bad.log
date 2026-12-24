@@ -1,0 +1,37 @@
+
+== cremad: 601 pairs, 91 people; bad readings, both directions: 80 of 1202, 54 people
+1. second take bad, if the first was bad (%): 22.5 (9.6 to 35.7) ; if it was not: 5.5 (4.2 to 6.9)
+   second clearly better, if the first was bad (%): 73.8 (61.8 to 85.3) ; clearly worse: 2.5 (0.0 to 6.0) ; words wrong first -> second: 71.7 -> 25.3 (16.3 to 34.4)
+   for comparison, bad (%): any reading 6.7; other sentences of the same person 5.6 (n 80); the same sentence by other people 14.1 (n 80)
+   rank correlation of words wrong, take against take (x100): 28.3 (19.6 to 36.6)
+2. first take bad: 44 pairs, 36 people; words wrong: first 71.9, second alone 23.0, surer of two 27.2, both together 28.1
+   joint against one0:  -43.8 (-54.0 to -35.2) n 44, 36 people
+   joint against one1:  5.1 (-3.4 to 12.6) n 44, 36 people
+   joint against best2:  0.9 (-8.4 to 9.3) n 44, 36 people
+   best2 against one0:  -44.7 (-55.3 to -35.0) n 44, 36 people
+   best2 against one1:  4.1 (1.0 to 7.7) n 44, 36 people
+   rover2 against one1:  11.1 (4.6 to 17.7) n 44, 36 people
+   same against one0:  -1.0 (-3.2 to 0.0) n 21, 20 people
+3. rank correlation (x100) of the first take's confidence with words saved by a second take: all -29.4 (-37.4 to -21.0) ; bad first takes only 24.1 (-2.7 to 49.4)
+   bad first takes, surer half: 22; words wrong first 70.0, change by the second take alone -53.0 (-64.8 to -40.6)
+   bad first takes, less sure half: 22; words wrong first 73.5, change by the second take alone -45.3 (-58.8 to -32.4)
+
+== lombard: 300 pairs, 53 people; bad readings, both directions: 546 of 600, 53 people
+1. second take bad, if the first was bad (%): 93.4 (90.5 to 95.9) ; if it was not: 66.7 (48.0 to 85.7)
+   second clearly better, if the first was bad (%): 16.1 (13.7 to 18.7) ; clearly worse: 11.9 (9.7 to 14.2) ; words wrong first -> second: 82.4 -> 79.9 (76.2 to 83.4)
+   for comparison, bad (%): any reading 91.0; other sentences of the same person 92.1 (n 544); the same sentence by other people 66.7 (n 3)
+   rank correlation of words wrong, take against take (x100): 46.8 (34.2 to 57.0)
+2. first take bad: 277 pairs, 53 people; words wrong: first 82.8, second alone 78.9, surer of two 77.6, both together 74.4
+   joint against one0:  -11.5 (-20.8 to -2.6) n 13, 9 people
+   joint against one1:  0.0 (-4.5 to 5.1) n 13, 9 people
+   joint against best2:  -6.4 (-15.3 to 2.6) n 13, 9 people
+   best2 against one0:  -5.2 (-7.8 to -2.8) n 277, 53 people
+   best2 against one1:  -1.3 (-3.0 to 0.5) n 277, 53 people
+   rover2 against one1:  0.1 (-1.9 to 2.0) n 277, 53 people
+3. rank correlation (x100) of the first take's confidence with words saved by a second take: all -22.4 (-32.2 to -12.2) ; bad first takes only -20.1 (-30.6 to -9.0)
+   bad first takes, surer half: 139; words wrong first 79.7, change by the second take alone -0.5 (-4.2 to 3.0)
+   bad first takes, less sure half: 138; words wrong first 85.9, change by the second take alone -7.4 (-12.6 to -2.5)
+
+== lombardg: 400 pairs, 54 people; bad readings, both directions: 2 of 800, 2 people
+too few
+mead no readings
