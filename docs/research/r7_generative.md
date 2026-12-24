@@ -38,7 +38,7 @@ are used; ten were read, two stopped unread because they share the full covarian
 | shared full covariance, 1 state per phone | 44.4% |
 
 The lead of the first over the third is not certain: -2.3 points, 95% interval over the ten people [-5.6, +0.2]; over the second -1.5 [-4.6, +1.6]. As the best of twelve on these same people, 19.6% is
-flattering. No thirteenth variant (4 Gaussians on 32 numbers) will be tried on the main features.
+flattering: seeds 1 and 2 gave 21.8% and 20.3%, **mean of the three seeds 20.6%** (one Gaussian, one seed: 21.9%). No thirteenth variant (4 Gaussians on 32 numbers) will be tried on the main features.
 
 The arms of b are therefore: *short* `window=0 mix=4`, *long* `window=16 mix=4`, *far* `window=0 mix=4 far=0`; everything else as in test a, the same 30 passes over the 398 sentences.
 
