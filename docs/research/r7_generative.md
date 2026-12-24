@@ -49,7 +49,7 @@ Checked against counting every sentence and every path by hand, against the inte
   height, and b does not count. Shares 50% and 100% are shown next to it.
 - **Both priors for both sides:** every reader in b is read with the true uniform prior and with the planted one.
 - **The whole curve in c** (0, 5, 10, 25, 50), not its best point: likelihood training without text can make a wrong model worse (Merialdo 1994). Steps are chosen on tuning people.
-- **The 1990s method as my own baseline in c:** no past (window 0) and one affine transform of the features per person, fitted by the same likelihood (constrained MLLR). If the
+- **The 1990s method as a baseline in c** (built by r6/subspace, decided 04:20 UTC, so that it is independent of my reader)**:** no past (window 0) and one affine transform of the features per person, fitted by the same likelihood (constrained MLLR). If the
   neural model with z does not beat it, the result is the old method again. A person vector for a new speaker fitted by a generative model of lip features also exists
   already (Kandala et al., Interspeech 2019, read in full by r6/scout, not by me: four unseen GRID speakers, 8.6 to 7.3% words wrong at best).
 - **Control on features that never saw text:** `r7_grid.py pixels`: the crop at 48 x 48, PCA from the training people, 64 numbers, no network. Only b and c, with the
