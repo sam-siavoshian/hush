@@ -11,7 +11,7 @@ import numpy as np, torch
 import r7_opponents as O
 from r7_opponents import G
 from r6_subspace_lib import claim
-OUT = os.environ.get('R7_OPP', '/home/user/data/r7opp'); KIND = os.environ.get('R7_KIND', 'net'); RAW = 48 * 48        # dim RAW: the crop itself
+OUT = os.environ.get('R7_OPP', '/home/user/data/r7opp'); KIND = os.environ.get('R7_KIND', 'net'); STEP = os.environ.get('R7_STEP', ''); RAW = 48 * 48        # dim RAW: the crop itself
 BASE = dict(kind='conv', dim=64, units='words', d=128, layers=4, k=9, drop=0.2, aug='mask', goal='ctc', epochs=30, lr=2e-3, seed=0)
 # Order and rule of choice changed on 24 December, 05:35 UTC, after six variants (plan: "What was changed"): words wrong decide, not nll.
 STAGES = [('network', [dict(kind=k) for k in ('conv', 'gru', 'conformer')]),
@@ -41,9 +41,15 @@ def against_all(gram, whole, z, n, recs, prior):
 def name(c): return '_'.join(f'{k}-{str(v).replace(" ", "+")}' for k, v in c.items() if v != BASE.get(k)) or 'base'
 
 
+def numbers(id, dim, kind=KIND):
+    """Features of one recording. R7_STEP=pxclip, pxwhite or pxmotion: the pixel numbers with one of the steps of eval/r7_pixels.py."""
+    if kind == 'pixels' and STEP: import r7_pixels; return r7_pixels.feats(id, dim, STEP)
+    return G.feats(id, dim, kind)
+
+
 def load(items, dim):
     if dim == RAW: return [(torch.from_numpy(G.small(r['id'])).half(), r) for r in items]
-    return [(torch.from_numpy(G.feats(r['id'], None if dim == 512 else dim, KIND)), r) for r in items]
+    return [(torch.from_numpy(numbers(r['id'], None if dim == 512 else dim)), r) for r in items]
 
 
 def recordings(group, part='all'): return [dict(r, person=s) for s in G.people(group) for r in G.items(s, part)]

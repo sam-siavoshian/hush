@@ -12,7 +12,7 @@ def label(c): return '_'.join(f'{k}-{v}' for k, v in c.items())
 
 
 def feats(rec, c, kind):
-    out = [(torch.from_numpy(G.feats(r['id'], c['dim'], kind)), r) for r in rec]
+    out = [(torch.from_numpy(numbers(r['id'], c['dim'], kind)), r) for r in rec]
     if c.get('rate', 1) > 1: out = [(torch.nn.functional.interpolate(x.T[None], scale_factor=c['rate'], mode='linear', align_corners=False)[0].T, r) for x, r in out]
     return [(H.deltas(x) if c['delta'] else x, r) for x, r in out]
 

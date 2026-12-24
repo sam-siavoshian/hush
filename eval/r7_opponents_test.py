@@ -58,8 +58,8 @@ def choice(T, text, silent, both, ks=(1, 2, 5, 10), ns=(5, 10, 25, 50)):
 def name_all(parts):
     """What is read and which of it counts, for the features of R7_KIND. Paths from the data folder. parts: of a, b, c, hmm, if they are trained on different machines; the rest of the list stays."""
     import glob, r7_opponents_rule as B, r7_opponents_person as C, r7_hmm_person as P
-    from r7_opponents_run import KIND, OUT, name, value
-    load = lambda f: json.load(open(f)); rel = lambda f: os.path.relpath(f, DATA); best = load(f'{OUT}/a/best.txt'); new = {}
+    from r7_opponents_run import KIND, OUT, STEP
+    load = lambda f: json.load(open(f)); rel = lambda f: os.path.relpath(f, DATA); best = load(f'{OUT}/a/best.txt'); new = {'step': STEP}
     if 'a' in parts:
         new['a'] = a = {'reader': dict(folder=rel(f'{OUT}/a'), config=best, seeds=[0, 1, 2])}
         if os.path.exists(f'{OUT}/eye/best.txt'): a['reader with its own eyes'] = dict(folder=rel(f'{OUT}/eye'), config=load(f'{OUT}/eye/best.txt'), seeds=[0, 1, 2])
@@ -181,8 +181,10 @@ def numbered(V):
 def main(a):
     if a.what == 'one': return job(json.loads(a.job))
     if a.what == 'name': return name_all(a.parts)
-    from r7_opponents_run import KIND, OUT, alive
-    T = f'{OUT}/{"test" if a.group == "test" else "rehearsal"}'; N = (gate() if a.group == 'test' else json.load(open(os.path.join(ROOT, NAMED))))[KIND]; N = {k: v for k, v in N.items() if k in a.parts}
+    from r7_opponents_run import KIND, OUT, STEP, alive
+    T = f'{OUT}/{"test" if a.group == "test" else "rehearsal"}'; N = (gate() if a.group == 'test' else json.load(open(os.path.join(ROOT, NAMED))))[KIND]
+    if N['step'] != STEP: sys.exit(f'named with R7_STEP={N["step"]}')
+    N = {k: v for k, v in N.items() if k in a.parts}
     if a.what == 'read':
         os.makedirs(T, exist_ok=True); js = [j for j in jobs(N, a.group, T) if not os.path.exists(j['out'])]; run = []
         while js or run:
