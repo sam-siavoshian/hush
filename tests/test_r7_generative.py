@@ -83,3 +83,13 @@ def test_samples_follow_the_model():
         init, A, final = m.arcs(m.state_vectors(), torch.zeros(5).double()); a, want = init[i], 0.       # mean length by the arcs alone
         for t in range(1, 300): want += t * float(torch.logsumexp(a + final[i], 0).exp()); a = torch.logsumexp(a[:, None] + A[i][:, i], 0)
         assert abs(sum(n) / len(n) - want) < .15 * want
+
+
+def test_a_persons_transform_keeps_the_density():
+    import r7_generative_adapt as A
+    m = model(window=1); x = torch.randn(1, 4, 2).double(); T = torch.tensor([4])
+    for how in ('zb', 'affine'):
+        me = A.Person(2, 3, how); torch.manual_seed(1)
+        for n in ('z', 'b', 's', 'M'): setattr(me, n, (torch.randn_like(getattr(me, n)) * .2).double())
+        y, jac = me.map(x); J = torch.autograd.functional.jacobian(lambda v: me.map(v[None, None])[0][0, 0], x[0, 0])
+        assert abs(float(jac) - float(torch.linalg.slogdet(J)[1])) < 1e-9

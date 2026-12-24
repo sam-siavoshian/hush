@@ -39,6 +39,10 @@ Checked against counting every sentence and every path by hand, against the inte
   history* (window reaching the command), and *far* (every state knows the command; the sum stays exact, one pass per command). **Only if *far* or *long* resists better than the
   best long-sighted opponent is b credited to p(video | text).** If only *short* resists, b is a result about short views, and I say so.
 - **90% is the main case of b.** At 100% the exceptions have planted probability zero, so dividing the prior out is undefined for the opponents. 100% is reported next to it.
+- **Verdict for b, agreed with r6/subspace (their plan: 71fda7c), both needed, both at 90%, interval over people without zero:** (i) *principle*: planted minus control on the
+  preposition, my best reader that can learn the rule against their best that can, the one trained with the exact prior included; (ii) *use*: plain error on the
+  preposition after planted training, on clips that break the rule, my best reader against their best of all, short view included. The best ones are chosen on tuning people by
+  these numbers and named in a push before the test people are read. If only (i) holds, the finding is that looking less far does as well. Shares 50% and 100% are shown next to it.
 - **Both priors for both sides:** every reader in b is read with the true uniform prior and with the planted one.
 - **The whole curve in c** (0, 5, 10, 25, 50), not its best point: likelihood training without text can make a wrong model worse (Merialdo 1994). Steps are chosen on tuning people.
 - **The 1990s method as my own baseline in c:** no past (window 0) and one affine transform of the features per person, fitted by the same likelihood (constrained MLLR). If the
