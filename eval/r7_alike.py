@@ -2,7 +2,9 @@
 
   python eval/r7_alike.py crops [--jobs 4]     # the app's own mouth crops of the sentences with the letters of the plan
   python eval/r7_alike.py score hush|flare [--jobs 4]
-  python eval/r7_alike.py table"""
+  python eval/r7_alike.py table
+  python eval/r7_alike.py swap [--jobs 4]      # second question, timing or shape (align.zip too): the letter gets the timing of another recording
+  python eval/r7_alike.py swaptable"""
 import hashlib, json, os, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -122,6 +124,76 @@ def table():
                 print(f'  {t:22s}' + ' | '.join([line(get(w), lv) for w in ('main', 'null', 'own', 'foreign')] + [line(get('main', v), lv) for v in 'pl']))
 
 
+def times():
+    """{recording of B, P, D or T: [start of the pause, of the consonant, of the vowel, end of the vowel] in seconds of the picture}; a person's delay is measured on the other words"""
+    A = {}; z = zipfile.ZipFile(SRC + '/align.zip')
+    for n in z.namelist():
+        if n.endswith('.json') and 'MACOSX' not in n: A.update(json.loads(z.read(n)))
+    R = [r for r in recordings() if os.path.exists(f'{OUT}/crops/{r[0]}.npy') and r[0] in A]; late, out = {}, {}
+    for i, s, v, c in R:
+        q = A[i]; d = np.load(f'{OUT}/crops/{i}.npy')[:, 36:60, 30:66].astype(np.float32).std((1, 2))
+        for a, b in zip(q, q[1:]):
+            if a['phone'] in ('b_B', 'p_B') and not b['phone'].startswith('iy'):
+                t = (a['offset'] + a['duration'] / 2) * 25; f = np.arange(int(t) - 4, int(t) + 9)
+                if f[0] >= 0 and f[-1] < len(d): late.setdefault(s, []).append((f[np.argmin(d[f])] + .5 - t) / 25)
+    for i, s, v, c in R:
+        q = A[i]; k = [j for j in range(1, len(q) - 1) if q[j]['phone'] == c[3] + '_B' and q[j + 1]['phone'].startswith('iy')]
+        if c[3] in 'bpdt' and len(k) == 1 and s in late:
+            j = k[0]; a, b, p = q[j], q[j + 1], q[j - 1]; o = float(np.median(late[s]))
+            out[i] = [o + x for x in ((p['offset'] if p['phone'].startswith('SIL') else a['offset']), a['offset'], b['offset'], b['offset'] + b['duration'])]
+    return out
+
+
+def warp(x, t, d):
+    """clip x (25 frames a second) whose letter has the knots t gets the lengths d of the three pieces; the rest keeps its speed, frames are blended"""
+    n = len(x); src = np.concatenate([[0], t, [n / 25]]); dst = np.concatenate([[0, t[0]], t[0] + np.cumsum(d)]); dst = np.concatenate([dst, [dst[-1] + n / 25 - t[3]]])
+    dst = dst + np.arange(6) * 1e-9; m = max(1, int(round(dst[-1] * 25))); p = np.clip(np.interp((np.arange(m) + .5) / 25, dst, src) * 25 - .5, 0, n - 1); a = np.floor(p).astype(int); b = np.minimum(a + 1, n - 1); w = (p - a)[:, None, None]
+    return np.clip(np.rint(x[a] * (1 - w) + x[b] * w), 0, 255).astype(x.dtype)
+
+
+def donors():
+    """recording -> (letter pair, same-letter donors, other-letter donors), up to 3 each, same person and voice, by hash"""
+    T = times(); C = {r[0]: r for r in recordings()}; out = {}
+    for i in T:
+        _, s, v, c = C[i]; p = 'bp' if c[3] in 'bp' else 'dt'; o = p.replace(c[3], ''); f = lambda x: sorted((j for j in T if j != i and C[j][1] == s and C[j][2] == v and C[j][3][3] == x), key=lambda j: hashlib.sha256((i + j).encode()).hexdigest())[:3]
+        if f(c[3]) and f(o): out[i] = (p, f(c[3]), f(o))
+    return T, out
+
+
+def swap(jobs):
+    import torch
+    from hush.flare import Flare
+    T, N = donors(); C = {r[0]: r[3] for r in recordings()}; p = f'{OUT}/swap.jsonl'; done = {json.loads(l)['id'] for l in open(p)} if os.path.exists(p) else set(); todo = [i for i in N if i not in done]; torch.set_num_threads(1); m = Flare.load(os.environ['FLARE']).eval()
+    def work(j):
+        with open(p, 'a') as f, torch.no_grad():
+            for i in todo[j::jobs]:
+                x = np.load(f'{OUT}/crops/{i}.npy'); q, same, other = N[i]; g = lambda y: dict(zip(q, map(float, m.score(m.encode(m.normalize(y), None), [text(C[i], l).lower() for l in q])[0])))
+                f.write(json.dumps(dict(id=i, own=g(warp(x, T[i], np.diff(T[i]))), same=[g(warp(x, T[i], np.diff(T[k]))) for k in same], other=[g(warp(x, T[i], np.diff(T[k]))) for k in other])) + '\n'); f.flush()
+    fork(jobs, work)
+
+
+def swaptable():
+    T, N = donors(); D = load('flare'); W = {v['id']: v for v in map(json.loads, open(f'{OUT}/swap.jsonl'))}; W = {i: w for i, w in W.items() if i in D}; print(len(W), 'recordings')
+    ln = {i: len(np.load(f'{OUT}/crops/{i}.npy', mmap_mode='r')) for i in W}
+    def rate(f, voice=None):
+        r = []
+        for p in ('bp', 'dt'):
+            o = {}
+            for s in {D[i][0] for i in W}:
+                q = [[f(i, p) for i in W if D[i][0] == s and D[i][2] == x and voice in (None, D[i][1])] for x in p]
+                if q[0] and q[1]: o[s] = float(np.mean([(b > a) + .5 * (b == a) for a in q[0] for b in q[1]]))
+            r.append(o)
+        return r + [{s: (r[0][s] + r[1][s]) / 2 for s in r[0] if s in r[1]}]
+    g = lambda q, p: q[p[1]] - q[p[0]]; far = lambda i, p: np.mean([g(q['flare'], p) for q in D[i][4]])
+    S = dict(untouched=lambda i, p: g(D[i][3]['flare'], p) - far(i, p), rebuilt=lambda i, p: g(W[i]['own'], p) - far(i, p), same=lambda i, p: np.mean([g(q, p) for q in W[i]['same']]) - far(i, p))
+    V = {k: rate(f) for k, f in S.items()}
+    two = [rate(lambda i, p, n=n: g(W[i]['other'][n], p) - far(i, p)) for n in (0, -1)]; V['other'] = [{s: (a[s] + b[s]) / 2 for s in a} for a, b in zip(*two)]      # one donor at a time, as in 'same': equal noise
+    for k, (a, b, c) in V.items(): print(f'{k:10s} voicing {line(c, .95)}   B/P {line(a, .975)}   D/T {line(b, .975)}')
+    d = {s: V['same'][2][s] - V['other'][2][s] for s in V['same'][2]}; print('same minus other', line(d, .95))
+    for k, f in dict(pause=lambda i, p: T[i][1] - T[i][0], consonant=lambda i, p: T[i][2] - T[i][1], vowel=lambda i, p: T[i][3] - T[i][2], letter=lambda i, p: T[i][3] - T[i][1], clip=lambda i, p: ln[i]).items():
+        a, b, c = rate(f); print(f'by length alone, {k:10s} voicing {line(c, .95)}   B/P {line(a, .975)}   D/T {line(b, .975)}')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]; n = int(a.pop(a.index('--jobs') + 1)) if '--jobs' in a else 4; a = [x for x in a if x != '--jobs']
-    crops(n) if a[0] == 'crops' else table() if a[0] == 'table' else score(a[1], n)
+    crops(n) if a[0] == 'crops' else swap(n) if a[0] == 'swap' else swaptable() if a[0] == 'swaptable' else table() if a[0] == 'table' else score(a[1], n)

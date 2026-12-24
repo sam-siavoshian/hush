@@ -49,6 +49,13 @@ mouth must be at its most closed. If they do not fit, nothing is scored.
 Limits known beforehand: times come from a sound aligner and are rough to a frame; blending also softens the picture; "shape" here means everything that is not the length of these three pieces, so also the speed
 inside a piece.
 
+*Change before scoring, 05:18 UTC:* the times run ahead of the pictures. At the B and P of the *other* words (bin, place, blue, by, please; 1,771 sounds, never the tested letter) the lips are most closed 85 ms after the middle of the marked sound,
+the same at every place in the clip, 0 to 155 ms by person. So each person's times are moved by that person's own median, measured on the other words only. What is left is about one frame of scatter. Because of
+it, a swap moves the timing only roughly: some of the old timing can survive in "Other", which makes shape look a little stronger than it is.
+
+*Checked before scoring:* with the times moved, the mouth of the tested B and P is most closed in the very frame of the marked middle (420 letters). 824 of 842 letters have donors: one with the same letter, one or two with
+the partner. The two partners are counted one at a time and their rates averaged, so that "Same" and "Other" carry equal noise.
+
 ## First plan, 2026-12-24 04:19 UTC (where it differs, the changes above hold)
 
 - **Data:** Lombard Grid (CC BY 4.0): 54 people, sentences such as "bin blue at B nine now" with the letter drawn at random, about 215 recordings per letter. Language cannot tell the letter.
