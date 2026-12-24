@@ -1,7 +1,7 @@
 """WildVSR, one look with settings fixed beforehand (docs/research/r6_wildvsr.md). Nothing may be chosen on it, nothing trained on it.
 
   python eval/r6_wildvsr.py read FOLDER OUT.jsonl [--jobs 4] [--first N]     # FOLDER: videos/*.mp4 and labels.json as published; resumable
-  python eval/r6_wildvsr.py plain FOLDER OUT.jsonl [--jobs 4]                # Auto-AVSR alone as published, on 600 clips
+  python eval/r6_wildvsr.py plain FOLDER OUT.jsonl [--jobs 4]                # Auto-AVSR alone as published, on 600 clips (--sample 2854: all)
   python eval/r6_wildvsr.py score FOLDER OUT.jsonl [COUNTS.json]             # words wrong; COUNTS: wrong words per clip, no text
   python eval/r6_wildvsr.py merge COUNTS.json ...                            # the parts of several machines (read --part 1/6), one table
 OUT holds what was read: it stays outside git."""
@@ -47,12 +47,12 @@ def read_one(x, both, one):
                 lists=dict(vote=[[h['text'], h['score'], h['scores']] for h in vote], flare=[list(h) for h in heard[1]]))
 
 
-def read(folder, out, jobs, plain, first=0, part=None):
+def read(folder, out, jobs, plain, first=0, part=None, sample=600):
     import torch
     from hush.flare_get import FINGERPRINT, fingerprint, get
     weights = os.environ.get('FLARE') or get('large'); assert fingerprint(weights) == FINGERPRINT['large']
     names = sorted(json.load(open(f'{folder}/labels.json')), key=lambda n: hashlib.sha256(n.encode()).hexdigest())      # a random order: stopping early would leave a fair sample
-    names = names[:600] if plain else names; names = names[:first] if first else names
+    names = names[:sample] if plain else names; names = names[:first] if first else names
     if part: i, n = map(int, part.split('/')); names = names[:COMMON] + names[COMMON:][i - 1::n]      # the first ten on every machine: do they agree?
     done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set(); todo = [n for n in names if n not in done]
     torch.set_num_threads(1); recs = make(plain, weights); print(len(done), 'read before,', len(todo), 'to go', flush=True); pids = []
@@ -128,6 +128,6 @@ def table(res):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['read', 'plain', 'score', 'merge']); ap.add_argument('files', nargs='+')
-    ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); ap.add_argument('--part', default='', metavar='I/N'); a = ap.parse_args()
+    ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--first', type=int, default=0); ap.add_argument('--part', default='', metavar='I/N'); ap.add_argument('--sample', type=int, default=600, help='plain: on so many clips'); a = ap.parse_args()
     if a.what in ('score', 'merge'): globals()[a.what](*a.files)
-    else: sys.exit(0 if read(*a.files, a.jobs, a.what == 'plain', a.first, a.part) else 1)
+    else: sys.exit(0 if read(*a.files, a.jobs, a.what == 'plain', a.first, a.part, a.sample) else 1)
