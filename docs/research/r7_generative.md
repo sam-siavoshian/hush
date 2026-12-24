@@ -89,8 +89,8 @@ The full matrix raises the likelihood of the silent clips by far the most and ma
 and with 10 steps instead of 30.
 Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.68 and 17.96, mean 18.3. Both behind `zb` with 30 steps and pull 10 (17.3). Way 6, pull 100: 17.23 and 17.73, mean 17.5. **Chosen by the rule written before: `zb`, 30 steps, pull 10** (six ways tried; pull 10 and 100 are as good as equal). It is now read on the whole plan with three seeds.
 
-**6. Features straight from pixels hold almost nothing about the words of a new person.** The chosen reader on 64 numbers from pixels (`px64`): 78.6% wrong, guessing is about 81%. So the control planned for b and c
-may have nothing to measure. 32 numbers (`px32`): 78.8%, no better. 128 follow, and if none reads clearly better than guessing, the control is reported as not possible rather than as passed.
+**6. The control on pixel features is not possible with this reader.** The chosen reader on features straight from pixels (PCA, no network that ever saw text) reads new people near guessing (about 81% wrong): 78.6% with 64 numbers (`px64`), 78.8% with 32 (`px32`).
+There is nothing for b and c to measure on them. This is no passed control: whether the results depend on features from a network trained on text stays open. 128 numbers were planned and not run, because the tests that count need the machine.
 
 ## The model
 
