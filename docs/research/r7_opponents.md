@@ -121,7 +121,7 @@ The front end was trained to read text, so then nothing here says whether a resu
 one training on both machines are compared first.
 *A step on the pixel numbers, fixed 24 December, 16:50 UTC, before any reader of ours saw one of them:* r6/objective offers three steps that need no text (`eval/r7_pixels.py`, its c466e08): clip mean taken out (pxclip), the same with a new whitening (pxwhite), half of it
 motion (pxmotion). Ours: the chosen reader, seed 0, is trained once on each, **3** more variants. Of the four kinds, the raw 64 numbers included, the one with the fewest words wrong on the tuning people is used for everything of ours on pixels, HMM included. Each side
-uses the step that suits it best. Both sides start from the same crops and the same 128 pixel numbers (check sums compared: equal).
+uses the step that suits it best. *Chosen, 17:13 UTC: pxclip*, the clip mean taken out. Both sides start from the same crops and the same 128 pixel numbers (check sums compared: equal).
 What is left on the front end's features runs in this order: c; seeds 1 and 2 of b; the HMM in b; the second rule; the reader with its own eyes. If the last two are not done when the rest is, the freeze goes ahead without them and says so.
 
 ## The older generative baseline (`eval/r7_hmm.py`)
