@@ -33,7 +33,7 @@ def known_set(person, k):
     return [r for r in G.items(person, 'known') if r['cond'] == 'p'][:k]
 
 
-def objective(model, me, known, silent, dim, size=16, grad=True):
+def objective(model, me, known, silent, dim, size=8, grad=True):
     """log p(known | texts) + log p(silent), summed; its derivative is left on `me`."""
     tot = 0.
     for part, text in ((known, True), (silent, False)):

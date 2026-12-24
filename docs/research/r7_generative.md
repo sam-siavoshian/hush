@@ -42,6 +42,10 @@ flattering: seeds 1 and 2 gave 21.8% and 20.3%, **mean of the three seeds 20.6%*
 
 The arms of b are therefore: *short* `window=0 mix=4`, *long* `window=16 mix=4`, *far* `window=0 mix=4 far=0`; everything else as in test a, the same 30 passes over the 398 sentences.
 
+**How c is chosen on tuning people (written 2026-12-24 10:30 UTC, before any reading of c).** Reader: seed 0 of the chosen one. Ways 1 to 3: `z`, `zb`, `affine`, each with 30 steps, step size 0.1, pull 10. Each is read at
+two points only, K=5 without silent clips and N=50 without known ones. The way with the lowest mean of the two errors is kept; ways 4 to 6 change only its steps or its pull. The best of the six is then
+read on the whole plan (K = 0, 1, 2, 5, 10; N = 5, 10, 25, 50; K=2 with N=50) with all three seeds, and that is what is frozen. The error without adaptation stands beside it.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
