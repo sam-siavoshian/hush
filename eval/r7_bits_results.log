@@ -144,3 +144,14 @@ check 2, a stronger language model inside, video blurred by 6 pixels : without i
   G^0.25: 2.224 [1.883, 2.553], change 0.058 [0.028, 0.085] (+2.7%); plain mix 3.506 [3.227, 3.779], change 0.135 [0.113, 0.157]
   G^0.5: 2.240 [1.901, 2.566], change 0.074 [0.043, 0.101] (+3.4%); plain mix 3.552 [3.283, 3.818], change 0.181 [0.144, 0.219]
   G^1: 2.259 [1.916, 2.586], change 0.093 [0.061, 0.121] (+4.3%); plain mix 3.491 [3.239, 3.745], change 0.119 [0.060, 0.183]
+##### planted_main
+
+=== Hush main, planted shortcut (weights a and b; share of errors on listed words where the video spoke for the true word, found - expected of an ideal reader)
+  its own language, extra 0%: all a 0.96 [0.93, 0.99], b 0.03 [-0.01, 0.06]; webcam a 0.93 [0.91, 0.96], b 0.01 [-0.03, 0.05]; errors 29.1 [25.9, 32.4] - 31.6 [28.5, 34.9] = -2.5 [-6.5, 0.8]; first choice in the list wrong 18.3 [15.0, 21.8]%
+  its own language, extra 10%: all a 0.96 [0.93, 0.99], b 0.11 [0.07, 0.15]; webcam a 0.93 [0.91, 0.96], b 0.09 [0.05, 0.13]; errors 34.9 [31.3, 38.9] - 34.2 [30.9, 37.4] = 0.8 [-2.7, 4.0]; first choice in the list wrong 18.5 [15.2, 22.0]%
+  its own language, extra 30%: all a 0.96 [0.93, 0.99], b 0.24 [0.20, 0.27]; webcam a 0.93 [0.91, 0.95], b 0.22 [0.18, 0.25]; errors 44.8 [40.9, 48.7] - 41.0 [37.5, 44.3] = 3.7 [1.0, 6.4]; first choice in the list wrong 19.4 [15.9, 23.3]%
+  its own language, extra 50%: all a 0.95 [0.93, 0.98], b 0.33 [0.30, 0.37]; webcam a 0.92 [0.90, 0.95], b 0.31 [0.28, 0.35]; errors 53.9 [49.5, 58.1] - 44.9 [41.6, 48.1] = 9.0 [5.9, 11.9]; first choice in the list wrong 20.6 [17.3, 24.4]%
+  the 1.5B outside model, extra 0%: all a 0.96 [0.93, 0.99], b 0.03 [-0.01, 0.06]; webcam a 0.93 [0.91, 0.96], b 0.01 [-0.03, 0.05]; errors 29.1 [25.9, 32.4] - 31.6 [28.5, 34.9] = -2.5 [-6.5, 0.8]; first choice in the list wrong 18.3 [15.0, 21.8]%
+  the 1.5B outside model, extra 10%: all a 0.95 [0.93, 0.98], b 0.06 [0.02, 0.09]; webcam a 0.93 [0.90, 0.95], b 0.04 [0.00, 0.08]; errors 32.7 [29.1, 36.6] - 33.3 [30.0, 36.8] = -0.6 [-4.3, 2.6]; first choice in the list wrong 18.1 [14.7, 21.6]%
+  the 1.5B outside model, extra 30%: all a 0.94 [0.92, 0.97], b 0.12 [0.09, 0.15]; webcam a 0.92 [0.90, 0.94], b 0.11 [0.08, 0.14]; errors 37.2 [33.4, 41.3] - 36.5 [33.6, 39.7] = 0.6 [-2.6, 3.6]; first choice in the list wrong 17.6 [14.4, 20.9]%
+  the 1.5B outside model, extra 50%: all a 0.93 [0.91, 0.96], b 0.19 [0.16, 0.21]; webcam a 0.91 [0.89, 0.93], b 0.17 [0.14, 0.20]; errors 42.0 [38.3, 46.0] - 40.1 [36.5, 43.8] = 2.0 [-0.7, 4.6]; first choice in the list wrong 17.6 [14.4, 21.2]%

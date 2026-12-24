@@ -146,6 +146,20 @@ def harder(lists, *folders):
         for i, view in ((0, 'sharp'), (5, 'blurred by 3 pixels'), (6, 'blurred by 6 pixels')): strengthen(S, S.outside['big'], S.outside['zipf'], i, view, base, lambda x: show(ratio(x, one, W), 1, 3))
 
 
+def planted(lists, *folders):
+    """Could the test for too much trust in language have failed? Plant that fault: multiply extra language, to the power lam, into everything the system says, with every video. Its belief without video is then estimated
+    anew from its own planted answers, as for any system."""
+    lists = json.load(open(lists))
+    for f in folders:
+        S = System(f, lists); W = people(S.speaker, S.webcam); one = np.ones(len(S.t)); web = S.webcam.astype(float); k = np.arange(len(S.t)); own = with_rest(S.without()); print(f'\n=== {S.name}, planted shortcut (weights a and b; share of errors on listed words where the video spoke for the true word, found - expected of an ideal reader)')
+        for what, G in (('its own language', own), ('the 1.5B outside model', S.outside['big'])):
+            for lam in (0, 0.1, 0.3, 0.5):
+                o, n = bolted(S, G, lam); out = []
+                for m in (one, web): th = newton([o, -n], S.t, m); D = np.array([newton([o, -n], S.t, m * W[d], start=th) for d in range(200)]); out.append(f'a {show((th[0], D[:, 0]), 1, 2)}, b {show((th[1], D[:, 1]), 1, 2)}')
+                h = o[:, :100].argmax(1); e = o - n; near = ((h != S.t) & (S.t < 100)).astype(float); lang = (e[k, S.t] > e[k, h]) * near; q = np.exp(o[:, :100]); q[k, h] = 0; want = (q * (e[:, :100] > e[k, h][:, None])).sum(1) / np.maximum(q.sum(1), 1e-12) * near; x, y = ratio(lang, near, W), ratio(want, near, W)
+                print(f'  {what}, extra {lam:.0%}: all {out[0]}; webcam {out[1]}; errors {show(x)} - {show(y)} = {show(minus(x, y))}; first choice in the list wrong {show(ratio(near, (S.t < 100) * one, W))}%', flush=True)
+
+
 def beyond(lists, *folders):
     """Part C: the checks, then bits per word beyond the outside model."""
     lists = json.load(open(lists)); SY = [System(f, lists) for f in folders]; keep = {}

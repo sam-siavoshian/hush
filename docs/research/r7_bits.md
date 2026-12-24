@@ -188,8 +188,22 @@ and the benchmark's people are different. It is shown as such. **The deciding te
 | **b, too much trust in language (0 = none)** | **0.02 [-0.01, 0.06]** | 0.06 [-0.03, 0.14] | 0.01 [-0.03, 0.05] |
 | Errors where language overturned the lips, beyond an ideal reader | -0.3 points [-2.5, 1.6] | 1.8 [-3.1, 6.8] | -0.6 [-3.0, 1.4] |
 
-**This model shows no language shortcut.** It leans on language as much as the evidence calls for, at webcams too. The lift does grow at webcams (+1.6 points [0.8, 2.4]), but that is what an ideal reader does
-as well. Limits: words are scored after the *true* words before; training by likelihood pushes a model towards b = 0, so this may hold for all such models on texts like their training texts.
+**This model shows no language shortcut: b = 0.02 [-0.01, 0.06], measured with the true earlier words given, and for a model whose training by likelihood itself pushes b towards 0.** It leans on language as
+much as the evidence calls for, at webcams too. The lift does grow at webcams (+1.6 points [0.8, 2.4]), but an ideal reader does that as well.
+
+**Could the test have failed? Yes.** *Added after the result, at the coordinator's request:* the fault was planted into this model's stored answers, by multiplying in extra language with every video, and its
+belief without video was then estimated anew from the planted answers.
+
+| Planted | b, all | b, webcam | Errors where language overturned the lips, beyond an ideal reader |
+|---|---|---|---|
+| nothing | 0.03 [-0.01, 0.06] | 0.01 [-0.03, 0.05] | -2.5 [-6.5, 0.8] |
+| 10% more of its own language | **0.11 [0.07, 0.15]** | 0.09 [0.05, 0.13] | 0.8 [-2.7, 4.0] |
+| 30% | **0.24 [0.20, 0.27]** | 0.22 [0.18, 0.25] | 3.7 [1.0, 6.4] |
+| 50% | **0.33 [0.30, 0.37]** | 0.31 [0.28, 0.35] | 9.0 [5.9, 11.9] |
+| 30% of the outside 1.5B model | 0.12 [0.09, 0.15] | 0.11 [0.08, 0.14] | 0.6 [-2.6, 3.6] |
+
+Arithmetic says b should be x / (1 + x) for a planted share x: 0.09, 0.23, 0.33. So b finds a fault of 10%. The count of overturned errors is much blunter: it needs 30% of the model's own language, and it misses
+foreign language of that size. (Here the first choice is taken from the list, not from a free search, which is why the first row differs a little from the table above.)
 
 **Checks for the yardstick, main model**
 
