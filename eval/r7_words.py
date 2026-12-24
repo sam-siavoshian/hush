@@ -189,4 +189,16 @@ def count():
         for c in C:
             for t in c['tests']: n.setdefault((t[4], t[2], t[3]), []).append((c['person'], t[5]))
         print(name, len(C), 'clips,', len({c['person'] for c in C}), 'people, plan', plan(C)); [print('  ', *k, len(v), 'words,', len({p for p, _ in v}), 'people, truth 1:', sum(t for _, t in v)) for k, v in sorted(n.items())]
-if __name__ == '__main__': count() if sys.argv[1] == 'count' else table() if sys.argv[1] == 'table' else second() if sys.argv[1] == 'second' else score(sys.argv[2], int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4)
+def bothways(C):
+    """words whose partner is ALSO spoken somewhere (bill here, pill there): there the two texts to compare are the same for every clip, so language cancels without any fit.
+    -> {(kind, where, place): [(clips with the voiced word, clips with the voiceless word), ...]}, one entry per pair of words"""
+    n = {}
+    for c in C:
+        W = c['text'].lower().split()
+        for i, w, where, place, kind, y in c['tests']:
+            if kind != 'control': n.setdefault((kind, where, place), {}).setdefault((w, W[i]) if y else (W[i], w), [0, 0])[y] += 1
+    return {k: [tuple(q) for q in v.values() if min(q)] for k, v in n.items()}
+def pairs():
+    """counts only: how much a test of words spoken both ways would have. No word is printed."""
+    for (kind, where, place), v in sorted(bothways(corpus()).items()): v = sorted(v, key=min, reverse=True); print(f"{kind:8s}{where:6s}{place:5s} {len(v):4d} pairs of words spoken both ways; clips of the rarer word, summed {sum(min(q) for q in v):5d}; largest pairs {', '.join(f'{a}/{b}' for a, b in v[:6])}")
+if __name__ == '__main__': count() if sys.argv[1] == 'count' else table() if sys.argv[1] == 'table' else second() if sys.argv[1] == 'second' else pairs() if sys.argv[1] == 'pairs' else score(sys.argv[2], int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 4)

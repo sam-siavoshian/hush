@@ -65,3 +65,11 @@ def test_paired_is_fair_to_a_blind_reader(own, hid):
     a = W.paired(blind_or_not(0., own=own, hid=hid, n=20000), draws=100)[0]; assert abs(a[0] - 50) < 2 and a[1] < 50 < a[2]      # 150 runs of 800 words: mean 49.6 to 49.7, wrong yes in 4 to 5 of 100 (97.5% interval, 100 draws)
 def test_paired_finds_sight():
     for own, hid in ((1., 1.), (1.3, 1.), (1., 1.3)): assert W.paired(blind_or_not(.8, own=own, hid=hid), draws=200)[0][1] > 55
+
+def test_words_spoken_both_ways():
+    C = [dict(text=t, tests=[(1, p, 'start', 'lips', 'voicing', y)]) for t, p, y in (('THE BILL', 'pill', 0), ('A BILL', 'pill', 0), ('THE PILL', 'bill', 1), ('THE PIG', 'big', 1))]
+    assert W.bothways(C) == {('voicing', 'start', 'lips'): [(2, 1)]}
+def test_second_look_is_no_proof():
+    """a reader that sees nothing of the voicing passes it, with the slope of the real table"""
+    from eval.r7_scout_second_toy import make
+    a = W.paired(make('flattens', 0), level=.975, draws=200); assert a[0][1] > 60 and -.3 < a[2][0] < -.1

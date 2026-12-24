@@ -105,3 +105,16 @@ On invented scores of a blind reader: mean 49.6 to 49.7% in 150 runs, whether it
 3. The slope b, the mean of d in score units, and the words where language speaks for and against the word are shown and decide nothing.
 
 What it could still not exclude: a hidden word is frozen for its own length, so length is in both videos and is taken off; the number says what the *look* of the word adds beyond that.
+
+### Result of the second look: passes by the letter of the rule, and proves nothing (24 December, 07:20 UTC)
+
+FLARE, stored scores: starts 79.1% (67.5 to 87.4), ends 81.7% (73.4 to 88.1), both 97.5%. By rule 1 both would go on to new words. **I stop it here.** r6/opentrain, who ran it, saw the reason: *the whole effect comes from the slope b* (-0.21, -0.20). Without it the numbers are 42.0% and 43.1%, *below* 50%,
+and the score towards the word said is not higher with the word visible (9.2 and 9.6) than hidden (9.7 and 9.9).
+
+In these sentences language favours the right word in 95 and 97% of cases, by 9 to 10 units. Said and unsaid words hardly overlap, so b, fitted inside each group, is stretched across a gap where there is no data. `eval/r7_scout_second_toy.py`, with language that strong: a reader that sees **nothing** of the voicing gives 79% with b = -0.20 if strong expectations
+are merely flattened once a word is visible, and 93% if only the liking for common words counts less. My toy before the run let language change by one common factor only; that was too kind. New words would repeat the same number and still prove nothing, so **step 2 is not asked for.**
+
+**Verdict: with this design the question cannot be decided. Not "no", not "yes".** Neither 79 nor 82 may be quoted. Three corrections of this kind have now failed (one for the grafting, two here); the lesson is to choose a comparison that needs none.
+
+**A design that needs none: words spoken both ways.** If "bill" is said in one clip and "pill" in another, cut out only the word (0.1 s more on each side) and score both clips against the *same two texts*, "bill" and "pill" alone. Language is then the same number for every clip and drops out of the order, as with the letters. Null: the same cut with the word frozen. Control: big/dig the same way.
+Whether there are enough such pairs is not known: `python eval/r7_words.py pairs` counts them without a model. If the rarer words sum to less than about 150 clips per position, it is not worth starting.
