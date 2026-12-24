@@ -5,7 +5,7 @@ One JSON (settings, curve, word errors per person; no texts) and one weight file
 import sys, os, json, time, argparse
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import numpy as np, torch
-import r7_grid as G, r7_generative as R
+import r7_grid as G, r7_generative as R, r7_pixels as P
 
 OUT = os.path.join(G.OUT, 'gen')
 CFG = dict(dim=64, hidden=128, emb=64, window=5, mix=1, z=16, full=0, sub=2, drop=0.1, lr=2e-3, epochs=30, batch=32, wd=1e-4, far=-1, kind='net')
@@ -13,7 +13,7 @@ _MEM = {}
 
 
 def x_of(r, dim):
-    if (r['id'], dim) not in _MEM: _MEM[r['id'], dim] = torch.from_numpy(G.feats(r['id'], dim, CFG['kind']))
+    if (r['id'], dim) not in _MEM: _MEM[r['id'], dim] = torch.from_numpy((P if CFG['kind'] in P.KINDS else G).feats(r['id'], dim, CFG['kind']))
     return _MEM[r['id'], dim]
 
 

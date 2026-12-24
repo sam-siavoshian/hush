@@ -93,6 +93,14 @@ Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.6
 *Corrected 24 December 2026, 16:40 UTC:* until then this place said that the control was not possible and that the features hold almost nothing about the words of a new person. That was wrong. A plain discriminative reader of r6/subspace reads new people from the same 64 numbers
 far better than a limit it had fixed beforehand (its number stays with it until both sides are frozen). So the near-guessing is a fact about this reader and not about the features. The control is open again: first a search for a plain mistake, then at most three named changes, then b and c on pixels.
 
+*The search (16:50 UTC, training and tuning people).* No plain mistake: features have the frames of the network's, and the reader learns. On clips of six of its own training people (clips it was trained on) it reads 40.3% of the words wrong when it is told whose vector to use, and 79.6% when it is not (vector 0,
+as for a new person); on the network's features the same two numbers are 9.0% and 23.8%. So it breaks where it does not know the person, not only where the person is new. The features say why: of the variance of the pixel numbers 47% lies between training people and another 20% between clips of one person, 33% inside clips
+(tuning people: 65, 15, 21%); of the network's numbers 28, 3 and 69%. A model that must explain every number explains mostly the face; a discriminative one may ignore it.
+
+**Three named changes, written before any was run** (`eval/r7_pixels.py`; no text, statistics from training people only; the reader itself stays `w0mix4`): `pxclip`, each number minus its mean over the clip, divided by its spread inside clips; `pxwhite`, 128 numbers minus their clip means and a new whitened PCA of what is left, 64 numbers;
+`pxmotion`, 32 numbers of `pxwhite` and 32 of the same step on the motion over five frames. One run each, seed 0, tuning people. The one with the fewest words wrong is taken. If it is at 61% or below (the limit r6/subspace had fixed for its own reader), b and c follow on it with three seeds; above that, the sentence is: *on features that never saw text
+the generative reader hardly reads new people, while a discriminative one does*, a result against the idea. In b on pixels only `far` is trained, because the main comparison is about it. Where pixels and network features disagree, the pixels count for the claim. One freeze for both kinds of features, on both sides.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
