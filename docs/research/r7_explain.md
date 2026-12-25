@@ -13,7 +13,7 @@
 **What can be kept.**
 1. Finished lip readers tell B from P by sight, though textbooks call them alike on the lips; when and roughly where they see it is now known. *Limits:* letter names, spoken aloud and clearly, two corpora, readers that share training data. Whether GRID was among FLARE's training videos is not known. That P and B differ on the lips was measured before (Abel et al. 2011).
 2. In the small world of T2 a planted language shortcut is real and cheap to cure: a reader that sees the whole sentence makes 12.5 points more errors where the rule is broken (8.1 to 17.2), one that sees 0.28 s to each side none (-0.6, -3.2 to +1.7), at nearly no cost on the other words. *Described, not a verdict: one seed for these two (the short view named beforehand, three seeds: -1.1, -3.4 to +1.1); fluent sentences may need the longer view.*
-3. A discriminative reader trained on features normalised per person gains 1.9 points (0.4 to 3.5) from five silent clips of a new person without text; on pixels another method had been named, and five clips showed nothing with it.
+3. A discriminative reader trained on features normalised per person gains 1.9 points (0.4 to 3.5) from five silent clips of a new person without text; on pixels another method had been named, and five clips showed nothing with it. **It does not carry over to Hush's main model at webcams:** +1.05 points, slightly worse (-0.16 to +2.27; 54 people, three seeds, `r8_norm.md`).
 
 **What was not found:** a new architecture or a new principle. The first bet lost, plainly.
 
