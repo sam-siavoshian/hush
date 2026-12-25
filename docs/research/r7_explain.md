@@ -1,5 +1,23 @@
 # Round 7: do lip readers read lips?
 
+## How the round ended, 2026-12-25
+
+| Question | Rule fixed beforehand | Outcome |
+|---|---|---|
+| **A reader that explains the video** (T2, `r7_generative.md`, `r7_opponents.md`) | wins on a planted shortcut or on new people, against the best opponent | **No.** Ten test people read once by both sides, the outcome computed by three programs. It wins neither. 27.7% of words wrong for a new person against 10.9% for a discriminative reader and 18.6% for a method of the 1990s. The idea ends. |
+| The same on open vocabulary (T3) | prefers the better sentence clearly more often than chance | **No.** 49.7%, chance is 50%. |
+| **Bits seen instead of words wrong** (T1, `r7_bits.md`) | passes its checks, and ranks systems otherwise than words wrong | **No.** It fails its own fifth check: the order of systems changes with the outside language model. |
+| **Twelve ideas for a new principle** (second line, below) | survives a test and a search | **No**, none. |
+| **Are look-alike letters alike?** (`r7_alike.md`, `r7_alike_grid.md`, `r7_halves_grid.md`) | above chance over people; the film that decides is found by swapping it | **They are not.** FLARE orders B/P and D/T rightly in 82.5% of pairs on GRID (33 people). For B and P, two readers follow the film just after the lips close, nearly all of it in the first 160 ms, and not merely the letter's length. Mouth and jaw together turn the answer, the mouth alone does not. |
+
+**What can be kept.**
+1. Finished lip readers tell B from P by sight, though textbooks call them alike on the lips; when and roughly where they see it is now known. *Limits:* letter names, spoken aloud and clearly, two corpora, readers that share training data. Whether GRID was among FLARE's training videos is not known. That P and B differ on the lips was measured before (Abel et al. 2011).
+2. In the small world of T2 a planted language shortcut is real and cheap to cure: a reader that sees the whole sentence makes 12.5 points more errors where the rule is broken (8.1 to 17.2), one that sees 0.28 s to each side none (-0.6, -3.2 to +1.7), at nearly no cost on the other words. *Described, not a verdict; fluent sentences may need the longer view.*
+3. A discriminative reader trained on features normalised per person gains 1.9 points (0.4 to 3.5) from five silent clips of a new person without text; on pixels five clips showed nothing.
+
+**What was not found:** a new architecture or a new principle. The first bet lost, plainly.
+
+
 ## Change of course, 2026-12-24, before any result
 
 **The model below is a revival, not a new principle.** Almajai, Cox, Harvey and Lan (ICASSP 2016) read lips by p(lip features | phoneme, person) with Gaussian HMMs times a language model, with a linear transform per person
