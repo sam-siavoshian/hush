@@ -12,6 +12,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, 'eval')]
 OT = os.environ.get('OT', '/home/user/data/ot'); LEAST = 2; K = 5                      # other clips a person must have; clips that give the numbers
 HOW = dict(plain=('plain', 'own5'), own5=('own5', 'plain', 'other5', 'far5', 'own1', 'own20'), self=('self',))   # ways of reading each arm
+DECIDE = dict(plain=('plain',), own5=('own5', 'other5'), self=('self',))                                          # these for every seed; the others for seed 0 alone, and never on clear video
 SCORED = dict(dev=(6, 8), clear=(6, 6))   # people with at least .. clips, at most .. of them scored
 h = lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest(), 16)
 
@@ -156,6 +157,7 @@ def read(runs, jobs, hows=None, share=.75):
                 rec._weights_changed()
                 for c in C[w::jobs]:
                     for how in hows or HOW[arm(run)]:
+                        if not hows and how not in DECIDE[arm(run)] and (part[c['id']] == 'clear' or not run.endswith('_s0')): continue
                         if (run, how, c['id']) in done: continue
                         if c['id'] not in F: F[c['id']] = m.encoder.frontend(rec.normalize(D.crops(c)).unsqueeze(0))
                         if how == 'self': (mm, ss), f = itself(F[c['id']]), F[c['id']]; f = (f - mm) / torch.maximum(ss, .1 * torch.tensor(own.S)).float() * torch.tensor(own.S).float() + torch.tensor(own.M).float()
@@ -176,6 +178,7 @@ def rows():
 
 def compare(R, new, old, part='dev', what='err', draws=10000):
     """new, old: [(run, how), ...], seeds of one arm, averaged clip by clip. Difference of the people's own rates (each person counts once), 95% over people."""
+    if not new: return None
     ids = sorted(set.intersection(*({k[2] for k, r in R.items() if k[:2] == a and r['part'] == part} for a in new + old))); who = {i: R[(*new[0], i)]['person'] for i in ids}; P = sorted(set(who.values())); d = []
     if not ids: return None
     for p in P:
@@ -219,12 +222,12 @@ def spread(plain):
 
 
 def report(plain, own, itself_=()):
-    R = rows(); a = lambda runs, how: [(r, how) for r in runs]; put = lambda n, *x, **k: (line(n, c := compare(R, *x, **k), 4 if k.get('what') == 'loss' else 2), c)[1]; three = {}
+    R = rows(); have = {k[:2] for k in R}; a = lambda runs, how: [(r, how) for r in runs]; two = lambda x, p, y, q: ([(r, p) for r, t in zip(x, y) if {(r, p), (t, q)} <= have], [(t, q) for r, t in zip(x, y) if {(r, p), (t, q)} <= have]); put = lambda n, *x, **k: (line(n, c := compare(R, *x, **k), 4 if k.get('what') == 'loss' else 2), c)[1]; three = {}
     print('webcam, people outside training'); main = put('MAIN trained and read with own 5 - without', a(own, 'own5'), a(plain, 'plain')); other = put('own 5 - a stranger\'s 5, same weights', a(own, 'own5'), a(own, 'other5'))
     if itself_: three = dict(self_plain=put('trained and read with the clip\'s own numbers - without', a(itself_, 'self'), a(plain, 'plain')), own_self=put('own 5 - the clip\'s own numbers, each trained so', a(own, 'own5'), a(itself_, 'self')))
-    put('described: own 5 - no clip of the person, same weights', a(own, 'own5'), a(own, 'plain')); put('trained so, no clip of the person - without', a(own, 'plain'), a(plain, 'plain'))
-    put('only at reading time: own 5 - without', a(plain, 'own5'), a(plain, 'plain'))
-    for how in ('own1', 'own20', 'far5'): put(f'{how} - own5, same weights', a(own, how), a(own, 'own5'))
+    put('described: own 5 - no clip of the person, same weights, seed 0', *two(own, 'own5', own, 'plain')); put('trained so, no clip of the person - without, seed 0', *two(own, 'plain', plain, 'plain'))
+    put('only at reading time: own 5 - without, seed 0', *two(plain, 'own5', plain, 'plain'))
+    for how in ('own1', 'own20', 'far5'): put(f'{how} - own5, same weights, seed 0', *two(own, how, own, 'own5'))
     for p, o in zip(plain, own): put(f'one seed: {o} - {p}', [(o, 'own5')], [(p, 'plain')])
     put('MAIN, loss per word piece', a(own, 'own5'), a(plain, 'plain'), what='loss')
     print('clear video, people outside training'); clear = put('trained and read with own 5 - without', a(own, 'own5'), a(plain, 'plain'), part='clear')

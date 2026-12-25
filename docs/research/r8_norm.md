@@ -75,6 +75,8 @@ a true 2 points would be found in 68 or 44 of 100.
 
 **Variants:** one place, one formula, one recipe. Trained arms: without, own five, and self if it comes to that: 3.
 
+*To save time, fixed while the short pair was being read and before any number was seen:* the described ways of reading are read for seed 0 only and not on clear video. What decides is read for every seed.
+
 ## Attacked before training
 
 By r6/scout (`docs/research/r8_scout_norm.md` on its branch, 7b1192b). Its three needed changes are taken: the gate, the *self* arm in place of one trained on strangers' numbers, and the verdict table, in which "yes" no longer rests on easy controls.

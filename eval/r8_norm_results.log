@@ -1,0 +1,6 @@
+Round 8, trained to expect a person's own numbers (docs/research/r8_norm.md). Numbers only.
+
+== Short pair, a check for breakage only: 240 passes each, seed 0, read 2026-12-25 13:17 UTC ==
+  words wrong, %: trained and read with own - without        58.55 -> 60.54  +1.99 [+0.44, +3.52] p 0.016  people better/worse 19/33 of 54; 423 clips, 6255 words, summed 3625.0 -> 3743.0
+  loss per word piece                                        1.3588 -> 1.3967  +0.0378 [+0.0184, +0.0581] p 0.000  people better/worse 13/41 of 54; 423 clips, 6255 words, summed 575.0 -> 591.2
+GATE: open
