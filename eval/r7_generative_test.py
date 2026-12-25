@@ -1,7 +1,7 @@
 """Round 7, T2: the generative reader's side of the one reading of the test people (plan and outcomes: docs/research/r7_generative.md).
   python eval/r7_generative_test.py plan   [--group test]            # the commands that read, one a line; they refuse the test people before gen/FROZEN exists
   python eval/r7_generative_test.py values --out FILE [--group tune] # recording by recording, sentences numbered instead of spelled, as eval/r7_opponents_test.py writes them
-  python eval/r7_generative_test.py compare --mine FILE --theirs FILE --rival NAME [--share 0.9]   # test b: D, R and the outcome fixed before any opponent's number was seen
+  python eval/r7_generative_test.py compare --mine FILE --theirs FILE --rival NAME [--share 0.9]   # test b: D, R and the outcome fixed before any opponent's number was seen; without --rival: test c
 Values: 1 = wrong. b: the preposition of the clips that break the rule, mean over the rules the clip breaks and the seeds; c: mean over the six words, mean over seeds."""
 import os, sys, json, glob, argparse
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
@@ -65,6 +65,22 @@ def outcome(D, R, plain):
     return 'not there' if lo > -R / 2 else 'not shown'
 
 
+def outcome_c(G, plain):
+    """G = (mean, low, high) of my change from no recording minus the opponent's (below zero: I gain more); plain = my error minus theirs with the same recordings."""
+    if G[2] < 0 and plain <= 0: return 'yes'
+    return 'no, they gain more' if G[1] > 0 else 'not shown'
+
+
+def compare_c(mine, theirs):
+    """[(opponent, cell, G, plain, outcome)] for the two main cells and every opponent; 'yes' for a cell needs 'yes' against all of them."""
+    out = []
+    for l, y in theirs.items():
+        for cell, name in (('5:0', 'NAMED text 5: '), ('0:50', 'NAMED silent 50: ')):
+            v = [x for k, x in y.items() if k.startswith(name)]; assert len(v) == 1, (l, name); m, zero = mine[cell], mine['0:0']; assert set(m) == set(v[0]), 'not the same recordings'
+            g = paired({i: m[i] - zero[i] for i in m}, {i: v[0][i] - y['no recording'][i] for i in m}); p = paired(m, v[0]); out.append((l, cell, g, p, outcome_c(g, p[0])))
+    return out
+
+
 def immune(rise):
     return 'refuted' if rise[1] > 0 else 'not decided'
 
@@ -104,7 +120,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['plan', 'values', 'compare']); ap.add_argument('--group', default='tune'); ap.add_argument('--out'); ap.add_argument('--mine'); ap.add_argument('--theirs'); ap.add_argument('--rival'); ap.add_argument('--kind', default='net'); a = ap.parse_args()
     if a.what == 'plan': print('\n'.join(commands(a.group)))
     if a.what == 'values': V = values(a.group); report(V); a.out and json.dump(V, open(a.out, 'w'))
-    if a.what == 'compare':
+    if a.what == 'compare' and not a.rival:
+        for l, cell, g, q, o in compare_c(json.load(open(a.mine))[a.kind]['c'], json.load(open(a.theirs))['c']): print(a.kind, '| c', cell, 'against', l, '| my change minus theirs', show(g), '| error, mine minus theirs', show(q), '|', o)
+    elif a.what == 'compare':
         x = json.load(open(a.mine))[a.kind]['b'][{'net': 'far, 0.9', 'pixels': 'pxfar, 0.9'}[a.kind]]; y = json.load(open(a.theirs))['b'][a.rival]; missing = set(x['rise']) ^ set(y['rise'])
         if missing: sys.exit(f'{len(missing)} recordings are only on one side')
         D, R = paired(x['rise'], y['rise']), interval(list(by_person(y['rise']).values())); P = paired(x['plain'], y['plain'])

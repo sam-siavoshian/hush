@@ -32,3 +32,11 @@ def test_sentences_leave_as_numbers():
 
 def test_every_reading_refuses_or_names_the_group():
     c = V.commands('test'); assert len(c) == 15 and all(x.endswith('--group test') for x in c)
+
+
+def test_new_person_wins_only_by_gaining_more_and_reading_no_worse():
+    assert V.outcome_c((-.03, -.05, -.01), -.02) == 'yes' and V.outcome_c((-.03, -.05, -.01), .02) == 'not shown'
+    assert V.outcome_c((-.03, -.05, .01), -.02) == 'not shown' and V.outcome_c((.03, .01, .05), -.02) == 'no, they gain more'
+    ids = [f's{p}_p_00{k}' for p in range(3) for k in range(2)]; flat = lambda x: {i: x for i in ids}
+    r = V.compare_c({'0:0': flat(.2), '5:0': flat(.1), '0:50': flat(.2)}, dict(reader={'no recording': flat(.2), 'NAMED text 5: all': flat(.15), 'NAMED text 50: x': flat(0.), 'NAMED silent 50: y': flat(.1)}))
+    assert [x[4] for x in r] == ['yes', 'no, they gain more'] and abs(r[0][2][0] + .05) < 1e-9

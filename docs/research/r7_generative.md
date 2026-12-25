@@ -137,6 +137,10 @@ Checked against counting every sentence and every path by hand, against the inte
 - **Variants I may try on tuning people for (a), at most 12:** states per phone 1/2; numbers a frame 32/64/128; window 0/3/5/10; Gaussians 1/4; one learned square matrix;
   hidden 128/256; dropout. Chosen by words wrong, likelihood per frame given next to it.
 - **For (c), at most 6:** which numbers may move (z alone; z and a shift per feature; everything with a pull to the start), step count, strength of the prior. Chosen on tuning people.
+- **Outcome of c, fixed 25 December 2026, 01:30 UTC, before any opponent's number and before any test person was read.** The plan above named the main numbers but not what winning means. Two cells: K=5, and N=50 without text. In each, my change from no recording minus the opponent's, paired over the ten test people, 95% bootstrap
+  over people. **yes:** the interval lies wholly below zero (I gain more) and my error with those recordings is not higher; **no, they gain more:** wholly above zero; **not shown:** everything else. The opponent uses the way it named for that cell. There are two opponents, the reader and the classic HMM; a cell counts as yes only against both.
+  Two cells are two chances: if only one is a yes, it is reported as one of two. A lower error without a larger gain is not a win of c, it is said under "use".
+- **Two kinds of features:** the claim stands only where the network's features and the pixels do not disagree; a yes on the network's features and none on the pixels is reported as "only on features trained on text".
 - **Ends the idea** (from the round's plan): it wins neither b nor c against the best opponent with an interval over people that excludes zero.
 
 ## Added before any training (2026-12-24 04:15 UTC), after r6/scout's and the coordinator's criticism
