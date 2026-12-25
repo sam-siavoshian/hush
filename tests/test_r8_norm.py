@@ -18,7 +18,7 @@ def world():
 
 def test_own_numbers_take_the_person_out_and_a_strangers_do_not(world):
     own, X, who = world; far = {}
-    for how in N.HOW:
+    for how in ('plain', 'own5', 'other5', 'own1', 'own20'):
         d = []
         for i in (i for i in X if who[i]['part'] == 'dev'): a, b = own.turn(i, how); z = X[i] * a + b; d.append(np.abs((z.mean(0) - own.M) / own.S).mean() + np.abs(np.log(z.std(0) / own.S)).mean())
         far[how] = np.mean(d)
@@ -34,26 +34,37 @@ def test_the_clip_itself_never_gives_its_numbers(world):
         c = own.clips(i, 'other5'); assert len(c) == 5 and who[c[0]]['person'] != who[i]['person'] and who[c[0]]['part'] == who[i]['part'] and len({who[j]['person'] for j in c}) == 1
 
 
-def scores(gain, foreign, seed, clear=0., people=45, sd=6.):
-    """Invented errors: people differ much, clips are noisy, three seeds each; `gain` and `foreign` in points of words wrong."""
+def test_a_clips_own_numbers_leave_out_blanked_frames():
+    import torch
+    g = torch.Generator().manual_seed(0); f = torch.randn(2, 40, 6, generator=g) * 3 + 5; x = torch.ones(2, 1, 40, 4, 4); x[0, 0, 10:14] = 0; ok = N.seen(x)
+    assert ok[1].all() and (~ok[0]).nonzero().flatten().tolist() == list(range(8, 16)); g = f.clone(); g[0, 8:16] = 999; m, s = N.itself(g, ok)
+    k = [i for i in range(40) if not 8 <= i < 16]; assert torch.allclose(m[0, 0], f[0, k].mean(0), atol=1e-4) and torch.allclose(s[0, 0], f[0, k].std(0, unbiased=False), atol=1e-4)
+    m, s = N.itself(f); assert torch.allclose(((f - m) / s).mean(1), torch.zeros(2, 6), atol=1e-5)
+
+
+def scores(gain, itself, seed, clear=0., foreign=0., people=54, sd=6.):
+    """Invented errors of three arms, three seeds each: people differ much, clips are noisy. gain, itself, foreign: points of words wrong for own five, the clip's own numbers, a stranger's."""
     g = np.random.default_rng(seed); R = {}
-    for part, n in (('dev', people), ('clear', 20)):
+    for part, n in (('dev', people), ('clear', 25)):
         for p in range(n):
-            level, own = g.normal(55 if part == 'dev' else 20, 15), g.normal(0, sd * .4)
+            level, own, me = g.normal(55 if part == 'dev' else 20, 15), g.normal(0, sd * .4), g.normal(0, sd * .4); web = part == 'dev'
             for c in range(8):
                 w = int(g.integers(8, 20)); easy = g.normal(0, 15)
                 for s in range(3):
-                    for arm, how, d in (('a', 'plain', 0), ('b', 'own5', (gain if part == 'dev' else clear) + own), ('b', 'other5', (foreign if part == 'dev' else clear) + own)):
+                    for arm, how, d in (('a', 'plain', 0), ('b', 'own5', (gain if web else clear) + own), ('b', 'other5', (foreign if web else clear) + own), ('c', 'self', (itself if web else clear) + me)):
                         R[f'{arm}{s}', how, f'{part}{p}#{c}'] = dict(part=part, person=f'{part}{p}', n=w, err=g.binomial(w, np.clip((level + easy + d) / 100, .01, .99)))
     return R
 
 
 def said(R):
-    a = lambda x, how: [(f'{x}{s}', how) for s in range(3)]; return N.verdict(N.compare(R, a('b', 'own5'), a('a', 'plain')), N.compare(R, a('b', 'own5'), a('b', 'other5')), N.compare(R, a('b', 'own5'), a('a', 'plain'), part='clear'))
+    a = lambda x, how: [(f'{x}{s}', how) for s in range(3)]; own, plain, me = a('b', 'own5'), a('a', 'plain'), a('c', 'self')
+    return N.verdict(N.compare(R, own, plain), N.compare(R, own, plain, part='clear'), N.compare(R, own, a('b', 'other5')), N.compare(R, me, plain), N.compare(R, own, me))
 
 
 def test_the_rule_on_invented_scores():
-    none = [said(scores(0, 0, s)) for s in range(40)]; assert sum(v.startswith(('yes', 'better')) for v in none) <= 4
-    assert sum(said(scores(-3, 0, 100 + s)) == 'yes' for s in range(20)) >= 16                                        # the person's own numbers help
-    assert sum(said(scores(-5, -5, 200 + s)) == 'yes' for s in range(20)) <= 3                                       # a stranger's help as much: not the person
-    assert sum(said(scores(-5, 0, 300 + s, clear=6)) == 'yes' for s in range(20)) <= 2                               # paid for on clear video
+    n = lambda word, *x, k=20, **y: sum(word in said(scores(*x, 100 * k + s, **y)) for s in range(k))
+    assert n('helps', 0, 0, k=40) + n('better', 0, 0, k=40) <= 4                          # nothing there
+    assert n('five clips', -4, 0) >= 16                                                    # the five clips, not the clip itself
+    assert n('five clips', -4, -4) <= 2 and n('source not shown', -4, -4) + n('no clips needed', -4, -4) >= 17   # the clip itself does as well
+    assert n('five clips', -4, 0, foreign=-4) <= 2                                         # a stranger's do as well
+    assert n('worse on clear', -4, 0, clear=6) >= 18

@@ -32,47 +32,64 @@ The published weights, c25 and its recipe were chosen partly on these webcam peo
 
 ## Order, with a gate
 
-1. **Short pair**, 240 passes each (a tenth), full rate after 15 steps instead of 60, seed 0. A check for breakage: *open* unless the arm trained and read with own numbers has more than 3 points more words wrong (mean over people). Then stop and report.
-   (Changed at the coordinator's word before anything was trained or read. It first asked for a lead in words and loss; but the arm with own numbers meets a changed input and has little time to get used to it, so chance could have closed it.)
-2. **Full pair, seeds 0, 1 and 2** (six trainings), each clip averaged over seeds. All three seeds are run before anything is counted.
-3. **Only if the rule says yes: a third arm**, trained with a *stranger's* numbers and read without. Such training shakes the features about without telling anything of the person. If it does as well, the gain is the shaking.
+1. **Short pair**, 240 passes each (a tenth), full rate after 15 steps instead of 60, seed 0. A check for breakage: *closed* only if the arm trained and read with own numbers has more than 3 points more words wrong and the whole 95% interval over people is above zero.
+2. **Full pair, seeds 0, 1 and 2** (six trainings), each clip averaged over seeds. All are trained before anything is counted. The *plain* seeds are read first and their spread is printed: if two arms of three seeds would differ by more than 6 points a person from the seeds alone,
+   seeds 3 and 4 are added to both arms before the other arm is read.
+3. **Only if MAIN lies wholly below zero: a third arm, "self"**, trained and read with *each clip's own* mean and spread; same seeds, clips and order. In training the numbers come from the clip as it is seen, after the change of light, without blanked frames (nor the 2 beside them).
+   The same person, camera and light, and nothing to collect: if it does as well, five clips are an unnecessary feature.
 
 ## Numbers and rule
 
 Difference of the people's own error rates, each person counting once, 95% interval over people (10,000 draws), a sign-flip test beside it.
 
 - **MAIN:** trained and read with own five, against trained and read without.
-- **CONTROL, hides exactly the claim:** the same trained weights, with the numbers of five clips of *one other person*.
+- **Stranger, hides exactly the claim:** the same trained weights with the numbers of five clips of *one other person*. An easy control: these weights were taught to expect a turned input, so a stranger's numbers may do harm. It can never carry a yes alone. "No clip of the person" has the same flaw and is only described.
+- **Self:** the third arm, the real rival.
 
 | Verdict | When |
 |---|---|
-| **yes** | MAIN and own minus stranger both wholly below zero, and clear video not worse by more than 2 points |
-| better, but not shown to be the person | MAIN wholly below zero, own minus stranger not |
-| better on webcams, worse on clear video | MAIN wholly below zero, clear video worse by more than 2 points |
-| **no** | MAIN not below zero, and a gain of 1 point or more is outside its interval |
+| **training this way helps, and it is the five clips** | MAIN wholly below zero, clear video within its limit, own five wholly below *self* and wholly below a stranger's numbers |
+| **normalising helps, no clips needed** | MAIN wholly below zero, clear video within its limit, *self* wholly below "without", and a lead of own five over *self* of 1 point or more is outside the interval |
+| training this way helps, source not shown | MAIN wholly below zero, clear video within its limit, neither of the two |
+| better on webcams, worse on clear video | MAIN wholly below zero, clear video worse by more than 2 points (point value; its interval is printed) |
+| **no** | MAIN not wholly below zero, and a gain of 1 point or more is outside its interval |
 | **not shown** | everything else |
 
-The control is an easy one: a stranger's numbers may do active harm, so that anything beats them. Therefore a "yes" may be worded "the person's clips help" only if, with the same weights, own five also beat *no clip of the person* with the whole interval. Otherwise the wording is "training this way helps".
+**What the rule can see**, on invented scores (54 people, three seeds, two arms differing by about 4.6 points a person; 100 draws each):
 
-**What the rule can see**, on invented scores (54 people, three seeds, noise of a person of about 4.6 points; 100 draws each). The noise is a guess: in old readings, one seed and half the words, two trainings differ by 5 to 12 points a person.
+| True gain: own five / self / stranger | the five clips | no clips needed | helps, source not shown | no | not shown |
+|---|---|---|---|---|---|
+| 0 / 0 / 0 | 1 | 0 | 2 | 35 | 62 |
+| 1 / 0 / 0 | 20 | 0 | 26 | 5 | 49 |
+| 2 / 0 / 0 | 83 | 0 | 9 | 0 | 8 |
+| 2 / 2 / 0 | 2 | 25 | 65 | 0 | 8 |
+| 4 / 0 / 0 | 100 | 0 | 0 | 0 | 0 |
+| 4 / 2 / 0 | 85 | 1 | 14 | 0 | 0 |
+| 4 / 4 / 0 | 1 | 32 | 67 | 0 | 0 |
+| 4 / 0 / 4 | 1 | 0 | 99 | 0 | 0 |
 
-| True gain | yes | better, not the person | no | not shown |
-|---|---|---|---|---|
-| none | 3 | 3 | 45 | 49 |
-| 1 point | 23 | 13 | 0 | 63 |
-| 2 points | 91 | 2 | 0 | 5 |
-| 3 points | 98 | 0 | 0 | 0 |
-| 5, a stranger's numbers give the same | 4 | 94 | 0 | 0 |
+So a gain of 1 point would mostly be missed, and where the clip itself does as well, the rule says so in only a third of the draws, else "source not shown". The noise is a guess: in old readings two single trainings differed by 5 to 12 points a person on half the words. At 9 or 12, r6/scout works out,
+a true 2 points would be found in 68 or 44 of 100.
 
-(What is missing to 100 is "worse on clear video".) Half an interval would be about 1.1 points. A gain of 1 point would most likely be missed.
+**Described, deciding nothing:** no clip of the person with the trained weights; own numbers only at reading time (as round 3 tried on features, without gain); 1 and 20 clips; the five clips farthest away in the recording; each seed; loss.
 
-**Described, deciding nothing:** no clip of the person with the trained weights; a stranger's numbers against no training; own numbers only at reading time (as round 3 tried on features, without gain); 1 and 20 clips; each seed; loss.
+**Variants:** one place, one formula, one recipe. Trained arms: without, own five, and self if it comes to that: 3.
 
-**Variants:** one place, one formula, one recipe. Trained arms: without, with own, and the stranger's arm if it comes to that: 3. The limit on clear video was set from 1 to 2 points while testing the rule on invented scores, because 25 people cannot carry a limit of 1.
+## Attacked before training
 
-## If the answer is yes
+By r6/scout (`docs/research/r8_scout_norm.md` on its branch, 7b1192b). Its three needed changes are taken: the gate, the *self* arm in place of one trained on strangers' numbers, and the verdict table, in which "yes" no longer rests on easy controls.
+The coordinator asked that the gate stop only at more than 3 points; r6/scout, only at an interval wholly above zero. Both must hold.
 
-It would be a result on people used for tuning. A final look needs unread people with at least six clips each: the 313 FOSDEM talks of r6/openbench's second list (its commit 85f559d; checked for leaks, never downloaded here, read by nobody as far as I know). About 60 of them would do. They are asked for before, not taken.
+- *Does the change of light in training spoil the match?* Measured on 120 training clips: light and crop move a clip's mean by 0.22 of the spread of means between people (middle of the 512 numbers; 0.32 for nine in ten). Under the half that would have needed a correction.
+- One clip's own mean lies 0.51 of that spread away from the mean of five others of the same person. So a single clip's numbers are noisy: *self* starts with a handicap, and five clips have something to offer.
+- Not taken: a stranger filmed alike. The stranger decides less now.
+- *Published:* taking off each speaker's mean is an old step in lip reading (Almajai and others, 2016). Nothing here is a first. Speaker against single clip for a finished end-to-end reader: r6/scout found no table in four short searches.
+- *Its guess:* a gain between 0 and 1.5 points, most likely "not shown".
+- The limit on clear video was set from 1 to 2 points while the rule was tested on invented scores, before any reading, because 25 people cannot carry a limit of 1.
+
+## If MAIN is a gain
+
+It would be a result on people used for tuning. A final look needs unread people with at least six clips each: the 313 FOSDEM talks of r6/openbench's second list (its commit 85f559d; checked for leaks, never downloaded here, read by nobody as far as I know). About 60 of them would do. The arm that won would be read. They are asked for before, not taken.
 The same event as the training, so a second set from elsewhere would still be missing.
 
 ## Time, measured before any training that counts (fa3a975 was pushed first)

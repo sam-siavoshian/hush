@@ -144,7 +144,7 @@ def main():
     ap.add_argument('--clear', type=float, default=0.0, help='share of the clips seen that are clear video (split "clear")')
     ap.add_argument('--hold', type=int, default=0, help='1: on clear clips the target is the untrained model\'s own output, not the text')
     ap.add_argument('--list', default='', help='only the training clips in this segment list')
-    ap.add_argument('--own', default='', help="round 8 (eval/r8_norm.py): 'own5' or 'other5': picture features normalised with 5 other clips of the person (of another person); 'plain': the same clips and steps without")
+    ap.add_argument('--own', default='', help="round 8 (eval/r8_norm.py): 'own5' or 'other5': picture features normalised with 5 other clips of the person (of another person); 'self': with the clip's own numbers; 'plain': the same clips and steps without")
     ap.add_argument('--warm', type=int, default=60, help='steps until the full learning rate')
     a = ap.parse_args(); torch.manual_seed(a.seed); torch.set_num_threads(int(os.environ.get('THREADS', 4)))
     run = f'{OT}/runs/{a.name}'; os.makedirs(run, exist_ok=True); json.dump(vars(a), open(f'{run}/args.json', 'w'))
@@ -175,7 +175,14 @@ def main():
     original = [base_model(a.model)[0].eval()] if a.hold else []
     W = clip_weights(data) if a.hard else np.ones(len(data)); teachers = [base_model(w)[0].eval() for w in ('main', 'second')] if a.teach else []
     if own:                                                     # read afterwards by eval/r8_norm.py, both arms alike
-        front = m.encoder.frontend.forward; turned = {}; m.encoder.frontend.forward = lambda x: (lambda f: f.float() * turned['by'][0] + turned['by'][1] if a.own != 'plain' else f)(front(x))
+        import r8_norm; front = m.encoder.frontend.forward; turned = {}; M, S = (torch.tensor(v).float() for v in (own.M, own.S))
+        def forward(x):
+            f = front(x)
+            if a.own == 'plain': return f
+            f = f.float()
+            if a.own == 'self': mean, spread = r8_norm.itself(f, r8_norm.seen(x)); return (f - mean) / torch.maximum(spread, .1 * S) * S + M
+            return f * turned['by'][0] + turned['by'][1]
+        m.encoder.frontend.forward = forward
     ev = {} if own else eval_sets()[0]; st = dict(seen=0, step=0, ep=0, pos=0, t=0.0); ck = f'{run}/last.pt'
     def log(**k): open(f'{run}/log.jsonl', 'a').write(json.dumps(k) + '\n'); print({x: (round(y, 4) if isinstance(y, float) else y) for x, y in k.items()}, flush=True)
     def swap(ws):
@@ -204,7 +211,7 @@ def main():
             rng = np.random.default_rng([a.seed, st['ep'], 7]); B = mix(B, [[web + i for i in b] for b in batches(data[web:], rng, a.frames)], a.clear, rng)
         while st['pos'] < len(B) and st['seen'] < a.clips:
             for j in range(st['pos'], min(st['pos'] + 3, len(B))):
-                if j not in jobs: jobs[j] = ex.submit(make_batch, [data[i] for i in B[j]], tok, [a.seed, st['ep'], j], a.damage, a.geom, own if a.own != 'plain' else None, a.own)
+                if j not in jobs: jobs[j] = ex.submit(make_batch, [data[i] for i in B[j]], tok, [a.seed, st['ep'], j], a.damage, a.geom, own if a.own not in ('plain', 'self') else None, a.own)
             x, ys, *by = jobs.pop(st['pos']).result(); w = torch.tensor(W[B[st['pos']]], dtype=torch.float32); m.train(); _freeze_bn(m)
             if by: turned['by'] = by[0]
             f = st['seen'] / a.clips; lr = a.lr * min(1, (st['step'] + 1) / a.warm) * (1 if not a.decay or f < .6 else 1 - .9 * (f - .6) / .4)

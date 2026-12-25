@@ -3,7 +3,7 @@
     python eval/r8_norm.py people                  # who is in which clip (faces, recording by recording); which clips are scored. Counts only
     python eval/r8_norm.py stats [--jobs 4]        # mean and spread of the picture front end's 512 numbers for every clip; resumable
     python eval/r8_norm.py read RUN[:own5,plain] ... [--jobs 4]  # RUN: trained by r6_opentrain_train.py, or 'base'. Every way of HOW unless named; resumable
-    python eval/r8_norm.py gate PLAIN OWN | report PLAIN,PLAIN,.. OWN,OWN,.. [OTHER,..]
+    python eval/r8_norm.py gate PLAIN OWN | spread PLAIN,PLAIN,.. | report PLAIN,PLAIN,.. OWN,OWN,.. [SELF,..]
 
 Where: between the picture front end (never trained here) and the encoder's input projection. z = (f - m) / s * S + M: m, s from K other clips of the
 person; M, S from the training people. So 'plain', no clip of the person, is the same sum with the training people's numbers: it changes nothing."""
@@ -11,7 +11,8 @@ import glob, hashlib, json, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, 'eval')]
 OT = os.environ.get('OT', '/home/user/data/ot'); LEAST = 2; K = 5                      # other clips a person must have; clips that give the numbers
-HOW = ('plain', 'own5', 'other5', 'own1', 'own20'); SCORED = dict(dev=(6, 8), clear=(6, 6))   # people with at least .. clips, at most .. of them scored
+HOW = dict(plain=('plain', 'own5'), own5=('own5', 'plain', 'other5', 'far5', 'own1', 'own20'), self=('self',))   # ways of reading each arm
+SCORED = dict(dev=(6, 8), clear=(6, 6))   # people with at least .. clips, at most .. of them scored
 h = lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest(), 16)
 
 
@@ -25,6 +26,18 @@ def turn(m, s, M, S):
     a = S / np.maximum(s, .1 * S); return a.astype(np.float32), (M - a * m).astype(np.float32)
 
 
+def itself(f, seen=None):
+    """(scale-free) mean and spread of each clip's own frames. f: (B, T, d); seen: (B, T), False where the picture was blanked in training."""
+    w = f.new_ones(f.shape[:2] + (1,)) if seen is None else seen[..., None].to(f.dtype); n = w.sum(1, keepdim=True).clamp(min=1); m = (f * w).sum(1, keepdim=True) / n
+    return m, (((f - m) ** 2 * w).sum(1, keepdim=True) / n).clamp(min=1e-12).sqrt()
+
+
+def seen(x):
+    """(B, 1, T, H, W) -> (B, T): frames whose features come from real pictures: not blanked, nor within 2 frames of a blank one (the front end looks 5 frames wide)."""
+    import torch
+    blank = (x == 0).flatten(3).all(-1)[:, 0].float(); return torch.nn.functional.max_pool1d(blank[:, None], 5, 1, 2)[:, 0] == 0
+
+
 def picked(ids, clip, k, *key):
     """k of the person's clips by hash, never `clip` itself."""
     return sorted((i for i in ids if i != clip), key=lambda i: h('own', clip, i, *key))[:k]
@@ -33,7 +46,7 @@ def picked(ids, clip, k, *key):
 class Own:
     """Who said what, and everybody's numbers."""
     def __init__(self, who=None, stats=None):
-        self.who = who or json.load(open(f'{OT}/idx/r8_people.json'))
+        self.who = who or json.load(open(f'{OT}/idx/r8_people.json')); self.time = {}
         z = stats or np.load(f'{OT}/r8_stats.npz'); self.at = {str(i): k for k, i in enumerate(z['ids'])}; self.n, self.s, self.q = z['n'], z['s'], z['q']; self.of = {}
         for i, p in self.who.items(): self.of.setdefault(p['person'], []).append(i)
         self.people = {}
@@ -49,6 +62,8 @@ class Own:
     def clips(self, clip, how, *key):
         """The clips that give the numbers for this clip; none for 'plain'."""
         if how == 'plain': return []
+        if how == 'far5':                                            # the five farthest away in the recording
+            t = lambda i: self.time[i]; return sorted((i for i in self.of[self.who[clip]['person']] if i != clip), key=lambda i: (-abs(t(i) - t(clip)), i))[:K]
         k = int(how.lstrip('ownther')); return picked(self.of[self.who[clip]['person'] if how.startswith('own') else self.stranger(clip, *key)], clip, k, *key)
 
     def turn(self, clip, how, *key, mirrored=0):
@@ -110,7 +125,10 @@ def stats(jobs, only=0):
     Z = [np.load(f'{OT}/r8_stats/{t}.npz') for t in talks]; np.savez(f'{OT}/r8_stats.npz', **{k: np.concatenate([z[k] for z in Z]) for k in ('ids', 'n', 's', 'q')}); print(sum(len(z['ids']) for z in Z), 'clips')
 
 
-def read(runs, jobs, hows=HOW, share=.75):
+def arm(run): return next((a for a in ('own5', 'self') if a in run), 'plain')
+
+
+def read(runs, jobs, hows=None, share=.75):
     """Main model alone, as the app reads (8-bit decoder, beam 20), language model 0.15; 75% of the way from the published weights, as c25."""
     import torch; torch.set_num_threads(1)
     import r6_opentrain_data as D
@@ -119,7 +137,7 @@ def read(runs, jobs, hows=HOW, share=.75):
     from hush.stream import encoder_tail
     from hush.trainer import word_errors
     from r6_opentrain_fast import losses
-    own = Own(); score = json.load(open(f'{OT}/idx/r8_scored.json')); part = {i: p for p, ids in score.items() for i in ids}; C = [c for c in D.clips() if c['id'] in part]
+    own = Own(); score = json.load(open(f'{OT}/idx/r8_scored.json')); part = {i: p for p, ids in score.items() for i in ids}; A = D.clips(); C = [c for c in A if c['id'] in part]; own.time = {c['id']: c['t0'] for c in A}
     rec = Recognizer(device='cpu', beam=20, quantize=True, lm_weight=.15); m = rec.model; tok = Tokenizer(rec.token_list); P = dict(m.named_parameters()); os.makedirs(f'{OT}/r8', exist_ok=True)
     def work(w):
         out = open(f'{OT}/r8/{w}.jsonl', 'a'); done = {(r['run'], r['how'], r['clip']) for f in glob.glob(f'{OT}/r8/*.jsonl') for r in map(json.loads, open(f))}; F = {}
@@ -129,10 +147,12 @@ def read(runs, jobs, hows=HOW, share=.75):
                 for k, v in sd.items(): P[k].lerp_(v.float(), share)
                 rec._weights_changed()
                 for c in C[w::jobs]:
-                    for how in hows:
+                    for how in hows or HOW[arm(run)]:
                         if (run, how, c['id']) in done: continue
                         if c['id'] not in F: F[c['id']] = m.encoder.frontend(rec.normalize(D.crops(c)).unsqueeze(0))
-                        a, b = own.turn(c['id'], how); enc = encoder_tail(rec._conformer(m), F[c['id']] * torch.from_numpy(a) + torch.from_numpy(b)); y = tok(c['text']); hs = rec._search(enc[0], 1); t = normalize_text(rec.tokens_to_text(hs[0].yseq.tolist()) if hs else '')
+                        if how == 'self': (mm, ss), f = itself(F[c['id']]), F[c['id']]; f = (f - mm) / torch.maximum(ss, .1 * torch.tensor(own.S)).float() * torch.tensor(own.S).float() + torch.tensor(own.M).float()
+                        else: a, b = own.turn(c['id'], how); f = F[c['id']] * torch.from_numpy(a) + torch.from_numpy(b)
+                        enc = encoder_tail(rec._conformer(m), f); y = tok(c['text']); hs = rec._search(enc[0], 1); t = normalize_text(rec.tokens_to_text(hs[0].yseq.tolist()) if hs else '')
                         ref = normalize_text(c['text']); out.write(json.dumps(dict(run=run, how=how, clip=c['id'], part=part[c['id']], person=own.who[c['id']]['person'], err=word_errors(ref, t), n=len(ref.split()), loss=round(float(losses(m, None, [y], enc=enc)[0]) / len(y), 5))) + '\n'); out.flush()
                 for k, v in keep.items(): P[k].copy_(v)
     spawn(jobs, work)
@@ -163,27 +183,43 @@ def line(name, c, digits=2):
 
 def gate(plain, own):
     R = rows(); w, l = compare(R, [(own, 'own5')], [(plain, 'plain')]), compare(R, [(own, 'own5')], [(plain, 'plain')], what='loss'); line('words wrong, %: trained and read with own - without', w); line('loss per word piece', l, 4)
-    print('GATE:', 'open' if w['d'] <= 3 else 'closed: something is broken, stop'); return R
+    print('GATE:', 'closed: something is broken, stop' if w['d'] > 3 and w['lo'] > 0 else 'open'); return R
 
 
-def verdict(main, other, clear):
-    """The rule of docs/research/r8_norm.md."""
-    if main['hi'] < 0 and other['hi'] < 0 and clear['d'] <= 2: return 'yes'
-    if main['hi'] < 0: return 'better, but not shown to be the person' if clear['d'] <= 2 else 'better on webcams, worse on clear video'
-    return 'no' if main['lo'] > -1 else 'not shown'
+def verdict(main, clear, other=None, self_plain=None, own_self=None):
+    """The rule of docs/research/r8_norm.md. main: own five - without; other: own five - a stranger's, same weights; the last two need the third arm."""
+    if main['hi'] >= 0: return 'no' if main['lo'] > -1 else 'not shown'
+    if clear['d'] > 2: return 'better on webcams, worse on clear video'
+    if own_self is None: return 'training this way helps; source open: train the self arm'
+    if own_self['hi'] < 0 and other['hi'] < 0: return 'training this way helps, and it is the five clips'
+    if self_plain['hi'] < 0 and own_self['lo'] > -1: return 'normalising helps, no clips needed'
+    return 'training this way helps, source not shown'
 
 
-def report(plain, own, foreign=()):
-    R = rows(); a = lambda runs, how: [(r, how) for r in runs]; put = lambda n, *x, **k: (line(n, c := compare(R, *x, **k), 4 if k.get('what') == 'loss' else 2), c)[1]
-    print('webcam, people outside training'); main = put('MAIN trained and read with own 5 - without', a(own, 'own5'), a(plain, 'plain')); other = put('CONTROL own 5 - another person\'s 5, same weights', a(own, 'own5'), a(own, 'other5'))
-    put('own 5 - no clip of the person, same weights', a(own, 'own5'), a(own, 'plain')); put('trained so, no clip of the person - without', a(own, 'plain'), a(plain, 'plain')); put('trained so, another person\'s 5 - without', a(own, 'other5'), a(plain, 'plain'))
+def spread(plain):
+    """How far trainings of ONE arm differ per person: known before the other arm is read, so that the number of seeds is not chosen by the result."""
+    R = rows(); d = []
+    for i, a in enumerate(plain):
+        for b in plain[:i]:
+            by = {}
+            for (run, how, c), r in R.items():
+                if how == 'plain' and run in (a, b) and r['part'] == 'dev': by.setdefault(r['person'], {}).setdefault(run, []).append(r)
+            x = [100 * (sum(r['err'] for r in v[a]) - sum(r['err'] for r in v[b])) / sum(r['n'] for r in v[a]) for v in by.values()]; d.append(np.std(x, ddof=1)); print(f'  {a} - {b}: spread over {len(x)} people {d[-1]:.1f} points')
+    s = np.sqrt(np.mean(np.square(d)) / len(plain)); print(f'SPREAD two single trainings {np.sqrt(np.mean(np.square(d))):.1f}; two arms of {len(plain)} seeds, from seeds alone, {s:.1f} (limit 6):', 'add seeds 3 and 4' if s > 6 else 'enough seeds')
+
+
+def report(plain, own, itself_=()):
+    R = rows(); a = lambda runs, how: [(r, how) for r in runs]; put = lambda n, *x, **k: (line(n, c := compare(R, *x, **k), 4 if k.get('what') == 'loss' else 2), c)[1]; three = {}
+    print('webcam, people outside training'); main = put('MAIN trained and read with own 5 - without', a(own, 'own5'), a(plain, 'plain')); other = put('own 5 - a stranger\'s 5, same weights', a(own, 'own5'), a(own, 'other5'))
+    if itself_: three = dict(self_plain=put('trained and read with the clip\'s own numbers - without', a(itself_, 'self'), a(plain, 'plain')), own_self=put('own 5 - the clip\'s own numbers, each trained so', a(own, 'own5'), a(itself_, 'self')))
+    put('described: own 5 - no clip of the person, same weights', a(own, 'own5'), a(own, 'plain')); put('trained so, no clip of the person - without', a(own, 'plain'), a(plain, 'plain'))
     put('only at reading time: own 5 - without', a(plain, 'own5'), a(plain, 'plain'))
-    for how in ('own1', 'own20'): put(f'{how} - own5, same weights', a(own, how), a(own, 'own5'))
-    if foreign: put('trained and read with own 5 - trained with strangers\' 5, read without', a(own, 'own5'), a(foreign, 'plain'))
+    for how in ('own1', 'own20', 'far5'): put(f'{how} - own5, same weights', a(own, how), a(own, 'own5'))
     for p, o in zip(plain, own): put(f'one seed: {o} - {p}', [(o, 'own5')], [(p, 'plain')])
     put('MAIN, loss per word piece', a(own, 'own5'), a(plain, 'plain'), what='loss')
     print('clear video, people outside training'); clear = put('trained and read with own 5 - without', a(own, 'own5'), a(plain, 'plain'), part='clear')
-    print('VERDICT:', verdict(main, other, clear))
+    if itself_: put('trained and read with the clip\'s own numbers - without', a(itself_, 'self'), a(plain, 'plain'), part='clear')
+    print('VERDICT:', verdict(main, clear, other, **three))
 
 
 if __name__ == '__main__':
@@ -191,6 +227,7 @@ if __name__ == '__main__':
     if a[0] == 'people': people()
     elif a[0] == 'stats': stats(jobs)
     elif a[0] == 'read':
-        for x in a[1:]: run, _, w = x.partition(':'); read([run], jobs, w.split(',') if w else HOW)
+        for x in a[1:]: run, _, w = x.partition(':'); read([run], jobs, w.split(',') if w else None)
     elif a[0] == 'gate': gate(*a[1:])
+    elif a[0] == 'spread': spread(a[1].split(','))
     elif a[0] == 'report': report(*(x.split(',') for x in a[1:]))
