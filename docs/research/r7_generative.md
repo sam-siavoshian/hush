@@ -51,27 +51,27 @@ uniform prior.)
 | *far* (every state knows the command) | 21.6% | 23.8% | **+2.3 [+0.4, +4.4]** |
 | *long* (16 past frames; 2 of 4 rules) | 37.4% | 39.1% | +1.7 [-2.7, +5.6] |
 
-**All three seeds (17:35 UTC, four rules each, tuning people):** *far* 22.4 to 23.7%, **+1.3 [+0.2, +2.3]**; the four rules give +1.5, +1.4, +1.4 and +0.9. The first seed alone (+2.3) had shown too much. Read with the planted prior +3.5 [+2.5, +4.5]. *short*, three seeds: 23.1 to 23.8%, +0.7 [-0.4, +1.5], though it cannot learn the rule: part of the rise of *far* may be the other mix of sentences, or chance.
+**All three seeds (17:34 UTC, four rules each, tuning people):** *far* 22.4 to 23.7%, **+1.3 [+0.2, +2.3]**; the four rules give +1.5, +1.4, +1.4 and +0.9. The first seed alone (+2.3) had shown too much. Read with the planted prior +3.5 [+2.5, +4.5]. *short*, three seeds: 23.1 to 23.8%, +0.7 [-0.4, +1.5], though it cannot learn the rule: part of the rise of *far* may be the other mix of sentences, or chance.
 
-**My best reader of all, by the agreed way (20:25 UTC; preposition after planted training at 90%, ALL sentences of the tuning people, four rules, three seeds):** *far* 23.47%, *short* 23.64%, difference -0.17 [-0.83, +0.66]. So *far* is named, by a lead that means nothing.
+**My best reader of all, by the agreed way (20:23 UTC; preposition after planted training at 90%, ALL sentences of the tuning people, four rules, three seeds):** *far* 23.47%, *short* 23.64%, difference -0.17 [-0.83, +0.66]. So *far* is named, by a lead that means nothing.
 
 So the strong claim, immune by construction, is refuted on tuning people for a reader that can hold the rule (a likely reason is point 2 below; not tested). Whether it falls *less* than the opponents
 is open; their numbers are not looked at before the freeze. On tuning people *far* has the lowest plain error after planted training, by 0.4 points over *short*, which is nothing. Read with the
 planted prior every arm is worse (*far* 26.1%), as it should be on clips that break the rule.
 
-**What b still asks, fixed 2026-12-24 10:45 UTC, before any opponent's number was seen (with the coordinator):**
+**What b still asks, fixed 2026-12-24 10:43 UTC, before any opponent's number was seen (with the coordinator):**
 
 - **The one main comparison:** the rise of *far* (planted minus control, preposition, rule-breaking clips, share 90%, true uniform prior, four rules and three seeds averaged per person) minus the same rise
   of the opponent that can learn the rule and is best on tuning people by plain error after planted training, named by r6/subspace; paired over the ten test people, 95% bootstrap over people.
   The same difference is shown for every other opponent that can learn the rule, without a verdict of its own.
-- **Outcomes** (corrected 10:50 UTC, still before any opponent's number: ten people are few, so "no" needs evidence too). D = rise of *far* minus rise of the opponent, R = the opponent's rise (its mean):
+- **Outcomes** (corrected 10:44 UTC, still before any opponent's number: ten people are few, so "no" needs evidence too). D = rise of *far* minus rise of the opponent, R = the opponent's rise (its mean):
   - **yes:** the interval of D lies wholly below zero, and the plain error of *far* after planted training is not higher than the opponent's;
   - **not there:** the interval of D includes zero, or lies above it, and its lower end is above -R/2, so an advantage of half the opponent's rise or more is excluded;
   - **not shown:** everything else, with the largest advantage the interval still allows. This includes D below zero with a higher plain error, and an opponent that does not rise (R at or below zero).
 - **"Immune by construction" is judged apart from that, by *far*'s own rise on the test people:** interval wholly above zero = refuted there too; otherwise not decided there, with the interval.
 - ***short* is no evidence for the generative idea.** A reader that cannot learn the rule is immune for a trivial reason. Its fair partner is an equally short-sighted opponent; the two are shown side by
   side. The part "use" of the verdict (plain error of the best reader of each side) stays, but if *short* wins it, that is a statement about short views.
-- **Same way of choosing on both sides** (agreed with r6/subspace 11:45 UTC, after I had seen my own rule-breaking tuning numbers, no opponent's): the best readers are named by preposition errors at 90%
+- **Same way of choosing on both sides** (agreed with r6/subspace 11:43 UTC, after I had seen my own rule-breaking tuning numbers, no opponent's): the best readers are named by preposition errors at 90%
   on ALL sentences of the tuning people, not only the rule-breaking ones. For *far* against *long* it cannot matter; my best of all (*far* or *short*, a near tie) is named this way.
 - **The outcomes as a program, written before the freeze and before any reading of a test person** (`eval/r7_generative_test.py`, with tests): it lists the readings, writes the exchange file and gives the outcome of D and R by the rules above. One detail it fixes: errors are averaged over the rules a clip
   breaks and the seeds first, then over a person's clips, then over people, as r6/subspace does; averaging the four rules per person first, as in the tables here, can differ in the last digit.
@@ -91,7 +91,7 @@ read on the whole plan (K = 0, 1, 2, 5, 10; N = 5, 10, 25, 50; K=2 with N=50) wi
 | `z` alone | 19.2%, -0.5 [-3.1, +1.9] | 18.9%, -0.8 [-3.4, +1.9] | 19.0% |
 | `affine`: full matrix and shift | 17.1%, -2.5 [-5.5, +0.1] | 21.3%, +1.7 [-2.5, +5.8] | 19.2% |
 
-The full matrix raises the likelihood of the silent clips by far the most and makes the reading worse for 7 of 10 people. `zb` is kept. **Ways 4 to 6, named 12:20 UTC before running:** `zb` with pull 100, with pull 1000,
+The full matrix raises the likelihood of the silent clips by far the most and makes the reading worse for 7 of 10 people. `zb` is kept. **Ways 4 to 6, named 12:17 UTC before running:** `zb` with pull 100, with pull 1000,
 and with 10 steps instead of 30.
 Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.68 and 17.96, mean 18.3. Both behind `zb` with 30 steps and pull 10 (17.3). Way 6, pull 100: 17.23 and 17.73, mean 17.5. **Chosen by the rule written before: `zb`, 30 steps, pull 10** (six ways tried; pull 10 and 100 are as good as equal). It is now read on the whole plan with three seeds.
 
@@ -99,7 +99,7 @@ Way 4, 10 steps: 19.14 (K=5) and 19.36 (N=50), mean 19.3. Way 5, pull 1000: 18.6
 *Corrected 24 December 2026, 16:40 UTC:* until then this place said that the control was not possible and that the features hold almost nothing about the words of a new person. That was wrong. A plain discriminative reader of r6/subspace reads new people from the same 64 numbers
 far better than a limit it had fixed beforehand (its number stays with it until both sides are frozen). So the near-guessing is a fact about this reader and not about the features. The control is open again: first a search for a plain mistake, then at most three named changes, then b and c on pixels.
 
-*The search (16:50 UTC, training and tuning people).* No plain mistake: features have the frames of the network's, and the reader learns. On clips of six of its own training people (clips it was trained on) it reads 40.3% of the words wrong when it is told whose vector to use, and 79.6% when it is not (vector 0,
+*The search (16:47 UTC, training and tuning people).* No plain mistake: features have the frames of the network's, and the reader learns. On clips of six of its own training people (clips it was trained on) it reads 40.3% of the words wrong when it is told whose vector to use, and 79.6% when it is not (vector 0,
 as for a new person); on the network's features the same two numbers are 9.0% and 23.8%. So it breaks where it does not know the person, not only where the person is new. The features say why: of the variance of the pixel numbers 47% lies between training people and another 20% between clips of one person, 33% inside clips
 (tuning people: 65, 15, 21%); of the network's numbers 28, 3 and 69%. A model that must explain every number explains mostly the face; a discriminative one may ignore it.
 
@@ -107,8 +107,10 @@ as for a new person); on the network's features the same two numbers are 9.0% an
 `pxmotion`, 32 numbers of `pxwhite` and 32 of the same step on the motion over five frames. One run each, seed 0, tuning people. The one with the fewest words wrong is taken. If it is at 61% or below (the limit r6/subspace had fixed for its own reader), b and c follow on it with three seeds; above that, the sentence is: *on features that never saw text
 the generative reader hardly reads new people, while a discriminative one does*, a result against the idea. In b on pixels only `far` is trained, because the main comparison is about it. Where pixels and network features disagree, the pixels count for the claim. One freeze for both kinds of features, on both sides.
 
-*Result (19:00 UTC, tuning people, one seed each):* `pxclip` 57.5%, `pxwhite` 71.8%, `pxmotion` **56.3%** (raw numbers 78.6%). By the rule above `pxmotion` is taken; its lead over `pxclip` is within chance. It is below 61%, so b (*far* only) and c follow on it with three seeds, with nothing else changed: the same reader, steps and way of fitting a person.
+*Result (18:58 UTC, tuning people, one seed each):* `pxclip` 57.5%, `pxwhite` 71.8%, `pxmotion` **56.3%** (raw numbers 78.6%). By the rule above `pxmotion` is taken; its lead over `pxclip` is within chance. It is below 61%, so b (*far* only) and c follow on it with three seeds, with nothing else changed: the same reader, steps and way of fitting a person.
 It is still nearly three times the error on the network's features (20.6%). r6/subspace confirmed that crops and pixel numbers are the same on both machines, uses the raw numbers and tries the same three steps for its own reader; each side takes the step that suits it best.
+
+*Times (corrected 25 December 2026, text only):* ten times in this file had been rounded up and lay one to twelve minutes after the commit that brought them in. They now say the time of that commit. No content and no order of events changed.
 
 ## The model
 
@@ -137,7 +139,7 @@ Checked against counting every sentence and every path by hand, against the inte
 - **Variants I may try on tuning people for (a), at most 12:** states per phone 1/2; numbers a frame 32/64/128; window 0/3/5/10; Gaussians 1/4; one learned square matrix;
   hidden 128/256; dropout. Chosen by words wrong, likelihood per frame given next to it.
 - **For (c), at most 6:** which numbers may move (z alone; z and a shift per feature; everything with a pull to the start), step count, strength of the prior. Chosen on tuning people.
-- **Outcome of c, fixed 25 December 2026, 01:30 UTC, before any opponent's number and before any test person was read.** The plan above named the main numbers but not what winning means. Two cells: K=5, and N=50 without text. In each, my change from no recording minus the opponent's, paired over the ten test people, 95% bootstrap
+- **Outcome of c, fixed 25 December 2026, 01:18 UTC, before any opponent's number and before any test person was read.** The plan above named the main numbers but not what winning means. Two cells: K=5, and N=50 without text. In each, my change from no recording minus the opponent's, paired over the ten test people, 95% bootstrap
   over people. **yes:** the interval lies wholly below zero (I gain more) and my error with those recordings is not higher; **no, they gain more:** wholly above zero; **not shown:** everything else. The opponent uses the way it named for that cell. There are two opponents, the reader and the classic HMM; a cell counts as yes only against both.
   Two cells are two chances: if only one is a yes, it is reported as one of two. A lower error without a larger gain is not a win of c, it is said under "use".
 - **Two kinds of features:** the claim stands only where the network's features and the pixels do not disagree; a yes on the network's features and none on the pixels is reported as "only on features trained on text".
@@ -165,7 +167,7 @@ Checked against counting every sentence and every path by hand, against the inte
   already (Kandala et al., Interspeech 2019, read in full by r6/scout, not by me: four unseen GRID speakers, 8.6 to 7.3% words wrong at best).
 - **Control on features that never saw text:** `r7_grid.py pixels`: the crop at 48 x 48, PCA from the training people, 64 numbers, no network. Only b and c, with the
   settings chosen on the main features, plus at most 3 variants (32/64/128 numbers) chosen by test a on tuning people.
-- **The corpus is not random** (found by r6/activity; agreed with r6/subspace 05:35 UTC, after test a began, before b and c): the first word tells about the letter, 0.35 bits (chance level 0.02 to 0.03),
+- **The corpus is not random** (found by r6/activity; agreed with r6/subspace 05:32 UTC, after test a began, before b and c): the first word tells about the letter, 0.35 bits (chance level 0.02 to 0.03),
   the only such pair among the six slots; LAY goes with T, SET with D. **My language part is the uniform grammar and is never fitted**, and the main model's states know only their own word; the
   *far* arm of b knows the command and can learn the link. Treatment, the same on both sides (r6/subspace's proposal): every reader is read twice, with uniform words (this one counts) and with
   p(letter | first word) added, counted on the training sentences plus 1 in every cell; the letter is always shown apart, and beside the six-word error stands the one of the five other words.

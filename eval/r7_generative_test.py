@@ -1,12 +1,14 @@
 """Round 7, T2: the generative reader's side of the one reading of the test people (plan and outcomes: docs/research/r7_generative.md).
   python eval/r7_generative_test.py plan   [--group test]            # the commands that read, one a line; they refuse the test people before gen/FROZEN exists
+  python eval/r7_generative_test.py name                             # the freeze: what is read, with check sums -> docs/research/r7_generative_named.json
   python eval/r7_generative_test.py values --out FILE [--group tune] # recording by recording, sentences numbered instead of spelled, as eval/r7_opponents_test.py writes them
   python eval/r7_generative_test.py compare --mine FILE --theirs FILE --rival NAME [--share 0.9]   # test b: D, R and the outcome fixed before any opponent's number was seen; without --rival: test c
 Values: 1 = wrong. b: the preposition of the clips that break the rule, mean over the rules the clip breaks and the seeds; c: mean over the six words, mean over seeds."""
-import os, sys, json, glob, argparse
+import os, sys, json, hashlib, argparse
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import numpy as np
 
+NAMED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs/research/r7_generative_named.json')
 ARMS = dict(net=dict(far='window=0 mix=4 far=0', short='window=0 mix=4'), pixels=dict(pxfar='window=0 mix=4 far=0 kind=pxmotion'))
 RUNS = dict(net='w0mix4', pixels='pxmotion'); WAY = 'zb_st30_lr0.1_p10.0'
 PLAN = ['0:0', '1:0', '2:0', '5:0', '10:0', '0:5', '0:10', '0:25', '0:50', '2:50']
@@ -16,6 +18,16 @@ def commands(group):
     py = '.venv/bin/python eval/'
     return [f'{py}r7_generative_rule.py --arm {a} --set {s} --shares 0.9,none --seed {k} --group {group}' for x in ARMS.values() for a, s in x.items() for k in range(3)] + \
            [f'{py}r7_generative_adapt.py --how zb --run {r}_s{k} --plan {",".join(PLAN)} --group {group}' for r in RUNS.values() for k in range(3)]
+
+
+def named(folder):
+    """What is read on the test people, with the check sums of the trained files; names only, no results."""
+    sha = lambda n: hashlib.sha256(open(f'{folder}/{n}.pt', 'rb').read()).hexdigest(); out = {}
+    for kind in ARMS:
+        runs = [f'{RUNS[kind]}_s{k}' for k in range(3)]; rules = [f'b_{a}_t{t}_q{q}_s{k}' for a in ARMS[kind] for q in (0.9, 'none') for t in range(4) for k in range(3)]
+        out[kind] = dict(a=dict(reader=RUNS[kind], read='test c without any recording, person vector 0'), b={a: dict(settings=s, share=0.9, control='none', prior='uniform; letter link beside it') for a, s in ARMS[kind].items()},
+                         c=dict(reader=RUNS[kind], way=WAY, known_and_silent=PLAN, main=['5:0', '0:50']), files={n: sha(n) for n in runs + rules})
+    out['net']['b_main'], out['net']['b_best_of_all'], out['pixels']['b_main'] = 'far', 'far', 'pxfar'; return out
 
 
 def average(runs):
@@ -117,8 +129,11 @@ def report(V):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['plan', 'values', 'compare']); ap.add_argument('--group', default='tune'); ap.add_argument('--out'); ap.add_argument('--mine'); ap.add_argument('--theirs'); ap.add_argument('--rival'); ap.add_argument('--kind', default='net'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('what', choices=['plan', 'name', 'values', 'compare']); ap.add_argument('--group', default='tune'); ap.add_argument('--out'); ap.add_argument('--mine'); ap.add_argument('--theirs'); ap.add_argument('--rival'); ap.add_argument('--kind', default='net'); a = ap.parse_args()
     if a.what == 'plan': print('\n'.join(commands(a.group)))
+    if a.what == 'name':
+        import r7_grid as G
+        json.dump(named(f'{G.OUT}/gen'), open(NAMED, 'w'), indent=1, sort_keys=True); print('written', NAMED)
     if a.what == 'values': V = values(a.group); report(V); a.out and json.dump(V, open(a.out, 'w'))
     if a.what == 'compare' and not a.rival:
         for l, cell, g, q, o in compare_c(json.load(open(a.mine))[a.kind]['c'], json.load(open(a.theirs))['c']): print(a.kind, '| c', cell, 'against', l, '| my change minus theirs', show(g), '| error, mine minus theirs', show(q), '|', o)
