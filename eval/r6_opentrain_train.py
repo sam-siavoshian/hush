@@ -29,10 +29,12 @@ def layer_names(model, layers):
     return trainable_names(model, layers)
 
 
-def light_augment(x, rng):
+def light_augment(x, rng, mirrored=None):
     """hush.adapt's default for personal training: brightness, contrast, mirror (crop shift and time masks come later)."""
     x = x * rng.uniform(0.85, 1.15) + rng.uniform(-12, 12)
-    if rng.random() < 0.5: x = x[:, :, ::-1]
+    if rng.random() < 0.5:
+        x = x[:, :, ::-1]
+        if mirrored is not None: mirrored.append(True)
     return np.ascontiguousarray(np.clip(x, 0, 255))
 
 
@@ -66,18 +68,21 @@ def mix(web, clear, share, rng):
     return out
 
 
-def make_batch(cs, tok, seed, damage, geom):
-    rng = np.random.default_rng(seed); T = int(np.median([c['n'] for c in cs])); xs = []
+def make_batch(cs, tok, seed, damage, geom, own=None, how='own5'):
+    """own: eval/r8_norm.py's Own; then a third value: how to turn each clip's picture features, from other clips drawn anew every time."""
+    rng = np.random.default_rng(seed); T = int(np.median([c['n'] for c in cs])); xs, turns = [], []
     for c in cs:
         x = D.crops(c).astype(np.float32)
         t = np.clip(np.round(np.linspace(0, len(x) - 1, T) + 0).astype(int), 0, len(x) - 1); x = x[t]
         if geom and rng.random() < geom: x = geometry(x, rng)
         if damage: x = D.damage(x, rng, damage)
-        x = to_input(light_augment(x, rng), rng)
+        flip = []; x = to_input(light_augment(x, rng, flip), rng)
+        if own: turns.append(own.turn(c['id'], how, *seed, mirrored=len(flip)))
         for _ in range(2):         # time masks, as in personal training
             n = int(rng.integers(0, max(1, int(T * .08)) + 1))
             if n: s = int(rng.integers(0, T - n + 1)); x[:, s:s + n] = 0
         xs.append(x)
+    if own: return torch.stack(xs), [tok(c['text']) for c in cs], [torch.from_numpy(np.stack(t))[:, None] for t in zip(*turns)]
     return torch.stack(xs), [tok(c['text']) for c in cs]
 
 
@@ -139,6 +144,8 @@ def main():
     ap.add_argument('--clear', type=float, default=0.0, help='share of the clips seen that are clear video (split "clear")')
     ap.add_argument('--hold', type=int, default=0, help='1: on clear clips the target is the untrained model\'s own output, not the text')
     ap.add_argument('--list', default='', help='only the training clips in this segment list')
+    ap.add_argument('--own', default='', help="round 8 (eval/r8_norm.py): 'own5' or 'other5': picture features normalised with 5 other clips of the person (of another person); 'plain': the same clips and steps without")
+    ap.add_argument('--warm', type=int, default=60, help='steps until the full learning rate')
     a = ap.parse_args(); torch.manual_seed(a.seed); torch.set_num_threads(int(os.environ.get('THREADS', 4)))
     run = f'{OT}/runs/{a.name}'; os.makedirs(run, exist_ok=True); json.dump(vars(a), open(f'{run}/args.json', 'w'))
     m, tok = base_model(a.model); names = layer_names(m, a.layers); P = dict(m.named_parameters())
@@ -159,11 +166,17 @@ def main():
     if a.hours:
         ts = sorted({c['talk'] for c in data}, key=hash_); h = np.cumsum([sum(c['n'] for c in data if c['talk'] == t) for t in ts]) / 90000
         keep = set(ts[:int(np.searchsorted(h, a.hours)) + 1]); data = [c for c in data if c['talk'] in keep]
+    own = None
+    if a.own:
+        from r8_norm import Own
+        own = Own(); data = [c for c in data if c['id'] in own.who]
     web = len(data)
-    if a.clear: data = data + [c for c in D.clips('clear') if 0 < len(tok(c['text'])) < c['n']]; print(web, 'webcam and', len(data) - web, 'clear clips', flush=True)
+    if a.clear: data = data + [c for c in D.clips('clear') if 0 < len(tok(c['text'])) < c['n'] and (not own or c['id'] in own.who)]; print(web, 'webcam and', len(data) - web, 'clear clips', flush=True)
     original = [base_model(a.model)[0].eval()] if a.hold else []
     W = clip_weights(data) if a.hard else np.ones(len(data)); teachers = [base_model(w)[0].eval() for w in ('main', 'second')] if a.teach else []
-    ev, _ = eval_sets(); st = dict(seen=0, step=0, ep=0, pos=0, t=0.0); ck = f'{run}/last.pt'
+    if own:                                                     # read afterwards by eval/r8_norm.py, both arms alike
+        front = m.encoder.frontend.forward; turned = {}; m.encoder.frontend.forward = lambda x: (lambda f: f.float() * turned['by'][0] + turned['by'][1] if a.own != 'plain' else f)(front(x))
+    ev = {} if own else eval_sets()[0]; st = dict(seen=0, step=0, ep=0, pos=0, t=0.0); ck = f'{run}/last.pt'
     def log(**k): open(f'{run}/log.jsonl', 'a').write(json.dumps(k) + '\n'); print({x: (round(y, 4) if isinstance(y, float) else y) for x, y in k.items()}, flush=True)
     def swap(ws):
         with torch.no_grad():
@@ -179,7 +192,9 @@ def main():
         del z                                                    # else a second copy of the weights stays in memory
     else:
         b = f'{OT}/runs/base_{a.model}.json'                    # the untrained model's losses, measured once
-        r = json.load(open(b)) if os.path.exists(b) else evaluate(); json.dump(r, open(b, 'w')); json.dump(r, open(f'{run}/loss_0.json', 'w'))
+        r = {} if own else json.load(open(b)) if os.path.exists(b) else evaluate()
+        if not own: json.dump(r, open(b, 'w'))
+        json.dump(r, open(f'{run}/loss_0.json', 'w'))
         log(seen=0, clips_available=len(data), talks=len({c['talk'] for c in data}), hours=round(sum(c['n'] for c in data) / 90000, 2), trainable=sum(p.numel() for p in tr), **{k: float(np.mean(v)) for k, v in r.items()})
     t0 = time.time() - st['t']; acc = []
     ex = ThreadPoolExecutor(2)
@@ -189,9 +204,10 @@ def main():
             rng = np.random.default_rng([a.seed, st['ep'], 7]); B = mix(B, [[web + i for i in b] for b in batches(data[web:], rng, a.frames)], a.clear, rng)
         while st['pos'] < len(B) and st['seen'] < a.clips:
             for j in range(st['pos'], min(st['pos'] + 3, len(B))):
-                if j not in jobs: jobs[j] = ex.submit(make_batch, [data[i] for i in B[j]], tok, [a.seed, st['ep'], j], a.damage, a.geom)
-            x, ys = jobs.pop(st['pos']).result(); w = torch.tensor(W[B[st['pos']]], dtype=torch.float32); m.train(); _freeze_bn(m)
-            f = st['seen'] / a.clips; lr = a.lr * min(1, (st['step'] + 1) / 60) * (1 if not a.decay or f < .6 else 1 - .9 * (f - .6) / .4)
+                if j not in jobs: jobs[j] = ex.submit(make_batch, [data[i] for i in B[j]], tok, [a.seed, st['ep'], j], a.damage, a.geom, own if a.own != 'plain' else None, a.own)
+            x, ys, *by = jobs.pop(st['pos']).result(); w = torch.tensor(W[B[st['pos']]], dtype=torch.float32); m.train(); _freeze_bn(m)
+            if by: turned['by'] = by[0]
+            f = st['seen'] / a.clips; lr = a.lr * min(1, (st['step'] + 1) / a.warm) * (1 if not a.decay or f < .6 else 1 - .9 * (f - .6) / .4)
             for g in opt.param_groups: g['lr'] = lr
             if a.hold and B[st['pos']][0] >= web: loss = clip_losses(m, x, ys, original, share=1.0, agree=0.0, ctc_weight=0.0).mean()
             else: loss = (clip_losses(m, x, ys, teachers, a.teach) * w).mean() if a.hard or a.teach else losses(m, x, ys)[0]
