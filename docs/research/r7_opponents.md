@@ -163,6 +163,9 @@ so the coordinator asked for it from this side. Same split and features, front e
   Pixels: a 3d2137e18be4c78f (3), b 82fbad542e869569 (104, r6/silent's machine), c 61f7965afe001362 (15), HMM 05da0fdf2d3f12f9 (18).
 - Next: r6/objective freezes; both frozen commits are exchanged; then the test people are read once.
 
+**READ ONCE, 25 December, 02:45:53 to 06:46:55 UTC**, after r6/objective's freeze (d5e12f5, 02:22:31 UTC); test b on pixels on r6/silent's machine (02:47 to 02:54 UTC, its 43cbf13). Values per recording, sentences numbered:
+`r7_opponents_values_net.json` (sha256 75f7a75aad106e15...) and `r7_opponents_values_pixels.json` (01cfd5f4587f2ea0...). They were pushed before anything of the other side was opened.
+
 - Noted 24 December, 08b788b, 16:42:59 UTC, by r6/silent: the report of test T1 gives results of Hush's main model, another reader, on all 54 people of this corpus together, the ten test people among them, as averages and ranges without names.
   Nothing here was chosen with it. The test people are unread by every reader of this test, but not by every model.
 
