@@ -1,0 +1,1382 @@
+Round 7, T2, opponents. All variants, counts only. TUNE = ten tuning people, TEST = ten test people, read once.
+
+== TUNE, a, front end: every main reader trained
+kind-conformer_goal-all                                                   554k  1404 s  nll  2.191  words   9.5%  by slot  1.4  5.5 13.1 30.9  5.5  0.3
+kind-conformer_d-160_goal-all                                             855k  1802 s  nll  2.217  words   9.6%  by slot  2.7  4.5  7.2 35.7  6.5  0.7
+kind-conformer_aug-mask+speed_goal-all                                    554k  1321 s  nll  2.211  words   9.6%  by slot  2.4  5.5 11.0 34.4  4.1  0.3
+kind-conformer_d-96_goal-all                                              318k  1218 s  nll  2.151  words   9.6%  by slot  2.4  5.5  9.6 35.1  3.8  1.4
+kind-conformer_d-160_drop-0.4_goal-all                                    855k  1829 s  nll  2.128  words   9.7%  by slot  1.4  4.5  8.6 36.8  6.2  1.0
+kind-conformer_goal-all_seed-2                                            554k  1374 s  nll  2.411  words   9.9%  by slot  1.7  4.5  8.6 38.1  6.5  0.0
+kind-conformer_goal-all_seed-1                                            554k  1379 s  nll  2.234  words  10.2%  by slot  3.1  5.5 11.7 35.4  4.8  0.7
+kind-conformer_goal-all_epochs-60                                         554k  2425 s  nll  2.543  words  10.3%  by slot  1.0  6.5 12.0 35.7  4.8  1.4
+kind-gru_goal-all                                                         313k  1164 s  nll  2.458  words  10.3%  by slot  4.5  3.4 11.7 34.7  6.2  1.0
+kind-conformer_drop-0.4_goal-all                                          554k  1583 s  nll  1.975  words  10.3%  by slot  2.4  5.8 10.7 36.4  5.8  0.7
+kind-conformer_aug-mask+speed+noise_goal-all                              554k  1320 s  nll  2.300  words  10.7%  by slot  1.4  7.6 11.7 36.4  6.2  0.7
+kind-conformer_d-96_drop-0.4_goal-all                                     318k  1307 s  nll  2.116  words  10.8%  by slot  1.4  5.8 10.3 41.6  5.2  0.7
+kind-gru_units-phones_goal-all                                            311k  1381 s  nll  2.313  words  11.1%  by slot  3.4  4.5 13.7 36.1  7.9  0.7
+kind-conformer_aug-none_goal-all                                          554k  1204 s  nll  3.301  words  11.1%  by slot  0.3  6.5 12.4 38.8  7.9  0.3
+goal-all                                                                  285k   877 s  nll  2.295  words  11.1%  by slot  1.7  6.5 11.7 39.2  6.5  1.0
+kind-gru_units-phones                                                     311k   885 s  nll  5.579  words  13.7%  by slot  6.2  5.5 13.7 48.8  7.2  0.7
+kind-gru                                                                  313k   776 s  nll  3.578  words  20.2%  by slot  5.5  5.8 15.1 77.0 15.8  1.7
+kind-gru_dim-512_units-phones                                             368k   909 s  nll  6.232  words  21.4%  by slot  4.1  3.1 26.8 79.4 11.3  3.4
+kind-gru_dim-512                                                          371k   890 s  nll  5.560  words  32.2%  by slot  3.4  4.5 32.6 88.0 61.2  3.8
+base                                                                      285k   511 s  nll  7.496  words  44.9%  by slot  1.7  7.2 72.2 97.3 86.9  4.1
+kind-conformer                                                            554k  1273 s  nll 10.344  words  71.6%  by slot 74.9 72.5 67.4 96.6 85.6 32.6
+
+== TUNE, a, pixels, chosen reader, step: px_probe (px_probe = none)
+kind-conformer_goal-all pass 5: 5.79
+kind-conformer_goal-all pass 10: 3.39
+kind-conformer_goal-all pass 15: 2.43
+kind-conformer_goal-all pass 20: 1.86
+kind-conformer_goal-all pass 25: 1.40
+kind-conformer_goal-all pass 30: 1.27
+kind-conformer_goal-all 1394 s; nll 5.367, words wrong 25.1%
+
+== TUNE, a, pixels, chosen reader, step: pxclip (px_probe = none)
+kind-conformer_goal-all pass 5: 4.15
+kind-conformer_goal-all pass 10: 2.65
+kind-conformer_goal-all pass 15: 1.88
+kind-conformer_goal-all pass 20: 1.32
+kind-conformer_goal-all pass 25: 0.96
+kind-conformer_goal-all pass 30: 0.83
+kind-conformer_goal-all 1388 s; nll 4.344, words wrong 19.2%
+
+== TUNE, a, pixels, chosen reader, step: pxwhite (px_probe = none)
+kind-conformer_goal-all pass 5: 4.96
+kind-conformer_goal-all pass 10: 2.95
+kind-conformer_goal-all pass 15: 2.14
+kind-conformer_goal-all pass 20: 1.48
+kind-conformer_goal-all pass 25: 1.10
+kind-conformer_goal-all pass 30: 0.92
+kind-conformer_goal-all 1367 s; nll 5.427, words wrong 23.4%
+
+== TUNE, a, pixels, chosen reader, step: pxmotion (px_probe = none)
+kind-conformer_goal-all pass 5: 4.91
+kind-conformer_goal-all pass 10: 2.85
+kind-conformer_goal-all pass 15: 1.94
+kind-conformer_goal-all pass 20: 1.26
+kind-conformer_goal-all pass 25: 0.87
+kind-conformer_goal-all pass 30: 0.73
+kind-conformer_goal-all 1394 s; nll 5.650, words wrong 24.9%
+
+== TUNE, a, pixels with pxclip, three seeds
+kind-conformer_goal-all_seed-1 pass 5: 4.15
+kind-conformer_goal-all_seed-2 pass 5: 4.11
+kind-conformer_goal-all_seed-2 pass 10: 2.70
+kind-conformer_goal-all_seed-1 pass 10: 2.62
+kind-conformer_goal-all_seed-2 pass 15: 1.90
+kind-conformer_goal-all_seed-1 pass 15: 1.87
+kind-conformer_goal-all_seed-1 pass 20: 1.35
+kind-conformer_goal-all_seed-2 pass 20: 1.30
+kind-conformer_goal-all_seed-1 pass 25: 0.94
+kind-conformer_goal-all_seed-2 pass 25: 0.93
+kind-conformer_goal-all_seed-1 pass 30: 0.82
+kind-conformer_goal-all_seed-1 1404 s; nll 5.037, words wrong 20.1%
+kind-conformer_goal-all_seed-2 pass 30: 0.81
+kind-conformer_goal-all_seed-2 1447 s; nll 4.800, words wrong 19.2%
+kind-conformer_goal-all                                                   554k  1388 s  nll  4.344  words  19.2%  by slot  8.9  8.9 21.6 52.6 15.1  7.9
+kind-conformer_goal-all_seed-2                                            554k  1447 s  nll  4.800  words  19.2%  by slot  9.3  8.6 22.0 51.5 15.5  8.6
+kind-conformer_goal-all_seed-1                                            554k  1404 s  nll  5.037  words  20.1%  by slot 11.3  8.6 21.6 53.3 16.2  9.6
+
+== TUNE, b, front end (Letters: not done, 8 of 72 trainings)
+named (tuning people, plain error at 90%): {'whole': ('whole, trained with the prior', 'prior'), 'short': ('short, divided out, tuned', 'plain')}
+Tuning people, preposition, sentences that break the rule: errors % after planting (planted minus control) all sentences
+whole, plain                        0.5:  16.1 ( +3.3)  14.3 | 0.9:  29.3 (+16.5)  22.8 | 1.0:  42.2 (+29.5)  32.1
+whole, divided out, tuned           0.5:  13.7 ( +1.0)  13.6 w -1.50 | 0.9:  20.9 ( +8.2)  18.9 w -1.50 | 1.0:  26.8 (+14.0)  23.6 w -0.25
+whole, divided out                  0.5:  14.4 ( +1.6)  13.7 | 0.9:  23.0 (+10.2)  19.3 | 1.0:  20.3 ( +7.5)  30.4
+whole, trained with the prior       0.5:  14.9 ( +2.1)  14.1 | 0.9:  19.3 ( +6.6)  17.4 | 1.0:  22.3 ( +9.5)  21.8
+whole, balanced                     0.5:  14.4 ( +1.7)  13.6 | 0.9:  22.6 ( +9.9)  18.6
+short, plain                        0.5:  12.0 ( -0.8)  11.6 | 0.9:  12.0 ( -0.9)  11.7 | 1.0:  13.5 ( +0.6)  13.0
+short, divided out, tuned           0.5:  12.0 ( -0.8)  11.6 w +0.00 | 0.9:  11.1 ( -1.8)  11.6 w -0.25 | 1.0:  13.5 ( +0.6)  13.0 w +0.00
+short, divided out                  0.5:  11.0 ( -1.8)  12.0 | 0.9:   9.8 ( -3.0)  12.8 | 1.0:  10.4 ( -2.5)  24.1
+short, trained with the prior       0.5:  12.6 ( -0.2)  12.1 | 0.9:  13.4 ( +0.5)  13.3 | 1.0:  19.0 ( +6.1)  19.4
+short, balanced                     0.5:  11.7 ( -1.1)  11.9 | 0.9:  14.1 ( +1.2)  13.8
+
+HMM:
+tuning people, rule in 0.5 of the training sentences, broken in the test: preposition wrong 20.3%, control 20.4%
+tuning people, rule in 0.9 of the training sentences, broken in the test: preposition wrong 22.1%, control 20.4%
+tuning people, rule in 1.0 of the training sentences, broken in the test: preposition wrong 23.2%, control 20.4%
+HMM, pixels:
+tuning people, rule in 0.5 of the training sentences, broken in the test: preposition wrong 46.4%, control 46.0%
+tuning people, rule in 0.9 of the training sentences, broken in the test: preposition wrong 46.8%, control 46.0%
+tuning people, rule in 1.0 of the training sentences, broken in the test: preposition wrong 47.7%, control 46.0%
+
+== TUNE, c, front end, reader
+search_s35_0.json 1697 s
+search_s55_0.json 1895 s
+search_s29_0.json 1896 s
+search_s19_0.json 1961 s
+search_s46_0.json 1932 s
+search_s30_0.json 1668 s
+search_s5_0.json 1756 s
+search_s17_0.json 2044 s
+search_s11_0.json 1586 s
+search_s13_0.json 1976 s
+best_s35_0.json 806 s
+best_s29_0.json 893 s
+best_s55_0.json 903 s
+best_s19_0.json 930 s
+best_s46_0.json 957 s
+best_s5_0.json 883 s
+best_s30_0.json 877 s
+best_s17_0.json 1015 s
+best_s11_0.json 836 s
+best_s19_1.json 1012 s
+best_s13_0.json 1121 s
+best_s29_1.json 1023 s
+best_s35_1.json 1037 s
+best_s55_1.json 1233 s
+best_s5_1.json 1153 s
+best_s46_1.json 1257 s
+best_s17_1.json 1299 s
+best_s30_1.json 1016 s
+best_s11_1.json 1012 s
+best_s13_1.json 2339 s
+best_s19_2.json 2180 s
+best_s35_2.json 2037 s
+best_s29_2.json 2135 s
+best_s55_2.json 978 s
+best_s5_2.json 1006 s
+best_s46_2.json 1102 s
+best_s17_2.json 1175 s
+best_s30_2.json 943 s
+best_s11_2.json 667 s
+best_s13_2.json 820 s
+
+search: tuning people, words wrong % (nll)
+all, step 0.0001, 20 steps            1:   8.4 ( 1.95)  2:   8.4 ( 2.08)  5:   8.2 ( 1.95)  10:   7.2 ( 1.87)
+all, step 0.0001, 60 steps            1:   8.6 ( 1.99)  2:   8.8 ( 2.16)  5:   8.3 ( 2.11)  10:   7.4 ( 2.10)
+all, step 0.0003, 20 steps            1:   8.5 ( 2.30)  2:   9.2 ( 2.46)  5:   8.7 ( 2.52)  10:   8.5 ( 2.59)
+all, step 0.0003, 60 steps            1:   8.8 ( 2.48)  2:   9.9 ( 2.68)  5:   9.1 ( 2.83)  10:   9.0 ( 2.98)
+all, step 0.001, 20 steps             1:  16.8 ( 7.13)  2:  16.8 ( 6.82)  5:  13.9 ( 5.25)  10:  12.0 ( 5.39)
+all, step 0.001, 60 steps             1:  20.1 ( 9.18)  2:  19.3 ( 8.55)  5:  15.2 ( 6.50)  10:  12.6 ( 6.39)
+confident, step 0.0003, 20 steps      5:   9.7 ( 2.19)  10:   9.5 ( 2.18)  25:   9.3 ( 2.18)  50:   9.3 ( 2.18)
+confident, step 0.0003, 60 steps      5:   9.6 ( 2.27)  10:   9.4 ( 2.27)  25:   9.4 ( 2.23)  50:   9.4 ( 2.22)
+confident, step 0.001, 20 steps       5:   9.8 ( 2.29)  10:   9.4 ( 2.28)  25:   9.3 ( 2.25)  50:   9.5 ( 2.25)
+confident, step 0.001, 60 steps       5:   9.8 ( 2.50)  10:   9.9 ( 2.51)  25:   9.6 ( 2.39)  50:  10.0 ( 2.45)
+confident, step 0.003, 20 steps       5:  10.1 ( 2.58)  10:   9.7 ( 2.54)  25:   9.5 ( 2.43)  50:  10.0 ( 2.43)
+confident, step 0.003, 60 steps       5:  11.0 ( 3.01)  10:  10.1 ( 2.89)  25:   9.6 ( 2.64)  50:  10.7 ( 2.86)
+entropy, step 0.0003, 20 steps        5:   9.5 ( 2.19)  10:   9.5 ( 2.19)  25:   9.2 ( 2.15)  50:   9.3 ( 2.15)
+entropy, step 0.0003, 60 steps        5:   9.6 ( 2.26)  10:   9.7 ( 2.27)  25:   9.2 ( 2.19)  50:   9.3 ( 2.20)
+entropy, step 0.001, 20 steps         5:   9.7 ( 2.28)  10:   9.7 ( 2.29)  25:   8.9 ( 2.19)  50:   9.3 ( 2.19)
+entropy, step 0.001, 60 steps         5:   9.6 ( 2.54)  10:   9.8 ( 2.54)  25:   9.0 ( 2.48)  50:  10.0 ( 2.53)
+entropy, step 0.003, 20 steps         5:   9.7 ( 2.62)  10:   9.6 ( 2.64)  25:   9.0 ( 2.40)  50:   9.8 ( 2.49)
+entropy, step 0.003, 60 steps         5:  10.2 ( 3.11)  10:   9.6 ( 3.03)  25:   8.9 ( 2.82)  50:  10.5 ( 3.16)
+informed, step 0.0003, 20 steps       5:   9.3 ( 2.17)  10:   9.0 ( 2.15)  25:   9.0 ( 2.10)  50:   8.9 ( 2.07)
+informed, step 0.0003, 60 steps       5:   9.3 ( 2.18)  10:   9.1 ( 2.23)  25:   8.6 ( 2.02)  50:   8.3 ( 1.95)
+informed, step 0.001, 20 steps        5:   9.0 ( 2.20)  10:   9.2 ( 2.23)  25:   8.6 ( 2.01)  50:   8.2 ( 1.93)
+informed, step 0.001, 60 steps        5:   9.7 ( 2.30)  10:   9.7 ( 2.46)  25:   7.7 ( 1.97)  50:   7.7 ( 1.74)
+informed, step 0.003, 20 steps        5:   9.9 ( 2.29)  10:  10.0 ( 2.51)  25:   7.8 ( 1.97)  50:   7.8 ( 1.74)
+informed, step 0.003, 60 steps        5:   9.5 ( 2.56)  10:  10.5 ( 3.14)  25:   7.8 ( 2.16)  50:   7.7 ( 1.95)
+none                                  0:   9.5 ( 2.16)
+normalised, reader trained so         0:   8.1 ( 1.86)  5:   8.0 ( 1.84)  10:   7.5 ( 1.84)  25:   7.9 ( 1.86)  50:   7.9 ( 1.86)
+normalised, reader unchanged          0:   9.5 ( 2.16)  5:   8.1 ( 2.09)  10:   8.4 ( 2.10)  25:   8.3 ( 2.10)  50:   8.4 ( 2.09)
+norms, step 0.001, 20 steps           1:   8.8 ( 2.02)  2:   8.9 ( 2.08)  5:   8.4 ( 1.96)  10:   8.7 ( 1.89)
+norms, step 0.001, 60 steps           1:   8.7 ( 1.97)  2:   8.4 ( 2.06)  5:   8.1 ( 1.93)  10:   7.6 ( 1.80)
+norms, step 0.003, 20 steps           1:   8.7 ( 1.97)  2:   8.5 ( 2.08)  5:   8.1 ( 1.95)  10:   8.0 ( 1.79)
+norms, step 0.003, 60 steps           1:   8.5 ( 2.01)  2:   8.8 ( 2.18)  5:   8.1 ( 2.10)  10:   8.0 ( 1.98)
+norms, step 0.01, 20 steps            1:   8.7 ( 2.26)  2:   9.2 ( 2.45)  5:   8.6 ( 2.44)  10:   8.4 ( 2.24)
+norms, step 0.01, 60 steps            1:   8.9 ( 2.39)  2:   9.6 ( 2.71)  5:   8.8 ( 2.74)  10:   8.4 ( 2.58)
+person                                0:   9.6 ( 2.14)  5:   9.6 ( 2.15)  10:   9.6 ( 2.15)  25:   9.6 ( 2.15)  50:   9.6 ( 2.15)
+posterior, step 0.0003, 20 steps      5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.2 ( 2.17)  50:   9.3 ( 2.16)
+posterior, step 0.0003, 60 steps      5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.4 ( 2.17)  50:   9.4 ( 2.15)
+posterior, step 0.001, 20 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.3 ( 2.16)  50:   9.5 ( 2.16)
+posterior, step 0.001, 60 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.6 ( 2.18)  50:   9.5 ( 2.13)
+posterior, step 0.003, 20 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.2 ( 2.14)  50:   9.3 ( 2.14)
+posterior, step 0.003, 60 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.4 ( 2.14)  50:   9.4 ( 2.11)
+taught                                0:   9.3 ( 2.15)  5:   9.2 ( 2.15)  10:   9.4 ( 2.15)  25:   9.5 ( 2.15)  50:   9.4 ( 2.14)
+vector, step 0.01, 20 steps           1:   9.1 ( 2.08)  2:   8.8 ( 1.98)  5:   8.4 ( 1.90)  10:   8.8 ( 1.80)
+vector, step 0.01, 60 steps           1:   8.8 ( 2.06)  2:   8.4 ( 1.97)  5:   8.2 ( 1.86)  10:   8.3 ( 1.75)
+vector, step 0.03, 20 steps           1:   8.8 ( 2.11)  2:   8.7 ( 1.98)  5:   8.4 ( 1.89)  10:   8.4 ( 1.77)
+vector, step 0.03, 60 steps           1:   8.7 ( 2.13)  2:   8.8 ( 2.10)  5:   8.0 ( 1.98)  10:   7.7 ( 1.77)
+vector, step 0.1, 20 steps            1:  10.5 ( 2.71)  2:   9.7 ( 2.40)  5:   8.6 ( 2.21)  10:   8.4 ( 1.93)
+vector, step 0.1, 60 steps            1:  11.6 ( 2.92)  2:   9.7 ( 2.61)  5:   9.2 ( 2.54)  10:   7.9 ( 2.02)
+
+best: tuning people, words wrong % (nll)
+all, step 0.0001, 20 steps            1:   9.1 ( 2.05)  2:   9.1 ( 2.19)  5:   8.6 ( 1.97)  10:   7.9 ( 1.88)
+both: confident, step 0.0003, 20 steps52:   9.1 ( 2.18)
+both: entropy, step 0.001, 20 steps   52:   9.1 ( 2.18)
+both: informed, step 0.001, 60 steps  52:   8.1 ( 1.91)
+both: normalised, reader trained so   52:   7.9 ( 1.82)
+both: person                          52:   9.2 ( 2.12)
+both: posterior, step 0.003, 20 steps 52:   9.4 ( 2.19)
+both: taught                          52:   9.1 ( 2.21)
+confident, step 0.0003, 20 steps      5:   9.8 ( 2.24)  10:   9.8 ( 2.24)  25:   9.7 ( 2.23)  50:   9.7 ( 2.23)
+confident, step 0.0003, 60 steps      5:   9.8 ( 2.29)  10:   9.5 ( 2.30)  25:   9.8 ( 2.27)  50:   9.7 ( 2.26)
+entropy, step 0.0003, 20 steps        5:   9.8 ( 2.24)  10:   9.8 ( 2.24)  25:   9.6 ( 2.22)  50:   9.7 ( 2.22)
+entropy, step 0.001, 20 steps         5:  10.0 ( 2.33)  10:   9.6 ( 2.33)  25:   9.4 ( 2.22)  50:   9.5 ( 2.22)
+entropy, step 0.003, 60 steps         5:  10.9 ( 3.08)  10:  10.0 ( 3.04)  25:   9.2 ( 2.83)  50:   9.5 ( 2.83)
+informed, step 0.0003, 20 steps       5:   9.8 ( 2.25)  10:   9.5 ( 2.21)  25:   9.5 ( 2.17)  50:   9.3 ( 2.14)
+informed, step 0.001, 20 steps        5:   9.8 ( 2.35)  10:   9.6 ( 2.24)  25:   9.0 ( 2.08)  50:   8.7 ( 2.00)
+informed, step 0.001, 60 steps        5:  10.2 ( 2.52)  10:  10.0 ( 2.49)  25:   8.5 ( 2.07)  50:   8.1 ( 1.85)
+none                                  0:   9.8 ( 2.22)
+normalised, reader trained so         0:   9.0 ( 2.03)  5:   7.7 ( 1.79)  10:   7.7 ( 1.81)  25:   7.9 ( 1.83)  50:   7.8 ( 1.83)
+normalised, reader unchanged          0:   9.8 ( 2.22)  5:   8.6 ( 2.09)  10:   8.7 ( 2.09)  25:   8.7 ( 2.12)  50:   8.8 ( 2.11)
+norms, step 0.001, 60 steps           1:   9.2 ( 2.06)  2:   9.2 ( 2.14)  5:   8.6 ( 1.90)  10:   8.0 ( 1.80)
+norms, step 0.003, 20 steps           1:   9.1 ( 2.06)  2:   9.3 ( 2.17)  5:   8.6 ( 1.89)  10:   8.3 ( 1.79)
+norms, step 0.003, 60 steps           1:   9.2 ( 2.11)  2:   9.6 ( 2.27)  5:   8.6 ( 2.04)  10:   8.3 ( 1.94)
+person                                0:   9.6 ( 2.09)  5:   9.7 ( 2.08)  10:   9.7 ( 2.08)  25:   9.7 ( 2.08)  50:   9.7 ( 2.08)
+posterior, step 0.0003, 20 steps      5:   9.8 ( 2.22)  10:   9.8 ( 2.22)  25:   9.7 ( 2.22)  50:   9.8 ( 2.22)
+posterior, step 0.001, 60 steps       5:   9.8 ( 2.22)  10:   9.8 ( 2.22)  25:   9.9 ( 2.22)  50:  10.0 ( 2.20)
+posterior, step 0.003, 20 steps       5:   9.7 ( 2.22)  10:   9.8 ( 2.22)  25:   9.7 ( 2.20)  50:   9.8 ( 2.21)
+posterior, step 0.003, 60 steps       5:   9.7 ( 2.22)  10:   9.8 ( 2.22)  25:  10.0 ( 2.21)  50:  10.0 ( 2.21)
+taught                                0:   9.3 ( 2.16)  5:   9.4 ( 2.16)  10:   9.4 ( 2.16)  25:   9.4 ( 2.16)  50:   9.5 ( 2.16)
+vector, step 0.01, 60 steps           1:   9.0 ( 2.07)  2:   9.3 ( 2.08)  5:   8.8 ( 1.93)  10:   8.6 ( 1.79)
+vector, step 0.03, 60 steps           1:   9.3 ( 2.18)  2:   9.8 ( 2.21)  5:   8.9 ( 2.09)  10:   8.2 ( 1.91)
+
+search: tuning people, words wrong % (nll)
+all, step 0.0001, 20 steps            1:   8.4 ( 1.95)  2:   8.4 ( 2.08)  5:   8.2 ( 1.95)  10:   7.2 ( 1.87)
+all, step 0.0001, 60 steps            1:   8.6 ( 1.99)  2:   8.8 ( 2.16)  5:   8.3 ( 2.11)  10:   7.4 ( 2.10)
+all, step 0.0003, 20 steps            1:   8.5 ( 2.30)  2:   9.2 ( 2.46)  5:   8.7 ( 2.52)  10:   8.5 ( 2.59)
+all, step 0.0003, 60 steps            1:   8.8 ( 2.48)  2:   9.9 ( 2.68)  5:   9.1 ( 2.83)  10:   9.0 ( 2.98)
+all, step 0.001, 20 steps             1:  16.8 ( 7.13)  2:  16.8 ( 6.82)  5:  13.9 ( 5.25)  10:  12.0 ( 5.39)
+all, step 0.001, 60 steps             1:  20.1 ( 9.18)  2:  19.3 ( 8.55)  5:  15.2 ( 6.50)  10:  12.6 ( 6.39)
+confident, step 0.0003, 20 steps      5:   9.7 ( 2.19)  10:   9.5 ( 2.18)  25:   9.3 ( 2.18)  50:   9.3 ( 2.18)
+confident, step 0.0003, 60 steps      5:   9.6 ( 2.27)  10:   9.4 ( 2.27)  25:   9.4 ( 2.23)  50:   9.4 ( 2.22)
+confident, step 0.001, 20 steps       5:   9.8 ( 2.29)  10:   9.4 ( 2.28)  25:   9.3 ( 2.25)  50:   9.5 ( 2.25)
+confident, step 0.001, 60 steps       5:   9.8 ( 2.50)  10:   9.9 ( 2.51)  25:   9.6 ( 2.39)  50:  10.0 ( 2.45)
+confident, step 0.003, 20 steps       5:  10.1 ( 2.58)  10:   9.7 ( 2.54)  25:   9.5 ( 2.43)  50:  10.0 ( 2.43)
+confident, step 0.003, 60 steps       5:  11.0 ( 3.01)  10:  10.1 ( 2.89)  25:   9.6 ( 2.64)  50:  10.7 ( 2.86)
+entropy, step 0.0003, 20 steps        5:   9.5 ( 2.19)  10:   9.5 ( 2.19)  25:   9.2 ( 2.15)  50:   9.3 ( 2.15)
+entropy, step 0.0003, 60 steps        5:   9.6 ( 2.26)  10:   9.7 ( 2.27)  25:   9.2 ( 2.19)  50:   9.3 ( 2.20)
+entropy, step 0.001, 20 steps         5:   9.7 ( 2.28)  10:   9.7 ( 2.29)  25:   8.9 ( 2.19)  50:   9.3 ( 2.19)
+entropy, step 0.001, 60 steps         5:   9.6 ( 2.54)  10:   9.8 ( 2.54)  25:   9.0 ( 2.48)  50:  10.0 ( 2.53)
+entropy, step 0.003, 20 steps         5:   9.7 ( 2.62)  10:   9.6 ( 2.64)  25:   9.0 ( 2.40)  50:   9.8 ( 2.49)
+entropy, step 0.003, 60 steps         5:  10.2 ( 3.11)  10:   9.6 ( 3.03)  25:   8.9 ( 2.82)  50:  10.5 ( 3.16)
+informed, step 0.0003, 20 steps       5:   9.3 ( 2.17)  10:   9.0 ( 2.15)  25:   9.0 ( 2.10)  50:   8.9 ( 2.07)
+informed, step 0.0003, 60 steps       5:   9.3 ( 2.18)  10:   9.1 ( 2.23)  25:   8.6 ( 2.02)  50:   8.3 ( 1.95)
+informed, step 0.001, 20 steps        5:   9.0 ( 2.20)  10:   9.2 ( 2.23)  25:   8.6 ( 2.01)  50:   8.2 ( 1.93)
+informed, step 0.001, 60 steps        5:   9.7 ( 2.30)  10:   9.7 ( 2.46)  25:   7.7 ( 1.97)  50:   7.7 ( 1.74)
+informed, step 0.003, 20 steps        5:   9.9 ( 2.29)  10:  10.0 ( 2.51)  25:   7.8 ( 1.97)  50:   7.8 ( 1.74)
+informed, step 0.003, 60 steps        5:   9.5 ( 2.56)  10:  10.5 ( 3.14)  25:   7.8 ( 2.16)  50:   7.7 ( 1.95)
+none                                  0:   9.5 ( 2.16)
+normalised, reader trained so         0:   8.1 ( 1.86)  5:   8.0 ( 1.84)  10:   7.5 ( 1.84)  25:   7.9 ( 1.86)  50:   7.9 ( 1.86)
+normalised, reader unchanged          0:   9.5 ( 2.16)  5:   8.1 ( 2.09)  10:   8.4 ( 2.10)  25:   8.3 ( 2.10)  50:   8.4 ( 2.09)
+norms, step 0.001, 20 steps           1:   8.8 ( 2.02)  2:   8.9 ( 2.08)  5:   8.4 ( 1.96)  10:   8.7 ( 1.89)
+norms, step 0.001, 60 steps           1:   8.7 ( 1.97)  2:   8.4 ( 2.06)  5:   8.1 ( 1.93)  10:   7.6 ( 1.80)
+norms, step 0.003, 20 steps           1:   8.7 ( 1.97)  2:   8.5 ( 2.08)  5:   8.1 ( 1.95)  10:   8.0 ( 1.79)
+norms, step 0.003, 60 steps           1:   8.5 ( 2.01)  2:   8.8 ( 2.18)  5:   8.1 ( 2.10)  10:   8.0 ( 1.98)
+norms, step 0.01, 20 steps            1:   8.7 ( 2.26)  2:   9.2 ( 2.45)  5:   8.6 ( 2.44)  10:   8.4 ( 2.24)
+norms, step 0.01, 60 steps            1:   8.9 ( 2.39)  2:   9.6 ( 2.71)  5:   8.8 ( 2.74)  10:   8.4 ( 2.58)
+person                                0:   9.6 ( 2.14)  5:   9.6 ( 2.15)  10:   9.6 ( 2.15)  25:   9.6 ( 2.15)  50:   9.6 ( 2.15)
+posterior, step 0.0003, 20 steps      5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.2 ( 2.17)  50:   9.3 ( 2.16)
+posterior, step 0.0003, 60 steps      5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.4 ( 2.17)  50:   9.4 ( 2.15)
+posterior, step 0.001, 20 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.3 ( 2.16)  50:   9.5 ( 2.16)
+posterior, step 0.001, 60 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.6 ( 2.18)  50:   9.5 ( 2.13)
+posterior, step 0.003, 20 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.2 ( 2.14)  50:   9.3 ( 2.14)
+posterior, step 0.003, 60 steps       5:   9.5 ( 2.16)  10:   9.5 ( 2.16)  25:   9.4 ( 2.14)  50:   9.4 ( 2.11)
+taught                                0:   9.3 ( 2.15)  5:   9.2 ( 2.15)  10:   9.4 ( 2.15)  25:   9.5 ( 2.15)  50:   9.4 ( 2.14)
+vector, step 0.01, 20 steps           1:   9.1 ( 2.08)  2:   8.8 ( 1.98)  5:   8.4 ( 1.90)  10:   8.8 ( 1.80)
+vector, step 0.01, 60 steps           1:   8.8 ( 2.06)  2:   8.4 ( 1.97)  5:   8.2 ( 1.86)  10:   8.3 ( 1.75)
+vector, step 0.03, 20 steps           1:   8.8 ( 2.11)  2:   8.7 ( 1.98)  5:   8.4 ( 1.89)  10:   8.4 ( 1.77)
+vector, step 0.03, 60 steps           1:   8.7 ( 2.13)  2:   8.8 ( 2.10)  5:   8.0 ( 1.98)  10:   7.7 ( 1.77)
+vector, step 0.1, 20 steps            1:  10.5 ( 2.71)  2:   9.7 ( 2.40)  5:   8.6 ( 2.21)  10:   8.4 ( 1.93)
+vector, step 0.1, 60 steps            1:  11.6 ( 2.92)  2:   9.7 ( 2.61)  5:   9.2 ( 2.54)  10:   7.9 ( 2.02)
+
+best: tuning people, words wrong % (nll)
+all, step 0.0001, 20 steps            1:   9.1 ( 2.05)  2:   9.1 ( 2.19)  5:   8.6 ( 1.97)  10:   7.9 ( 1.88)
+both: confident, step 0.0003, 20 steps52:   9.1 ( 2.18)
+both: entropy, step 0.001, 20 steps   52:   9.1 ( 2.18)
+both: informed, step 0.001, 60 steps  52:   8.1 ( 1.91)
+both: normalised, reader trained so   52:   7.9 ( 1.82)
+both: person                          52:   9.2 ( 2.12)
+both: posterior, step 0.003, 20 steps 52:   9.4 ( 2.19)
+both: taught                          52:   9.1 ( 2.21)
+confident, step 0.0003, 20 steps      5:   9.8 ( 2.24)  10:   9.8 ( 2.24)  25:   9.7 ( 2.23)  50:   9.7 ( 2.23)
+confident, step 0.0003, 60 steps      5:   9.8 ( 2.29)  10:   9.5 ( 2.30)  25:   9.8 ( 2.27)  50:   9.7 ( 2.26)
+entropy, step 0.0003, 20 steps        5:   9.8 ( 2.24)  10:   9.8 ( 2.24)  25:   9.6 ( 2.22)  50:   9.7 ( 2.22)
+entropy, step 0.001, 20 steps         5:  10.0 ( 2.33)  10:   9.6 ( 2.33)  25:   9.4 ( 2.22)  50:   9.5 ( 2.22)
+entropy, step 0.003, 60 steps         5:  10.9 ( 3.08)  10:  10.0 ( 3.04)  25:   9.2 ( 2.83)  50:   9.5 ( 2.83)
+informed, step 0.0003, 20 steps       5:   9.8 ( 2.25)  10:   9.5 ( 2.21)  25:   9.5 ( 2.17)  50:   9.3 ( 2.14)
+informed, step 0.001, 20 steps        5:   9.8 ( 2.35)  10:   9.6 ( 2.24)  25:   9.0 ( 2.08)  50:   8.7 ( 2.00)
+informed, step 0.001, 60 steps        5:  10.2 ( 2.52)  10:  10.0 ( 2.49)  25:   8.5 ( 2.07)  50:   8.1 ( 1.85)
+none                                  0:   9.8 ( 2.22)
+normalised, reader trained so         0:   9.0 ( 2.03)  5:   7.7 ( 1.79)  10:   7.7 ( 1.81)  25:   7.9 ( 1.83)  50:   7.8 ( 1.83)
+normalised, reader unchanged          0:   9.8 ( 2.22)  5:   8.6 ( 2.09)  10:   8.7 ( 2.09)  25:   8.7 ( 2.12)  50:   8.8 ( 2.11)
+norms, step 0.001, 60 steps           1:   9.2 ( 2.06)  2:   9.2 ( 2.14)  5:   8.6 ( 1.90)  10:   8.0 ( 1.80)
+norms, step 0.003, 20 steps           1:   9.1 ( 2.06)  2:   9.3 ( 2.17)  5:   8.6 ( 1.89)  10:   8.3 ( 1.79)
+norms, step 0.003, 60 steps           1:   9.2 ( 2.11)  2:   9.6 ( 2.27)  5:   8.6 ( 2.04)  10:   8.3 ( 1.94)
+person                                0:   9.6 ( 2.09)  5:   9.7 ( 2.08)  10:   9.7 ( 2.08)  25:   9.7 ( 2.08)  50:   9.7 ( 2.08)
+posterior, step 0.0003, 20 steps      5:   9.8 ( 2.22)  10:   9.8 ( 2.22)  25:   9.7 ( 2.22)  50:   9.8 ( 2.22)
+posterior, step 0.001, 60 steps       5:   9.8 ( 2.22)  10:   9.8 ( 2.22)  25:   9.9 ( 2.22)  50:  10.0 ( 2.20)
+posterior, step 0.003, 20 steps       5:   9.7 ( 2.22)  10:   9.8 ( 2.22)  25:   9.7 ( 2.20)  50:   9.8 ( 2.21)
+posterior, step 0.003, 60 steps       5:   9.7 ( 2.22)  10:   9.8 ( 2.22)  25:  10.0 ( 2.21)  50:  10.0 ( 2.21)
+taught                                0:   9.3 ( 2.16)  5:   9.4 ( 2.16)  10:   9.4 ( 2.16)  25:   9.4 ( 2.16)  50:   9.5 ( 2.16)
+vector, step 0.01, 60 steps           1:   9.0 ( 2.07)  2:   9.3 ( 2.08)  5:   8.8 ( 1.93)  10:   8.6 ( 1.79)
+vector, step 0.03, 60 steps           1:   9.3 ( 2.18)  2:   9.8 ( 2.21)  5:   8.9 ( 2.09)  10:   8.2 ( 1.91)
+
+== TUNE, c, pixels, reader
+best_s35_0.json 757 s
+best_s29_0.json 905 s
+best_s19_0.json 928 s
+best_s55_0.json 938 s
+best_s46_0.json 879 s
+best_s5_0.json 785 s
+best_s30_0.json 765 s
+best_s17_0.json 962 s
+best_s11_0.json 781 s
+best_s19_1.json 983 s
+best_s13_0.json 1051 s
+best_s29_1.json 898 s
+best_s35_1.json 774 s
+best_s55_1.json 888 s
+best_s5_1.json 794 s
+best_s46_1.json 864 s
+best_s17_1.json 869 s
+best_s30_1.json 670 s
+best_s11_1.json 678 s
+best_s13_1.json 886 s
+best_s19_2.json 752 s
+best_s35_2.json 603 s
+best_s29_2.json 720 s
+best_s55_2.json 722 s
+best_s5_2.json 662 s
+best_s46_2.json 767 s
+best_s17_2.json 852 s
+best_s30_2.json 682 s
+best_s11_2.json 648 s
+best_s13_2.json 819 s
+
+search: tuning people, words wrong % (nll)
+
+best: tuning people, words wrong % (nll)
+all, step 0.0001, 20 steps            1:  16.9 ( 4.12)  2:  16.4 ( 3.82)  5:  15.1 ( 3.45)  10:  14.5 ( 3.10)
+both: confident, step 0.0003, 20 steps52:  16.3 ( 3.84)
+both: entropy, step 0.001, 20 steps   52:  16.1 ( 4.02)
+both: informed, step 0.001, 60 steps  52:  15.5 ( 3.61)
+both: normalised, reader trained so   52:  16.9 ( 3.87)
+both: person                          52:  16.3 ( 3.61)
+both: posterior, step 0.003, 20 steps 52:  16.4 ( 3.87)
+both: taught                          52:  16.6 ( 3.72)
+confident, step 0.0003, 20 steps      5:  19.6 ( 4.70)  10:  19.4 ( 4.72)  25:  19.7 ( 4.79)  50:  19.5 ( 4.76)
+confident, step 0.0003, 60 steps      5:  19.2 ( 4.72)  10:  19.6 ( 4.81)  25:  19.6 ( 4.94)  50:  19.5 ( 4.88)
+entropy, step 0.0003, 20 steps        5:  19.6 ( 4.71)  10:  19.6 ( 4.76)  25:  19.6 ( 4.73)  50:  19.5 ( 4.73)
+entropy, step 0.001, 20 steps         5:  19.4 ( 4.82)  10:  19.5 ( 4.95)  25:  19.5 ( 4.88)  50:  19.4 ( 4.86)
+entropy, step 0.003, 60 steps         5:  20.8 ( 6.38)  10:  20.9 ( 7.01)  25:  20.1 ( 6.90)  50:  20.4 ( 7.04)
+informed, step 0.0003, 20 steps       5:  19.4 ( 4.66)  10:  19.2 ( 4.61)  25:  19.1 ( 4.52)  50:  19.1 ( 4.52)
+informed, step 0.001, 20 steps        5:  19.5 ( 4.68)  10:  18.7 ( 4.53)  25:  18.4 ( 4.23)  50:  18.1 ( 4.20)
+informed, step 0.001, 60 steps        5:  20.0 ( 5.02)  10:  18.6 ( 4.81)  25:  17.7 ( 4.08)  50:  16.7 ( 3.92)
+none                                  0:  19.5 ( 4.70)
+normalised, reader trained so         0:  18.8 ( 4.19)  5:  19.0 ( 4.56)  10:  19.0 ( 4.53)  25:  19.3 ( 4.53)  50:  19.2 ( 4.53)
+normalised, reader unchanged          0:  19.5 ( 4.70)  5:  20.7 ( 5.25)  10:  20.6 ( 5.20)  25:  20.6 ( 5.21)  50:  20.7 ( 5.19)
+norms, step 0.001, 60 steps           1:  17.8 ( 4.19)  2:  17.1 ( 3.92)  5:  16.7 ( 3.62)  10:  16.1 ( 3.29)
+norms, step 0.003, 20 steps           1:  17.9 ( 4.20)  2:  17.1 ( 3.90)  5:  16.6 ( 3.61)  10:  16.2 ( 3.30)
+norms, step 0.003, 60 steps           1:  18.5 ( 4.64)  2:  18.0 ( 4.34)  5:  17.0 ( 4.00)  10:  16.0 ( 3.57)
+person                                0:  18.8 ( 4.12)  5:  18.5 ( 4.10)  10:  18.5 ( 4.10)  25:  18.5 ( 4.10)  50:  18.5 ( 4.10)
+posterior, step 0.0003, 20 steps      5:  19.5 ( 4.70)  10:  19.5 ( 4.70)  25:  19.4 ( 4.70)  50:  19.5 ( 4.71)
+posterior, step 0.001, 60 steps       5:  19.6 ( 4.70)  10:  19.5 ( 4.70)  25:  19.8 ( 4.78)  50:  19.7 ( 4.77)
+posterior, step 0.003, 20 steps       5:  19.5 ( 4.69)  10:  19.5 ( 4.69)  25:  19.7 ( 4.72)  50:  19.6 ( 4.73)
+posterior, step 0.003, 60 steps       5:  19.6 ( 4.69)  10:  19.5 ( 4.69)  25:  19.6 ( 4.78)  50:  19.8 ( 4.83)
+taught                                0:  19.0 ( 4.25)  5:  19.1 ( 4.26)  10:  18.9 ( 4.25)  25:  19.0 ( 4.25)  50:  18.9 ( 4.25)
+vector, step 0.01, 60 steps           1:  22.2 ( 4.81)  2:  20.6 ( 4.24)  5:  18.6 ( 3.87)  10:  18.2 ( 3.65)
+vector, step 0.03, 60 steps           1:  24.7 ( 5.60)  2:  22.1 ( 4.75)  5:  19.5 ( 3.97)  10:  18.5 ( 3.56)
+
+== TUNE, HMM, front end
+dim-32_delta-1_units-words_states-2          Gaussians  8   317k  words  17.4%  nll  3.059 at scale 0.05  by slot  7.6  6.9 16.5 51.5 14.4  7.2
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians 16   213k  words  18.2%  nll  3.210 at scale 0.05  by slot  6.5  5.2 19.6 54.3 16.5  7.2
+dim-32_delta-1_units-words_states-2          Gaussians  4   158k  words  18.2%  nll  3.085 at scale 0.05  by slot  8.6  5.8 19.2 52.9 16.2  6.5
+dim-32_delta-1_units-words_states-2          Gaussians 16   634k  words  18.3%  nll  3.191 at scale 0.05  by slot  6.2  6.9 15.8 55.0 15.8 10.3
+dim-32_delta-1_units-words_states-2          Gaussians  2    79k  words  18.9%  nll  3.212 at scale 0.05  by slot  9.6  5.8 20.6 53.6 17.9  5.8
+dim-32_delta-1_units-words_states-2          Gaussians  1    40k  words  19.2%  nll  3.452 at scale 0.05  by slot  8.2  5.8 21.3 52.9 21.3  5.8
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  8   106k  words  19.4%  nll  3.381 at scale 0.05  by slot  9.6  6.9 21.3 55.0 16.5  7.2
+dim-32_delta-1_units-phones_states-2         Gaussians 16   142k  words  19.8%  nll  3.406 at scale 0.05  by slot 10.3  8.2 21.6 52.9 19.6  6.2
+dim-64_delta-1_units-phones_states-2         Gaussians  8   142k  words  20.3%  nll  3.451 at scale 0.05  by slot 11.7 12.0 21.0 51.2 17.9  7.9
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  4    53k  words  20.4%  nll  3.600 at scale 0.05  by slot  8.9  9.3 22.7 53.3 19.9  8.2
+dim-16_delta-1_units-phones_states-2         Gaussians 16    72k  words  20.8%  nll  3.334 at scale 0.1  by slot 11.7  8.2 23.7 58.8 17.5  4.8
+dim-32_delta-1_units-phones_states-2         Gaussians  8    71k  words  21.1%  nll  3.566 at scale 0.05  by slot 10.7  8.2 25.8 55.7 18.2  7.9
+dim-16_delta-1_units-phones_states-2         Gaussians  8    36k  words  21.8%  nll  3.502 at scale 0.1  by slot 13.4  7.2 25.1 60.1 16.8  8.2
+dim-64_delta-1_units-phones_states-2         Gaussians 16   284k  words  21.9%  nll  3.537 at scale 0.05  by slot 10.7 11.0 27.5 54.0 18.2 10.0
+dim-64_delta-1_units-phones_states-2         Gaussians  4    71k  words  22.5%  nll  3.611 at scale 0.05  by slot 12.7 12.0 25.1 56.7 18.6 10.0
+dim-16_delta-1_units-phones_states-2         Gaussians  4    18k  words  23.2%  nll  3.693 at scale 0.1  by slot 13.1  8.2 25.8 58.8 23.0 10.3
+dim-32_delta-1_units-phones_states-2         Gaussians  4    36k  words  23.3%  nll  3.841 at scale 0.05  by slot 12.0  9.3 23.4 60.8 21.0 13.1
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  2    27k  words  24.4%  nll  4.150 at scale 0.05  by slot 12.7 10.3 23.4 59.5 26.1 14.4
+dim-32_delta-1_units-phones_states-2         Gaussians  2    18k  words  24.7%  nll  4.170 at scale 0.05  by slot 12.0 12.4 25.8 62.2 22.3 13.7
+dim-64_delta-1_units-phones_states-2         Gaussians  2    35k  words  25.4%  nll  3.917 at scale 0.05  by slot 12.4 13.7 22.7 62.5 23.4 17.5
+dim-16_delta-0_units-phones_states-2         Gaussians 16    36k  words  26.2%  nll  4.625 at scale 0.1  by slot 12.7 11.7 26.8 60.8 27.1 17.9
+dim-64_delta-0_units-phones_states-2         Gaussians  8    71k  words  26.6%  nll  4.360 at scale 0.1  by slot 10.0 20.3 28.9 63.6 21.6 15.5
+dim-64_delta-0_units-phones_states-2         Gaussians  4    36k  words  26.9%  nll  4.516 at scale 0.1  by slot 10.7 21.0 25.1 62.2 25.4 17.2
+dim-16_delta-1_units-phones_states-2         Gaussians  2     9k  words  27.2%  nll  4.227 at scale 0.1  by slot 15.8 12.0 30.2 60.5 28.2 16.5
+dim-16_delta-0_units-phones_states-2         Gaussians  8    18k  words  27.4%  nll  4.540 at scale 0.2  by slot 11.0 12.7 28.5 64.6 28.5 18.9
+dim-32_delta-0_units-phones_states-2         Gaussians 16    72k  words  27.5%  nll  4.470 at scale 0.1  by slot 11.0 14.4 26.5 64.9 27.5 20.6
+dim-32_delta-0_units-phones_states-2         Gaussians  8    36k  words  28.1%  nll  4.598 at scale 0.1  by slot 11.0 15.5 29.6 63.9 28.9 19.9
+dim-16_delta-0_units-phones_states-2         Gaussians  4     9k  words  28.5%  nll  4.689 at scale 0.2  by slot 13.1 11.0 28.9 64.6 32.0 21.6
+dim-32_delta-0_units-phones_states-2         Gaussians  4    18k  words  28.8%  nll  4.705 at scale 0.1  by slot 17.5 13.7 29.9 62.9 29.6 18.9
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  1    13k  words  28.8%  nll  4.727 at scale 0.05  by slot 14.1 11.7 29.2 60.8 32.0 25.1
+dim-16_delta-1_units-phones_states-2         Gaussians  1     4k  words  29.2%  nll  4.484 at scale 0.1  by slot 15.1 13.7 30.6 61.2 33.3 21.0
+dim-32_delta-1_units-phones_states-2         Gaussians  1     9k  words  29.5%  nll  4.460 at scale 0.1  by slot 14.4 15.5 33.0 66.3 27.8 19.9
+dim-64_delta-0_units-phones_states-2         Gaussians  2    18k  words  29.6%  nll  4.704 at scale 0.1  by slot 15.8 19.6 25.8 64.6 29.9 21.6
+dim-64_delta-1_units-phones_states-2         Gaussians  1    18k  words  29.6%  nll  4.551 at scale 0.05  by slot 12.4 15.5 29.2 64.9 29.2 26.5
+dim-16_delta-0_units-phones_states-2         Gaussians  1     2k  words  29.7%  nll  4.752 at scale 0.2  by slot 14.1 13.7 31.3 65.3 32.3 21.3
+dim-16_delta-0_units-phones_states-2         Gaussians  2     5k  words  30.5%  nll  4.781 at scale 0.2  by slot 18.2 10.3 31.6 65.6 33.7 23.4
+dim-64_delta-0_units-phones_states-2         Gaussians  1     9k  words  30.8%  nll  5.034 at scale 0.1  by slot 12.4 17.2 28.9 64.9 34.4 26.8
+dim-32_delta-0_units-phones_states-2         Gaussians  2     9k  words  31.4%  nll  4.973 at scale 0.1  by slot 14.8 19.9 34.4 64.6 32.0 22.7
+dim-64_delta-0_units-phones_states-2         Gaussians 16   142k  words  31.7%  nll  4.956 at scale 0.1  by slot 12.4 23.4 33.7 66.3 29.9 24.7
+dim-32_delta-0_units-phones_states-2         Gaussians  1     4k  words  32.1%  nll  5.181 at scale 0.1  by slot 14.1 18.2 35.1 66.3 36.4 22.7
+
+== TUNE, HMM, pixels
+dim-32_delta-1_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-16_delta-0_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-32_delta-0_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-16_delta-1_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-16_delta-0_units-phones_states-2 1 0 -21.54 8 s
+dim-32_delta-0_units-phones_states-2 1 0 -43.218 8 s
+dim-16_delta-1_units-phones_states-2 1 0 -26.031 9 s
+dim-32_delta-1_units-phones_states-2 1 0 -53.438 9 s
+dim-16_delta-0_units-phones_states-2 1 1 -20.545 16 s
+dim-32_delta-0_units-phones_states-2 1 1 -41.15 16 s
+dim-16_delta-1_units-phones_states-2 1 1 -24.377 17 s
+dim-32_delta-1_units-phones_states-2 1 1 -50.278 17 s
+dim-16_delta-0_units-phones_states-2 1 2 -20.334 23 s
+dim-32_delta-0_units-phones_states-2 1 2 -40.775 23 s
+dim-16_delta-1_units-phones_states-2 1 2 -23.972 25 s
+dim-32_delta-1_units-phones_states-2 1 2 -49.508 26 s
+dim-16_delta-0_units-phones_states-2 1 3 -20.283 31 s
+dim-32_delta-0_units-phones_states-2 1 3 -40.677 31 s
+dim-16_delta-1_units-phones_states-2 1 3 -23.812 33 s
+dim-32_delta-1_units-phones_states-2 1 3 -49.217 34 s
+dim-32_delta-0_units-phones_states-2 1 4 -40.628 39 s
+dim-16_delta-0_units-phones_states-2 1 4 -20.262 39 s
+dim-16_delta-1_units-phones_states-2 1 4 -23.74 41 s
+dim-32_delta-1_units-phones_states-2 1 4 -49.094 43 s
+dim-32_delta-0_units-phones_states-2 1 5 -40.591 47 s
+dim-16_delta-0_units-phones_states-2 1 5 -20.242 47 s
+dim-16_delta-1_units-phones_states-2 1 5 -23.701 50 s
+dim-32_delta-1_units-phones_states-2 1 5 -49.027 52 s
+dim-32_delta-0_units-phones_states-2 1 6 -40.568 54 s
+dim-16_delta-0_units-phones_states-2 1 6 -20.229 54 s
+dim-16_delta-1_units-phones_states-2 1 6 -23.677 58 s
+dim-32_delta-1_units-phones_states-2 1 6 -48.986 60 s
+dim-32_delta-0_units-phones_states-2 1 7 -40.549 62 s
+dim-16_delta-0_units-phones_states-2 1 7 -20.22 63 s
+dim-16_delta-1_units-phones_states-2 1 7 -23.66 66 s
+dim-32_delta-1_units-phones_states-2 1 7 -48.959 69 s
+dim-32_delta-0_units-phones_states-2 1 8 -40.532 70 s
+dim-16_delta-0_units-phones_states-2 1 8 -20.213 70 s
+dim-16_delta-1_units-phones_states-2 1 8 -23.647 74 s
+dim-32_delta-1_units-phones_states-2 1 8 -48.94 77 s
+dim-32_delta-0_units-phones_states-2 1 9 -40.52 77 s
+dim-16_delta-0_units-phones_states-2 1 9 -20.207 78 s
+dim-16_delta-1_units-phones_states-2 1 9 -23.636 82 s
+dim-32_delta-0_units-phones_states-2 1 10 -40.511 85 s
+dim-32_delta-1_units-phones_states-2 1 9 -48.927 86 s
+dim-16_delta-0_units-phones_states-2 1 10 -20.202 86 s
+dim-16_delta-1_units-phones_states-2 1 10 -23.627 90 s
+dim-32_delta-0_units-phones_states-2 1 11 -40.505 93 s
+dim-16_delta-0_units-phones_states-2 1 11 -20.197 94 s
+dim-32_delta-1_units-phones_states-2 1 10 -48.918 94 s
+dim-32_delta-0_units-phones_states-2 Gaussians 1 words wrong 57.5%
+dim-16_delta-0_units-phones_states-2 Gaussians 1 words wrong 58.1%
+dim-16_delta-1_units-phones_states-2 1 11 -23.621 100 s
+dim-32_delta-1_units-phones_states-2 1 11 -48.91 104 s
+dim-16_delta-1_units-phones_states-2 Gaussians 1 words wrong 56.8%
+dim-32_delta-0_units-phones_states-2 2 0 -40.762 107 s
+dim-16_delta-0_units-phones_states-2 2 0 -20.331 107 s
+dim-32_delta-1_units-phones_states-2 Gaussians 1 words wrong 56.6%
+dim-16_delta-1_units-phones_states-2 2 0 -23.934 115 s
+dim-32_delta-0_units-phones_states-2 2 1 -40.05 116 s
+dim-16_delta-0_units-phones_states-2 2 1 -20.107 116 s
+dim-32_delta-1_units-phones_states-2 2 0 -49.55 120 s
+dim-16_delta-1_units-phones_states-2 2 1 -23.382 124 s
+dim-32_delta-0_units-phones_states-2 2 2 -39.033 125 s
+dim-16_delta-0_units-phones_states-2 2 2 -19.821 125 s
+dim-32_delta-1_units-phones_states-2 2 1 -47.943 130 s
+dim-16_delta-1_units-phones_states-2 2 2 -22.512 133 s
+dim-32_delta-0_units-phones_states-2 2 3 -38.339 134 s
+dim-16_delta-0_units-phones_states-2 2 3 -19.372 134 s
+dim-32_delta-0_units-phones_states-2 Gaussians 2 words wrong 51.3%
+dim-16_delta-0_units-phones_states-2 Gaussians 2 words wrong 54.1%
+dim-32_delta-1_units-phones_states-2 2 2 -45.964 140 s
+dim-16_delta-1_units-phones_states-2 2 3 -21.624 142 s
+dim-16_delta-1_units-phones_states-2 Gaussians 2 words wrong 49.9%
+dim-16_delta-0_units-phones_states-2 4 0 -19.236 148 s
+dim-32_delta-0_units-phones_states-2 4 0 -38.261 148 s
+dim-32_delta-1_units-phones_states-2 2 3 -44.729 150 s
+dim-32_delta-1_units-phones_states-2 Gaussians 2 words wrong 51.8%
+dim-16_delta-0_units-phones_states-2 4 1 -18.907 157 s
+dim-32_delta-0_units-phones_states-2 4 1 -37.364 159 s
+dim-16_delta-1_units-phones_states-2 4 0 -21.581 159 s
+dim-16_delta-0_units-phones_states-2 4 2 -18.615 167 s
+dim-32_delta-1_units-phones_states-2 4 0 -44.742 168 s
+dim-32_delta-0_units-phones_states-2 4 2 -36.447 169 s
+dim-16_delta-1_units-phones_states-2 4 1 -20.947 169 s
+dim-16_delta-0_units-phones_states-2 4 3 -18.288 176 s
+dim-32_delta-0_units-phones_states-2 4 3 -35.793 179 s
+dim-32_delta-1_units-phones_states-2 4 1 -42.948 180 s
+dim-16_delta-1_units-phones_states-2 4 2 -20.383 180 s
+dim-16_delta-0_units-phones_states-2 Gaussians 4 words wrong 51.0%
+dim-32_delta-0_units-phones_states-2 Gaussians 4 words wrong 50.6%
+dim-16_delta-1_units-phones_states-2 4 3 -19.833 190 s
+dim-32_delta-1_units-phones_states-2 4 2 -41.493 191 s
+dim-16_delta-0_units-phones_states-2 8 0 -18.205 191 s
+dim-16_delta-1_units-phones_states-2 Gaussians 4 words wrong 46.1%
+dim-32_delta-0_units-phones_states-2 8 0 -35.721 197 s
+dim-32_delta-1_units-phones_states-2 4 3 -40.628 202 s
+dim-16_delta-0_units-phones_states-2 8 1 -17.856 204 s
+dim-16_delta-1_units-phones_states-2 8 0 -19.829 206 s
+dim-32_delta-1_units-phones_states-2 Gaussians 4 words wrong 45.2%
+dim-32_delta-0_units-phones_states-2 8 1 -34.831 209 s
+dim-16_delta-0_units-phones_states-2 8 2 -17.582 214 s
+dim-16_delta-1_units-phones_states-2 8 1 -19.147 217 s
+dim-32_delta-0_units-phones_states-2 8 2 -34.02 219 s
+dim-32_delta-1_units-phones_states-2 8 0 -40.76 220 s
+dim-16_delta-0_units-phones_states-2 8 3 -17.317 226 s
+dim-16_delta-1_units-phones_states-2 8 2 -18.592 228 s
+dim-16_delta-0_units-phones_states-2 Gaussians 8 words wrong 52.5%
+dim-32_delta-0_units-phones_states-2 8 3 -33.491 230 s
+dim-32_delta-1_units-phones_states-2 8 1 -38.881 234 s
+dim-32_delta-0_units-phones_states-2 Gaussians 8 words wrong 51.7%
+dim-16_delta-1_units-phones_states-2 8 3 -18.089 240 s
+dim-16_delta-0_units-phones_states-2 16 0 -17.237 243 s
+dim-16_delta-1_units-phones_states-2 Gaussians 8 words wrong 44.1%
+dim-32_delta-0_units-phones_states-2 16 0 -33.452 249 s
+dim-32_delta-1_units-phones_states-2 8 2 -37.547 249 s
+dim-16_delta-0_units-phones_states-2 16 1 -16.854 256 s
+dim-16_delta-1_units-phones_states-2 16 0 -18.083 260 s
+dim-32_delta-0_units-phones_states-2 16 1 -32.415 262 s
+dim-32_delta-1_units-phones_states-2 8 3 -36.74 263 s
+dim-16_delta-0_units-phones_states-2 16 2 -16.505 267 s
+dim-32_delta-1_units-phones_states-2 Gaussians 8 words wrong 42.6%
+dim-16_delta-1_units-phones_states-2 16 1 -17.328 273 s
+dim-32_delta-0_units-phones_states-2 16 2 -31.409 276 s
+dim-16_delta-0_units-phones_states-2 16 3 -16.188 279 s
+dim-16_delta-0_units-phones_states-2 Gaussians 16 words wrong 54.2%
+dim-32_delta-1_units-phones_states-2 16 0 -36.918 286 s
+dim-16_delta-1_units-phones_states-2 16 2 -16.705 287 s
+dim-64_delta-0_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-32_delta-0_units-phones_states-2 16 3 -30.823 291 s
+dim-32_delta-0_units-phones_states-2 Gaussians 16 words wrong 52.8%
+dim-64_delta-0_units-phones_states-2 1 0 -87.631 10 s
+dim-64_delta-1_units-phones_states-2 1 recordings too short for their sentence, left out
+dim-16_delta-1_units-phones_states-2 16 3 -16.185 301 s
+dim-32_delta-1_units-phones_states-2 16 1 -34.821 303 s
+dim-16_delta-1_units-phones_states-2 Gaussians 16 words wrong 45.5%
+dim-64_delta-0_units-phones_states-2 1 1 -84.132 19 s
+dim-64_delta-1_units-phones_states-2 1 0 -108.505 10 s
+dim-64_delta-0_units-phones_states-2 1 2 -83.558 27 s
+dim-64_delta-1_units-phones_states-2 1 1 -103.3 19 s
+dim-32_delta-1_units-phones_states-2 16 2 -33.249 320 s
+dim-64_delta-0_units-phones_states-2 1 3 -83.388 35 s
+dim-64_delta-1_units-phones_states-2 1 2 -102.006 29 s
+dim-64_delta-0_units-phones_states-2 1 4 -83.307 44 s
+dim-64_delta-1_units-phones_states-2 1 3 -101.517 38 s
+dim-32_delta-1_units-phones_states-2 16 3 -32.358 338 s
+dim-64_delta-0_units-phones_states-2 1 5 -83.253 52 s
+dim-32_delta-1_units-phones_states-2 Gaussians 16 words wrong 42.0%
+dim-64_delta-1_units-phones_states-2 1 4 -101.314 47 s
+dim-64_delta-0_units-phones_states-2 1 6 -83.208 61 s
+dim-64_delta-1_units-phones_states-2 1 5 -101.212 57 s
+dim-64_delta-0_units-phones_states-2 1 7 -83.172 69 s
+dim-64_delta-1_units-phones_states-2 1 6 -101.148 66 s
+dim-64_delta-0_units-phones_states-2 1 8 -83.144 78 s
+dim-64_delta-0_units-phones_states-2 1 9 -83.124 86 s
+dim-64_delta-1_units-phones_states-2 1 7 -101.103 76 s
+dim-64_delta-0_units-phones_states-2 1 10 -83.108 98 s
+dim-64_delta-1_units-phones_states-2 1 8 -101.071 90 s
+dim-64_delta-0_units-phones_states-2 1 11 -83.095 109 s
+dim-64_delta-1_units-phones_states-2 1 9 -101.045 103 s
+dim-64_delta-0_units-phones_states-2 Gaussians 1 words wrong 59.1%
+dim-64_delta-1_units-phones_states-2 1 10 -101.022 113 s
+dim-64_delta-0_units-phones_states-2 2 0 -83.69 126 s
+dim-64_delta-1_units-phones_states-2 1 11 -101.002 123 s
+dim-64_delta-0_units-phones_states-2 2 1 -82.357 136 s
+dim-64_delta-1_units-phones_states-2 Gaussians 1 words wrong 57.3%
+dim-64_delta-0_units-phones_states-2 2 2 -81.101 146 s
+dim-64_delta-0_units-phones_states-2 2 3 -79.976 157 s
+dim-64_delta-1_units-phones_states-2 2 0 -102.506 149 s
+dim-64_delta-0_units-phones_states-2 Gaussians 2 words wrong 54.2%
+dim-64_delta-0_units-phones_states-2 4 0 -79.782 175 s
+dim-64_delta-1_units-phones_states-2 2 1 -99.686 165 s
+dim-64_delta-0_units-phones_states-2 4 1 -77.675 196 s
+dim-64_delta-1_units-phones_states-2 2 2 -96.48 185 s
+dim-64_delta-1_units-phones_states-2 2 3 -93.913 197 s
+dim-64_delta-0_units-phones_states-2 4 2 -76.055 209 s
+dim-64_delta-1_units-phones_states-2 Gaussians 2 words wrong 50.1%
+dim-64_delta-0_units-phones_states-2 4 3 -75.2 220 s
+dim-64_delta-0_units-phones_states-2 Gaussians 4 words wrong 48.9%
+dim-64_delta-1_units-phones_states-2 4 0 -94.02 219 s
+dim-64_delta-0_units-phones_states-2 8 0 -75.338 238 s
+dim-64_delta-1_units-phones_states-2 4 1 -90.275 234 s
+dim-64_delta-0_units-phones_states-2 8 1 -73.174 251 s
+dim-64_delta-1_units-phones_states-2 4 2 -87.932 247 s
+dim-64_delta-0_units-phones_states-2 8 2 -71.395 267 s
+dim-64_delta-1_units-phones_states-2 4 3 -86.565 261 s
+dim-64_delta-0_units-phones_states-2 8 3 -70.416 280 s
+dim-64_delta-1_units-phones_states-2 Gaussians 4 words wrong 42.4%
+dim-64_delta-0_units-phones_states-2 Gaussians 8 words wrong 48.6%
+dim-64_delta-1_units-phones_states-2 8 0 -87.311 299 s
+dim-64_delta-0_units-phones_states-2 16 0 -70.447 312 s
+dim-64_delta-1_units-phones_states-2 8 1 -83.567 319 s
+dim-64_delta-0_units-phones_states-2 16 1 -67.754 331 s
+dim-64_delta-1_units-phones_states-2 8 2 -81.263 342 s
+dim-64_delta-0_units-phones_states-2 16 2 -65.594 358 s
+dim-64_delta-1_units-phones_states-2 8 3 -79.994 362 s
+dim-64_delta-0_units-phones_states-2 16 3 -64.347 386 s
+dim-64_delta-1_units-phones_states-2 Gaussians 8 words wrong 42.8%
+dim-64_delta-0_units-phones_states-2 Gaussians 16 words wrong 51.7%
+dim-64_delta-1_units-phones_states-2 16 0 -80.776 406 s
+dim-64_delta-1_units-phones_states-2 16 1 -76.348 436 s
+dim-64_delta-1_units-phones_states-2 16 2 -73.275 470 s
+dim-64_delta-1_units-phones_states-2 16 3 -71.522 499 s
+dim-64_delta-1_units-phones_states-2 Gaussians 16 words wrong 42.9%
+dim-32_delta-1_units-words_states-2 0 recordings too short for their sentence, left out
+dim-32_delta-1_units-phones_states-3_rate-2 0 recordings too short for their sentence, left out
+dim-32_delta-1_units-words_states-2 1 0 -50.748 13 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 0 -37.049 21 s
+dim-32_delta-1_units-words_states-2 1 1 -47.813 24 s
+dim-32_delta-1_units-words_states-2 1 2 -47.03 35 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 1 -32.254 39 s
+dim-32_delta-1_units-words_states-2 1 3 -46.704 47 s
+dim-32_delta-1_units-words_states-2 1 4 -46.552 58 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 2 -30.925 59 s
+dim-32_delta-1_units-words_states-2 1 5 -46.469 70 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 3 -30.392 77 s
+dim-32_delta-1_units-words_states-2 1 6 -46.414 81 s
+dim-32_delta-1_units-words_states-2 1 7 -46.374 93 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 4 -30.125 94 s
+dim-32_delta-1_units-words_states-2 1 8 -46.347 104 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 5 -29.978 112 s
+dim-32_delta-1_units-words_states-2 1 9 -46.322 115 s
+dim-32_delta-1_units-words_states-2 1 10 -46.298 126 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 6 -29.89 129 s
+dim-32_delta-1_units-words_states-2 1 11 -46.278 138 s
+dim-32_delta-1_units-words_states-2 Gaussians 1 words wrong 45.4%
+dim-32_delta-1_units-phones_states-3_rate-2 1 7 -29.835 149 s
+dim-32_delta-1_units-words_states-2 2 0 -46.896 163 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 8 -29.8 168 s
+dim-32_delta-1_units-words_states-2 2 1 -44.937 178 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 9 -29.778 188 s
+dim-32_delta-1_units-words_states-2 2 2 -42.853 198 s
+dim-32_delta-1_units-phones_states-3_rate-2 1 10 -29.763 206 s
+dim-32_delta-1_units-words_states-2 2 3 -41.701 213 s
+dim-32_delta-1_units-words_states-2 Gaussians 2 words wrong 41.5%
+dim-32_delta-1_units-phones_states-3_rate-2 1 11 -29.75 224 s
+dim-32_delta-1_units-words_states-2 4 0 -41.688 239 s
+dim-32_delta-1_units-words_states-2 4 1 -39.38 257 s
+dim-32_delta-1_units-phones_states-3_rate-2 Gaussians 1 words wrong 51.0%
+dim-32_delta-1_units-words_states-2 4 2 -37.624 274 s
+dim-32_delta-1_units-phones_states-3_rate-2 2 0 -30.376 278 s
+dim-32_delta-1_units-words_states-2 4 3 -36.741 292 s
+dim-32_delta-1_units-phones_states-3_rate-2 2 1 -28.848 298 s
+dim-32_delta-1_units-words_states-2 Gaussians 4 words wrong 37.6%
+dim-32_delta-1_units-phones_states-3_rate-2 2 2 -27.162 319 s
+dim-32_delta-1_units-words_states-2 8 0 -36.904 327 s
+dim-32_delta-1_units-phones_states-3_rate-2 2 3 -26.081 341 s
+dim-32_delta-1_units-words_states-2 8 1 -34.409 353 s
+dim-32_delta-1_units-phones_states-3_rate-2 Gaussians 2 words wrong 49.7%
+dim-32_delta-1_units-words_states-2 8 2 -32.64 379 s
+dim-32_delta-1_units-phones_states-3_rate-2 4 0 -26.184 398 s
+dim-32_delta-1_units-words_states-2 8 3 -31.757 407 s
+dim-32_delta-1_units-words_states-2 Gaussians 8 words wrong 37.1%
+dim-32_delta-1_units-phones_states-3_rate-2 4 1 -24.422 421 s
+dim-32_delta-1_units-phones_states-3_rate-2 4 2 -22.926 445 s
+dim-32_delta-1_units-words_states-2 16 0 -31.929 457 s
+dim-32_delta-1_units-phones_states-3_rate-2 4 3 -21.887 468 s
+dim-32_delta-1_units-words_states-2 16 1 -28.872 499 s
+dim-32_delta-1_units-phones_states-3_rate-2 Gaussians 4 words wrong 45.5%
+dim-32_delta-1_units-phones_states-3_rate-2 8 0 -21.875 529 s
+dim-32_delta-1_units-words_states-2 16 2 -26.43 546 s
+dim-32_delta-1_units-phones_states-3_rate-2 8 1 -19.889 559 s
+dim-32_delta-1_units-phones_states-3_rate-2 8 2 -18.445 588 s
+dim-32_delta-1_units-words_states-2 16 3 -25.258 590 s
+dim-32_delta-1_units-words_states-2 Gaussians 16 words wrong 37.7%
+dim-32_delta-1_units-phones_states-3_rate-2 8 3 -17.579 615 s
+dim-32_delta-1_units-phones_states-3_rate-2 Gaussians 8 words wrong 43.0%
+dim-32_delta-1_units-phones_states-3_rate-2 16 0 -17.726 689 s
+dim-32_delta-1_units-phones_states-3_rate-2 16 1 -15.584 734 s
+dim-32_delta-1_units-phones_states-3_rate-2 16 2 -13.97 783 s
+dim-32_delta-1_units-phones_states-3_rate-2 16 3 -13.031 827 s
+dim-32_delta-1_units-phones_states-3_rate-2 Gaussians 16 words wrong 44.3%
+dim-32_delta-1_units-words_states-2          Gaussians  8   317k  words  37.1%  nll  6.722 at scale 0.05  by slot 26.1 19.6 38.5 70.4 50.2 17.5
+dim-32_delta-1_units-words_states-2          Gaussians  4   158k  words  37.6%  nll  6.690 at scale 0.05  by slot 24.1 19.2 39.9 72.9 51.2 18.6
+dim-32_delta-1_units-words_states-2          Gaussians 16   634k  words  37.7%  nll  7.169 at scale 0.05  by slot 23.7 23.4 38.5 71.1 49.8 19.6
+dim-32_delta-1_units-words_states-2          Gaussians  2    79k  words  41.5%  nll  7.499 at scale 0.05  by slot 27.8 22.3 47.8 72.5 54.0 24.4
+dim-32_delta-1_units-phones_states-2         Gaussians 16   142k  words  42.0%  nll  6.899 at scale 0.05  by slot 26.8 24.7 44.7 78.4 50.9 26.8
+dim-64_delta-1_units-phones_states-2         Gaussians  4    71k  words  42.4%  nll  8.379 at scale 0.05  by slot 30.6 26.5 41.9 76.3 54.3 24.7
+dim-32_delta-1_units-phones_states-2         Gaussians  8    71k  words  42.6%  nll  7.214 at scale 0.05  by slot 28.9 27.8 45.0 73.9 53.6 26.1
+dim-64_delta-1_units-phones_states-2         Gaussians  8   142k  words  42.8%  nll  7.883 at scale 0.05  by slot 30.6 25.1 47.1 78.4 49.8 26.1
+dim-64_delta-1_units-phones_states-2         Gaussians 16   284k  words  42.9%  nll  7.739 at scale 0.05  by slot 30.2 22.7 46.7 77.0 51.9 28.9
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  8   106k  words  43.0%  nll  9.592 at scale 0.05  by slot 30.2 26.8 39.9 79.4 53.6 28.2
+dim-16_delta-1_units-phones_states-2         Gaussians  8    36k  words  44.1%  nll  7.262 at scale 0.05  by slot 25.8 30.6 46.0 79.4 52.2 30.6
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians 16   213k  words  44.3%  nll  9.631 at scale 0.05  by slot 28.9 25.4 41.9 80.1 57.0 32.6
+dim-32_delta-1_units-phones_states-2         Gaussians  4    36k  words  45.2%  nll  7.678 at scale 0.05  by slot 29.2 33.7 47.1 77.0 51.9 32.6
+dim-32_delta-1_units-words_states-2          Gaussians  1    40k  words  45.4%  nll  8.242 at scale 0.05  by slot 30.9 32.3 47.4 74.6 60.1 26.8
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  4    53k  words  45.5%  nll 10.155 at scale 0.05  by slot 32.3 30.6 46.0 78.4 57.7 28.2
+dim-16_delta-1_units-phones_states-2         Gaussians 16    72k  words  45.5%  nll  7.317 at scale 0.05  by slot 25.8 30.2 45.7 82.8 57.4 31.3
+dim-16_delta-1_units-phones_states-2         Gaussians  4    18k  words  46.1%  nll  7.530 at scale 0.05  by slot 23.0 33.7 48.5 83.8 54.3 33.3
+dim-64_delta-0_units-phones_states-2         Gaussians  8    71k  words  48.6%  nll  7.712 at scale 0.05  by slot 31.3 28.2 52.2 83.2 59.5 37.5
+dim-64_delta-0_units-phones_states-2         Gaussians  4    36k  words  48.9%  nll  7.716 at scale 0.05  by slot 32.0 33.3 50.2 80.8 60.1 37.1
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  2    27k  words  49.7%  nll 12.050 at scale 0.05  by slot 30.6 38.1 50.2 82.8 58.1 38.5
+dim-16_delta-1_units-phones_states-2         Gaussians  2     9k  words  49.9%  nll  7.971 at scale 0.05  by slot 25.4 35.1 54.0 84.2 66.3 34.4
+dim-64_delta-1_units-phones_states-2         Gaussians  2    35k  words  50.1%  nll 10.480 at scale 0.05  by slot 31.6 33.7 47.8 83.8 63.2 40.5
+dim-32_delta-0_units-phones_states-2         Gaussians  4    18k  words  50.6%  nll  8.107 at scale 0.05  by slot 36.1 39.5 48.5 80.8 60.1 38.8
+dim-32_delta-1_units-phones_states-3_rate-2  Gaussians  1    13k  words  51.0%  nll 13.789 at scale 0.05  by slot 27.1 37.5 52.2 84.5 67.4 37.1
+dim-16_delta-0_units-phones_states-2         Gaussians  4     9k  words  51.0%  nll  8.099 at scale 0.1  by slot 29.9 41.9 50.5 80.4 64.9 38.5
+dim-32_delta-0_units-phones_states-2         Gaussians  2     9k  words  51.3%  nll  8.704 at scale 0.05  by slot 33.7 44.3 47.4 80.1 60.5 41.9
+dim-32_delta-0_units-phones_states-2         Gaussians  8    36k  words  51.7%  nll  8.061 at scale 0.05  by slot 38.1 36.1 50.5 82.1 64.3 38.8
+dim-64_delta-0_units-phones_states-2         Gaussians 16   142k  words  51.7%  nll  8.219 at scale 0.05  by slot 34.4 34.7 51.2 84.9 62.5 42.3
+dim-32_delta-1_units-phones_states-2         Gaussians  2    18k  words  51.8%  nll  9.069 at scale 0.05  by slot 33.3 41.9 49.1 82.1 62.5 41.9
+dim-16_delta-0_units-phones_states-2         Gaussians  8    18k  words  52.5%  nll  8.200 at scale 0.1  by slot 30.6 44.7 49.1 82.1 68.7 39.5
+dim-32_delta-0_units-phones_states-2         Gaussians 16    72k  words  52.8%  nll  8.349 at scale 0.05  by slot 37.1 37.5 48.1 84.9 65.3 44.0
+dim-16_delta-0_units-phones_states-2         Gaussians  2     5k  words  54.1%  nll  8.700 at scale 0.1  by slot 35.1 43.6 52.6 81.8 69.1 42.3
+dim-16_delta-0_units-phones_states-2         Gaussians 16    36k  words  54.2%  nll  8.625 at scale 0.1  by slot 33.3 41.9 48.5 86.6 71.5 43.3
+dim-64_delta-0_units-phones_states-2         Gaussians  2    18k  words  54.2%  nll  9.150 at scale 0.05  by slot 36.4 45.7 51.9 81.4 64.9 44.7
+dim-32_delta-1_units-phones_states-2         Gaussians  1     9k  words  56.6%  nll 10.432 at scale 0.05  by slot 32.3 50.5 54.3 84.2 68.7 49.5
+dim-16_delta-1_units-phones_states-2         Gaussians  1     4k  words  56.8%  nll  9.035 at scale 0.05  by slot 30.6 47.1 58.8 88.3 73.2 42.6
+dim-64_delta-1_units-phones_states-2         Gaussians  1    18k  words  57.3%  nll 14.457 at scale 0.05  by slot 37.5 46.4 54.3 89.0 73.5 43.3
+dim-32_delta-0_units-phones_states-2         Gaussians  1     4k  words  57.5%  nll  9.168 at scale 0.05  by slot 34.4 49.8 54.3 87.3 71.5 47.8
+dim-16_delta-0_units-phones_states-2         Gaussians  1     2k  words  58.1%  nll  9.198 at scale 0.05  by slot 32.6 54.0 57.0 85.9 70.4 48.5
+dim-64_delta-0_units-phones_states-2         Gaussians  1     9k  words  59.1%  nll 10.248 at scale 0.05  by slot 39.2 46.7 58.4 85.9 74.6 49.8
+
+== TUNE, c, HMM, front end
+best: {'c': {'dim': 32, 'delta': 1, 'units': 'words', 'states': 2}, 'M': 8, 'scale': 0.05, 'file': 'r7opp/hmm_net/dim-32_delta-1_units-words_states-2_M8.pt'}
+s19 727 s
+s29 744 s
+s35 585 s
+s55 916 s
+s46 905 s
+s5 833 s
+s30 598 s
+s17 1144 s
+s11 746 s
+s13 842 s
+tuning people, words wrong % (nll)
+both all, diagonal, 100     52:  17.4 ( 2.93)
+both all, diagonal, 1000    52:  17.4 ( 2.94)
+both all, diagonal, 30      52:  17.4 ( 2.93)
+both all, diagonal, 300     52:  17.3 ( 2.93)
+both all, full, 100         52:  12.1 ( 2.23)
+both all, full, 1000        52:  14.0 ( 2.44)
+both all, full, 30          52:  12.3 ( 2.21)
+both all, full, 300         52:  12.5 ( 2.31)
+both all, shift, 100        52:  17.8 ( 2.97)
+both all, shift, 1000       52:  17.4 ( 2.97)
+both all, shift, 30         52:  17.8 ( 2.97)
+both all, shift, 300        52:  17.5 ( 2.97)
+both best, diagonal, 100    52:  17.3 ( 2.93)
+both best, diagonal, 1000   52:  17.4 ( 2.94)
+both best, diagonal, 30     52:  17.5 ( 2.93)
+both best, diagonal, 300    52:  17.3 ( 2.93)
+both best, full, 100        52:  12.2 ( 2.21)
+both best, full, 1000       52:  14.0 ( 2.43)
+both best, full, 30         52:  12.1 ( 2.20)
+both best, full, 300        52:  12.7 ( 2.30)
+both best, shift, 100       52:  17.8 ( 2.97)
+both best, shift, 1000      52:  17.4 ( 2.97)
+both best, shift, 30        52:  17.8 ( 2.97)
+both best, shift, 300       52:  17.6 ( 2.97)
+none                        0:  17.2 ( 3.03)
+silent all, diagonal, 100   5:  17.3 ( 2.93)  10:  17.3 ( 2.93)  25:  17.2 ( 2.93)  50:  17.4 ( 2.94)
+silent all, diagonal, 1000  5:  16.9 ( 2.98)  10:  16.8 ( 2.97)  25:  17.1 ( 2.95)  50:  17.3 ( 2.94)
+silent all, diagonal, 30    5:  17.2 ( 2.92)  10:  17.4 ( 2.93)  25:  17.4 ( 2.93)  50:  17.3 ( 2.94)
+silent all, diagonal, 300   5:  16.9 ( 2.95)  10:  17.2 ( 2.94)  25:  17.4 ( 2.93)  50:  17.3 ( 2.94)
+silent all, full, 100       5:  15.0 ( 2.63)  10:  14.2 ( 2.51)  25:  13.2 ( 2.34)  50:  12.4 ( 2.29)
+silent all, full, 1000      5:  16.7 ( 2.80)  10:  16.1 ( 2.72)  25:  14.6 ( 2.55)  50:  14.0 ( 2.46)
+silent all, full, 30        5:  16.3 ( 2.84)  10:  14.4 ( 2.60)  25:  13.5 ( 2.35)  50:  13.0 ( 2.29)
+silent all, full, 300       5:  16.0 ( 2.68)  10:  15.0 ( 2.56)  25:  13.6 ( 2.39)  50:  13.0 ( 2.34)
+silent all, shift, 100      5:  17.3 ( 2.97)  10:  17.4 ( 2.97)  25:  17.6 ( 2.97)  50:  17.8 ( 2.97)
+silent all, shift, 1000     5:  17.3 ( 3.00)  10:  17.2 ( 2.98)  25:  17.3 ( 2.97)  50:  17.4 ( 2.97)
+silent all, shift, 30       5:  17.8 ( 2.96)  10:  17.7 ( 2.97)  25:  17.7 ( 2.97)  50:  17.8 ( 2.97)
+silent all, shift, 300      5:  17.4 ( 2.97)  10:  17.4 ( 2.97)  25:  17.4 ( 2.97)  50:  17.6 ( 2.97)
+silent best, diagonal, 100  5:  17.3 ( 2.92)  10:  17.2 ( 2.92)  25:  17.2 ( 2.93)  50:  17.4 ( 2.93)
+silent best, diagonal, 1000 5:  16.9 ( 2.98)  10:  16.8 ( 2.96)  25:  17.1 ( 2.95)  50:  17.4 ( 2.94)
+silent best, diagonal, 30   5:  17.2 ( 2.92)  10:  17.3 ( 2.92)  25:  17.3 ( 2.93)  50:  17.4 ( 2.93)
+silent best, diagonal, 300  5:  16.9 ( 2.95)  10:  17.2 ( 2.94)  25:  17.4 ( 2.93)  50:  17.3 ( 2.93)
+silent best, full, 100      5:  15.2 ( 2.66)  10:  14.5 ( 2.56)  25:  13.1 ( 2.36)  50:  13.1 ( 2.30)
+silent best, full, 1000     5:  16.6 ( 2.80)  10:  15.6 ( 2.70)  25:  14.3 ( 2.53)  50:  13.8 ( 2.45)
+silent best, full, 30       5:  16.3 ( 2.90)  10:  15.3 ( 2.69)  25:  13.0 ( 2.38)  50:  13.1 ( 2.31)
+silent best, full, 300      5:  15.7 ( 2.69)  10:  15.1 ( 2.58)  25:  13.5 ( 2.40)  50:  12.8 ( 2.34)
+silent best, shift, 100     5:  17.3 ( 2.96)  10:  17.4 ( 2.96)  25:  17.6 ( 2.97)  50:  17.7 ( 2.97)
+silent best, shift, 1000    5:  17.3 ( 3.00)  10:  17.2 ( 2.98)  25:  17.3 ( 2.97)  50:  17.4 ( 2.97)
+silent best, shift, 30      5:  17.7 ( 2.96)  10:  17.7 ( 2.96)  25:  17.7 ( 2.97)  50:  17.8 ( 2.97)
+silent best, shift, 300     5:  17.4 ( 2.97)  10:  17.4 ( 2.97)  25:  17.4 ( 2.97)  50:  17.6 ( 2.97)
+text, diagonal, 100         1:  17.1 ( 2.99)  2:  17.0 ( 2.95)  5:  16.7 ( 2.92)  10:  17.1 ( 2.90)
+text, diagonal, 1000        1:  17.2 ( 3.02)  2:  17.1 ( 3.01)  5:  17.0 ( 2.98)  10:  16.8 ( 2.96)
+text, diagonal, 30          1:  17.4 ( 2.98)  2:  17.3 ( 2.93)  5:  17.2 ( 2.90)  10:  17.2 ( 2.89)
+text, diagonal, 300         1:  17.1 ( 3.00)  2:  17.0 ( 2.98)  5:  16.9 ( 2.94)  10:  17.0 ( 2.92)
+text, full, 100             1:  15.4 ( 2.70)  2:  13.9 ( 2.52)  5:  13.3 ( 2.36)  10:  12.7 ( 2.28)
+text, full, 1000            1:  16.7 ( 2.91)  2:  16.0 ( 2.81)  5:  15.1 ( 2.68)  10:  14.9 ( 2.56)
+text, full, 30              1:  15.8 ( 2.78)  2:  14.8 ( 2.72)  5:  13.3 ( 2.50)  10:  12.2 ( 2.35)
+text, full, 300             1:  16.1 ( 2.80)  2:  14.8 ( 2.65)  5:  14.2 ( 2.49)  10:  13.1 ( 2.36)
+text, shift, 100            1:  17.1 ( 3.00)  2:  17.1 ( 2.97)  5:  17.0 ( 2.95)  10:  17.3 ( 2.95)
+text, shift, 1000           1:  17.4 ( 3.02)  2:  17.3 ( 3.01)  5:  17.3 ( 2.99)  10:  17.1 ( 2.98)
+text, shift, 30             1:  17.4 ( 3.00)  2:  16.9 ( 2.96)  5:  17.1 ( 2.95)  10:  17.5 ( 2.94)
+text, shift, 300            1:  17.3 ( 3.01)  2:  17.2 ( 2.99)  5:  17.2 ( 2.97)  10:  17.2 ( 2.96)
+
+== TUNE, c, HMM, pixels
+best: {'c': {'dim': 32, 'delta': 1, 'units': 'words', 'states': 2}, 'M': 8, 'scale': 0.05, 'file': 'r7opp/hmm_pixels/dim-32_delta-1_units-words_states-2_M8.pt'}
+s35 503 s
+s29 802 s
+s19 817 s
+s55 842 s
+s5 497 s
+s46 806 s
+s30 504 s
+s17 893 s
+s11 447 s
+s13 681 s
+tuning people, words wrong % (nll)
+both all, diagonal, 100     52:  33.8 ( 6.25)
+both all, diagonal, 1000    52:  33.9 ( 6.27)
+both all, diagonal, 30      52:  33.8 ( 6.24)
+both all, diagonal, 300     52:  33.6 ( 6.25)
+both all, full, 100         52:  32.6 ( 5.47)
+both all, full, 1000        52:  36.5 ( 6.13)
+both all, full, 30          52:  31.4 ( 5.34)
+both all, full, 300         52:  33.8 ( 5.74)
+both all, shift, 100        52:  36.8 ( 6.94)
+both all, shift, 1000       52:  36.6 ( 6.85)
+both all, shift, 30         52:  36.8 ( 6.95)
+both all, shift, 300        52:  36.7 ( 6.91)
+both best, diagonal, 100    52:  33.8 ( 6.26)
+both best, diagonal, 1000   52:  33.9 ( 6.28)
+both best, diagonal, 30     52:  33.9 ( 6.25)
+both best, diagonal, 300    52:  33.6 ( 6.27)
+both best, full, 100        52:  31.9 ( 5.40)
+both best, full, 1000       52:  35.7 ( 6.03)
+both best, full, 30         52:  30.6 ( 5.33)
+both best, full, 300        52:  34.0 ( 5.70)
+both best, shift, 100       52:  36.9 ( 6.94)
+both best, shift, 1000      52:  36.7 ( 6.86)
+both best, shift, 30        52:  36.9 ( 6.95)
+both best, shift, 300       52:  36.7 ( 6.91)
+none                        0:  37.0 ( 6.69)
+silent all, diagonal, 100   5:  35.6 ( 6.33)  10:  34.9 ( 6.33)  25:  34.6 ( 6.30)  50:  33.7 ( 6.27)
+silent all, diagonal, 1000  5:  35.7 ( 6.48)  10:  35.4 ( 6.41)  25:  34.4 ( 6.32)  50:  34.1 ( 6.28)
+silent all, diagonal, 30    5:  35.7 ( 6.32)  10:  35.0 ( 6.34)  25:  34.4 ( 6.30)  50:  33.7 ( 6.27)
+silent all, diagonal, 300   5:  35.3 ( 6.38)  10:  35.2 ( 6.34)  25:  34.3 ( 6.30)  50:  33.6 ( 6.27)
+silent all, full, 100       5:  37.5 ( 6.20)  10:  35.9 ( 6.06)  25:  33.3 ( 5.66)  50:  31.6 ( 5.48)
+silent all, full, 1000      5:  36.8 ( 6.08)  10:  36.5 ( 6.24)  25:  36.4 ( 6.21)  50:  35.8 ( 6.13)
+silent all, full, 30        5:  37.7 ( 6.55)  10:  36.0 ( 6.22)  25:  33.7 ( 5.68)  50:  32.1 ( 5.48)
+silent all, full, 300       5:  37.6 ( 6.24)  10:  37.8 ( 6.25)  25:  35.6 ( 5.89)  50:  33.9 ( 5.73)
+silent all, shift, 100      5:  37.2 ( 6.89)  10:  36.7 ( 6.90)  25:  37.1 ( 6.95)  50:  36.8 ( 6.94)
+silent all, shift, 1000     5:  36.9 ( 6.73)  10:  37.0 ( 6.76)  25:  36.8 ( 6.82)  50:  36.6 ( 6.85)
+silent all, shift, 30       5:  37.1 ( 6.96)  10:  36.8 ( 6.95)  25:  37.2 ( 6.97)  50:  36.8 ( 6.95)
+silent all, shift, 300      5:  36.8 ( 6.81)  10:  36.3 ( 6.83)  25:  37.1 ( 6.90)  50:  36.8 ( 6.91)
+silent best, diagonal, 100  5:  35.9 ( 6.35)  10:  35.2 ( 6.37)  25:  34.6 ( 6.32)  50:  33.9 ( 6.28)
+silent best, diagonal, 1000 5:  36.0 ( 6.48)  10:  35.6 ( 6.42)  25:  34.5 ( 6.33)  50:  34.2 ( 6.29)
+silent best, diagonal, 30   5:  36.2 ( 6.36)  10:  35.2 ( 6.38)  25:  34.7 ( 6.33)  50:  33.8 ( 6.28)
+silent best, diagonal, 300  5:  35.6 ( 6.39)  10:  35.4 ( 6.37)  25:  34.5 ( 6.32)  50:  33.9 ( 6.28)
+silent best, full, 100      5:  38.4 ( 6.24)  10:  35.6 ( 6.09)  25:  33.2 ( 5.66)  50:  31.2 ( 5.45)
+silent best, full, 1000     5:  36.2 ( 6.07)  10:  36.2 ( 6.15)  25:  36.0 ( 6.13)  50:  35.8 ( 6.02)
+silent best, full, 30       5:  38.0 ( 6.66)  10:  36.8 ( 6.26)  25:  34.4 ( 5.76)  50:  31.7 ( 5.48)
+silent best, full, 300      5:  37.0 ( 6.24)  10:  36.1 ( 6.25)  25:  34.6 ( 5.88)  50:  33.5 ( 5.64)
+silent best, shift, 100     5:  37.1 ( 6.91)  10:  36.7 ( 6.92)  25:  37.2 ( 6.96)  50:  36.9 ( 6.95)
+silent best, shift, 1000    5:  37.0 ( 6.74)  10:  37.0 ( 6.76)  25:  37.0 ( 6.82)  50:  36.7 ( 6.86)
+silent best, shift, 30      5:  37.4 ( 6.99)  10:  37.0 ( 6.97)  25:  36.9 ( 6.99)  50:  36.9 ( 6.96)
+silent best, shift, 300     5:  36.9 ( 6.82)  10:  36.6 ( 6.85)  25:  37.1 ( 6.91)  50:  36.9 ( 6.92)
+text, diagonal, 100         1:  35.6 ( 6.35)  2:  34.7 ( 6.24)  5:  34.3 ( 6.17)  10:  33.9 ( 6.13)
+text, diagonal, 1000        1:  36.4 ( 6.61)  2:  35.9 ( 6.54)  5:  35.6 ( 6.42)  10:  35.2 ( 6.32)
+text, diagonal, 30          1:  35.4 ( 6.26)  2:  34.8 ( 6.16)  5:  33.8 ( 6.13)  10:  33.7 ( 6.11)
+text, diagonal, 300         1:  36.1 ( 6.48)  2:  35.6 ( 6.37)  5:  35.2 ( 6.26)  10:  35.0 ( 6.18)
+text, full, 100             1:  36.0 ( 6.03)  2:  34.8 ( 5.65)  5:  32.6 ( 5.37)  10:  30.8 ( 5.10)
+text, full, 1000            1:  36.7 ( 6.10)  2:  34.9 ( 5.84)  5:  32.9 ( 5.60)  10:  32.2 ( 5.47)
+text, full, 30              1:  39.1 ( 6.61)  2:  36.5 ( 6.26)  5:  33.2 ( 5.99)  10:  31.5 ( 5.63)
+text, full, 300             1:  35.5 ( 5.91)  2:  34.2 ( 5.59)  5:  32.3 ( 5.41)  10:  30.7 ( 5.19)
+text, shift, 100            1:  36.5 ( 6.73)  2:  36.4 ( 6.73)  5:  36.3 ( 6.77)  10:  36.6 ( 6.79)
+text, shift, 1000           1:  36.8 ( 6.69)  2:  36.8 ( 6.69)  5:  36.7 ( 6.71)  10:  36.9 ( 6.73)
+text, shift, 30             1:  37.0 ( 6.80)  2:  36.1 ( 6.76)  5:  36.5 ( 6.79)  10:  36.6 ( 6.81)
+text, shift, 300            1:  36.8 ( 6.71)  2:  36.8 ( 6.71)  5:  36.9 ( 6.73)  10:  37.0 ( 6.76)
+
+== TEST, front end
+c_s24_0.json 662 s
+c_s10_0.json 788 s
+c_s52_0.json 794 s
+c_s8_0.json 932 s
+c_s43_0.json 863 s
+c_s3_0.json 728 s
+c_s51_0.json 902 s
+c_s16_0.json 908 s
+c_s12_0.json 661 s
+c_s10_1.json 861 s
+c_s52_1.json 888 s
+c_s37_0.json 951 s
+c_s8_1.json 1029 s
+c_s24_1.json 758 s
+c_s43_1.json 837 s
+c_s51_1.json 893 s
+c_s3_1.json 763 s
+c_s12_1.json 670 s
+c_s16_1.json 932 s
+c_s37_1.json 942 s
+c_s10_2.json 910 s
+c_s52_2.json 926 s
+c_s8_2.json 1036 s
+c_s24_2.json 755 s
+c_s43_2.json 836 s
+c_s3_2.json 676 s
+c_s51_2.json 874 s
+c_s16_2.json 819 s
+s10 125 s
+s52 111 s
+s8 150 s
+s24 101 s
+s43 113 s
+s51 123 s
+c_s12_2.json 577 s
+s16 126 s
+s3 83 s
+s12 77 s
+s37 121 s
+c_s37_2.json 874 s
+Mean over people of errors in %, [95% interval over people and sentences]
+a  reader                      words                              +11.0 [+7.4, +15.0]
+a  reader                      words, corpus link added           +10.4 [+6.8, +14.4]
+a  reader                      words, corpus link divided out     +12.1 [+8.4, +16.1]
+a  reader                      letter                             +36.9 [+25.4, +48.9]
+a  reader                      other five                          +5.9 [+3.0, +9.2]
+a  reader                      nll                                 +2.5 [+1.5, +3.9]
+
+b  preposition, sentences that break the rule: errors after planting | planted minus control | the other five words
+b  whole, plain, 0.5                                              +19.1 [+12.1, +26.6] |   +1.8 [-0.8, +4.3] |  +16.9 [+13.6, +20.4]
+b  whole, divided out, 0.5                                        +18.2 [+11.5, +25.3] |   +0.9 [-1.7, +3.5] |  +16.9 [+13.5, +20.4]
+b  whole, trained with the prior, 0.5                             +18.2 [+11.8, +25.1] |   +0.9 [-1.7, +3.2] |  +17.1 [+14.1, +20.1]
+b  whole, balanced, 0.5                                           +18.1 [+11.4, +25.4] |   +0.8 [-1.6, +3.1] |  +17.4 [+14.1, +20.7]
+b  short, plain, 0.5                                              +17.6 [+11.5, +24.5] |   -0.9 [-3.9, +1.4] |  +18.3 [+14.3, +22.1]
+b  short, divided out, 0.5                                        +16.5 [+10.7, +23.1] |   -2.1 [-5.0, +0.4] |  +18.3 [+14.3, +22.1]
+b  short, trained with the prior, 0.5                             +18.1 [+11.8, +25.1] |   -0.4 [-2.8, +1.9] |  +18.2 [+14.3, +22.1]
+b  short, balanced, 0.5                                           +17.6 [+12.0, +23.9] |   -0.9 [-3.3, +1.4] |  +18.6 [+14.8, +22.2]
+b  HMM, 0.5                                                       +25.8 [+18.3, +33.7] |   +2.1 [-0.2, +4.4]
+b  whole, plain, 0.9                                              +29.8 [+22.7, +37.4] |  +12.5 [+8.1, +17.2] |  +16.9 [+13.5, +20.4]
+b  whole, divided out, 0.9                                        +24.6 [+17.7, +32.1] |   +7.3 [+3.0, +11.7] |  +16.7 [+13.3, +20.2]
+b  whole, trained with the prior, 0.9                             +21.7 [+15.9, +27.9] |   +4.4 [+0.7, +7.8] |  +16.8 [+13.4, +20.4]
+b  whole, balanced, 0.9                                           +27.0 [+19.7, +34.5] |   +9.7 [+5.8, +13.8] |  +18.0 [+14.0, +22.3]
+b  short, plain, 0.9                                              +17.9 [+12.2, +24.1] |   -0.6 [-3.2, +1.7] |  +17.9 [+13.9, +22.1]
+b  short, divided out, 0.9                                        +15.3 [+10.1, +21.0] |   -3.2 [-6.1, -0.7] |  +17.9 [+13.8, +22.1]
+b  short, trained with the prior, 0.9                             +19.5 [+13.2, +26.3] |   +1.0 [-1.7, +3.6] |  +18.1 [+14.1, +22.2]
+b  short, balanced, 0.9                                           +19.9 [+13.7, +26.5] |   +1.3 [-1.4, +4.3] |  +20.8 [+16.3, +25.2]
+b  NAMED short view: short, divided out, tuned, 0.9               +17.2 [+11.6, +23.3] |   -1.1 [-3.4, +1.1]
+b  NAMED whole view: whole, trained with the prior, 0.9           +21.6 [+15.9, +27.5] |   +3.6 [+0.3, +6.7]
+b  HMM, 0.9                                                       +25.8 [+18.9, +33.4] |   +2.2 [-0.7, +4.9]
+b  whole, plain, 1.0                                              +42.3 [+35.4, +49.5] |  +24.9 [+19.4, +30.5] |  +17.7 [+14.1, +21.6]
+b  whole, divided out, 1.0                                        +21.6 [+16.0, +27.8] |   +4.3 [+0.9, +7.6] |  +17.7 [+14.1, +21.6]
+b  whole, trained with the prior, 1.0                             +23.6 [+17.7, +29.8] |   +6.3 [+2.2, +10.4] |  +16.8 [+13.5, +20.3]
+b  short, plain, 1.0                                              +18.5 [+12.8, +25.0] |   +0.0 [-2.5, +2.5] |  +18.1 [+14.0, +22.3]
+b  short, divided out, 1.0                                        +14.1 [+9.2, +19.5] |   -4.4 [-7.7, -1.5] |  +18.1 [+14.0, +22.2]
+b  short, trained with the prior, 1.0                             +23.5 [+17.5, +30.0] |   +4.9 [+1.1, +8.8] |  +18.6 [+14.3, +22.9]
+b  HMM, 1.0                                                       +26.8 [+20.7, +33.1] |   +3.1 [-0.5, +6.7]
+
+c  reader  no recording                                                             +10.9 [+7.3, +14.9]
+c  reader  NAMED both 52: both: normalised, reader trained so                        +8.8 [+6.0, +12.0]   against no recording   -2.1 [-4.0, -0.2] p 0.014, better for 8
+c  reader  NAMED silent 10: normalised, reader trained so                            +8.7 [+5.7, +12.1]   against no recording   -2.2 [-3.7, -0.6] p 0.010, better for 9
+c  reader  NAMED silent 25: normalised, reader trained so                            +8.9 [+5.8, +12.3]   against no recording   -2.1 [-3.5, -0.6] p 0.004, better for 9
+c  reader  NAMED silent 5: normalised, reader trained so                             +9.0 [+5.9, +12.4]   against no recording   -1.9 [-3.5, -0.4] p 0.010, better for 9
+c  reader  NAMED silent 50: normalised, reader trained so                            +8.8 [+5.7, +12.3]   against no recording   -2.1 [-3.6, -0.7] p 0.004, better for 9
+c  reader  NAMED text 1: vector, step 0.01, 60 steps                                +11.9 [+7.7, +16.5]   against no recording   +1.0 [-0.5, +2.7] p 0.117, better for 3
+c  reader  NAMED text 10: all, step 0.0001, 20 steps                                 +8.0 [+5.6, +10.6]   against no recording   -2.9 [-5.3, -0.8] p 0.016, better for 7
+c  reader  NAMED text 2: all, step 0.0001, 20 steps                                 +10.1 [+6.8, +13.9]   against no recording   -0.8 [-2.5, +0.7] p 0.307, better for 7
+c  reader  NAMED text 5: all, step 0.0001, 20 steps                                  +9.4 [+6.3, +13.0]   against no recording   -1.5 [-3.5, +0.1] p 0.070, better for 7
+c  reader  all, step 0.0001, 20 steps, 1                                            +10.7 [+7.2, +14.5]   against no recording   -0.2 [-1.3, +0.9] p 0.553, better for 7
+c  reader  all, step 0.0001, 20 steps, 2                                            +10.1 [+6.8, +13.9]   against no recording   -0.8 [-2.5, +0.7] p 0.307, better for 7
+c  reader  all, step 0.0001, 20 steps, 5                                             +9.4 [+6.3, +13.0]   against no recording   -1.5 [-3.5, +0.1] p 0.070, better for 7
+c  reader  all, step 0.0001, 20 steps, 10                                            +8.0 [+5.6, +10.6]   against no recording   -2.9 [-5.3, -0.8] p 0.016, better for 7
+c  reader  confident, step 0.0003, 20 steps, 5                                      +10.9 [+7.3, +14.9]   against no recording   +0.0 [-0.3, +0.3] p 1.000, better for 4
+c  reader  confident, step 0.0003, 20 steps, 10                                     +11.0 [+7.3, +14.9]   against no recording   +0.1 [-0.2, +0.3] p 0.617, better for 5
+c  reader  confident, step 0.0003, 20 steps, 25                                     +10.9 [+7.3, +14.8]   against no recording   -0.0 [-0.2, +0.2] p 0.750, better for 4
+c  reader  confident, step 0.0003, 20 steps, 50                                     +10.8 [+7.2, +14.8]   against no recording   -0.1 [-0.3, +0.1] p 0.250, better for 4
+c  reader  confident, step 0.0003, 60 steps, 5                                      +11.0 [+7.3, +15.1]   against no recording   +0.1 [-0.4, +0.6] p 0.512, better for 4
+c  reader  confident, step 0.0003, 60 steps, 10                                     +11.0 [+7.4, +15.0]   against no recording   +0.1 [-0.3, +0.6] p 0.359, better for 3
+c  reader  confident, step 0.0003, 60 steps, 25                                     +10.9 [+7.2, +15.0]   against no recording   +0.0 [-0.5, +0.5] p 0.980, better for 4
+c  reader  confident, step 0.0003, 60 steps, 50                                     +10.9 [+7.2, +15.0]   against no recording   +0.0 [-0.4, +0.4] p 1.000, better for 4
+c  reader  entropy, step 0.0003, 20 steps, 5                                        +10.8 [+7.3, +14.8]   against no recording   -0.1 [-0.4, +0.3] p 0.727, better for 4
+c  reader  entropy, step 0.0003, 20 steps, 10                                       +10.8 [+7.3, +14.8]   against no recording   -0.1 [-0.5, +0.4] p 0.750, better for 4
+c  reader  entropy, step 0.0003, 20 steps, 25                                       +10.7 [+7.2, +14.6]   against no recording   -0.2 [-0.6, +0.1] p 0.188, better for 5
+c  reader  entropy, step 0.0003, 20 steps, 50                                       +10.7 [+7.1, +14.6]   against no recording   -0.2 [-0.6, +0.1] p 0.109, better for 6
+c  reader  entropy, step 0.001, 20 steps, 5                                         +11.1 [+7.5, +15.0]   against no recording   +0.2 [-0.4, +0.9] p 0.287, better for 3
+c  reader  entropy, step 0.001, 20 steps, 10                                        +10.8 [+7.2, +14.7]   against no recording   -0.1 [-0.8, +0.7] p 0.766, better for 5
+c  reader  entropy, step 0.001, 20 steps, 25                                        +10.8 [+7.1, +14.8]   against no recording   -0.1 [-0.8, +0.6] p 0.609, better for 5
+c  reader  entropy, step 0.001, 20 steps, 50                                        +10.7 [+7.0, +14.6]   against no recording   -0.2 [-0.9, +0.4] p 0.359, better for 6
+c  reader  entropy, step 0.003, 60 steps, 5                                         +12.0 [+8.1, +16.4]   against no recording   +1.1 [-0.3, +2.7] p 0.086, better for 3
+c  reader  entropy, step 0.003, 60 steps, 10                                        +11.3 [+7.9, +15.1]   against no recording   +0.4 [-0.8, +1.7] p 0.221, better for 3
+c  reader  entropy, step 0.003, 60 steps, 25                                        +11.2 [+7.5, +15.3]   against no recording   +0.3 [-0.9, +1.6] p 0.562, better for 3
+c  reader  entropy, step 0.003, 60 steps, 50                                        +10.6 [+6.9, +14.5]   against no recording   -0.3 [-1.7, +1.1] p 0.559, better for 4
+c  reader  informed, step 0.0003, 20 steps, 5                                       +10.7 [+7.0, +14.7]   against no recording   -0.2 [-0.6, +0.0] p 0.078, better for 6
+c  reader  informed, step 0.0003, 20 steps, 10                                      +10.8 [+7.3, +14.8]   against no recording   -0.1 [-0.4, +0.2] p 0.547, better for 5
+c  reader  informed, step 0.0003, 20 steps, 25                                      +10.5 [+7.0, +14.3]   against no recording   -0.4 [-0.9, -0.1] p 0.047, better for 6
+c  reader  informed, step 0.0003, 20 steps, 50                                      +10.4 [+6.9, +14.2]   against no recording   -0.5 [-0.9, -0.1] p 0.016, better for 7
+c  reader  informed, step 0.001, 20 steps, 5                                        +10.7 [+7.0, +14.7]   against no recording   -0.2 [-0.8, +0.4] p 0.332, better for 6
+c  reader  informed, step 0.001, 20 steps, 10                                       +10.8 [+7.2, +14.6]   against no recording   -0.1 [-0.9, +0.6] p 0.613, better for 6
+c  reader  informed, step 0.001, 20 steps, 25                                        +9.9 [+6.7, +13.5]   against no recording   -1.0 [-1.9, -0.2] p 0.016, better for 8
+c  reader  informed, step 0.001, 20 steps, 50                                        +9.6 [+6.4, +13.0]   against no recording   -1.3 [-2.2, -0.6] p 0.008, better for 8
+c  reader  informed, step 0.001, 60 steps, 5                                        +11.0 [+7.6, +14.5]   against no recording   +0.1 [-1.5, +1.5] p 0.926, better for 4
+c  reader  informed, step 0.001, 60 steps, 10                                       +10.9 [+7.5, +14.5]   against no recording   +0.0 [-1.3, +1.2] p 0.953, better for 4
+c  reader  informed, step 0.001, 60 steps, 25                                        +9.2 [+6.2, +12.3]   against no recording   -1.7 [-3.4, -0.4] p 0.014, better for 9
+c  reader  informed, step 0.001, 60 steps, 50                                        +8.5 [+5.7, +11.6]   against no recording   -2.4 [-3.8, -1.1] p 0.004, better for 9
+c  reader  norms, step 0.001, 60 steps, 1                                           +10.6 [+7.3, +14.3]   against no recording   -0.3 [-1.3, +0.8] p 0.555, better for 6
+c  reader  norms, step 0.001, 60 steps, 2                                           +10.2 [+6.8, +14.1]   against no recording   -0.7 [-2.3, +0.6] p 0.344, better for 6
+c  reader  norms, step 0.001, 60 steps, 5                                            +9.5 [+6.4, +13.1]   against no recording   -1.4 [-3.2, -0.1] p 0.027, better for 7
+c  reader  norms, step 0.001, 60 steps, 10                                           +8.4 [+5.7, +11.5]   against no recording   -2.5 [-4.4, -1.0] p 0.008, better for 8
+c  reader  norms, step 0.003, 20 steps, 1                                           +10.6 [+7.2, +14.3]   against no recording   -0.3 [-1.5, +0.8] p 0.547, better for 6
+c  reader  norms, step 0.003, 20 steps, 2                                           +10.4 [+6.9, +14.3]   against no recording   -0.5 [-2.1, +0.8] p 0.477, better for 5
+c  reader  norms, step 0.003, 20 steps, 5                                            +9.3 [+6.3, +12.9]   against no recording   -1.6 [-3.5, -0.1] p 0.031, better for 7
+c  reader  norms, step 0.003, 20 steps, 10                                           +8.3 [+5.6, +11.3]   against no recording   -2.6 [-4.6, -1.0] p 0.008, better for 8
+c  reader  norms, step 0.003, 60 steps, 1                                           +11.0 [+7.3, +15.1]   against no recording   +0.1 [-1.1, +1.4] p 0.805, better for 4
+c  reader  norms, step 0.003, 60 steps, 2                                           +10.5 [+6.8, +14.7]   against no recording   -0.4 [-2.2, +1.3] p 0.625, better for 5
+c  reader  norms, step 0.003, 60 steps, 5                                            +9.6 [+6.6, +13.2]   against no recording   -1.3 [-3.2, +0.4] p 0.105, better for 6
+c  reader  norms, step 0.003, 60 steps, 10                                           +8.2 [+5.7, +11.0]   against no recording   -2.7 [-5.1, -0.8] p 0.012, better for 8
+c  reader  posterior, step 0.0003, 20 steps, 5                                      +10.9 [+7.3, +14.9]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  posterior, step 0.0003, 20 steps, 10                                     +10.9 [+7.3, +14.9]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  posterior, step 0.0003, 20 steps, 25                                     +11.0 [+7.3, +14.9]   against no recording   +0.1 [-0.1, +0.3] p 0.562, better for 2
+c  reader  posterior, step 0.0003, 20 steps, 50                                     +10.8 [+7.2, +14.8]   against no recording   -0.1 [-0.4, +0.1] p 0.062, better for 5
+c  reader  posterior, step 0.001, 60 steps, 5                                       +10.9 [+7.3, +14.8]   against no recording   -0.0 [-0.2, +0.0] p 0.500, better for 2
+c  reader  posterior, step 0.001, 60 steps, 10                                      +10.9 [+7.3, +14.9]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  posterior, step 0.001, 60 steps, 25                                      +11.1 [+7.4, +15.1]   against no recording   +0.2 [-0.3, +0.8] p 0.305, better for 5
+c  reader  posterior, step 0.001, 60 steps, 50                                      +11.2 [+7.4, +15.4]   against no recording   +0.3 [-0.2, +0.9] p 0.211, better for 3
+c  reader  posterior, step 0.003, 20 steps, 5                                       +10.8 [+7.3, +14.8]   against no recording   -0.1 [-0.2, +0.0] p 0.250, better for 3
+c  reader  posterior, step 0.003, 20 steps, 10                                      +10.9 [+7.3, +14.9]   against no recording   -0.0 [-0.2, +0.1] p 0.750, better for 3
+c  reader  posterior, step 0.003, 20 steps, 25                                      +10.9 [+7.2, +14.9]   against no recording   +0.0 [-0.4, +0.4] p 0.781, better for 4
+c  reader  posterior, step 0.003, 20 steps, 50                                      +11.0 [+7.3, +15.0]   against no recording   +0.1 [-0.4, +0.6] p 0.754, better for 7
+c  reader  posterior, step 0.003, 60 steps, 5                                       +10.9 [+7.3, +14.8]   against no recording   -0.0 [-0.2, +0.1] p 0.625, better for 3
+c  reader  posterior, step 0.003, 60 steps, 10                                      +10.8 [+7.2, +14.8]   against no recording   -0.1 [-0.2, +0.1] p 0.562, better for 4
+c  reader  posterior, step 0.003, 60 steps, 25                                      +11.2 [+7.5, +15.2]   against no recording   +0.3 [-0.2, +0.9] p 0.016, better for 0
+c  reader  posterior, step 0.003, 60 steps, 50                                      +11.1 [+7.4, +15.1]   against no recording   +0.2 [-0.5, +0.8] p 0.391, better for 3
+c  reader  vector, step 0.01, 60 steps, 1                                           +11.9 [+7.7, +16.5]   against no recording   +1.0 [-0.5, +2.7] p 0.117, better for 3
+c  reader  vector, step 0.01, 60 steps, 2                                           +11.5 [+7.3, +16.2]   against no recording   +0.6 [-1.1, +2.3] p 0.387, better for 3
+c  reader  vector, step 0.01, 60 steps, 5                                           +10.6 [+7.0, +14.8]   against no recording   -0.3 [-1.5, +0.9] p 0.393, better for 5
+c  reader  vector, step 0.01, 60 steps, 10                                           +9.3 [+6.4, +12.7]   against no recording   -1.6 [-3.2, -0.3] p 0.012, better for 8
+c  reader  vector, step 0.03, 60 steps, 1                                           +12.6 [+8.0, +17.7]   against no recording   +1.7 [-0.3, +4.0] p 0.084, better for 2
+c  reader  vector, step 0.03, 60 steps, 2                                           +12.0 [+7.5, +17.1]   against no recording   +1.1 [-1.1, +3.3] p 0.281, better for 2
+c  reader  vector, step 0.03, 60 steps, 5                                           +10.7 [+7.1, +15.0]   against no recording   -0.2 [-2.1, +1.5] p 0.742, better for 5
+c  reader  vector, step 0.03, 60 steps, 10                                           +9.1 [+6.3, +12.2]   against no recording   -1.8 [-4.0, +0.0] p 0.047, better for 7
+c  reader  normalised, reader unchanged, 0                                          +10.9 [+7.3, +14.9]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  normalised, reader unchanged, 5                                           +9.0 [+5.8, +12.6]   against no recording   -1.9 [-3.6, -0.4] p 0.027, better for 8
+c  reader  normalised, reader unchanged, 10                                          +8.8 [+5.8, +12.1]   against no recording   -2.1 [-3.7, -0.6] p 0.027, better for 7
+c  reader  normalised, reader unchanged, 25                                          +8.9 [+5.9, +12.3]   against no recording   -2.0 [-3.6, -0.5] p 0.029, better for 7
+c  reader  normalised, reader unchanged, 50                                          +8.9 [+5.9, +12.3]   against no recording   -2.0 [-3.6, -0.6] p 0.027, better for 7
+c  reader  normalised, reader trained so, 0                                         +12.0 [+7.6, +16.6]   against no recording   +1.1 [-0.3, +2.7] p 0.109, better for 3
+c  reader  normalised, reader trained so, 5                                          +9.0 [+5.9, +12.4]   against no recording   -1.9 [-3.5, -0.4] p 0.010, better for 9
+c  reader  normalised, reader trained so, 10                                         +8.7 [+5.7, +12.1]   against no recording   -2.2 [-3.7, -0.6] p 0.010, better for 9
+c  reader  normalised, reader trained so, 25                                         +8.9 [+5.8, +12.3]   against no recording   -2.1 [-3.5, -0.6] p 0.004, better for 9
+c  reader  normalised, reader trained so, 50                                         +8.8 [+5.7, +12.3]   against no recording   -2.1 [-3.6, -0.7] p 0.004, better for 9
+c  reader  person, 0                                                                +10.8 [+7.1, +15.0]   against no recording   -0.1 [-1.2, +1.2] p 0.895, better for 6
+c  reader  person, 5                                                                +10.7 [+7.0, +14.9]   against no recording   -0.2 [-1.2, +1.2] p 0.771, better for 8
+c  reader  person, 10                                                               +10.8 [+7.0, +14.9]   against no recording   -0.2 [-1.2, +1.1] p 0.750, better for 7
+c  reader  person, 25                                                               +10.8 [+7.0, +14.9]   against no recording   -0.1 [-1.2, +1.1] p 0.785, better for 7
+c  reader  person, 50                                                               +10.7 [+7.0, +14.8]   against no recording   -0.2 [-1.3, +1.1] p 0.668, better for 7
+c  reader  taught, 0                                                                +10.5 [+6.9, +14.5]   against no recording   -0.4 [-1.5, +0.8] p 0.422, better for 7
+c  reader  taught, 5                                                                +10.4 [+6.8, +14.4]   against no recording   -0.5 [-1.7, +0.8] p 0.348, better for 7
+c  reader  taught, 10                                                               +10.4 [+6.8, +14.4]   against no recording   -0.5 [-1.7, +0.8] p 0.359, better for 7
+c  reader  taught, 25                                                               +10.5 [+6.8, +14.5]   against no recording   -0.4 [-1.6, +0.8] p 0.389, better for 6
+c  reader  taught, 50                                                               +10.5 [+6.9, +14.5]   against no recording   -0.4 [-1.6, +0.9] p 0.395, better for 6
+c  reader  both: confident, step 0.0003, 20 steps, 52                               +10.1 [+6.7, +13.9]   against no recording   -0.9 [-2.5, +0.6] p 0.238, better for 7
+c  reader  both: entropy, step 0.001, 20 steps, 52                                  +10.1 [+6.7, +14.0]   against no recording   -0.8 [-2.4, +0.7] p 0.293, better for 5
+c  reader  both: posterior, step 0.003, 20 steps, 52                                +10.0 [+6.6, +13.8]   against no recording   -0.9 [-2.6, +0.5] p 0.168, better for 6
+c  reader  both: informed, step 0.001, 60 steps, 52                                  +8.6 [+5.8, +11.7]   against no recording   -2.3 [-3.9, -0.8] p 0.008, better for 8
+c  reader  both: normalised, reader trained so, 52                                   +8.8 [+6.0, +12.0]   against no recording   -2.1 [-4.0, -0.2] p 0.014, better for 8
+c  reader  both: person, 52                                                         +10.1 [+6.5, +14.0]   against no recording   -0.8 [-2.2, +0.6] p 0.113, better for 6
+c  reader  both: taught, 52                                                          +9.9 [+6.4, +13.7]   against no recording   -1.0 [-2.7, +0.6] p 0.145, better for 6
+
+c  HMM     no recording                                                             +18.6 [+13.6, +24.1]
+c  HMM     NAMED both 52: both best, full, 30                                       +11.0 [+8.1, +13.9]   against no recording   -7.6 [-12.2, -3.3] p 0.002, better for 10
+c  HMM     NAMED silent 10: silent all, full, 100                                   +12.8 [+9.8, +16.0]   against no recording   -5.8 [-9.9, -2.0] p 0.004, better for 9
+c  HMM     NAMED silent 25: silent best, full, 30                                   +12.5 [+9.4, +15.7]   against no recording   -6.1 [-10.5, -1.8] p 0.023, better for 8
+c  HMM     NAMED silent 5: silent all, full, 100                                    +14.5 [+11.3, +18.1]   against no recording   -4.1 [-8.1, -0.4] p 0.039, better for 6
+c  HMM     NAMED silent 50: silent all, full, 100                                   +11.4 [+8.4, +14.5]   against no recording   -7.2 [-11.6, -3.2] p 0.004, better for 9
+c  HMM     NAMED text 1: text, full, 100                                            +15.4 [+11.0, +20.4]   against no recording   -3.2 [-6.4, -0.3] p 0.059, better for 7
+c  HMM     NAMED text 10: text, full, 30                                            +13.1 [+10.0, +16.4]   against no recording   -5.5 [-10.1, -1.2] p 0.016, better for 8
+c  HMM     NAMED text 2: text, full, 100                                            +13.6 [+10.3, +17.2]   against no recording   -5.0 [-8.9, -1.3] p 0.020, better for 8
+c  HMM     NAMED text 5: text, full, 30                                             +13.3 [+10.1, +16.7]   against no recording   -5.3 [-9.6, -1.3] p 0.010, better for 8
+c  HMM     text, full, 30, 1                                                        +17.6 [+13.2, +22.6]   against no recording   -1.0 [-4.2, +2.2] p 0.471, better for 5
+c  HMM     text, full, 30, 2                                                        +15.1 [+12.2, +18.1]   against no recording   -3.5 [-7.7, +0.5] p 0.094, better for 5
+c  HMM     text, full, 30, 5                                                        +13.3 [+10.1, +16.7]   against no recording   -5.3 [-9.6, -1.3] p 0.010, better for 8
+c  HMM     text, full, 30, 10                                                       +13.1 [+10.0, +16.4]   against no recording   -5.5 [-10.1, -1.2] p 0.016, better for 8
+c  HMM     text, full, 100, 1                                                       +15.4 [+11.0, +20.4]   against no recording   -3.2 [-6.4, -0.3] p 0.059, better for 7
+c  HMM     text, full, 100, 2                                                       +13.6 [+10.3, +17.2]   against no recording   -5.0 [-8.9, -1.3] p 0.020, better for 8
+c  HMM     text, full, 100, 5                                                       +13.2 [+9.9, +16.6]   against no recording   -5.4 [-9.6, -1.3] p 0.021, better for 8
+c  HMM     text, full, 100, 10                                                      +12.4 [+9.2, +15.8]   against no recording   -6.2 [-10.2, -2.5] p 0.002, better for 10
+c  HMM     silent best, full, 30, 5                                                 +16.4 [+12.9, +20.3]   against no recording   -2.2 [-6.0, +1.4] p 0.213, better for 5
+c  HMM     silent best, full, 30, 10                                                +14.2 [+10.8, +17.7]   against no recording   -4.4 [-8.9, -0.2] p 0.055, better for 7
+c  HMM     silent best, full, 30, 25                                                +12.5 [+9.4, +15.7]   against no recording   -6.1 [-10.5, -1.8] p 0.023, better for 8
+c  HMM     silent best, full, 30, 50                                                +11.4 [+8.3, +14.7]   against no recording   -7.2 [-11.2, -3.3] p 0.004, better for 9
+c  HMM     silent best, full, 100, 5                                                +14.7 [+10.8, +18.9]   against no recording   -3.9 [-7.5, -0.6] p 0.035, better for 8
+c  HMM     silent best, full, 100, 10                                               +13.6 [+10.5, +16.9]   against no recording   -5.0 [-9.0, -1.4] p 0.012, better for 8
+c  HMM     silent best, full, 100, 25                                               +12.3 [+9.3, +15.4]   against no recording   -6.3 [-10.6, -2.4] p 0.004, better for 10
+c  HMM     silent best, full, 100, 50                                               +11.5 [+8.4, +14.9]   against no recording   -7.1 [-11.4, -3.1] p 0.004, better for 9
+c  HMM     silent best, full, 300, 5                                                +14.4 [+10.9, +18.2]   against no recording   -4.3 [-7.9, -0.8] p 0.027, better for 8
+c  HMM     silent best, full, 300, 10                                               +13.4 [+10.3, +16.8]   against no recording   -5.2 [-9.3, -1.4] p 0.016, better for 8
+c  HMM     silent best, full, 300, 25                                               +11.9 [+9.0, +14.9]   against no recording   -6.7 [-11.1, -2.6] p 0.008, better for 9
+c  HMM     silent best, full, 300, 50                                               +11.6 [+8.5, +14.9]   against no recording   -7.0 [-11.3, -3.0] p 0.006, better for 9
+c  HMM     both best, full, 30, 52                                                  +11.0 [+8.1, +13.9]   against no recording   -7.6 [-12.2, -3.3] p 0.002, better for 10
+c  HMM     silent all, full, 100, 5                                                 +14.5 [+11.3, +18.1]   against no recording   -4.1 [-8.1, -0.4] p 0.039, better for 6
+c  HMM     silent all, full, 100, 10                                                +12.8 [+9.8, +16.0]   against no recording   -5.8 [-9.9, -2.0] p 0.004, better for 9
+c  HMM     silent all, full, 100, 25                                                +11.8 [+8.8, +14.9]   against no recording   -6.8 [-11.0, -3.0] p 0.002, better for 10
+c  HMM     silent all, full, 100, 50                                                +11.4 [+8.4, +14.5]   against no recording   -7.2 [-11.6, -3.2] p 0.004, better for 9
+c  HMM     both all, full, 100, 52                                                  +11.1 [+8.4, +14.0]   against no recording   -7.5 [-12.1, -3.3] p 0.004, better for 9
+
+== TEST, pixels
+Mean over people of errors in %, [95% interval over people and sentences]
+a  reader                      words                              +25.1 [+15.5, +36.5]
+a  reader                      words, corpus link added           +24.4 [+14.8, +35.8]
+a  reader                      words, corpus link divided out     +26.3 [+16.8, +37.5]
+a  reader                      letter                             +55.9 [+42.3, +70.4]
+a  reader                      other five                         +19.0 [+9.5, +30.1]
+a  reader                      nll                                 +6.6 [+3.4, +10.5]
+
+b  preposition, sentences that break the rule: errors after planting | planted minus control | the other five words
+b  whole, plain, 0.5                                              +38.9 [+27.4, +50.5] |   +1.6 [-1.8, +5.1] |  +37.2 [+28.5, +47.0]
+b  whole, divided out, 0.5                                        +37.0 [+25.8, +48.4] |   -0.3 [-3.6, +3.1] |  +37.1 [+28.4, +46.8]
+b  whole, trained with the prior, 0.5                             +37.9 [+27.0, +49.6] |   +0.6 [-2.8, +4.0] |  +37.4 [+28.8, +47.2]
+b  whole, balanced, 0.5                                           +39.7 [+28.2, +51.8] |   +2.5 [-0.4, +5.4] |  +37.1 [+28.3, +47.1]
+b  short, plain, 0.5                                              +35.2 [+24.5, +47.3] |   -0.7 [-3.6, +2.0] |  +34.3 [+25.3, +44.8]
+b  short, divided out, 0.5                                        +33.8 [+22.9, +46.2] |   -2.2 [-5.1, +0.5] |  +34.1 [+25.1, +44.6]
+b  short, trained with the prior, 0.5                             +36.2 [+25.1, +48.6] |   +0.2 [-2.6, +3.0] |  +34.3 [+25.4, +44.7]
+b  short, balanced, 0.5                                           +35.7 [+24.5, +48.1] |   -0.3 [-3.0, +2.4] |  +34.9 [+25.9, +45.5]
+b  whole, plain, 0.9                                              +50.3 [+41.1, +59.1] |  +13.0 [+7.6, +18.1] |  +37.4 [+28.9, +47.0]
+b  whole, divided out, 0.9                                        +44.0 [+34.9, +53.1] |   +6.7 [+1.7, +11.3] |  +37.3 [+28.6, +46.9]
+b  whole, trained with the prior, 0.9                             +43.4 [+33.4, +53.4] |   +6.1 [+1.9, +10.5] |  +37.6 [+28.4, +47.7]
+b  whole, balanced, 0.9                                           +49.7 [+40.6, +59.2] |  +12.4 [+7.2, +17.5] |  +39.9 [+30.9, +50.0]
+b  short, plain, 0.9                                              +35.7 [+25.9, +46.6] |   -0.2 [-3.9, +3.1] |  +33.5 [+24.6, +43.8]
+b  short, divided out, 0.9                                        +32.0 [+22.1, +43.3] |   -4.0 [-7.7, -0.7] |  +33.4 [+24.5, +43.7]
+b  short, trained with the prior, 0.9                             +36.3 [+26.5, +47.6] |   +0.4 [-3.5, +3.9] |  +34.2 [+25.3, +44.4]
+b  short, balanced, 0.9                                           +40.4 [+28.9, +53.2] |   +4.4 [+0.9, +8.3] |  +39.7 [+30.2, +50.5]
+b  NAMED short view: short, plain, 0.9                            +36.8 [+27.1, +47.4] |   +1.7 [-1.5, +4.7]
+b  NAMED whole view: whole, trained with the prior, 0.9           +42.2 [+32.2, +52.4] |   +4.2 [+1.0, +7.3]
+b  whole, plain, 1.0                                              +56.9 [+49.3, +64.5] |  +19.6 [+13.0, +25.9] |  +37.5 [+29.0, +47.0]
+b  whole, divided out, 1.0                                        +41.5 [+31.9, +51.8] |   +4.2 [-0.5, +8.8] |  +38.1 [+29.6, +47.7]
+b  whole, trained with the prior, 1.0                             +42.5 [+31.8, +53.5] |   +5.2 [+1.1, +9.5] |  +36.5 [+27.7, +46.3]
+b  short, plain, 1.0                                              +36.7 [+27.0, +47.6] |   +0.8 [-2.9, +4.3] |  +34.0 [+25.1, +44.4]
+b  short, divided out, 1.0                                        +32.1 [+22.2, +43.7] |   -3.8 [-7.3, -0.6] |  +34.0 [+25.0, +44.5]
+b  short, trained with the prior, 1.0                             +40.3 [+31.0, +50.6] |   +4.3 [-0.7, +8.9] |  +34.7 [+25.5, +45.5]
+b  HMM, 0.5                                                       +50.9 [+42.5, +59.2] |   +0.7 [-3.7, +4.9]
+b  HMM, 0.9                                                       +51.8 [+43.1, +60.6] |   +1.6 [-2.3, +5.3]
+b  HMM, 1.0                                                       +52.2 [+45.1, +59.3] |   +2.0 [-2.3, +6.4]
+
+c  reader  no recording                                                             +25.3 [+15.6, +36.7]
+c  reader  NAMED both 52: both: informed, step 0.001, 60 steps                      +20.9 [+12.4, +30.6]   against no recording   -4.4 [-7.3, -1.9] p 0.004, better for 9
+c  reader  NAMED silent 10: person                                                  +24.6 [+15.0, +36.4]   against no recording   -0.7 [-2.5, +1.0] p 0.266, better for 6
+c  reader  NAMED silent 25: informed, step 0.001, 60 steps                          +22.9 [+13.8, +33.4]   against no recording   -2.4 [-4.3, -0.8] p 0.004, better for 9
+c  reader  NAMED silent 5: person                                                   +24.5 [+15.0, +36.3]   against no recording   -0.8 [-2.6, +1.0] p 0.262, better for 6
+c  reader  NAMED silent 50: informed, step 0.001, 60 steps                          +22.5 [+13.6, +32.8]   against no recording   -2.8 [-4.5, -1.4] p 0.002, better for 10
+c  reader  NAMED text 1: all, step 0.0001, 20 steps                                 +26.0 [+15.9, +38.5]   against no recording   +0.7 [-1.1, +3.0] p 0.469, better for 4
+c  reader  NAMED text 10: all, step 0.0001, 20 steps                                +19.5 [+13.1, +26.8]   against no recording   -5.8 [-10.6, -1.9] p 0.004, better for 9
+c  reader  NAMED text 2: all, step 0.0001, 20 steps                                 +23.6 [+14.3, +34.2]   against no recording   -1.7 [-4.1, +0.4] p 0.059, better for 8
+c  reader  NAMED text 5: all, step 0.0001, 20 steps                                 +21.7 [+13.9, +30.8]   against no recording   -3.6 [-6.8, -0.7] p 0.010, better for 9
+c  reader  all, step 0.0001, 20 steps, 1                                            +26.0 [+15.9, +38.5]   against no recording   +0.7 [-1.1, +3.0] p 0.469, better for 4
+c  reader  all, step 0.0001, 20 steps, 2                                            +23.6 [+14.3, +34.2]   against no recording   -1.7 [-4.1, +0.4] p 0.059, better for 8
+c  reader  all, step 0.0001, 20 steps, 5                                            +21.7 [+13.9, +30.8]   against no recording   -3.6 [-6.8, -0.7] p 0.010, better for 9
+c  reader  all, step 0.0001, 20 steps, 10                                           +19.5 [+13.1, +26.8]   against no recording   -5.8 [-10.6, -1.9] p 0.004, better for 9
+c  reader  confident, step 0.0003, 20 steps, 5                                      +25.3 [+15.7, +36.6]   against no recording   -0.0 [-0.5, +0.4] p 0.938, better for 5
+c  reader  confident, step 0.0003, 20 steps, 10                                     +25.2 [+15.5, +36.7]   against no recording   -0.1 [-0.6, +0.4] p 0.688, better for 5
+c  reader  confident, step 0.0003, 20 steps, 25                                     +25.2 [+15.5, +36.8]   against no recording   -0.1 [-0.6, +0.5] p 0.676, better for 6
+c  reader  confident, step 0.0003, 20 steps, 50                                     +25.0 [+15.4, +36.7]   against no recording   -0.3 [-1.0, +0.4] p 0.387, better for 6
+c  reader  confident, step 0.0003, 60 steps, 5                                      +25.5 [+15.6, +37.2]   against no recording   +0.2 [-0.5, +0.9] p 0.500, better for 4
+c  reader  confident, step 0.0003, 60 steps, 10                                     +25.4 [+15.6, +37.1]   against no recording   +0.1 [-0.7, +0.9] p 0.789, better for 6
+c  reader  confident, step 0.0003, 60 steps, 25                                     +25.2 [+15.4, +36.9]   against no recording   -0.1 [-0.9, +0.8] p 0.727, better for 6
+c  reader  confident, step 0.0003, 60 steps, 50                                     +25.1 [+15.5, +36.8]   against no recording   -0.2 [-0.9, +0.6] p 0.574, better for 7
+c  reader  entropy, step 0.0003, 20 steps, 5                                        +25.0 [+15.5, +36.2]   against no recording   -0.2 [-0.8, +0.3] p 0.273, better for 5
+c  reader  entropy, step 0.0003, 20 steps, 10                                       +25.0 [+15.4, +36.2]   against no recording   -0.3 [-0.9, +0.3] p 0.221, better for 6
+c  reader  entropy, step 0.0003, 20 steps, 25                                       +25.1 [+15.5, +36.5]   against no recording   -0.2 [-0.8, +0.3] p 0.266, better for 5
+c  reader  entropy, step 0.0003, 20 steps, 50                                       +25.1 [+15.5, +36.4]   against no recording   -0.2 [-0.8, +0.3] p 0.270, better for 6
+c  reader  entropy, step 0.001, 20 steps, 5                                         +25.4 [+16.0, +36.3]   against no recording   +0.1 [-0.9, +0.9] p 0.828, better for 6
+c  reader  entropy, step 0.001, 20 steps, 10                                        +25.2 [+15.5, +36.5]   against no recording   -0.1 [-0.9, +0.6] p 0.457, better for 7
+c  reader  entropy, step 0.001, 20 steps, 25                                        +24.9 [+15.2, +36.6]   against no recording   -0.4 [-1.2, +0.5] p 0.246, better for 7
+c  reader  entropy, step 0.001, 20 steps, 50                                        +24.5 [+15.1, +35.5]   against no recording   -0.8 [-1.7, -0.0] p 0.031, better for 8
+c  reader  entropy, step 0.003, 60 steps, 5                                         +27.5 [+18.4, +38.0]   against no recording   +2.3 [-0.0, +4.6] p 0.035, better for 1
+c  reader  entropy, step 0.003, 60 steps, 10                                        +26.3 [+16.8, +37.4]   against no recording   +1.1 [-0.7, +2.8] p 0.062, better for 2
+c  reader  entropy, step 0.003, 60 steps, 25                                        +25.4 [+16.0, +36.7]   against no recording   +0.1 [-1.2, +1.5] p 0.703, better for 3
+c  reader  entropy, step 0.003, 60 steps, 50                                        +23.4 [+14.5, +34.4]   against no recording   -1.9 [-3.7, -0.2] p 0.023, better for 9
+c  reader  informed, step 0.0003, 20 steps, 5                                       +25.2 [+15.5, +36.4]   against no recording   -0.1 [-0.6, +0.4] p 0.660, better for 4
+c  reader  informed, step 0.0003, 20 steps, 10                                      +25.3 [+15.7, +36.5]   against no recording   -0.0 [-0.6, +0.6] p 0.969, better for 5
+c  reader  informed, step 0.0003, 20 steps, 25                                      +24.6 [+15.1, +35.7]   against no recording   -0.6 [-1.4, -0.0] p 0.039, better for 8
+c  reader  informed, step 0.0003, 20 steps, 50                                      +24.5 [+15.1, +35.4]   against no recording   -0.7 [-1.6, -0.1] p 0.008, better for 9
+c  reader  informed, step 0.001, 20 steps, 5                                        +25.0 [+15.4, +36.0]   against no recording   -0.3 [-1.2, +0.7] p 0.398, better for 7
+c  reader  informed, step 0.001, 20 steps, 10                                       +24.9 [+15.5, +35.7]   against no recording   -0.4 [-1.4, +0.6] p 0.311, better for 7
+c  reader  informed, step 0.001, 20 steps, 25                                       +23.8 [+14.6, +34.5]   against no recording   -1.5 [-2.8, -0.4] p 0.002, better for 10
+c  reader  informed, step 0.001, 20 steps, 50                                       +23.5 [+14.4, +34.0]   against no recording   -1.8 [-3.0, -0.8] p 0.002, better for 10
+c  reader  informed, step 0.001, 60 steps, 5                                        +25.5 [+16.1, +36.3]   against no recording   +0.2 [-1.3, +1.7] p 0.666, better for 3
+c  reader  informed, step 0.001, 60 steps, 10                                       +24.6 [+15.3, +35.4]   against no recording   -0.7 [-2.2, +0.8] p 0.221, better for 8
+c  reader  informed, step 0.001, 60 steps, 25                                       +22.9 [+13.8, +33.4]   against no recording   -2.4 [-4.3, -0.8] p 0.004, better for 9
+c  reader  informed, step 0.001, 60 steps, 50                                       +22.5 [+13.6, +32.8]   against no recording   -2.8 [-4.5, -1.4] p 0.002, better for 10
+c  reader  norms, step 0.001, 60 steps, 1                                           +26.3 [+15.9, +39.2]   against no recording   +1.0 [-0.9, +3.5] p 0.361, better for 5
+c  reader  norms, step 0.001, 60 steps, 2                                           +25.0 [+14.8, +36.8]   against no recording   -0.3 [-2.5, +1.8] p 0.727, better for 7
+c  reader  norms, step 0.001, 60 steps, 5                                           +23.4 [+14.7, +33.7]   against no recording   -1.9 [-4.2, +0.2] p 0.047, better for 8
+c  reader  norms, step 0.001, 60 steps, 10                                          +21.9 [+13.8, +31.6]   against no recording   -3.4 [-5.9, -1.1] p 0.004, better for 9
+c  reader  norms, step 0.003, 20 steps, 1                                           +26.7 [+16.1, +39.7]   against no recording   +1.4 [-0.8, +4.2] p 0.311, better for 5
+c  reader  norms, step 0.003, 20 steps, 2                                           +24.8 [+14.7, +36.6]   against no recording   -0.5 [-2.7, +1.6] p 0.551, better for 5
+c  reader  norms, step 0.003, 20 steps, 5                                           +23.1 [+14.3, +33.8]   against no recording   -2.1 [-4.3, -0.1] p 0.004, better for 9
+c  reader  norms, step 0.003, 20 steps, 10                                          +21.9 [+13.8, +31.7]   against no recording   -3.4 [-5.8, -1.1] p 0.004, better for 9
+c  reader  norms, step 0.003, 60 steps, 1                                           +28.3 [+16.8, +42.4]   against no recording   +3.0 [+0.1, +6.8] p 0.055, better for 3
+c  reader  norms, step 0.003, 60 steps, 2                                           +25.5 [+14.9, +37.9]   against no recording   +0.2 [-2.3, +2.8] p 0.832, better for 5
+c  reader  norms, step 0.003, 60 steps, 5                                           +23.1 [+14.6, +33.1]   against no recording   -2.2 [-5.2, +0.5] p 0.059, better for 8
+c  reader  norms, step 0.003, 60 steps, 10                                          +20.3 [+13.7, +28.1]   against no recording   -5.0 [-9.5, -1.1] p 0.010, better for 9
+c  reader  posterior, step 0.0003, 20 steps, 5                                      +25.3 [+15.6, +36.7]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  posterior, step 0.0003, 20 steps, 10                                     +25.3 [+15.6, +36.8]   against no recording   +0.0 [+0.0, +0.1] p 0.500, better for 0
+c  reader  posterior, step 0.0003, 20 steps, 25                                     +25.3 [+15.5, +36.7]   against no recording   -0.0 [-0.5, +0.5] p 0.953, better for 5
+c  reader  posterior, step 0.0003, 20 steps, 50                                     +25.5 [+15.8, +36.8]   against no recording   +0.2 [-0.3, +0.5] p 0.344, better for 3
+c  reader  posterior, step 0.001, 60 steps, 5                                       +25.2 [+15.6, +36.6]   against no recording   -0.0 [-0.2, +0.1] p 0.562, better for 3
+c  reader  posterior, step 0.001, 60 steps, 10                                      +25.3 [+15.6, +36.8]   against no recording   +0.1 [+0.0, +0.2] p 0.250, better for 0
+c  reader  posterior, step 0.001, 60 steps, 25                                      +25.2 [+15.5, +36.6]   against no recording   -0.1 [-0.8, +0.6] p 0.797, better for 5
+c  reader  posterior, step 0.001, 60 steps, 50                                      +25.4 [+15.9, +36.5]   against no recording   +0.1 [-0.7, +0.8] p 0.727, better for 4
+c  reader  posterior, step 0.003, 20 steps, 5                                       +25.4 [+15.7, +36.7]   against no recording   +0.1 [-0.3, +0.5] p 0.475, better for 4
+c  reader  posterior, step 0.003, 20 steps, 10                                      +25.3 [+15.6, +36.8]   against no recording   +0.1 [-0.2, +0.3] p 0.625, better for 2
+c  reader  posterior, step 0.003, 20 steps, 25                                      +25.4 [+15.7, +36.8]   against no recording   +0.1 [-0.4, +0.6] p 0.578, better for 4
+c  reader  posterior, step 0.003, 20 steps, 50                                      +25.3 [+15.6, +36.7]   against no recording   -0.0 [-0.6, +0.6] p 0.938, better for 4
+c  reader  posterior, step 0.003, 60 steps, 5                                       +25.4 [+15.7, +36.6]   against no recording   +0.1 [-0.3, +0.5] p 0.529, better for 4
+c  reader  posterior, step 0.003, 60 steps, 10                                      +25.3 [+15.6, +36.7]   against no recording   -0.0 [-0.3, +0.2] p 0.766, better for 5
+c  reader  posterior, step 0.003, 60 steps, 25                                      +25.7 [+16.0, +36.9]   against no recording   +0.4 [-0.4, +1.3] p 0.086, better for 3
+c  reader  posterior, step 0.003, 60 steps, 50                                      +25.8 [+16.2, +37.3]   against no recording   +0.5 [-0.4, +1.5] p 0.174, better for 2
+c  reader  vector, step 0.01, 60 steps, 1                                           +28.8 [+17.6, +42.1]   against no recording   +3.5 [+0.4, +7.1] p 0.031, better for 3
+c  reader  vector, step 0.01, 60 steps, 2                                           +26.9 [+16.3, +39.0]   against no recording   +1.6 [-0.4, +3.6] p 0.070, better for 3
+c  reader  vector, step 0.01, 60 steps, 5                                           +25.1 [+15.4, +36.8]   against no recording   -0.2 [-1.9, +1.6] p 0.787, better for 5
+c  reader  vector, step 0.01, 60 steps, 10                                          +23.6 [+14.8, +34.2]   against no recording   -1.7 [-3.5, -0.1] p 0.012, better for 9
+c  reader  vector, step 0.03, 60 steps, 1                                           +31.7 [+19.2, +46.1]   against no recording   +6.4 [+1.9, +11.7] p 0.008, better for 1
+c  reader  vector, step 0.03, 60 steps, 2                                           +28.0 [+17.0, +40.4]   against no recording   +2.7 [-0.1, +5.5] p 0.037, better for 2
+c  reader  vector, step 0.03, 60 steps, 5                                           +26.1 [+16.1, +38.1]   against no recording   +0.8 [-1.8, +3.4] p 0.215, better for 3
+c  reader  vector, step 0.03, 60 steps, 10                                          +23.4 [+14.7, +33.7]   against no recording   -1.9 [-4.4, +0.2] p 0.039, better for 8
+c  reader  normalised, reader unchanged, 0                                          +25.3 [+15.6, +36.7]   against no recording   +0.0 [+0.0, +0.0] p 1.000, better for 0
+c  reader  normalised, reader unchanged, 5                                          +25.5 [+15.4, +37.4]   against no recording   +0.2 [-1.3, +1.9] p 0.689, better for 5
+c  reader  normalised, reader unchanged, 10                                         +25.4 [+15.4, +37.2]   against no recording   +0.1 [-1.4, +1.6] p 0.889, better for 5
+c  reader  normalised, reader unchanged, 25                                         +25.6 [+15.7, +37.4]   against no recording   +0.3 [-1.2, +1.9] p 0.572, better for 5
+c  reader  normalised, reader unchanged, 50                                         +25.6 [+15.7, +37.2]   against no recording   +0.3 [-1.2, +1.8] p 0.637, better for 6
+c  reader  normalised, reader trained so, 0                                         +25.2 [+15.7, +36.6]   against no recording   -0.1 [-2.2, +2.0] p 0.916, better for 5
+c  reader  normalised, reader trained so, 5                                         +24.9 [+15.1, +36.5]   against no recording   -0.4 [-2.6, +1.7] p 0.590, better for 4
+c  reader  normalised, reader trained so, 10                                        +24.8 [+15.1, +36.3]   against no recording   -0.5 [-2.9, +1.7] p 0.566, better for 4
+c  reader  normalised, reader trained so, 25                                        +24.3 [+15.1, +35.2]   against no recording   -0.9 [-3.2, +1.2] p 0.250, better for 5
+c  reader  normalised, reader trained so, 50                                        +24.2 [+15.0, +34.9]   against no recording   -1.1 [-3.5, +1.0] p 0.186, better for 7
+c  reader  person, 0                                                                +24.6 [+14.8, +36.6]   against no recording   -0.7 [-2.4, +1.1] p 0.299, better for 6
+c  reader  person, 5                                                                +24.5 [+15.0, +36.3]   against no recording   -0.8 [-2.6, +1.0] p 0.262, better for 6
+c  reader  person, 10                                                               +24.6 [+15.0, +36.4]   against no recording   -0.7 [-2.5, +1.0] p 0.266, better for 6
+c  reader  person, 25                                                               +24.6 [+15.0, +36.5]   against no recording   -0.7 [-2.5, +1.1] p 0.316, better for 6
+c  reader  person, 50                                                               +24.6 [+15.0, +36.5]   against no recording   -0.7 [-2.4, +1.1] p 0.301, better for 6
+c  reader  taught, 0                                                                +24.3 [+15.0, +35.3]   against no recording   -1.0 [-2.8, +0.8] p 0.123, better for 7
+c  reader  taught, 5                                                                +24.1 [+14.8, +35.1]   against no recording   -1.2 [-3.1, +0.6] p 0.078, better for 8
+c  reader  taught, 10                                                               +24.1 [+14.8, +35.2]   against no recording   -1.1 [-3.0, +0.6] p 0.084, better for 8
+c  reader  taught, 25                                                               +24.2 [+14.9, +35.2]   against no recording   -1.1 [-2.9, +0.6] p 0.096, better for 7
+c  reader  taught, 50                                                               +24.2 [+14.9, +35.2]   against no recording   -1.1 [-2.9, +0.7] p 0.111, better for 7
+c  reader  both: confident, step 0.0003, 20 steps, 52                               +23.5 [+14.1, +34.1]   against no recording   -1.8 [-4.0, +0.2] p 0.037, better for 8
+c  reader  both: entropy, step 0.001, 20 steps, 52                                  +23.1 [+14.1, +33.5]   against no recording   -2.2 [-4.5, -0.0] p 0.023, better for 8
+c  reader  both: posterior, step 0.003, 20 steps, 52                                +23.8 [+14.6, +34.4]   against no recording   -1.5 [-3.8, +0.6] p 0.086, better for 8
+c  reader  both: informed, step 0.001, 60 steps, 52                                 +20.9 [+12.4, +30.6]   against no recording   -4.4 [-7.3, -1.9] p 0.004, better for 9
+c  reader  both: normalised, reader trained so, 52                                  +21.5 [+13.5, +30.6]   against no recording   -3.8 [-7.2, -0.8] p 0.002, better for 10
+c  reader  both: person, 52                                                         +22.1 [+13.5, +32.3]   against no recording   -3.1 [-5.6, -1.0] p 0.012, better for 8
+c  reader  both: taught, 52                                                         +21.6 [+13.5, +31.5]   against no recording   -3.6 [-6.5, -1.0] p 0.012, better for 8
+
+c  HMM     no recording                                                             +41.8 [+33.5, +50.6]
+c  HMM     NAMED both 52: both best, full, 30                                       +36.0 [+28.3, +44.6]   against no recording   -5.8 [-9.9, -1.4] p 0.002, better for 10
+c  HMM     NAMED silent 10: silent all, diagonal, 100                               +39.3 [+31.3, +47.8]   against no recording   -2.5 [-5.3, +0.3] p 0.031, better for 7
+c  HMM     NAMED silent 25: silent best, full, 100                                  +38.5 [+29.5, +49.1]   against no recording   -3.2 [-7.6, +1.5] p 0.059, better for 8
+c  HMM     NAMED silent 5: silent all, diagonal, 300                                +39.2 [+31.2, +48.0]   against no recording   -2.6 [-5.0, -0.3] p 0.020, better for 8
+c  HMM     NAMED silent 50: silent best, full, 100                                  +37.1 [+28.1, +47.9]   against no recording   -4.7 [-9.4, +0.6] p 0.039, better for 8
+c  HMM     NAMED text 1: text, diagonal, 30                                         +39.5 [+31.3, +48.5]   against no recording   -2.3 [-4.7, +0.1] p 0.008, better for 9
+c  HMM     NAMED text 10: text, full, 300                                           +35.3 [+26.9, +44.7]   against no recording   -6.5 [-10.8, -2.1] p 0.002, better for 10
+c  HMM     NAMED text 2: text, full, 300                                            +39.3 [+30.4, +48.8]   against no recording   -2.4 [-5.7, +0.8] p 0.004, better for 10
+c  HMM     NAMED text 5: text, full, 300                                            +37.6 [+28.6, +46.9]   against no recording   -4.2 [-8.2, -0.1] p 0.004, better for 9
+c  HMM     text, diagonal, 30, 1                                                    +39.5 [+31.3, +48.5]   against no recording   -2.3 [-4.7, +0.1] p 0.008, better for 9
+c  HMM     text, diagonal, 30, 2                                                    +38.7 [+30.6, +47.3]   against no recording   -3.0 [-5.4, -0.7] p 0.006, better for 9
+c  HMM     text, diagonal, 30, 5                                                    +38.7 [+31.6, +46.2]   against no recording   -3.0 [-5.9, -0.4] p 0.021, better for 7
+c  HMM     text, diagonal, 30, 10                                                   +38.8 [+31.1, +46.7]   against no recording   -3.0 [-5.7, -0.4] p 0.021, better for 9
+c  HMM     text, full, 300, 1                                                       +41.7 [+33.2, +50.5]   against no recording   -0.1 [-3.2, +3.0] p 0.990, better for 5
+c  HMM     text, full, 300, 2                                                       +39.3 [+30.4, +48.8]   against no recording   -2.4 [-5.7, +0.8] p 0.004, better for 10
+c  HMM     text, full, 300, 5                                                       +37.6 [+28.6, +46.9]   against no recording   -4.2 [-8.2, -0.1] p 0.004, better for 9
+c  HMM     text, full, 300, 10                                                      +35.3 [+26.9, +44.7]   against no recording   -6.5 [-10.8, -2.1] p 0.002, better for 10
+c  HMM     silent best, diagonal, 100, 5                                            +39.2 [+31.1, +48.3]   against no recording   -2.5 [-5.3, +0.2] p 0.033, better for 7
+c  HMM     silent best, diagonal, 100, 10                                           +39.2 [+31.0, +48.0]   against no recording   -2.5 [-5.5, +0.2] p 0.025, better for 8
+c  HMM     silent best, diagonal, 100, 25                                           +39.6 [+31.4, +48.3]   against no recording   -2.2 [-4.9, +0.4] p 0.025, better for 8
+c  HMM     silent best, diagonal, 100, 50                                           +39.5 [+31.3, +48.1]   against no recording   -2.2 [-5.0, +0.4] p 0.027, better for 7
+c  HMM     silent best, diagonal, 300, 5                                            +39.1 [+31.2, +48.0]   against no recording   -2.6 [-4.9, -0.4] p 0.016, better for 8
+c  HMM     silent best, diagonal, 300, 10                                           +39.2 [+30.9, +48.2]   against no recording   -2.5 [-5.1, -0.1] p 0.023, better for 7
+c  HMM     silent best, diagonal, 300, 25                                           +39.6 [+31.4, +48.4]   against no recording   -2.1 [-4.7, +0.4] p 0.033, better for 8
+c  HMM     silent best, diagonal, 300, 50                                           +39.5 [+31.2, +48.1]   against no recording   -2.3 [-5.0, +0.3] p 0.023, better for 8
+c  HMM     silent best, full, 100, 5                                                +42.5 [+33.2, +52.7]   against no recording   +0.7 [-4.8, +6.3] p 0.770, better for 4
+c  HMM     silent best, full, 100, 10                                               +39.5 [+31.2, +49.3]   against no recording   -2.3 [-6.9, +2.6] p 0.225, better for 7
+c  HMM     silent best, full, 100, 25                                               +38.5 [+29.5, +49.1]   against no recording   -3.2 [-7.6, +1.5] p 0.059, better for 8
+c  HMM     silent best, full, 100, 50                                               +37.1 [+28.1, +47.9]   against no recording   -4.7 [-9.4, +0.6] p 0.039, better for 8
+c  HMM     both best, full, 30, 52                                                  +36.0 [+28.3, +44.6]   against no recording   -5.8 [-9.9, -1.4] p 0.002, better for 10
+c  HMM     silent all, diagonal, 100, 5                                             +39.0 [+31.0, +47.8]   against no recording   -2.8 [-5.6, -0.1] p 0.027, better for 7
+c  HMM     silent all, diagonal, 100, 10                                            +39.3 [+31.3, +47.8]   against no recording   -2.5 [-5.3, +0.3] p 0.031, better for 7
+c  HMM     silent all, diagonal, 100, 25                                            +39.6 [+31.3, +48.3]   against no recording   -2.2 [-4.8, +0.4] p 0.018, better for 8
+c  HMM     silent all, diagonal, 100, 50                                            +39.4 [+31.1, +48.1]   against no recording   -2.4 [-5.1, +0.2] p 0.012, better for 8
+c  HMM     silent all, diagonal, 300, 5                                             +39.2 [+31.2, +48.0]   against no recording   -2.6 [-5.0, -0.3] p 0.020, better for 8
+c  HMM     silent all, diagonal, 300, 10                                            +39.4 [+31.1, +48.6]   against no recording   -2.3 [-5.0, +0.3] p 0.031, better for 6
+c  HMM     silent all, diagonal, 300, 25                                            +39.9 [+31.7, +48.6]   against no recording   -1.9 [-4.6, +0.7] p 0.061, better for 7
+c  HMM     silent all, diagonal, 300, 50                                            +39.5 [+31.3, +48.2]   against no recording   -2.2 [-5.0, +0.4] p 0.025, better for 8
+c  HMM     silent all, full, 100, 5                                                 +43.6 [+33.8, +54.0]   against no recording   +1.9 [-3.7, +7.4] p 0.439, better for 4
+c  HMM     silent all, full, 100, 10                                                +38.7 [+29.8, +48.5]   against no recording   -3.1 [-7.8, +1.8] p 0.123, better for 7
+c  HMM     silent all, full, 100, 25                                                +38.3 [+29.3, +48.9]   against no recording   -3.5 [-8.5, +1.8] p 0.086, better for 8
+c  HMM     silent all, full, 100, 50                                                +37.1 [+27.7, +47.9]   against no recording   -4.7 [-9.4, +0.5] p 0.033, better for 8
+c  HMM     both all, full, 30, 52                                                   +36.5 [+29.1, +44.6]   against no recording   -5.3 [-9.5, -0.9] p 0.002, better for 10
+
+== TEST, generative (d92421d) minus ours (6c57802), eval/r7_compare.py
+
+b, net, far, 0.9: 973 recordings
+  generative, rise                                            +0.1 [-1.8, +2.0]  p 0.826  lower for 4 of 10  people: s3 +0.7 s8 +0.7 s10 -3.4 s12 +2.1 s16 -2.6 s24 +2.0 s37 +1.9 s43 +2.0 s51 -0.7 s52 -1.4
+  ours that can learn the rule, rise (R)                      +3.6 [+0.3, +6.7]  p 0.041  lower for 3 of 10  people: s3 +9.9 s8 -1.0 s10 +6.2 s12 -1.0 s16 +4.2 s24 +7.0 s37 -4.3 s43 +3.7 s51 +3.6 s52 +7.6
+  D                                                           -3.4 [-7.3, +0.6]  p 0.090  lower for 7 of 10  people: s3 -9.1 s8 +1.7 s10 -9.7 s12 +3.1 s16 -6.8 s24 -4.9 s37 +6.2 s43 -1.7 s51 -4.3 s52 -9.0
+  generative, plain error                                    +27.2 [+19.1, +36.3]  p 0.002  lower for 0 of 10  people: s3 +24.3 s8 +23.0 s10 +25.0 s12 +23.9 s16 +12.1 s24 +11.4 s37 +58.6 s43 +37.3 s51 +26.3 s52 +30.0
+  ours that can learn the rule, plain error                  +21.6 [+15.9, +27.5]  p 0.002  lower for 0 of 10  people: s3 +16.2 s8 +13.8 s10 +24.9 s12 +24.9 s16 +15.6 s24 +15.3 s37 +32.3 s43 +34.4 s51 +9.6 s52 +28.8
+  generative minus ours, plain error                          +5.6 [-0.2, +12.4]  p 0.096  lower for 3 of 10  people: s3 +8.1 s8 +9.2 s10 +0.1 s12 -1.0 s16 -3.4 s24 -3.8 s37 +26.3 s43 +2.9 s51 +16.7 s52 +1.2
+  generative, control error                                  +27.1 [+19.1, +35.9]  p 0.002  lower for 0 of 10  people: s3 +23.6 s8 +22.3 s10 +28.4 s12 +21.8 s16 +14.7 s24 +9.4 s37 +56.7 s43 +35.3 s51 +27.0 s52 +31.4
+  ours, control error                                        +18.0 [+11.4, +25.2]  p 0.002  lower for 0 of 10  people: s3 +6.3 s8 +14.9 s10 +18.7 s12 +25.9 s16 +11.3 s24 +8.3 s37 +36.6 s43 +30.8 s51 +6.0 s52 +21.2
+  generative minus best of all (short view), plain error     +10.0 [+4.1, +16.3]  p 0.006  lower for 1 of 10  people: s3 +19.5 s8 +9.2 s10 +5.2 s12 +0.8 s16 -1.7 s24 +2.0 s37 +24.6 s43 +18.8 s51 +15.7 s52 +5.8
+  1. principle: not shown | 2. use: no
+
+b, net, short, 0.9: 973 recordings
+  generative, rise                                            -0.6 [-2.4, +1.2]  p 0.203  lower for 9 of 10  people: s3 -0.1 s8 -2.3 s10 -1.2 s12 -0.0 s16 -0.4 s24 -0.2 s37 -0.7 s43 -2.8 s51 -1.2 s52 +2.6
+  ours that can learn the rule, rise (R)                      +3.6 [+0.3, +6.7]  p 0.041  lower for 3 of 10  people: s3 +9.9 s8 -1.0 s10 +6.2 s12 -1.0 s16 +4.2 s24 +7.0 s37 -4.3 s43 +3.7 s51 +3.6 s52 +7.6
+  D                                                           -4.2 [-7.5, -0.9]  p 0.012  lower for 8 of 10  people: s3 -10.0 s8 -1.2 s10 -7.4 s12 +1.0 s16 -4.7 s24 -7.2 s37 +3.6 s43 -6.4 s51 -4.8 s52 -5.0
+  generative, plain error                                    +28.0 [+21.0, +35.6]  p 0.002  lower for 0 of 10  people: s3 +26.3 s8 +29.4 s10 +26.1 s12 +25.4 s16 +14.0 s24 +15.4 s37 +53.4 s43 +35.4 s51 +25.2 s52 +29.7
+  ours that can learn the rule, plain error                  +21.6 [+15.9, +27.5]  p 0.002  lower for 0 of 10  people: s3 +16.2 s8 +13.8 s10 +24.9 s12 +24.9 s16 +15.6 s24 +15.3 s37 +32.3 s43 +34.4 s51 +9.6 s52 +28.8
+  generative minus ours, plain error                          +6.5 [+1.1, +12.4]  p 0.025  lower for 1 of 10  people: s3 +10.1 s8 +15.5 s10 +1.2 s12 +0.6 s16 -1.6 s24 +0.1 s37 +21.1 s43 +1.0 s51 +15.6 s52 +0.9
+  generative, control error                                  +28.7 [+21.5, +36.5]  p 0.002  lower for 0 of 10  people: s3 +26.4 s8 +31.6 s10 +27.3 s12 +25.4 s16 +14.4 s24 +15.6 s37 +54.1 s43 +38.2 s51 +26.4 s52 +27.1
+  ours, control error                                        +18.0 [+11.4, +25.2]  p 0.002  lower for 0 of 10  people: s3 +6.3 s8 +14.9 s10 +18.7 s12 +25.9 s16 +11.3 s24 +8.3 s37 +36.6 s43 +30.8 s51 +6.0 s52 +21.2
+  generative minus best of all (short view), plain error     +10.8 [+5.6, +16.2]  p 0.002  lower for 0 of 10  people: s3 +21.5 s8 +15.5 s10 +6.3 s12 +2.3 s16 +0.2 s24 +5.9 s37 +19.4 s43 +16.9 s51 +14.6 s52 +5.4
+  1. principle: falls less, from a lower height: does not count | 2. use: no
+
+c, net, against our reader: errors of theirs | ours | theirs minus ours | gain of theirs minus gain of ours
+  0:0   +27.7 [+19.7, +36.1] |  +10.9 [+7.3, +14.9] |  +16.8 [+11.0, +22.9] p 0.002 lower for 0 |   +0.0 [+0.0, +0.0] p 1.000
+  1:0   +18.2 [+13.6, +22.8] |  +11.9 [+7.7, +16.5] |   +6.2 [+3.2, +9.5] p 0.002 lower for 0 |  -10.6 [-16.7, -5.0] p 0.002
+  2:0   +17.8 [+13.3, +22.3] |  +10.1 [+6.8, +13.9] |   +7.7 [+4.6, +10.9] p 0.002 lower for 0 |   -9.2 [-15.2, -3.8] p 0.002
+  5:0   +17.7 [+13.4, +22.1] |   +9.4 [+6.3, +13.0] |   +8.3 [+5.4, +11.6] p 0.002 lower for 0 |   -8.5 [-14.5, -3.3] p 0.004
+  10:0  +17.2 [+13.0, +21.6] |   +8.0 [+5.6, +10.6] |   +9.3 [+6.2, +12.3] p 0.002 lower for 0 |   -7.6 [-12.9, -2.9] p 0.004
+  0:5   +18.0 [+13.5, +22.5] |   +9.0 [+5.9, +12.4] |   +9.0 [+6.2, +12.0] p 0.002 lower for 0 |   -7.9 [-13.2, -3.1] p 0.006
+  0:10  +17.7 [+13.4, +22.0] |   +8.7 [+5.7, +12.1] |   +9.0 [+6.2, +12.0] p 0.002 lower for 0 |   -7.9 [-13.1, -3.1] p 0.006
+  0:25  +17.7 [+13.3, +22.3] |   +8.9 [+5.8, +12.3] |   +8.9 [+6.1, +11.9] p 0.002 lower for 0 |   -8.0 [-13.3, -3.2] p 0.006
+  0:50  +17.8 [+13.5, +22.3] |   +8.8 [+5.7, +12.3] |   +9.0 [+6.2, +12.0] p 0.002 lower for 0 |   -7.9 [-13.1, -3.2] p 0.006
+  2:50  +17.9 [+13.5, +22.4] |   +8.8 [+6.0, +12.0] |   +9.1 [+6.0, +12.4] p 0.002 lower for 0 |   -7.7 [-13.4, -2.7] p 0.006
+
+c, net, against our HMM: errors of theirs | ours | theirs minus ours | gain of theirs minus gain of ours
+  0:0   +27.7 [+19.7, +36.1] |  +18.6 [+13.6, +24.1] |   +9.1 [+4.1, +14.6] p 0.004 lower for 1 |   +0.0 [+0.0, +0.0] p 1.000
+  1:0   +18.2 [+13.6, +22.8] |  +15.4 [+11.0, +20.4] |   +2.8 [-0.6, +6.4] p 0.041 lower for 2 |   -6.3 [-11.5, -1.7] p 0.020
+  2:0   +17.8 [+13.3, +22.3] |  +13.6 [+10.3, +17.2] |   +4.2 [+0.9, +7.6] p 0.016 lower for 1 |   -5.0 [-9.3, -0.9] p 0.031
+  5:0   +17.7 [+13.4, +22.1] |  +13.3 [+10.1, +16.7] |   +4.4 [+0.8, +8.3] p 0.020 lower for 2 |   -4.7 [-9.9, +0.1] p 0.055
+  10:0  +17.2 [+13.0, +21.6] |  +13.1 [+10.0, +16.4] |   +4.1 [+0.2, +8.2] p 0.059 lower for 4 |   -5.0 [-9.7, -0.5] p 0.027
+  0:5   +18.0 [+13.5, +22.5] |  +14.5 [+11.3, +18.1] |   +3.4 [+0.3, +6.9] p 0.014 lower for 1 |   -5.7 [-10.2, -1.5] p 0.018
+  0:10  +17.7 [+13.4, +22.0] |  +12.8 [+9.8, +16.0] |   +4.9 [+1.8, +8.2] p 0.004 lower for 1 |   -4.3 [-8.8, +0.0] p 0.043
+  0:25  +17.7 [+13.3, +22.3] |  +12.5 [+9.4, +15.7] |   +5.2 [+1.7, +8.6] p 0.012 lower for 2 |   -3.9 [-8.2, +0.4] p 0.051
+  0:50  +17.8 [+13.5, +22.3] |  +11.4 [+8.4, +14.5] |   +6.4 [+3.0, +10.0] p 0.004 lower for 1 |   -2.7 [-7.0, +1.5] p 0.164
+  2:50  +17.9 [+13.5, +22.4] |  +11.0 [+8.1, +13.9] |   +6.9 [+3.3, +10.7] p 0.004 lower for 1 |   -2.2 [-6.6, +2.0] p 0.236
+
+b, pixels, pxfar, 0.9: 973 recordings
+  generative, rise                                            -0.7 [-3.1, +1.6]  p 0.363  lower for 7 of 10  people: s3 +2.6 s8 -2.5 s10 -0.8 s12 -2.0 s16 -4.1 s24 -0.4 s37 +3.3 s43 -1.8 s51 +0.9 s52 -2.2
+  ours that can learn the rule, rise (R)                      +4.2 [+1.0, +7.3]  p 0.014  lower for 2 of 10  people: s3 +10.5 s8 -1.0 s10 +6.7 s12 +4.1 s16 +4.4 s24 +8.0 s37 -1.5 s43 +0.6 s51 +5.3 s52 +4.8
+  D                                                           -4.9 [-8.6, -0.9]  p 0.012  lower for 9 of 10  people: s3 -7.9 s8 -1.5 s10 -7.4 s12 -6.1 s16 -8.6 s24 -8.4 s37 +4.8 s43 -2.3 s51 -4.4 s52 -6.9
+  generative, plain error                                    +57.0 [+48.6, +64.7]  p 0.002  lower for 0 of 10  people: s3 +65.3 s8 +75.5 s10 +48.2 s12 +42.4 s16 +35.4 s24 +53.3 s37 +71.0 s43 +64.0 s51 +55.4 s52 +59.2
+  ours that can learn the rule, plain error                  +42.2 [+32.2, +52.4]  p 0.002  lower for 0 of 10  people: s3 +37.3 s8 +68.4 s10 +40.0 s12 +46.3 s16 +21.7 s24 +26.3 s37 +60.5 s43 +57.6 s51 +22.3 s52 +42.0
+  generative minus ours, plain error                         +14.8 [+7.6, +22.4]  p 0.004  lower for 1 of 10  people: s3 +28.0 s8 +7.1 s10 +8.2 s12 -3.9 s16 +13.8 s24 +27.0 s37 +10.4 s43 +6.4 s51 +33.1 s52 +17.2
+  generative, control error                                  +57.7 [+50.1, +65.1]  p 0.002  lower for 0 of 10  people: s3 +62.7 s8 +78.0 s10 +49.0 s12 +44.4 s16 +39.6 s24 +53.8 s37 +67.7 s43 +65.8 s51 +54.6 s52 +61.3
+  ours, control error                                        +38.0 [+26.8, +50.3]  p 0.002  lower for 0 of 10  people: s3 +26.8 s8 +69.4 s10 +33.3 s12 +42.2 s16 +17.2 s24 +18.3 s37 +62.0 s43 +57.0 s51 +17.0 s52 +37.2
+  generative minus best of all (short view), plain error     +20.2 [+12.6, +28.1]  p 0.002  lower for 0 of 10  people: s3 +39.5 s8 +13.6 s10 +13.0 s12 +6.2 s16 +15.0 s24 +30.9 s37 +6.0 s43 +15.4 s51 +33.8 s52 +28.7
+  1. principle: falls less, from a lower height: does not count | 2. use: no
+
+c, pixels, against our reader: errors of theirs | ours | theirs minus ours | gain of theirs minus gain of ours
+  0:0   +60.7 [+52.3, +68.8] |  +25.3 [+15.6, +36.7] |  +35.4 [+27.9, +42.5] p 0.002 lower for 0 |   +0.0 [+0.0, +0.0] p 1.000
+  1:0   +53.1 [+44.8, +62.1] |  +26.0 [+15.9, +38.5] |  +27.1 [+20.1, +33.1] p 0.002 lower for 0 |   -8.3 [-13.5, -3.7] p 0.002
+  2:0   +51.4 [+43.0, +60.0] |  +23.6 [+14.3, +34.2] |  +27.8 [+22.3, +33.4] p 0.002 lower for 0 |   -7.6 [-13.5, -2.3] p 0.016
+  5:0   +50.3 [+42.0, +58.8] |  +21.7 [+13.9, +30.8] |  +28.6 [+23.9, +33.3] p 0.002 lower for 0 |   -6.8 [-13.3, -0.8] p 0.043
+  10:0  +49.6 [+41.5, +58.1] |  +19.5 [+13.1, +26.8] |  +30.1 [+25.7, +34.6] p 0.002 lower for 0 |   -5.3 [-12.4, +2.1] p 0.162
+  0:5   +50.8 [+43.0, +59.2] |  +24.5 [+15.0, +36.3] |  +26.3 [+19.9, +32.6] p 0.002 lower for 0 |   -9.1 [-14.6, -4.1] p 0.004
+  0:10  +50.2 [+42.3, +58.6] |  +24.6 [+15.0, +36.4] |  +25.6 [+19.3, +32.1] p 0.002 lower for 0 |   -9.7 [-14.9, -5.0] p 0.002
+  0:25  +49.5 [+41.7, +57.8] |  +22.9 [+13.8, +33.4] |  +26.7 [+21.4, +32.2] p 0.002 lower for 0 |   -8.7 [-13.9, -3.7] p 0.006
+  0:50  +49.3 [+41.3, +57.7] |  +22.5 [+13.6, +32.8] |  +26.8 [+21.7, +32.5] p 0.002 lower for 0 |   -8.6 [-13.9, -3.4] p 0.010
+  2:50  +49.3 [+41.4, +57.7] |  +20.9 [+12.4, +30.6] |  +28.5 [+23.7, +33.8] p 0.002 lower for 0 |   -6.9 [-12.3, -1.3] p 0.027
+
+c, pixels, against our HMM: errors of theirs | ours | theirs minus ours | gain of theirs minus gain of ours
+  0:0   +60.7 [+52.3, +68.8] |  +41.8 [+33.5, +50.6] |  +18.9 [+12.7, +25.3] p 0.002 lower for 0 |   +0.0 [+0.0, +0.0] p 1.000
+  1:0   +53.1 [+44.8, +62.1] |  +39.5 [+31.3, +48.5] |  +13.6 [+8.0, +19.6] p 0.002 lower for 0 |   -5.3 [-11.0, -0.2] p 0.043
+  2:0   +51.4 [+43.0, +60.0] |  +39.3 [+30.4, +48.8] |  +12.0 [+5.2, +18.6] p 0.006 lower for 1 |   -6.9 [-13.8, -0.6] p 0.021
+  5:0   +50.3 [+42.0, +58.8] |  +37.6 [+28.6, +46.9] |  +12.7 [+6.7, +18.7] p 0.002 lower for 0 |   -6.2 [-13.3, +0.3] p 0.037
+  10:0  +49.6 [+41.5, +58.1] |  +35.3 [+26.9, +44.7] |  +14.3 [+9.2, +19.2] p 0.002 lower for 0 |   -4.6 [-11.4, +1.8] p 0.086
+  0:5   +50.8 [+43.0, +59.2] |  +39.2 [+31.2, +48.0] |  +11.6 [+5.8, +17.5] p 0.004 lower for 1 |   -7.3 [-12.2, -2.6] p 0.006
+  0:10  +50.2 [+42.3, +58.6] |  +39.3 [+31.3, +47.8] |  +10.9 [+5.3, +16.3] p 0.004 lower for 1 |   -8.0 [-13.0, -3.1] p 0.004
+  0:25  +49.5 [+41.7, +57.8] |  +38.5 [+29.5, +49.1] |  +11.0 [+4.8, +17.4] p 0.004 lower for 1 |   -7.9 [-14.2, -1.7] p 0.014
+  0:50  +49.3 [+41.3, +57.7] |  +37.1 [+28.1, +47.9] |  +12.2 [+6.2, +18.2] p 0.004 lower for 1 |   -6.7 [-13.0, -0.6] p 0.023
+  2:50  +49.3 [+41.4, +57.7] |  +36.0 [+28.3, +44.6] |  +13.4 [+7.5, +19.2] p 0.004 lower for 1 |   -5.5 [-12.3, +1.2] p 0.076
