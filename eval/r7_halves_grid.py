@@ -437,7 +437,7 @@ def regions():
                 else: print(f'  {g}: verdict -> {v}')
             # the trap of mismatched opening (described, 95%): only clips whose partner differs in openness no more than the median twin does
             for i, r in RR.items():
-                if i not in M: M[i] = [mismatch(Wd, o, i, k) for k in r['donors']['r_lips']]
+                if i not in M: M[i] = [mismatch(Wd, o, i, k) for k in r['donors']['r_lips']] if 'r_lips' in r['donors'] else [None, None]     # a graft that did not fit
             t = np.median([m[0] for m in M.values() if m[0] is not None]); Q = {i: r for i, r in RR.items() if M[i][1] is not None and M[i][1] <= t}
             print(f'  described: partner opening within the median twin mismatch ({t:.1f} grey levels): {len(Q)} clips, 95%')
             for g in REGIONS:
