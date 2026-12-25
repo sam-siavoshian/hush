@@ -3,7 +3,75 @@
 (Round 7, plan of the generative side, pushed before any model was trained. The opponents: `docs/research/r7_opponents.md` on r6/subspace. Both plans share
 `eval/r7_grid.py`, split c9b0030aecbb.)
 
-## Findings so far
+## Result on the test people (one reading, 25 December 2026)
+
+**It wins neither b nor c, on neither kind of features. By the rule written before training, the idea ends here.** The reason is the same everywhere: it reads much worse than a discriminative reader. Fitted to a new person
+it still makes more errors than the opponent makes with no recording of that person at all (17.7% against 10.9%; pixels 49.3% against 25.3%).
+
+Ten people never used for a choice, 295 clips for a and c, 973 clips for b; three seeds; 95% bootstrap over people. Words wrong of six; in b the preposition wrong. Readings of this side: d92421d (sha256 5e09aa71da189479...), pushed before the
+opponents' were opened (6c57802). Differences are mine minus theirs. Guessing gives about 81% (six words) and 75% (preposition).
+
+**a. No recording of the person**
+
+| | Mine | Their reader | Classic HMM (1990s) | Mine minus their reader | Mine minus HMM |
+|---|---|---|---|---|---|
+| Network's features | 27.7% | **10.9%** | 18.6% | +16.7 [+11.8, +21.7] | +9.1 [+4.8, +13.4] |
+| Pixels | 60.7% | **25.3%** | 41.8% | +35.6 [+28.9, +41.7] | +18.9 [+14.1, +23.7] |
+
+It loses to the 1990s method too. (The differences to their reader use its file for test a: 11.0 and 25.1%.)
+
+**b. Planted shortcut, 90%** (the opponent named beforehand: whole view, trained with the exact prior)
+
+| | My rise | Their rise | D | My error, planted | Theirs | Difference | Outcome |
+|---|---|---|---|---|---|---|---|
+| Network's features | +0.1 [-1.1, +1.3] | +3.6 [+0.9, +6.1] | -3.4 [-6.6, -0.1] | 27.2% | 21.6% | +5.6 [+0.4, +11.7] | **not shown** |
+| Pixels | -0.7 [-2.0, +0.7] | +4.2 [+1.9, +6.4] | -4.9 [-7.1, -2.2] | 57.0% | 42.2% | +14.8 [+8.0, +21.6] | **not shown** |
+
+- D is below zero on both kinds of features: my reader takes up less of the planted rule. It does not count, because it falls less from a worse place; that was fixed before training. The largest advantage the intervals still allow is 6.6 and 7.1 points.
+- **Looking less far does as well, and reads better.** Their short view rises by -1.1 [-2.9, +0.7] with 17.2% errors (pixels +1.7 [-0.7, +3.9], 36.8%). My best reader of all makes 10.0 [+4.8, +15.4] and 20.2 [+13.4, +27.4] points more errors, so the part "use" is lost clearly.
+  Short against short on the network's features: D +0.5 [-1.5, +2.2], no difference, and mine has 10.8 [+6.4, +15.2] points more errors.
+- **"Immune by construction": not decided on the test people** (rise +0.1 [-1.1, +1.3]). On the tuning people it was refuted (+1.3 [+0.2, +2.3]). Not decided is not a proof of immunity.
+- Against their other whole-view readers, without a verdict: D -12.4 (plain), -7.2 (prior divided out), -9.6 (balanced); pixels -13.7, -7.4, -13.1, all intervals below zero. Against the classic HMM -2.0 [-4.1, +0.0]; pixels -2.3 [-4.5, +0.2].
+  Only against the plain whole view on the network's features is my mean error lower, 2.6 points, interval [-9.0, +4.7].
+- The other five words, planted: mine 35.3%, theirs 16.8%; pixels 62.3 and 37.6%. The letter link changes nothing for the preposition.
+
+**c. A new person** (four looks: two cells on two kinds of features, each against two opponents)
+
+| | My error | My change | Their reader: error, change | HMM: error, change | Change, mine minus reader's | Change, mine minus HMM's | Outcome |
+|---|---|---|---|---|---|---|---|
+| Network, 5 with text | 17.7% | -10.1 | 9.4%, -1.5 | 13.3%, -5.3 | -8.5 [-13.8, -3.7] | -4.7 [-8.6, -0.7] | **not shown** |
+| Network, 50 without | 17.8% | -9.9 | 8.8%, -2.1 | 11.4%, -7.2 | -7.9 [-12.2, -3.8] | -2.7 [-5.7, +0.5] | **not shown** |
+| Pixels, 5 with text | 50.3% | -10.4 | 21.7%, -3.6 | 37.6%, -4.2 | -6.8 [-12.4, -1.5] | -6.2 [-11.7, -1.5] | **not shown** |
+| Pixels, 50 without | 49.3% | -11.4 | 22.5%, -2.8 | 37.1%, -4.7 | -8.6 [-13.0, -4.1] | -6.7 [-11.0, -2.4] | **not shown** |
+
+My reader gains more points in all four, but its error stays higher in all four, by 8.3, 9.0, 28.6 and 26.8 points against their reader and 4.4, 6.4, 12.7 and 12.2 against the HMM, every interval above zero. This is what was expected under "Where I
+expect to be wrong", point 1: who starts lower has more to gain.
+
+The whole plan, words wrong (mine / their reader / HMM):
+
+| Recordings | Network's features | Pixels |
+|---|---|---|
+| none | 27.7 / 10.9 / 18.6 | 60.7 / 25.3 / 41.8 |
+| 1 with text | 18.2 / 11.9 / 15.4 | 53.1 / 26.0 / 39.5 |
+| 2 with text | 17.8 / 10.1 / 13.6 | 51.4 / 23.6 / 39.3 |
+| 5 with text | 17.7 / 9.4 / 13.3 | 50.3 / 21.7 / 37.6 |
+| 10 with text | 17.2 / 8.0 / 13.1 | 49.6 / 19.5 / 35.3 |
+| 5 without text | 18.0 / 9.0 / 14.5 | 50.8 / 24.5 / 39.2 |
+| 10 without | 17.7 / 8.7 / 12.8 | 50.2 / 24.6 / 39.3 |
+| 25 without | 17.7 / 8.9 / 12.5 | 49.5 / 22.9 / 38.5 |
+| 50 without | 17.8 / 8.8 / 11.4 | 49.3 / 22.5 / 37.1 |
+| 2 with, 50 without | 17.9 / 8.8 / 11.0 | 49.3 / 20.9 / 36.0 |
+
+**What can be kept, as an observation and not as a win:** one sentence with text takes 9.6 [5.0, 14.5] points off my reader's error, more than off either opponent's; after that, more recordings add next to nothing. It repairs a weakness the opponents mostly do not have.
+
+**Limits.** Ten test people, one corpus, clean studio, 51 words; the test people were harder for my reader than the tuning people (27.7 against 20.6%). This is one small generative reader (101,283 trained numbers), chosen among 12 variants of the reader (10 read), 5 kinds of
+pixel numbers, 3 arms of b and 6 ways of fitting a person. It shows that this one loses, not that every generative reader must. The person cannot be told from the recording session here. The outcome is mine; r6/subspace computes it a second time on its own.
+
+**The reading itself.** 72 readings for b and 600 for c, 02:45 to 12:14 UTC, stopped four times by a two-hour limit and taken up again; a reading cut short had left no result and was made again from the start. No error, no change of code, all 78 trained files with the sums of the freeze.
+
+To repeat: `eval/r7_generative_test.py values --group test --out FILE`, then `compare --mine FILE --theirs docs/research/r7_opponents_values_net.json --kind net --rival "NAMED whole view: whole, trained with the prior, 0.9"` for b, without `--rival` for c; the same with `pixels`.
+
+## Findings on the tuning people, before the freeze
 
 **1. The model that explains the video best reads worst.** (Test a, 10 tuning people never seen in training, 291 clips; one seed, the first 4 variants. Not a final result.)
 

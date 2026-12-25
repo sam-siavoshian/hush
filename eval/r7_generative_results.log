@@ -166,3 +166,107 @@
 {"test": "c", "group": "tune", "runs": "pxmotion_s0,pxmotion_s1,pxmotion_s2", "way": "zb_st30_lr0.1_p10.0", "K": 2, "N": 0, "words_wrong": 48.45, "change": -9.21, "lo": -12.63, "hi": -5.47, "people": {"s19": 43.33, "s29": 38.52, "s35": 66.85, "s55": 36.71, "s46": 45.59, "s5": 38.7, "s17": 53.89, "s30": 49.44, "s11": 65.93, "s13": 45.55}}
 {"test": "c", "group": "tune", "runs": "pxmotion_s0,pxmotion_s1,pxmotion_s2", "way": "zb_st30_lr0.1_p10.0", "K": 5, "N": 0, "words_wrong": 47.41, "change": -10.25, "lo": -13.93, "hi": -6.31, "people": {"s19": 39.82, "s29": 36.11, "s35": 65.93, "s55": 38.1, "s46": 45.59, "s5": 40.42, "s17": 51.48, "s30": 47.78, "s11": 64.63, "s13": 44.22}}
 {"test": "c", "group": "tune", "runs": "pxmotion_s0,pxmotion_s1,pxmotion_s2", "way": "zb_st30_lr0.1_p10.0", "K": 10, "N": 0, "words_wrong": 47.64, "change": -10.02, "lo": -13.57, "hi": -6.28, "people": {"s19": 40.93, "s29": 35.19, "s35": 65.74, "s55": 37.3, "s46": 45.4, "s5": 42.14, "s17": 53.71, "s30": 47.96, "s11": 64.07, "s13": 44.0}}
+
+=== TEST PEOPLE, one reading, 2026-12-25 12:15 UTC; mine d92421d, theirs 6c57802 ===
+net b far, 0.9 after planting +27.2 [+20.1, +35.9] | rise +0.1 [-1.1, +1.3] | other five +35.3 [+27.7, +43.3] | immune by construction: not decided
+net b short, 0.9 after planting +28.0 [+22.2, +35.0] | rise -0.6 [-1.4, +0.3] | other five +33.8 [+26.4, +41.5] | immune by construction: not decided
+net c 0:0 +27.7 [+20.2, +35.5] | against no recording +0.0 [+0.0, +0.0]
+net c 1:0 +18.2 [+14.2, +22.1] | against no recording -9.6 [-14.5, -5.0]
+net c 2:0 +17.8 [+13.9, +21.7] | against no recording -10.0 [-14.9, -5.3]
+net c 5:0 +17.7 [+13.9, +21.4] | against no recording -10.1 [-15.2, -5.2]
+net c 10:0 +17.2 [+13.5, +21.0] | against no recording -10.5 [-15.6, -5.7]
+net c 0:5 +18.0 [+14.1, +21.9] | against no recording -9.8 [-14.9, -5.0]
+net c 0:10 +17.7 [+14.0, +21.4] | against no recording -10.0 [-15.1, -5.3]
+net c 0:25 +17.7 [+13.9, +21.7] | against no recording -10.0 [-14.9, -5.5]
+net c 0:50 +17.8 [+14.0, +21.7] | against no recording -9.9 [-14.7, -5.4]
+net c 2:50 +17.9 [+14.0, +21.8] | against no recording -9.9 [-14.7, -5.3]
+pixels b pxfar, 0.9 after planting +57.0 [+49.4, +64.2] | rise -0.7 [-2.0, +0.7] | other five +62.3 [+56.3, +68.4] | immune by construction: not decided
+pixels c 0:0 +60.7 [+52.9, +68.4] | against no recording +0.0 [+0.0, +0.0]
+pixels c 1:0 +53.1 [+45.4, +61.6] | against no recording -7.5 [-12.4, -3.4]
+pixels c 2:0 +51.4 [+43.5, +59.6] | against no recording -9.3 [-14.3, -4.9]
+pixels c 5:0 +50.3 [+42.6, +58.4] | against no recording -10.4 [-15.4, -5.8]
+pixels c 10:0 +49.6 [+42.1, +57.8] | against no recording -11.1 [-15.6, -6.8]
+pixels c 0:5 +50.8 [+43.4, +58.8] | against no recording -9.9 [-14.0, -6.0]
+pixels c 0:10 +50.2 [+42.8, +58.2] | against no recording -10.5 [-14.3, -6.7]
+pixels c 0:25 +49.5 [+42.1, +57.5] | against no recording -11.2 [-15.2, -7.2]
+pixels c 0:50 +49.3 [+41.7, +57.4] | against no recording -11.4 [-15.4, -7.4]
+pixels c 2:50 +49.3 [+41.8, +57.4] | against no recording -11.3 [-15.4, -7.3]
+--- outcomes (eval/r7_generative_test.py compare)
+=== b net
+net | my rise +0.1 [-1.1, +1.3] | theirs +3.6 [+0.9, +6.1] | D -3.4 [-6.6, -0.1] | plain error, mine minus theirs +5.6 [+0.4, +11.7] | OUTCOME: not shown | largest advantage still allowed 6.6
+=== c net
+net | c 5:0 against reader | my change minus theirs -8.5 [-13.8, -3.7] | error, mine minus theirs +8.3 [+6.3, +10.5] | not shown
+net | c 0:50 against reader | my change minus theirs -7.9 [-12.2, -3.8] | error, mine minus theirs +9.0 [+7.0, +11.0] | not shown
+net | c 5:0 against HMM | my change minus theirs -4.7 [-8.6, -0.7] | error, mine minus theirs +4.4 [+1.7, +7.4] | not shown
+net | c 0:50 against HMM | my change minus theirs -2.7 [-5.7, +0.5] | error, mine minus theirs +6.4 [+3.7, +9.2] | not shown
+=== b pixels
+pixels | my rise -0.7 [-2.0, +0.7] | theirs +4.2 [+1.9, +6.4] | D -4.9 [-7.1, -2.2] | plain error, mine minus theirs +14.8 [+8.0, +21.6] | OUTCOME: not shown | largest advantage still allowed 7.1
+=== c pixels
+pixels | c 5:0 against reader | my change minus theirs -6.8 [-12.4, -1.5] | error, mine minus theirs +28.6 [+25.2, +32.1] | not shown
+pixels | c 0:50 against reader | my change minus theirs -8.6 [-13.0, -4.1] | error, mine minus theirs +26.8 [+22.6, +31.5] | not shown
+pixels | c 5:0 against HMM | my change minus theirs -6.2 [-11.7, -1.5] | error, mine minus theirs +12.7 [+8.2, +17.1] | not shown
+pixels | c 0:50 against HMM | my change minus theirs -6.7 [-11.0, -2.4] | error, mine minus theirs +12.2 [+7.4, +16.8] | not shown
+--- all opponents at 90% and all named cells of c (differences: mine minus theirs)
+##### net a: mine +27.7 [+20.2, +35.5] reader +11.0 [+7.8, +14.5] reader c none +10.9 [+7.7, +14.3] HMM +18.6 [+14.4, +23.3] | mine-reader +16.7 [+11.8, +21.7] mine-HMM +9.1 [+4.8, +13.4]
+MINE far, 0.9 {'plain': '+27.2 [+20.1, +35.9]', 'rise': '+0.1 [-1.1, +1.3]', 'others': '+35.3 [+27.7, +43.3]', 'plain, letter link': '+27.2 [+20.1, +35.8]'}
+MINE short, 0.9 {'plain': '+28.0 [+22.2, +35.0]', 'rise': '-0.6 [-1.4, +0.3]', 'others': '+33.8 [+26.4, +41.5]', 'plain, letter link': '+28.0 [+22.1, +35.1]'}
+whole, plain, 0.9 | plain +29.8 [+23.6, +36.6] rise +12.5 [+9.0, +16.1] five +16.9 [+13.8, +20.2] | D far -12.4 [-16.0, -8.5] plain diff far -2.6 [-9.0, +4.7] | D short -13.2 [-16.7, -9.8] plain diff short -1.8 [-8.0, +4.8]
+whole, divided out, 0.9 | plain +24.6 [+18.6, +31.2] rise +7.3 [+3.8, +10.7] five +16.7 [+13.6, +20.0] | D far -7.2 [-10.8, -3.2] plain diff far +2.6 [-4.1, +10.3] | D short -8.0 [-11.4, -4.6] plain diff short +3.4 [-3.0, +10.3]
+whole, trained with the prior, 0.9 | plain +21.7 [+16.8, +26.9] rise +4.4 [+1.7, +6.7] five +16.8 [+13.7, +20.1] | D far -4.2 [-7.1, -0.9] plain diff far +5.5 [+0.0, +12.1] | D short -5.0 [-7.3, -2.4] plain diff short +6.3 [+1.3, +11.9]
+whole, balanced, 0.9 | plain +27.0 [+20.7, +33.9] rise +9.7 [+6.6, +12.7] five +18.0 [+14.2, +22.1] | D far -9.6 [-12.7, -6.1] plain diff far +0.2 [-5.2, +6.0] | D short -10.3 [-13.4, -7.3] plain diff short +1.0 [-4.2, +6.4]
+short, plain, 0.9 | plain +17.9 [+12.9, +23.3] rise -0.6 [-2.4, +1.0] five +17.9 [+14.1, +21.9] | D far +0.7 [-1.4, +3.1] plain diff far +9.3 [+4.2, +14.5] | D short -0.0 [-1.7, +1.8] plain diff short +10.1 [+5.8, +14.5]
+short, divided out, 0.9 | plain +15.3 [+10.7, +20.3] rise -3.2 [-5.2, -1.4] five +17.9 [+14.1, +21.9] | D far +3.3 [+0.9, +6.0] plain diff far +11.9 [+6.6, +17.3] | D short +2.6 [+0.7, +4.7] plain diff short +12.7 [+8.1, +17.1]
+short, trained with the prior, 0.9 | plain +19.5 [+14.0, +25.3] rise +1.0 [-0.7, +2.6] five +18.1 [+14.3, +22.0] | D far -0.9 [-2.7, +1.2] plain diff far +7.7 [+2.4, +13.2] | D short -1.6 [-3.6, +0.4] plain diff short +8.5 [+3.9, +13.3]
+short, balanced, 0.9 | plain +19.9 [+14.6, +25.5] rise +1.3 [-0.6, +3.2] five +20.8 [+16.6, +24.9] | D far -1.2 [-2.8, +0.8] plain diff far +7.4 [+2.3, +12.4] | D short -2.0 [-4.2, +0.3] plain diff short +8.2 [+3.9, +12.4]
+NAMED short view: short, divided out, tuned, 0.9 | plain +17.2 [+12.5, +22.4] rise -1.1 [-2.9, +0.7] five  | D far +1.2 [-1.4, +3.9] plain diff far +10.0 [+4.8, +15.4] | D short +0.5 [-1.5, +2.2] plain diff short +10.8 [+6.4, +15.2]
+NAMED whole view: whole, trained with the prior, 0.9 | plain +21.6 [+16.7, +26.8] rise +3.6 [+0.9, +6.1] five  | D far -3.4 [-6.6, -0.1] plain diff far +5.6 [+0.4, +11.7] | D short -4.2 [-6.5, -1.6] plain diff short +6.5 [+1.8, +11.6]
+HMM, 0.9 | plain +25.8 [+20.1, +32.7] rise +2.2 [+0.7, +3.7] five  | D far -2.0 [-4.1, +0.0] plain diff far +1.4 [-3.5, +5.6] | D short -2.8 [-4.7, -0.7] plain diff short +2.2 [-1.1, +5.2]
+reader 2:50 both 52: both: normalised, reader trained so | their err +8.8 [+6.4, +11.4] change -2.1 [-3.5, -0.8] | mine +17.9 [+14.0, +21.8] | gain diff -7.7 [-12.5, -3.3] err diff +9.1 [+7.1, +11.4]
+reader 0:10 silent 10: normalised, reader trained so | their err +8.7 [+6.1, +11.5] change -2.2 [-3.2, -1.1] | mine +17.7 [+14.0, +21.4] | gain diff -7.9 [-12.3, -3.8] err diff +9.0 [+7.1, +11.0]
+reader 0:25 silent 25: normalised, reader trained so | their err +8.9 [+6.2, +11.8] change -2.1 [-3.0, -1.2] | mine +17.7 [+13.9, +21.7] | gain diff -8.0 [-12.4, -3.8] err diff +8.9 [+7.0, +10.9]
+reader 0:5 silent 5: normalised, reader trained so | their err +9.0 [+6.2, +11.9] change -1.9 [-2.9, -0.9] | mine +18.0 [+14.1, +21.9] | gain diff -7.9 [-12.4, -3.7] err diff +9.0 [+7.3, +10.9]
+reader 0:50 silent 50: normalised, reader trained so | their err +8.8 [+6.1, +11.8] change -2.1 [-2.9, -1.2] | mine +17.8 [+14.0, +21.7] | gain diff -7.9 [-12.2, -3.8] err diff +9.0 [+7.0, +11.0]
+reader 1:0 text 1: vector, step 0.01, 60 steps | their err +11.9 [+8.1, +16.0] change +1.0 [-0.1, +2.1] | mine +18.2 [+14.2, +22.1] | gain diff -10.6 [-15.9, -5.7] err diff +6.2 [+4.1, +8.5]
+reader 10:0 text 10: all, step 0.0001, 20 steps | their err +8.0 [+6.0, +10.1] change -2.9 [-4.7, -1.3] | mine +17.2 [+13.5, +21.0] | gain diff -7.6 [-12.0, -3.6] err diff +9.3 [+7.2, +11.5]
+reader 2:0 text 2: all, step 0.0001, 20 steps | their err +10.1 [+7.2, +13.4] change -0.8 [-2.2, +0.3] | mine +17.8 [+13.9, +21.7] | gain diff -9.2 [-14.5, -4.2] err diff +7.7 [+5.7, +9.8]
+reader 5:0 text 5: all, step 0.0001, 20 steps | their err +9.4 [+6.8, +12.5] change -1.5 [-3.1, -0.2] | mine +17.7 [+13.9, +21.4] | gain diff -8.5 [-13.8, -3.7] err diff +8.3 [+6.3, +10.5]
+HMM 2:50 both 52: both best, full, 30 | their err +11.0 [+9.0, +13.2] change -7.6 [-11.5, -4.0] | mine +17.9 [+14.0, +21.8] | gain diff -2.2 [-5.3, +0.9] err diff +6.9 [+4.1, +9.8]
+HMM 0:10 silent 10: silent all, full, 100 | their err +12.8 [+10.7, +15.2] change -5.8 [-9.3, -2.5] | mine +17.7 [+14.0, +21.4] | gain diff -4.3 [-7.4, -1.1] err diff +4.9 [+2.6, +7.3]
+HMM 0:25 silent 25: silent best, full, 30 | their err +12.5 [+10.2, +15.0] change -6.1 [-9.8, -2.3] | mine +17.7 [+13.9, +21.7] | gain diff -3.9 [-7.0, -0.7] err diff +5.2 [+2.4, +7.8]
+HMM 0:5 silent 5: silent all, full, 100 | their err +14.5 [+12.0, +17.2] change -4.1 [-7.3, -1.2] | mine +18.0 [+14.1, +21.9] | gain diff -5.7 [-9.1, -2.4] err diff +3.4 [+1.4, +5.5]
+HMM 0:50 silent 50: silent all, full, 100 | their err +11.4 [+9.1, +13.9] change -7.2 [-10.8, -3.8] | mine +17.8 [+14.0, +21.7] | gain diff -2.7 [-5.7, +0.5] err diff +6.4 [+3.7, +9.2]
+HMM 1:0 text 1: text, full, 100 | their err +15.4 [+11.7, +19.6] change -3.2 [-5.7, -0.7] | mine +18.2 [+14.2, +22.1] | gain diff -6.3 [-10.5, -2.5] err diff +2.8 [+0.6, +5.2]
+HMM 10:0 text 10: text, full, 30 | their err +13.1 [+10.7, +15.7] change -5.5 [-9.4, -1.9] | mine +17.2 [+13.5, +21.0] | gain diff -5.0 [-8.4, -1.5] err diff +4.1 [+0.9, +7.5]
+HMM 2:0 text 2: text, full, 100 | their err +13.6 [+11.0, +16.5] change -5.0 [-8.2, -2.0] | mine +17.8 [+13.9, +21.7] | gain diff -5.0 [-8.1, -1.8] err diff +4.2 [+1.8, +6.6]
+HMM 5:0 text 5: text, full, 30 | their err +13.3 [+10.9, +15.7] change -5.3 [-8.9, -2.1] | mine +17.7 [+13.9, +21.4] | gain diff -4.7 [-8.6, -0.7] err diff +4.4 [+1.7, +7.4]
+##### pixels a: mine +60.7 [+52.9, +68.4] reader +25.1 [+16.0, +36.2] reader c none +25.3 [+16.1, +36.4] HMM +41.8 [+34.3, +50.0] | mine-reader +35.6 [+28.9, +41.7] mine-HMM +18.9 [+14.1, +23.7]
+MINE pxfar, 0.9 {'plain': '+57.0 [+49.4, +64.2]', 'rise': '-0.7 [-2.0, +0.7]', 'others': '+62.3 [+56.3, +68.4]', 'plain, letter link': '+57.0 [+49.5, +64.3]'}
+whole, plain, 0.9 | plain +50.3 [+42.1, +58.2] rise +13.0 [+8.8, +17.0] five +37.4 [+29.0, +46.8] | D far -13.7 [-17.5, -9.6] plain diff far +6.7 [+0.8, +12.7] 
+whole, divided out, 0.9 | plain +44.0 [+35.7, +52.2] rise +6.7 [+2.9, +10.2] five +37.3 [+28.7, +46.8] | D far -7.4 [-10.8, -3.8] plain diff far +13.0 [+7.0, +19.3] 
+whole, trained with the prior, 0.9 | plain +43.4 [+34.2, +52.7] rise +6.1 [+3.4, +9.2] five +37.6 [+28.5, +47.6] | D far -6.8 [-9.6, -4.1] plain diff far +13.6 [+7.1, +20.3] 
+whole, balanced, 0.9 | plain +49.7 [+41.5, +58.4] rise +12.4 [+8.5, +16.1] five +39.9 [+31.0, +49.9] | D far -13.1 [-16.6, -9.5] plain diff far +7.3 [+1.5, +13.5] 
+short, plain, 0.9 | plain +35.7 [+26.8, +45.9] rise -0.2 [-2.6, +1.9] five +33.5 [+24.6, +43.6] | D far -0.5 [-3.3, +2.3] plain diff far +21.3 [+14.5, +28.4] 
+short, divided out, 0.9 | plain +32.0 [+22.8, +42.6] rise -4.0 [-6.5, -1.8] five +33.4 [+24.5, +43.6] | D far +3.3 [+0.6, +6.0] plain diff far +25.0 [+18.0, +32.3] 
+short, trained with the prior, 0.9 | plain +36.3 [+27.3, +46.6] rise +0.4 [-2.3, +2.7] five +34.2 [+25.4, +44.2] | D far -1.1 [-4.3, +2.3] plain diff far +20.7 [+13.8, +28.1] 
+short, balanced, 0.9 | plain +40.4 [+29.7, +52.4] rise +4.4 [+2.5, +6.6] five +39.7 [+30.4, +50.4] | D far -5.2 [-7.8, -2.7] plain diff far +16.6 [+9.3, +24.0] 
+NAMED short view: short, plain, 0.9 | plain +36.8 [+27.8, +46.8] rise +1.7 [-0.7, +3.9] five  | D far -2.4 [-5.1, +0.2] plain diff far +20.2 [+13.4, +27.4] 
+NAMED whole view: whole, trained with the prior, 0.9 | plain +42.2 [+32.9, +51.8] rise +4.2 [+1.9, +6.4] five  | D far -4.9 [-7.1, -2.2] plain diff far +14.8 [+8.0, +21.6] 
+HMM, 0.9 | plain +51.8 [+44.2, +59.9] rise +1.6 [-0.6, +3.6] five  | D far -2.3 [-4.5, +0.2] plain diff far +5.2 [+1.1, +9.8] 
+reader 2:50 both 52: both: informed, step 0.001, 60 steps | their err +20.9 [+12.7, +30.5] change -4.4 [-6.9, -2.5] | mine +49.3 [+41.8, +57.4] | gain diff -6.9 [-11.4, -2.0] err diff +28.5 [+24.7, +32.8]
+reader 0:10 silent 10: person | their err +24.6 [+15.4, +36.0] change -0.7 [-1.8, +0.5] | mine +50.2 [+42.8, +58.2] | gain diff -9.7 [-14.0, -6.0] err diff +25.6 [+20.1, +31.1]
+reader 0:25 silent 25: informed, step 0.001, 60 steps | their err +22.9 [+14.1, +33.3] change -2.4 [-3.8, -1.2] | mine +49.5 [+42.1, +57.5] | gain diff -8.7 [-13.0, -4.4] err diff +26.7 [+22.3, +31.3]
+reader 0:5 silent 5: person | their err +24.5 [+15.4, +35.9] change -0.8 [-1.9, +0.5] | mine +50.8 [+43.4, +58.8] | gain diff -9.1 [-13.7, -5.1] err diff +26.3 [+20.4, +31.8]
+reader 0:50 silent 50: informed, step 0.001, 60 steps | their err +22.5 [+14.0, +32.8] change -2.8 [-4.1, -1.8] | mine +49.3 [+41.7, +57.4] | gain diff -8.6 [-13.0, -4.1] err diff +26.8 [+22.6, +31.5]
+reader 1:0 text 1: all, step 0.0001, 20 steps | their err +26.0 [+16.3, +38.3] change +0.7 [-0.7, +2.5] | mine +53.1 [+45.4, +61.6] | gain diff -8.3 [-12.6, -4.4] err diff +27.1 [+20.9, +32.1]
+reader 10:0 text 10: all, step 0.0001, 20 steps | their err +19.5 [+13.6, +26.5] change -5.8 [-10.1, -2.4] | mine +49.6 [+42.1, +57.8] | gain diff -5.3 [-11.6, +1.4] err diff +30.1 [+27.0, +33.5]
+reader 2:0 text 2: all, step 0.0001, 20 steps | their err +23.6 [+14.8, +34.0] change -1.7 [-3.2, -0.4] | mine +51.4 [+43.5, +59.6] | gain diff -7.6 [-12.7, -3.1] err diff +27.8 [+23.2, +32.5]
+reader 5:0 text 5: all, step 0.0001, 20 steps | their err +21.7 [+14.4, +30.4] change -3.6 [-6.1, -1.4] | mine +50.3 [+42.6, +58.4] | gain diff -6.8 [-12.4, -1.5] err diff +28.6 [+25.2, +32.1]
+HMM 2:50 both 52: both best, full, 30 | their err +36.0 [+28.9, +44.2] change -5.8 [-7.8, -3.9] | mine +49.3 [+41.8, +57.4] | gain diff -5.5 [-10.6, -0.7] err diff +13.4 [+8.6, +18.1]
+HMM 0:10 silent 10: silent all, diagonal, 100 | their err +39.3 [+32.1, +47.3] change -2.5 [-4.0, -0.9] | mine +50.2 [+42.8, +58.2] | gain diff -8.0 [-11.7, -4.4] err diff +10.9 [+7.1, +14.7]
+HMM 0:25 silent 25: silent best, full, 100 | their err +38.5 [+30.3, +48.6] change -3.2 [-5.8, -0.4] | mine +49.5 [+42.1, +57.5] | gain diff -7.9 [-12.4, -3.4] err diff +11.0 [+6.1, +16.0]
+HMM 0:5 silent 5: silent all, diagonal, 300 | their err +39.2 [+31.9, +47.4] change -2.6 [-4.2, -1.1] | mine +50.8 [+43.4, +58.8] | gain diff -7.3 [-11.1, -3.7] err diff +11.6 [+7.4, +16.0]
+HMM 0:50 silent 50: silent best, full, 100 | their err +37.1 [+28.8, +47.5] change -4.7 [-7.9, -1.2] | mine +49.3 [+41.7, +57.4] | gain diff -6.7 [-11.0, -2.4] err diff +12.2 [+7.4, +16.8]
+HMM 1:0 text 1: text, diagonal, 30 | their err +39.5 [+31.8, +48.0] change -2.3 [-3.7, -1.1] | mine +53.1 [+45.4, +61.6] | gain diff -5.3 [-10.0, -1.3] err diff +13.6 [+9.5, +18.4]
+HMM 10:0 text 10: text, full, 300 | their err +35.3 [+27.6, +44.0] change -6.5 [-8.8, -4.4] | mine +49.6 [+42.1, +57.8] | gain diff -4.6 [-9.4, -0.1] err diff +14.3 [+11.1, +17.5]
+HMM 2:0 text 2: text, full, 300 | their err +39.3 [+31.1, +48.3] change -2.4 [-3.8, -1.3] | mine +51.4 [+43.5, +59.6] | gain diff -6.9 [-12.5, -2.0] err diff +12.0 [+6.4, +17.4]
+HMM 5:0 text 5: text, full, 300 | their err +37.6 [+29.4, +46.5] change -4.2 [-6.3, -2.1] | mine +50.3 [+42.6, +58.4] | gain diff -6.2 [-11.7, -1.5] err diff +12.7 [+8.2, +17.1]
