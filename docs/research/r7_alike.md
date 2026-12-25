@@ -51,7 +51,8 @@ The numbers cannot be compared with Lombard Grid's, since the recordings were ch
 | only after the letter is over (control) | 78.6% (75.1 to 82.0) | 71.5% (66.8 to 75.9) |
 
 So both readers follow the film just after the closure, and this is not merely the letter's length as the sound measures it. For FLARE nearly all of the turn comes from the first 160 ms after the closure (described, no claim of a single picture). D and T turn in the same way (FLARE 36.7%), but by the rule that is "not settled",
-because the closing of the lips does not show where a D or a T happens. What in the picture carries it is being tested.
+because the closing of the lips does not show where a D or a T happens. **Which part of the picture** (99.17% intervals, six tests): only the mouth from the partner leaves FLARE at 53.4% (48.1 to 58.4), which is not settled; the cheeks and nose do not carry the letter;
+the mouth *and* the jaw below it together turn it (42.0%, 36.9 to 47.1; described, as this pair was not a named test). Hush's second model gives the same three answers.
 
 **Not shown:** that this holds inside words of fluent speech (tried on 1,600 words of real talks and **not decided**: there language favours the right word in 95 to 97% of the sentences, and the numbers came from the correction for language, not from the picture; r6/scout, `r7_word_pairs.md`); that the voice itself is seen (at the start of a syllable English B and P differ more in the puff of air and in length than in the throat).
 **Not new:** that the picture differs: Abel et al. 2011 measured it for P, B and M with two talkers and expected machines to be able to use it (`r7_related.md` on r6/scout). FLARE's paper does not list this corpus as training data.
