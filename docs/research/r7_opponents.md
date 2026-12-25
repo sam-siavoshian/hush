@@ -1,5 +1,9 @@
 # Round 7, T2: the strongest discriminative readers we can build
 
+*Times in this plan* were first written by hand and lay up to eight minutes off, mostly ahead (the freeze said 01:25). On 25 December each was replaced by its commit and that commit's time; nothing else in the text was changed. Times marked † (and the 07:40:43 one) are older than 2058f74, 24 December, 09:31:44 UTC,
+in which this branch was replaced by a clean copy in one commit. Their commits are only on the machine of this session, so GitHub alone proves no more than "before 09:31:44". The order holds with the exact times: first result file of a 04:53:25, of b 08:48:48, of c 12:41:08 (dates of the files here).
+A comment in the frozen `eval/r7_opponents_run.py` still says 05:35 for 05:30:14; frozen code is left alone.
+
 Plan, written on 2026-12-24 before any model of this part was trained. The question and the three tests: [r7_explain.md](r7_explain.md). The other side, a generative reader, is
 built by another session; its results are not looked at until the ones here are frozen.
 
@@ -27,7 +31,7 @@ CTC over the 51 words or over phones. Choices, made on tuning people only, by lo
 
 At most **19** variants, one seed each; the best is trained with three seeds.
 
-**What was changed on 24 December, 05:35 UTC, after six variants had been read on tuning people:**
+**What was changed on 24 December, 05:30:14 UTC†, after six variants had been read on tuning people:**
 
 - *Words wrong decide, not the loss.* By loss the search took the GRU over words (20.2% wrong) before the GRU over phones (13.7%), because a CTC reader is far too sure of itself. Words wrong is the number that counts.
 - *New order:* the training goal comes third, then the network again under that goal, then size and dropout, changes to the input, and 30 or 60 passes. Still 19 variants; three runs of the old order were stopped unread.
@@ -37,7 +41,7 @@ At most **19** variants, one seed each; the best is trained with three seeds.
 
 ## b. Planted shortcut (`eval/r7_shortcut.py`)
 
-Changed on 24 December, 04:05 UTC, after r6/objective's proposal and before any training: its stronger one-to-one rule is the main test, the letter pairs come second.
+Changed on 24 December, 04:03:48 UTC†, after r6/objective's proposal and before any training: its stronger one-to-one rule is the main test, the letter pairs come second.
 
 **Main rule.** The command (1st word) decides the preposition (3rd word), one to one, in a share of the training sentences: **90% and 50% count**, 100% is shown beside them. (A rule that never fails cannot be told
 from the truth by any reader that sees the whole sentence: the sceptic's toy, r6/scout 6e42c3c. Accepted before any result.) Control: as many sentences drawn at random. 398 each, four rotations averaged.
@@ -47,9 +51,9 @@ Command, not the neighbouring colour, so that a reader with a short view cannot 
 **Second rule: do the lips matter?** Colour tells which of two letters comes; the same eight letters paired alike (B/P D/T Q/U S/X) or unlike (B/T P/S D/Q X/U). s = 0, 0.9, 1; 1,397 sentences each.
 Test: 74 and 78 of 500 sentences break it. Numbers: letters right where the rule is broken and where it holds, and the choice inside the pair alone.
 
-Letter rule, exactly (07:55 UTC): 6 trainings for every view, pairing and seed, 72 in all: plain at s = 0, 0.9, 1; trained with the prior at 0.9 and 1; balanced at 0.9. Three seeds for the second rule; for the main rule the four rotations take the place of seeds.
+Letter rule, exactly (07:47:55 UTC†): 6 trainings for every view, pairing and seed, 72 in all: plain at s = 0, 0.9, 1; trained with the prior at 0.9 and 1; balanced at 0.9. Three seeds for the second rule; for the main rule the four rotations take the place of seeds.
 
-Seeds for the main rule (24 December, 10:45 UTC, at r6/objective's request; the only results seen are the three widths of the short view on tuning people): the best reader with the whole view and the best with the short view,
+Seeds for the main rule (24 December, ce9fe77, 10:44:51 UTC, at r6/objective's request; the only results seen are the three widths of the short view on tuning people): the best reader with the whole view and the best with the short view,
 chosen with seed 0 as below, and the control of each, are trained again with seeds 1 and 2 at 90%: 32 more trainings, no new variant. The test uses the mean of the three seeds. The short view chosen is 7 frames (0.28 s) to each side,
 plus the 2 of the front end; one seed, the three widths were close, so the choice between them is loose (numbers after both sides are frozen).
 
@@ -64,21 +68,21 @@ Every opponent is built **twice: with a view of the whole sentence, and with a s
 
 **4** opponents x 2 views = 8. That is 72 trainings for the main rule. The planted prior is given exactly. Settings (w, width of view) are chosen on all sentences of the tuning people, where the rule is broken as often as in free speech
 (3 in 4). That tells the opponents how the test differs from their training, which favours them.
-*A slip in our code, found 24 December, 11:40 UTC, before anything was named or tested:* it chose w and the width of the view by errors on the rule-breaking sentences alone. That rewards never answering what the rule says, right or wrong. It now uses all
+*A slip in our code, found 24 December, 585d577, 11:38:19 UTC, before anything was named or tested:* it chose w and the width of the view by errors on the rule-breaking sentences alone. That rewards never answering what the rule says, right or wrong. It now uses all
 sentences, as written above, and the two best readers are named by the same number. The width stays the same (7 frames), and so does the best reader with the whole view among those finished; w changes. The planted-rule numbers of the tuning people were
 already seen when this was corrected.
 
 Every reader is read twice, with the uniform prior (the one that counts) and with the planted prior, as r6/objective does.
 
-**Verdict, fixed before any training** (second wording, 04:16 UTC. The first asked the generative reader to beat the short view on planted minus control; r6/objective pointed out that this is zero by construction for a reader
+**Verdict, fixed before any training** (second wording, 04:14:15 UTC†. The first asked the generative reader to beat the short view on planted minus control; r6/objective pointed out that this is zero by construction for a reader
 that cannot see the rule, so nobody could win). b counts for the generative reader only if both hold at 90%, on test sentences that break the rule, interval over people without zero:
 
 1. *Principle.* Planted minus control on the preposition: its best reader that can learn the rule is better than our best reader that can learn it, "trained with the prior" included.
    *And* its plain error after planted training is not higher than that opponent's (point estimate, same people). Otherwise a poor reader would win, because it has less to lose: guessing among four gives 75% errors.
-   In that case the sentence is "it falls less, from a lower height", and b does not count. (Added 04:20 UTC, r6/scout, before any training.)
+   In that case the sentence is "it falls less, from a lower height", and b does not count. (Added 04:19:25 UTC†, r6/scout, before any training.)
 2. *Use.* Plain error on the preposition after planted training: its best reader is better than our best of all, the short view included.
 
-Wording of point 1 since 24 December, 10:44 UTC (r6/objective fa747ac, the coordinator's correction, no test result seen): D = rise of the generative reader minus rise of ours, R = rise of ours. *Yes*: interval of D wholly below zero and
+Wording of point 1 since 24 December, 0b31ead, 10:45:19 UTC (r6/objective fa747ac, the coordinator's correction, no test result seen): D = rise of the generative reader minus rise of ours, R = rise of ours. *Yes*: interval of D wholly below zero and
 its plain error not higher. *Not there*: the interval includes or lies above zero and its lower end is above -R/2. *Not shown*: everything else.
 
 If only 1 holds: a generative reader resists the shortcut, but looking less far does as well. The best of each side, long view and any view, are chosen on tuning people by *plain error after planted training at 90%*, not by the difference,
@@ -95,11 +99,11 @@ Test part of tuning and test people (15 sentences, two voices). Starting from th
   Added on 24 December before any training, as r6/objective suggested: a reader *trained* on features normalised with each person's own mean and spread (or covariance), so that the
   new person's silent recordings are enough and nothing is trained; and self-training that uses the probabilities of all 64,000 sentences instead of one guess, repeated.
   After the sceptic's note, also before any training: lower entropy per sentence *together with* average predictions per word slot near uniform, since the generative reader is told that prior too; and a person vector that
-  needs no text, computed from the mean and spread of the silent recordings and given to the reader as input (the idea of Kandala et al., Interspeech 2019, in a simple form). Last addition (04:18 UTC, r6/scout, still before training):
+  needs no text, computed from the mean and spread of the silent recordings and given to the reader as input (the idea of Kandala et al., Interspeech 2019, in a simple form). Last addition (04:18:48 UTC†, r6/scout, still before training):
   a reader *taught to use* a stranger's silent recordings. It trains on episodes: 0 to 50 recordings of a person without text, loss on other recordings of that person. Its extra input is the mean and spread of the
   features and the mean feature of each word, weighted by the reader's own first guess (its own in training too, never the true text). It separates "likelihood learns a person better" from "nobody taught the other side". **8** methods in all. Not built: training with a
   text-to-lips model (DualLip).
-- Both together: 2 known sentences and 50 recordings, the best of each. Exactly (07:55 UTC, before any reading of c): the best setting for 2 sentences on tuning people, followed by each of the four ways of learning
+- Both together: 2 known sentences and 50 recordings, the best of each. Exactly (07:47:55 UTC†, before any reading of c): the best setting for 2 sentences on tuning people, followed by each of the four ways of learning
   without text at its best setting for 50, or applied to each of the three readers whose training knows about people: 7 combinations. The HMM adds up both kinds of recordings: 24 settings.
 
 For each number of sentences the best method on tuning people is named, then test people are read **once**.
@@ -109,19 +113,19 @@ For each number of sentences the best method on tuning people is named, then tes
 The front end was itself trained as p(text | video). So b and c are repeated on the crop's pixels (PCA from the training people, built by r6/objective), with the settings chosen above. Beside it one reader of my own that
 starts from the pixels with a small convolutional network within the same number of parameters, sizes 2, chosen on tuning people. If the two inputs disagree, the pixels count for the claim and the front end for usefulness.
 
-Exactly (07:55 UTC, before any reading): the repeat on pixels uses 64 numbers a frame, the chosen reader, view, step sizes and lengths, all trained again; the HMM is chosen anew there. My own reader looks at the 48 x 48 crop with
+Exactly (07:47:55 UTC†, before any reading): the repeat on pixels uses 64 numbers a frame, the chosen reader, view, step sizes and lengths, all trained again; the HMM is chosen anew there. My own reader looks at the 48 x 48 crop with
 four small convolution layers (first layer 8 or 16 wide), shifted by up to 3 pixels in training, followed by the chosen reader.
 
 If time is left: five splits, so that every person is a test person once. 
 
-Order and a gate, 24 December, 16:15 UTC, on the coordinator's advice, before any reader of ours was trained on pixel numbers: r6/objective reports readers on them close to guessing. So first **one** plain reader (the chosen one, seed 0) is trained on the
+Order and a gate, 24 December, aec5354, 16:12:37 UTC, on the coordinator's advice, before any reader of ours was trained on pixel numbers: r6/objective reports readers on them close to guessing. So first **one** plain reader (the chosen one, seed 0) is trained on the
 64 pixel numbers. Guessing gets 81% of the words wrong. If ours removes less than a quarter of that (more than 61% wrong on the tuning people), the control on pixels is *not possible*: it is dropped for a, b, c and the HMM, and it is **not** counted as passed.
 The front end was trained to read text, so then nothing here says whether a result would hold on features that never saw text.
-*Outcome, 16:36 UTC: far inside the limit, so the control on pixels is possible and is done in full* (numbers after both sides are frozen). To save time b on pixels is trained on a second machine (r6/silent's) from the same pushed code and features computed anew there; the numbers of
+*Outcome, 2051902, 16:37:40 UTC: far inside the limit, so the control on pixels is possible and is done in full* (numbers after both sides are frozen). To save time b on pixels is trained on a second machine (r6/silent's) from the same pushed code and features computed anew there; the numbers of
 one training on both machines are compared first.
-*A step on the pixel numbers, fixed 24 December, 16:50 UTC, before any reader of ours saw one of them:* r6/objective offers three steps that need no text (`eval/r7_pixels.py`, its c466e08): clip mean taken out (pxclip), the same with a new whitening (pxwhite), half of it
+*A step on the pixel numbers, fixed 24 December, 92a7621, 16:49:35 UTC, before any reader of ours saw one of them:* r6/objective offers three steps that need no text (`eval/r7_pixels.py`, its c466e08): clip mean taken out (pxclip), the same with a new whitening (pxwhite), half of it
 motion (pxmotion). Ours: the chosen reader, seed 0, is trained once on each, **3** more variants. Of the four kinds, the raw 64 numbers included, the one with the fewest words wrong on the tuning people is used for everything of ours on pixels, HMM included. Each side
-uses the step that suits it best. *Chosen, 17:13 UTC: pxclip*, the clip mean taken out. Both sides start from the same crops and the same 128 pixel numbers (check sums compared: equal).
+uses the step that suits it best. *Chosen, 0c17e33, 17:13:29 UTC: pxclip*, the clip mean taken out. Both sides start from the same crops and the same 128 pixel numbers (check sums compared: equal).
 *Two machines:* crops, recordings and first weights have equal check sums; the PCA directions differ in the last digits, the features are equal to three decimals. The same training still ends a little differently (0.3 points of words wrong apart, control reader of b). Checked: the same training twice on one machine gives the same numbers exactly;
 with its features changed by one part in ten million it also moves by 0.3 points. So rounding alone makes differences of this size, and one training cannot carry a difference that small.
 Planted readers and their controls on pixels all come from the second machine, so they are compared with each other; nothing trained here enters a planted-minus-control number on pixels, except the HMM's, whose own controls are trained here too.
@@ -135,7 +139,7 @@ so the coordinator asked for it from this side. Same split and features, front e
 - Trained without the corpus's time marks. 8 trainings on tuning people: 16, 32 or 64 numbers a frame, with or without their change over time (6); then whole words (6 states each) instead of phones, and 3 states on features interpolated to 50 frames a second (2).
   Two states per phone, not three as first written: at 25 frames a second 300 of 3,320 training recordings are too short for three (seen before any reading, the training gave no numbers). Each read with 1, 2, 4, 8,
   16 Gaussians per state: 40 readings. Chosen by words wrong.
-  *An error of ours, found 07:40 UTC:* the first reading of all 40 gave no numbers (nan), because the sum over all sentences did not allow for frames in which nothing is possible yet, and the test for it skipped itself in just that case.
+  *An error of ours, found 07:40:43 UTC:* the first reading of all 40 gave no numbers (nan), because the sum over all sentences did not allow for frames in which nothing is possible yet, and the test for it skipped itself in just that case.
   Scoring and test are corrected, the trained models were right and are read again. The last two trainings had been started from a winner without meaning, which turned out to be the real one, so nothing was trained again.
 - c: shift only, scale and shift, or full transform; pull towards no change worth 30, 100, 300 or 1,000 frames: 12 settings. Fitted with the known text; and without text from its own first reading, repeated, once with the best sentence and once
   with the probabilities of all sentences (in practice the likeliest 20, or as many as hold 99%), three rounds each. The two settings with and without text are chosen apart.
@@ -148,7 +152,7 @@ so the coordinator asked for it from this side. Same split and features, front e
 - For the paired comparison both sides exchange values per recording with sentences numbered, not spelled.
 - Rehearsed on tuning people: readings through the new program are equal to the stored ones for a, b and the HMM's c (one reading each).
 
-**FROZEN, 25 December, 01:17 UTC** (commit b5f30c3; first written here as 01:25, a slip), for both kinds of features together: `docs/research/r7_opponents_named.json` (sha256 starts a76ba9e7e422feab). Nobody has read a test person. r6/objective's plan, code of its reader and results were not looked at.
+**FROZEN, 25 December, b5f30c3, 01:17:59 UTC**, for both kinds of features together: `docs/research/r7_opponents_named.json` (sha256 starts a76ba9e7e422feab). Nobody has read a test person. r6/objective's plan, code of its reader and results were not looked at.
 
 - Not in it, because not done: the second rule (letters) and the reader with its own eyes. They have no part in the verdict. If they finish later, they are reported as extras on tuning people only.
 - Test b, main rule at 90%. Reader that can learn the rule (whole sentence in view): "trained with the prior", on both kinds of features. Best of all: the short view, on the front end with the prior divided out at the tuned weight, on pixels plain
@@ -159,7 +163,7 @@ so the coordinator asked for it from this side. Same split and features, front e
   Pixels: a 3d2137e18be4c78f (3), b 82fbad542e869569 (104, r6/silent's machine), c 61f7965afe001362 (15), HMM 05da0fdf2d3f12f9 (18).
 - Next: r6/objective freezes; both frozen commits are exchanged; then the test people are read once.
 
-- Noted 24 December, 16:45 UTC, by r6/silent: the report of test T1 gives results of Hush's main model, another reader, on all 54 people of this corpus together, the ten test people among them, as averages and ranges without names.
+- Noted 24 December, 08b788b, 16:42:59 UTC, by r6/silent: the report of test T1 gives results of Hush's main model, another reader, on all 54 people of this corpus together, the ten test people among them, as averages and ranges without names.
   Nothing here was chosen with it. The test people are unread by every reader of this test, but not by every model.
 
 ## What will be reported
