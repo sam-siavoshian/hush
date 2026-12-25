@@ -163,7 +163,7 @@ def line(name, c, digits=2):
 
 def gate(plain, own):
     R = rows(); w, l = compare(R, [(own, 'own5')], [(plain, 'plain')]), compare(R, [(own, 'own5')], [(plain, 'plain')], what='loss'); line('words wrong, %: trained and read with own - without', w); line('loss per word piece', l, 4)
-    print('GATE:', 'open' if w['d'] < 0 and l['d'] < 0 else 'closed: stop'); return R
+    print('GATE:', 'open' if w['d'] <= 3 else 'closed: something is broken, stop'); return R
 
 
 def verdict(main, other, clear):

@@ -32,8 +32,8 @@ The published weights, c25 and its recipe were chosen partly on these webcam peo
 
 ## Order, with a gate
 
-1. **Short pair**, 240 passes each (a tenth), full rate after 15 steps instead of 60, seed 0. *Open* only if the arm trained and read with own numbers is ahead of the other in both words wrong and loss per word piece (mean over people, no interval asked). Otherwise stop and report.
-   The arm with own numbers meets a changed input and has little time to get used to it. So a closed gate says "no quick gain", not "never".
+1. **Short pair**, 240 passes each (a tenth), full rate after 15 steps instead of 60, seed 0. A check for breakage: *open* unless the arm trained and read with own numbers has more than 3 points more words wrong (mean over people). Then stop and report.
+   (Changed at the coordinator's word before anything was trained or read. It first asked for a lead in words and loss; but the arm with own numbers meets a changed input and has little time to get used to it, so chance could have closed it.)
 2. **Full pair, seeds 0, 1 and 2** (six trainings), each clip averaged over seeds. All three seeds are run before anything is counted.
 3. **Only if the rule says yes: a third arm**, trained with a *stranger's* numbers and read without. Such training shakes the features about without telling anything of the person. If it does as well, the gain is the shaking.
 
