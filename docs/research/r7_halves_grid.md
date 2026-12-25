@@ -193,6 +193,37 @@ r6/scout (end of `docs/research/r7_related.md` on r6/scout 6e08bb2) asked for on
 
 Cost with blank: about 2.4 h for FLARE and 3.7 h for Hush, in steps under 2 h. Tests on invented scores: falling back on the rest of the clip is not read as "holds it" (`test_regions_holding_only_by_falling_back_is_not_a_yes`).
 
+### Result B (FLARE scored up to 01:24 UTC, Hush 01:24 to 05:19 UTC, by the run's log; written 05:20 UTC by `date -u`)
+
+B/P, 1,319 clips, 33 people, all 20 cells; intervals 99.17% (6 tests), bootstrap over people. Per cell: partner from the donor (the other letter), twin (the same letter), and blank (frames 1 to 9 = the clip's own frame 0).
+The whole crop from the partner is "after" above (FLARE 38.2%). Four clips whose graft did not fit have no region reading. No mouth band leaves the box, so the rule's table without leavers is the full table.
+
+**FLARE Large (decides).** Blank 62.4% (57.7 to 67.4).
+
+| region | only it from the partner | minus blank | all but it from the partner | minus blank | verdict |
+|---|---|---|---|---|---|
+| mouth | 53.4% (48.1 to 58.4) | -9.1 (-14.4 to -3.8) | 60.5% (56.2 to 65.1) | -1.9 (-6.4 to +2.8) | **not settled** |
+| below | 64.8% (60.8 to 69.0) | +2.3 (-2.1 to +6.9) | 47.8% (42.8 to 52.7) | -14.7 (-20.2 to -9.0) | **not settled** |
+| rest | 77.1% (72.9 to 81.0) | +14.7 (+10.7 to +18.1) | 42.0% (36.9 to 47.1) | -20.4 (-26.0 to -14.5) | **does not carry it** |
+
+Twins, all wholly over 50%: mouth 69.8 and 66.1, below 70.2 and 66.9, rest 77.4 and 67.2 (only it, all but it).
+
+**Hush second (its own answer), same verdicts.** Blank 59.0% (54.6 to 63.0).
+Mouth: only it 51.6% (47.3 to 56.1), minus blank -7.4 (-11.7 to -3.3); all but it 56.6% (52.3 to 60.9), minus blank -2.4 (-6.6 to +2.3): **not settled**.
+Below: 63.3% (58.9 to 67.9), +4.3 (+0.1 to +8.8); 47.9% (43.3 to 52.4), -11.1: **not settled** ("does not carry it" also needs all but it wholly under 50%).
+Rest: 69.0% (65.4 to 72.6), +10.0 (+6.3 to +13.6); 42.2% (37.8 to 47.0), -16.8: **does not carry it**.
+
+**Hush main (described), same verdicts.** Blank 58.6%. Mouth 53.9% and 54.9% (neither differs from blank); below 60.0% and 46.2%; rest 70.1% and 40.4%.
+
+**Described tables (95%).**
+- Without the 19 people with another moving row (14 people): FLARE all three not settled (rest: all but it 43.9%, 35.7 to 51.4, crosses 50% with 14 people); Hush second the same; Hush main keeps rest at "does not carry it".
+- Partner's mouth opening within the median twin's mismatch (2.0 grey levels; 621 clips): FLARE mouth only it 51.6%, all but it 58.4%; below 67.0% and 47.8%; rest 77.9% and 44.0%. Hush second mouth 56.4% and 58.1%. A matched opening does not move the mouth's numbers to a verdict.
+
+**What it says.** No region alone turns the order or holds it by the rule. The cheeks and nose do not carry the letter (all three readers). The partner's mouth alone pulls FLARE and Hush second clearly below blank (by 7 to 9 points) but not wholly under 50%. The clip's own mouth among the partner's other frames does not lift the order above blank.
+What turns it whole is the partner's whole crop ("after", 38.2%), more than any one region. Read as described: the letter in frames 1 to 9 is spread over the mouth and the jaw below it together; the seam or the odd picture a patch makes may also cost the mouth's test, as named in the plan.
+**Blank is a low floor.** A donor's "rest" lifts twin and partner alike to about 77% (FLARE), 15 points over blank, so frozen frames cost the readers something on their own; the minus-blank columns compare against that floor.
+My guess (mouth "turns it" or "outweighs") was wrong: by this rule it is not settled.
+
 ## D/T, described only (95%; scored 19:15 to 21:53 UTC by the run's log; written 21:56 UTC)
 
 1,320 D/T clips, 33 people. Grafts that fit: upto D 648, T 653; after D 651, T 656; late D 651, T 656. Frame 0 for D and T means only "the person's offset after the word's start": the tongue's release cannot be seen.
