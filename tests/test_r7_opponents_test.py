@@ -1,5 +1,5 @@
 """Statistics of the test reading, and that it refuses to start before the best readers are named in a push."""
-import os, sys
+import json, os, sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'eval')]
 import numpy as np, pytest
 import r7_opponents_test as T
@@ -51,3 +51,10 @@ def test_report_finds_what_was_planted(tmp_path, monkeypatch, capsys):
     T.report(V); assert 'NAMED whole view' in capsys.readouterr().out
     from r7_opponents_run import G
     monkeypatch.setattr(G, 'items', lambda s: [dict(code=f'c{k:03d}') for k in range(40)]); W = T.numbered(V); assert set(W['a']['reader']['words']) == {i.replace('_c', '_') for i in ids}
+
+
+def test_a_reader_is_found_although_the_list_sorts_its_settings():
+    from r7_opponents_run import BASE, name
+    c = dict(BASE, kind='conformer', goal='all'); named = json.loads(json.dumps(dict(a=dict(reader=dict(folder='x', config=c, seeds=[0, 1])), c=dict(config=c, folder='x', settings=[], both=[])), sort_keys=True))
+    js = T.jobs(named, 'tune', '/nowhere'); assert {name(j['config']) for j in js if j['part'] == 'a'} == {name(dict(c, seed=s)) for s in (0, 1)}
+    assert {name(j['config']) for j in js if j['part'] == 'c'} == {name(c)}

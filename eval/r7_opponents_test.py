@@ -103,9 +103,15 @@ def job(j):
         if j['part'] == 'hb': Q.read(Q.H.Hmm.load(here(j['file']) + '.pt'), j['best'], d['turn'], d['q'], rec, Q.feats(recordings(j['group']), j['best']['c'], KIND), out, {})
 
 
+def in_order(x, base):
+    """The list of names sorts its keys, but a trained reader's file is called after its settings in the order of BASE."""
+    if not isinstance(x, dict): return x
+    return {k: in_order(x[k], base) for k in [*(k for k in base if k in x), *(k for k in x if k not in base)]}
+
+
 def jobs(N, group, T):
-    from r7_opponents_run import G
-    base = os.path.basename; js = [dict(part='a', folder=x['folder'], config=dict(x['config'], seed=s), out=f'{T}/a_{l.replace(" ", "-")}_{s}.json') for l, x in N.get('a', {}).items() for s in x['seeds']]
+    from r7_opponents_run import BASE, G
+    N = {p: {k: in_order(v, BASE) for k, v in x.items()} if isinstance(x, dict) else x for p, x in N.items()}; base = os.path.basename; js = [dict(part='a', folder=x['folder'], config=dict(x['config'], seed=s), out=f'{T}/a_{l.replace(" ", "-")}_{s}.json') for l, x in N.get('a', {}).items() for s in x['seeds']]
     js += [dict(part='b', file=f, out=f'{T}/b_{base(f)}.json') for f in N.get('b', dict(files=[]))['files']] + [dict(part='hb', file=f, best=N['hmm']['best'], out=f'{T}/hb_{base(f)}.json') for f in N.get('hmm', dict(files=[]))['files']]
     if 'c' in N: js += [dict(part='c', spk=s, seed=k, **{x: N['c'][x] for x in ('config', 'folder', 'settings', 'both')}, out=f'{T}/c_{s}_{k}.json') for k in range(3) for s in G.people(group)]
     if 'hmm' in N: js += [dict(part='hc', spk=s, best=N['hmm']['best'], prior=N['hmm']['prior'], settings=N['hmm']['settings'], out=f'{T}/hc_{s}_0.json') for s in G.people(group)]
