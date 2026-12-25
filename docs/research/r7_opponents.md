@@ -148,7 +148,7 @@ so the coordinator asked for it from this side. Same split and features, front e
 - For the paired comparison both sides exchange values per recording with sentences numbered, not spelled.
 - Rehearsed on tuning people: readings through the new program are equal to the stored ones for a, b and the HMM's c (one reading each).
 
-**FROZEN, 25 December, 01:25 UTC**, for both kinds of features together: `docs/research/r7_opponents_named.json` (sha256 starts a76ba9e7e422feab). Nobody has read a test person. r6/objective's plan, code of its reader and results were not looked at.
+**FROZEN, 25 December, 01:17 UTC** (commit b5f30c3; first written here as 01:25, a slip), for both kinds of features together: `docs/research/r7_opponents_named.json` (sha256 starts a76ba9e7e422feab). Nobody has read a test person. r6/objective's plan, code of its reader and results were not looked at.
 
 - Not in it, because not done: the second rule (letters) and the reader with its own eyes. They have no part in the verdict. If they finish later, they are reported as extras on tuning people only.
 - Test b, main rule at 90%. Reader that can learn the rule (whole sentence in view): "trained with the prior", on both kinds of features. Best of all: the short view, on the front end with the prior divided out at the tuned weight, on pixels plain
