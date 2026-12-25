@@ -4,3 +4,26 @@ Round 8, trained to expect a person's own numbers (docs/research/r8_norm.md). Nu
   words wrong, %: trained and read with own - without        58.55 -> 60.54  +1.99 [+0.44, +3.52] p 0.016  people better/worse 19/33 of 54; 423 clips, 6255 words, summed 3625.0 -> 3743.0
   loss per word piece                                        1.3588 -> 1.3967  +0.0378 [+0.0184, +0.0581] p 0.000  people better/worse 13/41 of 54; 423 clips, 6255 words, summed 575.0 -> 591.2
 GATE: open
+
+== Full trainings: 2,400 passes, seeds 0 to 2, read 2026-12-25 15:49 to 16:41 UTC ==
+  r8_plain_s1 - r8_plain_s0: spread over 54 people 4.4 points
+  r8_plain_s2 - r8_plain_s0: spread over 54 people 4.6 points
+  r8_plain_s2 - r8_plain_s1: spread over 54 people 4.1 points
+SPREAD two single trainings 4.4; two arms of 3 seeds, from seeds alone, 2.5 (limit 6): enough seeds
+webcam, people outside training
+  MAIN trained and read with own 5 - without                 56.82 -> 57.87  +1.05 [-0.16, +2.27] p 0.101  people better/worse 23/31 of 54; 423 clips, 6255 words, summed 3515.3 -> 3579.7
+  own 5 - a stranger's 5, same weights                       61.33 -> 57.87  -3.46 [-5.06, -1.89] p 0.000  people better/worse 42/11 of 54; 423 clips, 6255 words, summed 3805.3 -> 3579.7
+  described: own 5 - no clip of the person, same weights, seed 0 57.59 -> 57.73  +0.14 [-1.30, +1.62] p 0.850  people better/worse 27/24 of 54; 423 clips, 6255 words, summed 3564.0 -> 3567.0
+  trained so, no clip of the person - without, seed 0        56.71 -> 57.59  +0.88 [-0.27, +2.10] p 0.167  people better/worse 18/28 of 54; 423 clips, 6255 words, summed 3509.0 -> 3564.0
+  only at reading time: own 5 - without, seed 0              56.71 -> 58.05  +1.34 [-0.13, +2.75] p 0.074  people better/worse 18/28 of 54; 423 clips, 6255 words, summed 3509.0 -> 3592.0
+  own1 - own5, same weights, seed 0                          57.73 -> 57.87  +0.13 [-1.01, +1.27] p 0.812  people better/worse 27/23 of 54; 423 clips, 6255 words, summed 3567.0 -> 3580.0
+  own20 - own5, same weights, seed 0                         57.73 -> 57.56  -0.17 [-0.93, +0.56] p 0.655  people better/worse 22/22 of 54; 423 clips, 6255 words, summed 3567.0 -> 3561.0
+  far5 - own5, same weights, seed 0                          57.73 -> 57.89  +0.15 [-0.76, +1.08] p 0.747  people better/worse 20/23 of 54; 423 clips, 6255 words, summed 3567.0 -> 3583.0
+  one seed: r8_own5_s0 - r8_plain_s0                         56.71 -> 57.73  +1.02 [-0.45, +2.46] p 0.187  people better/worse 23/27 of 54; 423 clips, 6255 words, summed 3509.0 -> 3567.0
+  one seed: r8_own5_s1 - r8_plain_s1                         56.85 -> 58.65  +1.80 [+0.35, +3.20] p 0.015  people better/worse 18/31 of 54; 423 clips, 6255 words, summed 3515.0 -> 3633.0
+  one seed: r8_own5_s2 - r8_plain_s2                         56.91 -> 57.24  +0.33 [-1.39, +2.07] p 0.705  people better/worse 23/26 of 54; 423 clips, 6255 words, summed 3522.0 -> 3539.0
+  MAIN, loss per word piece                                  1.3104 -> 1.3447  +0.0343 [+0.0190, +0.0506] p 0.000  people better/worse 13/41 of 54; 423 clips, 6255 words, summed 554.6 -> 569.3
+clear video, people outside training
+  trained and read with own 5 - without                      24.65 -> 25.88  +1.23 [-0.05, +2.53] p 0.084  people better/worse 9/15 of 25; 150 clips, 2596 words, summed 644.3 -> 666.3
+VERDICT: no
+By the plan nothing further is trained: the third arm needed a gain. No unread person was used.

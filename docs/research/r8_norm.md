@@ -1,5 +1,8 @@
 # Trained to expect a person's own numbers: does that help Hush's main model at a webcam?
 
+**Result (25 December 2026): no.** Trained and read with the numbers of five other clips of the person, Hush's main model gets 57.9% of the words wrong; the same training without them 56.8%: **+1.05 points (-0.16 to +2.27)**, 54 webcam people, three seeds.
+A gain of 1 point or more is outside the interval. Details under *Result*; everything above it there is the plan as it stood before.
+
 Plan, pushed before any training or reading of this study. What is already known here: only how many clips and people there are. Code: `eval/r8_norm.py`, `eval/r6_opentrain_train.py --own`, tests `tests/test_r8_norm.py`.
 
 ## Question
@@ -100,3 +103,33 @@ The same event as the training, so a second set from elsewhere would still be mi
 - 43 passes of each arm: about 0.55 s a pass on 4 cores, the same for both, plus 10 s to start. So the short pair takes about 5 minutes and its reading (573 clips, one way for each arm) by estimate 5 to 10. The full pair with three seeds: about 2.5 hours, and its reading in five ways by estimate 1.5.
 - Checked: both arms get equal pictures and texts; "no clip of the person" is exactly the published path; stored numbers equal fresh ones to 0.003; the encoder fed from outside gives the same output to the last digit.
 - These 43 passes printed a loss on their own *training* clips (1.45 without, 1.50 with own numbers), over ten or so batches at the start of the learning rate. It was not looked for and decides nothing. No person outside training was read.
+
+## Result
+
+Read once by the rule above, 25 December, 15:49 to 16:41 UTC. All lines: `eval/r8_norm_results.log`. Points of words wrong, each person counting once, 95% over people.
+
+| | Without | With | Change |
+|---|---|---|---|
+| **MAIN: trained and read with own five** | 56.8% | 57.9% | **+1.05 (-0.16 to +2.27)**, sign-flip p 0.10 |
+| the same, loss per word piece | 1.310 | 1.345 | +0.034 (+0.019 to +0.051) |
+| clear video | 24.7% | 25.9% | +1.2 (-0.1 to +2.5) |
+| seeds 0, 1, 2 | | | +1.0, +1.8, +0.3 |
+
+**Verdict: no.** All three seeds point to slight harm, and the loss is clearly worse. The third arm was to be trained only after a gain, so it was not. No unread person was used.
+
+Described, with the weights trained on own numbers:
+
+| | Change |
+|---|---|
+| own five against a stranger's five | -3.5 (-5.1 to -1.9) |
+| own five against no clip of the person (seed 0) | +0.1 (-1.3 to +1.6) |
+| 1 clip, 20 clips, the five farthest away, against five (seed 0) | +0.1, -0.2, +0.1, all within 1.3 |
+| weights trained *without*, own five only at reading time (seed 0) | +1.3 (-0.1 to +2.8), as in round 3 no gain |
+
+- **The control did what r6/scout foretold.** Own numbers beat a stranger's by 3.5 points, wholly below zero, although there is no gain at all: wrong numbers do harm. With the first version of the rule that line would have looked like support.
+- **The person's numbers bring nothing that no numbers at all would not.** How many clips and from where makes no difference either.
+- *Why not, when it helped in the small world?* Not tested, so only a guess: there a small reader was trained from the start on such features with 51 words; here a finished model already copes with many people, and only its projection and normalisation layers were trained, for 25 minutes. The mean of a face's features may
+  also say something useful (light, angle, how far the mouth opens) that is thrown away.
+
+**How sure.** The spread between seeds was as hoped (4.4 points a person between two single trainings), so half the interval is 1.2 points and a gain of 2 would have been seen. It holds for this place, this formula, this recipe and FOSDEM webcams; not for a model trained from the start this way, and not for silent mouthing.
+Trained arms: 2. Ways of reading: 6 for one, 2 for the other. One place, one formula.
