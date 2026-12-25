@@ -27,11 +27,11 @@ It loses to the 1990s method too. (The differences to their reader use its file 
 | Network's features | +0.1 [-1.1, +1.3] | +3.6 [+0.9, +6.1] | -3.4 [-6.6, -0.1] | 27.2% | 21.6% | +5.6 [+0.4, +11.7] | **not shown** |
 | Pixels | -0.7 [-2.0, +0.7] | +4.2 [+1.9, +6.4] | -4.9 [-7.1, -2.2] | 57.0% | 42.2% | +14.8 [+8.0, +21.6] | **not shown** |
 
-- D is below zero on both kinds of features: my reader takes up less of the planted rule. It does not count, because it falls less from a worse place; that was fixed before training. The largest advantage the intervals still allow is 6.6 and 7.1 points.
+- D is below zero on both kinds of features: my reader takes up less of the planted rule. On the network's features this is not firm: r6/subspace, drawing sentences as well as people, gets [-7.3, +0.6] (p 0.09); on pixels it stays below zero, [-8.6, -0.9]. It does not count either way, because it falls less from a worse place; that was fixed before training. The largest advantage the intervals still allow is 6.6 and 7.1 points.
 - **Looking less far does as well, and reads better.** Their short view rises by -1.1 [-2.9, +0.7] with 17.2% errors (pixels +1.7 [-0.7, +3.9], 36.8%). My best reader of all makes 10.0 [+4.8, +15.4] and 20.2 [+13.4, +27.4] points more errors, so the part "use" is lost clearly.
   Short against short on the network's features: D +0.5 [-1.5, +2.2], no difference, and mine has 10.8 [+6.4, +15.2] points more errors.
 - **"Immune by construction": not decided on the test people** (rise +0.1 [-1.1, +1.3]). On the tuning people it was refuted (+1.3 [+0.2, +2.3]). Not decided is not a proof of immunity.
-- Against their other whole-view readers, without a verdict: D -12.4 (plain), -7.2 (prior divided out), -9.6 (balanced); pixels -13.7, -7.4, -13.1, all intervals below zero. Against the classic HMM -2.0 [-4.1, +0.0]; pixels -2.3 [-4.5, +0.2].
+- Against their other whole-view readers (seed 0 alone on their side, three seeds on mine), without a verdict: D -12.4 (plain), -7.2 (prior divided out), -9.6 (balanced); pixels -13.7, -7.4, -13.1, all intervals below zero. Against the classic HMM -2.0 [-4.1, +0.0]; pixels -2.3 [-4.5, +0.2].
   Only against the plain whole view on the network's features is my mean error lower, 2.6 points, interval [-9.0, +4.7].
 - The other five words, planted: mine 35.3%, theirs 16.8%; pixels 62.3 and 37.6%. The letter link changes nothing for the preposition.
 
@@ -65,7 +65,7 @@ The whole plan, words wrong (mine / their reader / HMM):
 **What can be kept, as an observation and not as a win:** one sentence with text takes 9.6 [5.0, 14.5] points off my reader's error, more than off either opponent's; after that, more recordings add next to nothing. It repairs a weakness the opponents mostly do not have.
 
 **Limits.** Ten test people, one corpus, clean studio, 51 words; the test people were harder for my reader than the tuning people (27.7 against 20.6%). This is one small generative reader (101,283 trained numbers), chosen among 12 variants of the reader (10 read), 5 kinds of
-pixel numbers, 3 arms of b and 6 ways of fitting a person. It shows that this one loses, not that every generative reader must. The person cannot be told from the recording session here. The outcome is mine; r6/subspace computes it a second time on its own.
+pixel numbers, 3 arms of b and 6 ways of fitting a person. It shows that this one loses, not that every generative reader must. The person cannot be told from the recording session here. The outcome was computed three times from the two value files, by three programs: mine, the coordinator's and r6/subspace's (before it opened this text). The means agree, and nobody finds a win. With sentences drawn as well as people, r6/subspace's intervals are wider: on the network's features my higher error in b is then no longer certain (+5.6 [-0.2, +12.4]); in c my error stays higher in all eight main comparisons.
 
 **The reading itself.** 72 readings for b and 600 for c, 02:45 to 12:14 UTC, stopped four times by a two-hour limit and taken up again; a reading cut short had left no result and was made again from the start. No error, no change of code, all 78 trained files with the sums of the freeze.
 
