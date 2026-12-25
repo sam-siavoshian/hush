@@ -112,6 +112,28 @@ It is still nearly three times the error on the network's features (20.6%). r6/s
 
 *Times (corrected 25 December 2026, text only):* ten times in this file had been rounded up and lay one to twelve minutes after the commit that brought them in. They now say the time of that commit. No content and no order of events changed.
 
+**7. A new person: one sentence is nearly as good as ten, and clips without text help too** (test c, whole plan, tuning people, three seeds averaged per person, words wrong, 95% over people; way `zb`, 30 steps, pull 10; ways were chosen on seed 0 of the same people, so these are a little flattering):
+
+| Recordings | Network's features | Change | Pixels (`pxmotion`) | Change |
+|---|---|---|---|---|
+| none | 20.6% | | 57.7% | |
+| 1 with text | 17.0% | -3.6 [-5.4, -2.1] | 48.4% | -9.3 [-12.7, -5.9] |
+| 2 with text | 17.3% | -3.3 [-5.5, -1.3] | 48.5% | -9.2 [-12.6, -5.5] |
+| **5 with text** | 17.1% | **-3.5 [-5.6, -1.7]** | 47.4% | **-10.3 [-14.0, -6.3]** |
+| 10 with text | 17.2% | -3.4 [-5.4, -1.7] | 47.6% | -10.0 [-13.6, -6.3] |
+| 5 without text | 17.2% | -3.4 [-5.6, -1.3] | 48.4% | -9.3 [-12.8, -5.9] |
+| 10 without text | 17.5% | -3.1 [-5.4, -1.0] | not finished | |
+| 25 without text | 17.7% | -2.8 [-5.3, -0.7] | not finished | |
+| **50 without text** | 17.8% | **-2.7 [-5.0, -0.9]** | 47.8% | **-9.9 [-13.5, -6.4]** |
+| 2 with, 50 without | 17.8% | -2.8 [-5.1, -0.8] | not finished | |
+
+More recordings bring nothing after the first few: this way of fitting learns quickly and then stops. An opponent that goes on learning can pass it.
+
+**8. Test b on pixels** (*far*, tuning people, four rules, three seeds): 55.3 to 54.6%, **-0.7 [-2.1, +0.6]**; by rule +4.8, -2.9, -2.3, -2.2. No rise is seen, but a reader that gets more than half of the word wrong may simply read too badly to pick the rule up.
+
+**What is frozen** (`r7_generative_named.json`, 78 trained files with check sums): a: `w0mix4` and `pxmotion`; b: *far* and *short* on the network's features, *far* on pixels, 90% and control; c: way `zb` on the whole plan; all with three seeds. My best reader of all in b is *far*. **Left out, because not done or not competing:** *long*,
+shares 50% and 100% (tuning people only, one seed, not complete), *short* on pixels, the other pixel steps, 128 raw pixel numbers.
+
 ## The model
 
 p(video features | text, person), a neural hidden Markov model with exact likelihood (`eval/r7_generative.py`). A few states per phone, each knowing its phone, the
