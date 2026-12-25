@@ -125,6 +125,15 @@ def stats(jobs, only=0):
     Z = [np.load(f'{OT}/r8_stats/{t}.npz') for t in talks]; np.savez(f'{OT}/r8_stats.npz', **{k: np.concatenate([z[k] for z in Z]) for k in ('ids', 'n', 's', 'q')}); print(sum(len(z['ids']) for z in Z), 'clips')
 
 
+def clip_loss(m, enc, y, ctc_weight=.1):
+    """The training loss of one clip per word piece (hush.adapt.loss_fn), in 32 bits."""
+    import torch
+    from espnet.nets.pytorch_backend.transformer.add_sos_eos import add_sos_eos
+    from espnet.nets.pytorch_backend.transformer.mask import target_mask
+    y = torch.tensor(y); a, b = add_sos_eos(y[None], m.sos, m.eos, m.ignore_id); ctc = torch.nn.functional.ctc_loss(m.ctc.ctc_lo(enc).log_softmax(-1).transpose(0, 1), y[None], torch.tensor([enc.shape[1]]), torch.tensor([len(y)]), blank=0, zero_infinity=True)
+    return float(ctc_weight * ctc + (1 - ctc_weight) * m.criterion(m.decoder(a, target_mask(a, m.ignore_id), enc, None)[0], b)) / len(y)
+
+
 def arm(run): return next((a for a in ('own5', 'self') if a in run), 'plain')
 
 
@@ -136,7 +145,6 @@ def read(runs, jobs, hows=None, share=.75):
     from hush.recognizer import Recognizer
     from hush.stream import encoder_tail
     from hush.trainer import word_errors
-    from r6_opentrain_fast import losses
     own = Own(); score = json.load(open(f'{OT}/idx/r8_scored.json')); part = {i: p for p, ids in score.items() for i in ids}; A = D.clips(); C = [c for c in A if c['id'] in part]; own.time = {c['id']: c['t0'] for c in A}
     rec = Recognizer(device='cpu', beam=20, quantize=True, lm_weight=.15); m = rec.model; tok = Tokenizer(rec.token_list); P = dict(m.named_parameters()); os.makedirs(f'{OT}/r8', exist_ok=True)
     def work(w):
@@ -153,7 +161,7 @@ def read(runs, jobs, hows=None, share=.75):
                         if how == 'self': (mm, ss), f = itself(F[c['id']]), F[c['id']]; f = (f - mm) / torch.maximum(ss, .1 * torch.tensor(own.S)).float() * torch.tensor(own.S).float() + torch.tensor(own.M).float()
                         else: a, b = own.turn(c['id'], how); f = F[c['id']] * torch.from_numpy(a) + torch.from_numpy(b)
                         enc = encoder_tail(rec._conformer(m), f); y = tok(c['text']); hs = rec._search(enc[0], 1); t = normalize_text(rec.tokens_to_text(hs[0].yseq.tolist()) if hs else '')
-                        ref = normalize_text(c['text']); out.write(json.dumps(dict(run=run, how=how, clip=c['id'], part=part[c['id']], person=own.who[c['id']]['person'], err=word_errors(ref, t), n=len(ref.split()), loss=round(float(losses(m, None, [y], enc=enc)[0]) / len(y), 5))) + '\n'); out.flush()
+                        ref = normalize_text(c['text']); out.write(json.dumps(dict(run=run, how=how, clip=c['id'], part=part[c['id']], person=own.who[c['id']]['person'], err=word_errors(ref, t), n=len(ref.split()), loss=round(clip_loss(m, enc, y), 5))) + '\n'); out.flush()
                 for k, v in keep.items(): P[k].copy_(v)
     spawn(jobs, work)
 
@@ -182,7 +190,9 @@ def line(name, c, digits=2):
 
 
 def gate(plain, own):
-    R = rows(); w, l = compare(R, [(own, 'own5')], [(plain, 'plain')]), compare(R, [(own, 'own5')], [(plain, 'plain')], what='loss'); line('words wrong, %: trained and read with own - without', w); line('loss per word piece', l, 4)
+    R = rows(); w, l = compare(R, [(own, 'own5')], [(plain, 'plain')]), compare(R, [(own, 'own5')], [(plain, 'plain')], what='loss')
+    if w is None or w['clips'] < 423: raise SystemExit('not all clips are read yet')
+    line('words wrong, %: trained and read with own - without', w); line('loss per word piece', l, 4)
     print('GATE:', 'closed: something is broken, stop' if w['d'] > 3 and w['lo'] > 0 else 'open'); return R
 
 
