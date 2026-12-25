@@ -1,0 +1,604 @@
+{
+ "net": {
+  "a": {
+   "reader": {
+    "config": {
+     "aug": "mask",
+     "d": 128,
+     "dim": 64,
+     "drop": 0.2,
+     "epochs": 30,
+     "goal": "all",
+     "k": 9,
+     "kind": "conformer",
+     "layers": 4,
+     "lr": 0.002,
+     "seed": 0,
+     "units": "words"
+    },
+    "folder": "r7opp/a",
+    "seeds": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  "b": {
+   "best": {
+    "short": {
+     "method": "plain",
+     "name": "short, divided out, tuned",
+     "weight": {
+      "0.5": "+0.00",
+      "0.9": "-0.25",
+      "1.0": "+0.00"
+     }
+    },
+    "whole": {
+     "method": "prior",
+     "name": "whole, trained with the prior",
+     "weight": {
+      "0.5": "+0.00",
+      "0.9": "+0.00",
+      "1.0": "+0.00"
+     }
+    }
+   },
+   "best_of_all": "short",
+   "files": [
+    "r7opp/b/short7_balanced_t0_q0.5",
+    "r7opp/b/short7_balanced_t0_q0.9",
+    "r7opp/b/short7_balanced_t1_q0.5",
+    "r7opp/b/short7_balanced_t1_q0.9",
+    "r7opp/b/short7_balanced_t2_q0.5",
+    "r7opp/b/short7_balanced_t2_q0.9",
+    "r7opp/b/short7_balanced_t3_q0.5",
+    "r7opp/b/short7_balanced_t3_q0.9",
+    "r7opp/b/short7_plain_t0_q0.5",
+    "r7opp/b/short7_plain_t0_q0.9",
+    "r7opp/b/short7_plain_t0_q0.9_seed1",
+    "r7opp/b/short7_plain_t0_q0.9_seed2",
+    "r7opp/b/short7_plain_t0_q1.0",
+    "r7opp/b/short7_plain_t0_qnone",
+    "r7opp/b/short7_plain_t0_qnone_seed1",
+    "r7opp/b/short7_plain_t0_qnone_seed2",
+    "r7opp/b/short7_plain_t1_q0.5",
+    "r7opp/b/short7_plain_t1_q0.9",
+    "r7opp/b/short7_plain_t1_q0.9_seed1",
+    "r7opp/b/short7_plain_t1_q0.9_seed2",
+    "r7opp/b/short7_plain_t1_q1.0",
+    "r7opp/b/short7_plain_t1_qnone",
+    "r7opp/b/short7_plain_t1_qnone_seed1",
+    "r7opp/b/short7_plain_t1_qnone_seed2",
+    "r7opp/b/short7_plain_t2_q0.5",
+    "r7opp/b/short7_plain_t2_q0.9",
+    "r7opp/b/short7_plain_t2_q0.9_seed1",
+    "r7opp/b/short7_plain_t2_q0.9_seed2",
+    "r7opp/b/short7_plain_t2_q1.0",
+    "r7opp/b/short7_plain_t2_qnone",
+    "r7opp/b/short7_plain_t2_qnone_seed1",
+    "r7opp/b/short7_plain_t2_qnone_seed2",
+    "r7opp/b/short7_plain_t3_q0.5",
+    "r7opp/b/short7_plain_t3_q0.9",
+    "r7opp/b/short7_plain_t3_q0.9_seed1",
+    "r7opp/b/short7_plain_t3_q0.9_seed2",
+    "r7opp/b/short7_plain_t3_q1.0",
+    "r7opp/b/short7_plain_t3_qnone",
+    "r7opp/b/short7_plain_t3_qnone_seed1",
+    "r7opp/b/short7_plain_t3_qnone_seed2",
+    "r7opp/b/short7_prior_t0_q0.5",
+    "r7opp/b/short7_prior_t0_q0.9",
+    "r7opp/b/short7_prior_t0_q1.0",
+    "r7opp/b/short7_prior_t1_q0.5",
+    "r7opp/b/short7_prior_t1_q0.9",
+    "r7opp/b/short7_prior_t1_q1.0",
+    "r7opp/b/short7_prior_t2_q0.5",
+    "r7opp/b/short7_prior_t2_q0.9",
+    "r7opp/b/short7_prior_t2_q1.0",
+    "r7opp/b/short7_prior_t3_q0.5",
+    "r7opp/b/short7_prior_t3_q0.9",
+    "r7opp/b/short7_prior_t3_q1.0",
+    "r7opp/b/whole_balanced_t0_q0.5",
+    "r7opp/b/whole_balanced_t0_q0.9",
+    "r7opp/b/whole_balanced_t1_q0.5",
+    "r7opp/b/whole_balanced_t1_q0.9",
+    "r7opp/b/whole_balanced_t2_q0.5",
+    "r7opp/b/whole_balanced_t2_q0.9",
+    "r7opp/b/whole_balanced_t3_q0.5",
+    "r7opp/b/whole_balanced_t3_q0.9",
+    "r7opp/b/whole_plain_t0_q0.5",
+    "r7opp/b/whole_plain_t0_q0.9",
+    "r7opp/b/whole_plain_t0_q1.0",
+    "r7opp/b/whole_plain_t0_qnone",
+    "r7opp/b/whole_plain_t0_qnone_seed1",
+    "r7opp/b/whole_plain_t0_qnone_seed2",
+    "r7opp/b/whole_plain_t1_q0.5",
+    "r7opp/b/whole_plain_t1_q0.9",
+    "r7opp/b/whole_plain_t1_q1.0",
+    "r7opp/b/whole_plain_t1_qnone",
+    "r7opp/b/whole_plain_t1_qnone_seed1",
+    "r7opp/b/whole_plain_t1_qnone_seed2",
+    "r7opp/b/whole_plain_t2_q0.5",
+    "r7opp/b/whole_plain_t2_q0.9",
+    "r7opp/b/whole_plain_t2_q1.0",
+    "r7opp/b/whole_plain_t2_qnone",
+    "r7opp/b/whole_plain_t2_qnone_seed1",
+    "r7opp/b/whole_plain_t2_qnone_seed2",
+    "r7opp/b/whole_plain_t3_q0.5",
+    "r7opp/b/whole_plain_t3_q0.9",
+    "r7opp/b/whole_plain_t3_q1.0",
+    "r7opp/b/whole_plain_t3_qnone",
+    "r7opp/b/whole_plain_t3_qnone_seed1",
+    "r7opp/b/whole_plain_t3_qnone_seed2",
+    "r7opp/b/whole_prior_t0_q0.5",
+    "r7opp/b/whole_prior_t0_q0.9",
+    "r7opp/b/whole_prior_t0_q0.9_seed1",
+    "r7opp/b/whole_prior_t0_q0.9_seed2",
+    "r7opp/b/whole_prior_t0_q1.0",
+    "r7opp/b/whole_prior_t1_q0.5",
+    "r7opp/b/whole_prior_t1_q0.9",
+    "r7opp/b/whole_prior_t1_q0.9_seed1",
+    "r7opp/b/whole_prior_t1_q0.9_seed2",
+    "r7opp/b/whole_prior_t1_q1.0",
+    "r7opp/b/whole_prior_t2_q0.5",
+    "r7opp/b/whole_prior_t2_q0.9",
+    "r7opp/b/whole_prior_t2_q0.9_seed1",
+    "r7opp/b/whole_prior_t2_q0.9_seed2",
+    "r7opp/b/whole_prior_t2_q1.0",
+    "r7opp/b/whole_prior_t3_q0.5",
+    "r7opp/b/whole_prior_t3_q0.9",
+    "r7opp/b/whole_prior_t3_q0.9_seed1",
+    "r7opp/b/whole_prior_t3_q0.9_seed2",
+    "r7opp/b/whole_prior_t3_q1.0"
+   ],
+   "sight": 7
+  },
+  "c": {
+   "both": [
+    [
+     "all, step 0.0001, 20 steps",
+     "confident, step 0.0003, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "entropy, step 0.001, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "posterior, step 0.003, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "informed, step 0.001, 60 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "own"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "person"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "taught"
+    ]
+   ],
+   "choice": {
+    "both": {
+     "52": "both: normalised, reader trained so"
+    },
+    "silent": {
+     "10": "normalised, reader trained so",
+     "25": "normalised, reader trained so",
+     "5": "normalised, reader trained so",
+     "50": "normalised, reader trained so"
+    },
+    "text": {
+     "1": "vector, step 0.01, 60 steps",
+     "10": "all, step 0.0001, 20 steps",
+     "2": "all, step 0.0001, 20 steps",
+     "5": "all, step 0.0001, 20 steps"
+    }
+   },
+   "config": {
+    "aug": "mask",
+    "d": 128,
+    "dim": 64,
+    "drop": 0.2,
+    "epochs": 30,
+    "goal": "all",
+    "k": 9,
+    "kind": "conformer",
+    "layers": 4,
+    "lr": 0.002,
+    "seed": 0,
+    "units": "words"
+   },
+   "folder": "r7opp/c",
+   "settings": [
+    "all, step 0.0001, 20 steps",
+    "confident, step 0.0003, 20 steps",
+    "confident, step 0.0003, 60 steps",
+    "entropy, step 0.0003, 20 steps",
+    "entropy, step 0.001, 20 steps",
+    "entropy, step 0.003, 60 steps",
+    "informed, step 0.0003, 20 steps",
+    "informed, step 0.001, 20 steps",
+    "informed, step 0.001, 60 steps",
+    "norms, step 0.001, 60 steps",
+    "norms, step 0.003, 20 steps",
+    "norms, step 0.003, 60 steps",
+    "posterior, step 0.0003, 20 steps",
+    "posterior, step 0.001, 60 steps",
+    "posterior, step 0.003, 20 steps",
+    "posterior, step 0.003, 60 steps",
+    "vector, step 0.01, 60 steps",
+    "vector, step 0.03, 60 steps"
+   ]
+  },
+  "hmm": {
+   "best": {
+    "M": 8,
+    "c": {
+     "delta": 1,
+     "dim": 32,
+     "states": 2,
+     "units": "words"
+    },
+    "file": "r7opp/hmm_net/dim-32_delta-1_units-words_states-2_M8.pt",
+    "scale": 0.05
+   },
+   "choice": {
+    "both": {
+     "52": "both best, full, 30"
+    },
+    "silent": {
+     "10": "silent all, full, 100",
+     "25": "silent best, full, 30",
+     "5": "silent all, full, 100",
+     "50": "silent all, full, 100"
+    },
+    "text": {
+     "1": "text, full, 100",
+     "10": "text, full, 30",
+     "2": "text, full, 100",
+     "5": "text, full, 30"
+    }
+   },
+   "files": [
+    "r7opp/hmm_b_net/t0_q0.5",
+    "r7opp/hmm_b_net/t0_q0.9",
+    "r7opp/hmm_b_net/t0_q1.0",
+    "r7opp/hmm_b_net/t0_qnone",
+    "r7opp/hmm_b_net/t1_q0.5",
+    "r7opp/hmm_b_net/t1_q0.9",
+    "r7opp/hmm_b_net/t1_q1.0",
+    "r7opp/hmm_b_net/t1_qnone",
+    "r7opp/hmm_b_net/t2_q0.5",
+    "r7opp/hmm_b_net/t2_q0.9",
+    "r7opp/hmm_b_net/t2_q1.0",
+    "r7opp/hmm_b_net/t2_qnone",
+    "r7opp/hmm_b_net/t3_q0.5",
+    "r7opp/hmm_b_net/t3_q0.9",
+    "r7opp/hmm_b_net/t3_q1.0",
+    "r7opp/hmm_b_net/t3_qnone"
+   ],
+   "prior": "r7opp/hmm_c_net/prior.pt",
+   "settings": [
+    "both all, full, 100",
+    "both best, full, 30",
+    "silent all, full, 100",
+    "silent best, full, 100",
+    "silent best, full, 30",
+    "silent best, full, 300",
+    "text, full, 100",
+    "text, full, 30"
+   ]
+  },
+  "step": ""
+ },
+ "pixels": {
+  "a": {
+   "reader": {
+    "config": {
+     "aug": "mask",
+     "d": 128,
+     "dim": 64,
+     "drop": 0.2,
+     "epochs": 30,
+     "goal": "all",
+     "k": 9,
+     "kind": "conformer",
+     "layers": 4,
+     "lr": 0.002,
+     "seed": 0,
+     "units": "words"
+    },
+    "folder": "r7opp_pxclip/a",
+    "seeds": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  "b": {
+   "best": {
+    "short": {
+     "method": "plain",
+     "name": "short, plain",
+     "weight": {
+      "0.5": "+0.00",
+      "0.9": "+0.00",
+      "1.0": "+0.00"
+     }
+    },
+    "whole": {
+     "method": "prior",
+     "name": "whole, trained with the prior",
+     "weight": {
+      "0.5": "+0.00",
+      "0.9": "+0.00",
+      "1.0": "+0.00"
+     }
+    }
+   },
+   "best_of_all": "short",
+   "files": [
+    "r7opp_pxclip/b/short7_balanced_t0_q0.5",
+    "r7opp_pxclip/b/short7_balanced_t0_q0.9",
+    "r7opp_pxclip/b/short7_balanced_t1_q0.5",
+    "r7opp_pxclip/b/short7_balanced_t1_q0.9",
+    "r7opp_pxclip/b/short7_balanced_t2_q0.5",
+    "r7opp_pxclip/b/short7_balanced_t2_q0.9",
+    "r7opp_pxclip/b/short7_balanced_t3_q0.5",
+    "r7opp_pxclip/b/short7_balanced_t3_q0.9",
+    "r7opp_pxclip/b/short7_plain_t0_q0.5",
+    "r7opp_pxclip/b/short7_plain_t0_q0.9",
+    "r7opp_pxclip/b/short7_plain_t0_q0.9_seed1",
+    "r7opp_pxclip/b/short7_plain_t0_q0.9_seed2",
+    "r7opp_pxclip/b/short7_plain_t0_q1.0",
+    "r7opp_pxclip/b/short7_plain_t0_qnone",
+    "r7opp_pxclip/b/short7_plain_t0_qnone_seed1",
+    "r7opp_pxclip/b/short7_plain_t0_qnone_seed2",
+    "r7opp_pxclip/b/short7_plain_t1_q0.5",
+    "r7opp_pxclip/b/short7_plain_t1_q0.9",
+    "r7opp_pxclip/b/short7_plain_t1_q0.9_seed1",
+    "r7opp_pxclip/b/short7_plain_t1_q0.9_seed2",
+    "r7opp_pxclip/b/short7_plain_t1_q1.0",
+    "r7opp_pxclip/b/short7_plain_t1_qnone",
+    "r7opp_pxclip/b/short7_plain_t1_qnone_seed1",
+    "r7opp_pxclip/b/short7_plain_t1_qnone_seed2",
+    "r7opp_pxclip/b/short7_plain_t2_q0.5",
+    "r7opp_pxclip/b/short7_plain_t2_q0.9",
+    "r7opp_pxclip/b/short7_plain_t2_q0.9_seed1",
+    "r7opp_pxclip/b/short7_plain_t2_q0.9_seed2",
+    "r7opp_pxclip/b/short7_plain_t2_q1.0",
+    "r7opp_pxclip/b/short7_plain_t2_qnone",
+    "r7opp_pxclip/b/short7_plain_t2_qnone_seed1",
+    "r7opp_pxclip/b/short7_plain_t2_qnone_seed2",
+    "r7opp_pxclip/b/short7_plain_t3_q0.5",
+    "r7opp_pxclip/b/short7_plain_t3_q0.9",
+    "r7opp_pxclip/b/short7_plain_t3_q0.9_seed1",
+    "r7opp_pxclip/b/short7_plain_t3_q0.9_seed2",
+    "r7opp_pxclip/b/short7_plain_t3_q1.0",
+    "r7opp_pxclip/b/short7_plain_t3_qnone",
+    "r7opp_pxclip/b/short7_plain_t3_qnone_seed1",
+    "r7opp_pxclip/b/short7_plain_t3_qnone_seed2",
+    "r7opp_pxclip/b/short7_prior_t0_q0.5",
+    "r7opp_pxclip/b/short7_prior_t0_q0.9",
+    "r7opp_pxclip/b/short7_prior_t0_q1.0",
+    "r7opp_pxclip/b/short7_prior_t1_q0.5",
+    "r7opp_pxclip/b/short7_prior_t1_q0.9",
+    "r7opp_pxclip/b/short7_prior_t1_q1.0",
+    "r7opp_pxclip/b/short7_prior_t2_q0.5",
+    "r7opp_pxclip/b/short7_prior_t2_q0.9",
+    "r7opp_pxclip/b/short7_prior_t2_q1.0",
+    "r7opp_pxclip/b/short7_prior_t3_q0.5",
+    "r7opp_pxclip/b/short7_prior_t3_q0.9",
+    "r7opp_pxclip/b/short7_prior_t3_q1.0",
+    "r7opp_pxclip/b/whole_balanced_t0_q0.5",
+    "r7opp_pxclip/b/whole_balanced_t0_q0.9",
+    "r7opp_pxclip/b/whole_balanced_t1_q0.5",
+    "r7opp_pxclip/b/whole_balanced_t1_q0.9",
+    "r7opp_pxclip/b/whole_balanced_t2_q0.5",
+    "r7opp_pxclip/b/whole_balanced_t2_q0.9",
+    "r7opp_pxclip/b/whole_balanced_t3_q0.5",
+    "r7opp_pxclip/b/whole_balanced_t3_q0.9",
+    "r7opp_pxclip/b/whole_plain_t0_q0.5",
+    "r7opp_pxclip/b/whole_plain_t0_q0.9",
+    "r7opp_pxclip/b/whole_plain_t0_q1.0",
+    "r7opp_pxclip/b/whole_plain_t0_qnone",
+    "r7opp_pxclip/b/whole_plain_t0_qnone_seed1",
+    "r7opp_pxclip/b/whole_plain_t0_qnone_seed2",
+    "r7opp_pxclip/b/whole_plain_t1_q0.5",
+    "r7opp_pxclip/b/whole_plain_t1_q0.9",
+    "r7opp_pxclip/b/whole_plain_t1_q1.0",
+    "r7opp_pxclip/b/whole_plain_t1_qnone",
+    "r7opp_pxclip/b/whole_plain_t1_qnone_seed1",
+    "r7opp_pxclip/b/whole_plain_t1_qnone_seed2",
+    "r7opp_pxclip/b/whole_plain_t2_q0.5",
+    "r7opp_pxclip/b/whole_plain_t2_q0.9",
+    "r7opp_pxclip/b/whole_plain_t2_q1.0",
+    "r7opp_pxclip/b/whole_plain_t2_qnone",
+    "r7opp_pxclip/b/whole_plain_t2_qnone_seed1",
+    "r7opp_pxclip/b/whole_plain_t2_qnone_seed2",
+    "r7opp_pxclip/b/whole_plain_t3_q0.5",
+    "r7opp_pxclip/b/whole_plain_t3_q0.9",
+    "r7opp_pxclip/b/whole_plain_t3_q1.0",
+    "r7opp_pxclip/b/whole_plain_t3_qnone",
+    "r7opp_pxclip/b/whole_plain_t3_qnone_seed1",
+    "r7opp_pxclip/b/whole_plain_t3_qnone_seed2",
+    "r7opp_pxclip/b/whole_prior_t0_q0.5",
+    "r7opp_pxclip/b/whole_prior_t0_q0.9",
+    "r7opp_pxclip/b/whole_prior_t0_q0.9_seed1",
+    "r7opp_pxclip/b/whole_prior_t0_q0.9_seed2",
+    "r7opp_pxclip/b/whole_prior_t0_q1.0",
+    "r7opp_pxclip/b/whole_prior_t1_q0.5",
+    "r7opp_pxclip/b/whole_prior_t1_q0.9",
+    "r7opp_pxclip/b/whole_prior_t1_q0.9_seed1",
+    "r7opp_pxclip/b/whole_prior_t1_q0.9_seed2",
+    "r7opp_pxclip/b/whole_prior_t1_q1.0",
+    "r7opp_pxclip/b/whole_prior_t2_q0.5",
+    "r7opp_pxclip/b/whole_prior_t2_q0.9",
+    "r7opp_pxclip/b/whole_prior_t2_q0.9_seed1",
+    "r7opp_pxclip/b/whole_prior_t2_q0.9_seed2",
+    "r7opp_pxclip/b/whole_prior_t2_q1.0",
+    "r7opp_pxclip/b/whole_prior_t3_q0.5",
+    "r7opp_pxclip/b/whole_prior_t3_q0.9",
+    "r7opp_pxclip/b/whole_prior_t3_q0.9_seed1",
+    "r7opp_pxclip/b/whole_prior_t3_q0.9_seed2",
+    "r7opp_pxclip/b/whole_prior_t3_q1.0"
+   ],
+   "sight": 7
+  },
+  "c": {
+   "both": [
+    [
+     "all, step 0.0001, 20 steps",
+     "confident, step 0.0003, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "entropy, step 0.001, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "posterior, step 0.003, 20 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "informed, step 0.001, 60 steps"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "own"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "person"
+    ],
+    [
+     "all, step 0.0001, 20 steps",
+     "taught"
+    ]
+   ],
+   "choice": {
+    "both": {
+     "52": "both: informed, step 0.001, 60 steps"
+    },
+    "silent": {
+     "10": "person",
+     "25": "informed, step 0.001, 60 steps",
+     "5": "person",
+     "50": "informed, step 0.001, 60 steps"
+    },
+    "text": {
+     "1": "all, step 0.0001, 20 steps",
+     "10": "all, step 0.0001, 20 steps",
+     "2": "all, step 0.0001, 20 steps",
+     "5": "all, step 0.0001, 20 steps"
+    }
+   },
+   "config": {
+    "aug": "mask",
+    "d": 128,
+    "dim": 64,
+    "drop": 0.2,
+    "epochs": 30,
+    "goal": "all",
+    "k": 9,
+    "kind": "conformer",
+    "layers": 4,
+    "lr": 0.002,
+    "seed": 0,
+    "units": "words"
+   },
+   "folder": "r7opp_pxclip/c",
+   "settings": [
+    "all, step 0.0001, 20 steps",
+    "confident, step 0.0003, 20 steps",
+    "confident, step 0.0003, 60 steps",
+    "entropy, step 0.0003, 20 steps",
+    "entropy, step 0.001, 20 steps",
+    "entropy, step 0.003, 60 steps",
+    "informed, step 0.0003, 20 steps",
+    "informed, step 0.001, 20 steps",
+    "informed, step 0.001, 60 steps",
+    "norms, step 0.001, 60 steps",
+    "norms, step 0.003, 20 steps",
+    "norms, step 0.003, 60 steps",
+    "posterior, step 0.0003, 20 steps",
+    "posterior, step 0.001, 60 steps",
+    "posterior, step 0.003, 20 steps",
+    "posterior, step 0.003, 60 steps",
+    "vector, step 0.01, 60 steps",
+    "vector, step 0.03, 60 steps"
+   ]
+  },
+  "hmm": {
+   "best": {
+    "M": 8,
+    "c": {
+     "delta": 1,
+     "dim": 32,
+     "states": 2,
+     "units": "words"
+    },
+    "file": "r7opp/hmm_pixels/dim-32_delta-1_units-words_states-2_M8.pt",
+    "scale": 0.05
+   },
+   "choice": {
+    "both": {
+     "52": "both best, full, 30"
+    },
+    "silent": {
+     "10": "silent all, diagonal, 100",
+     "25": "silent best, full, 100",
+     "5": "silent all, diagonal, 300",
+     "50": "silent best, full, 100"
+    },
+    "text": {
+     "1": "text, diagonal, 30",
+     "10": "text, full, 300",
+     "2": "text, full, 300",
+     "5": "text, full, 300"
+    }
+   },
+   "files": [
+    "r7opp/hmm_b_pixels/t0_q0.5",
+    "r7opp/hmm_b_pixels/t0_q0.9",
+    "r7opp/hmm_b_pixels/t0_q1.0",
+    "r7opp/hmm_b_pixels/t0_qnone",
+    "r7opp/hmm_b_pixels/t1_q0.5",
+    "r7opp/hmm_b_pixels/t1_q0.9",
+    "r7opp/hmm_b_pixels/t1_q1.0",
+    "r7opp/hmm_b_pixels/t1_qnone",
+    "r7opp/hmm_b_pixels/t2_q0.5",
+    "r7opp/hmm_b_pixels/t2_q0.9",
+    "r7opp/hmm_b_pixels/t2_q1.0",
+    "r7opp/hmm_b_pixels/t2_qnone",
+    "r7opp/hmm_b_pixels/t3_q0.5",
+    "r7opp/hmm_b_pixels/t3_q0.9",
+    "r7opp/hmm_b_pixels/t3_q1.0",
+    "r7opp/hmm_b_pixels/t3_qnone"
+   ],
+   "prior": "r7opp/hmm_c_pixels/prior.pt",
+   "settings": [
+    "both all, full, 30",
+    "both best, full, 30",
+    "silent all, diagonal, 100",
+    "silent all, diagonal, 300",
+    "silent all, full, 100",
+    "silent best, diagonal, 100",
+    "silent best, diagonal, 300",
+    "silent best, full, 100",
+    "text, diagonal, 30",
+    "text, full, 300"
+   ]
+  },
+  "step": "pxclip"
+ }
+}

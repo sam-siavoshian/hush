@@ -148,6 +148,17 @@ so the coordinator asked for it from this side. Same split and features, front e
 - For the paired comparison both sides exchange values per recording with sentences numbered, not spelled.
 - Rehearsed on tuning people: readings through the new program are equal to the stored ones for a, b and the HMM's c (one reading each).
 
+**FROZEN, 25 December, 01:25 UTC**, for both kinds of features together: `docs/research/r7_opponents_named.json` (sha256 starts a76ba9e7e422feab). Nobody has read a test person. r6/objective's plan, code of its reader and results were not looked at.
+
+- Not in it, because not done: the second rule (letters) and the reader with its own eyes. They have no part in the verdict. If they finish later, they are reported as extras on tuning people only.
+- Test b, main rule at 90%. Reader that can learn the rule (whole sentence in view): "trained with the prior", on both kinds of features. Best of all: the short view, on the front end with the prior divided out at the tuned weight, on pixels plain
+  (there the tuning gave weight 0). Four rules, three seeds each, the controls too.
+- Rehearsed once more on tuning people with exactly this list and this program: the HMM in b (16 models) and c (10 people), the main reader (3 seeds) and c of one person, on both kinds of features. No recording read differently from the stored readings.
+  It found one error, corrected before the freeze (240c6db): the list sorts its settings and the program then did not find the main reader's file. Nothing trained or chosen was touched by it.
+- Trained files, sha256 over all of a part in sorted order, first 16 digits. Front end: a e04576f4099f4e6b (3), b 58c149de40d1517a (104), c 2c3a1699b15bc26a (15), HMM 5392fd9f82a02488 (18).
+  Pixels: a 3d2137e18be4c78f (3), b 82fbad542e869569 (104, r6/silent's machine), c 61f7965afe001362 (15), HMM 05da0fdf2d3f12f9 (18).
+- Next: r6/objective freezes; both frozen commits are exchanged; then the test people are read once.
+
 - Noted 24 December, 16:45 UTC, by r6/silent: the report of test T1 gives results of Hush's main model, another reader, on all 54 people of this corpus together, the ten test people among them, as averages and ranges without names.
   Nothing here was chosen with it. The test people are unread by every reader of this test, but not by every model.
 
