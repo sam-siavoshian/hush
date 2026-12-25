@@ -177,3 +177,52 @@ Every variant, failed ones too. Counts only: no video, no features. All models a
 
 - b: a plain reader that falls while the short view, "trained with the prior" or "prior divided out" does not: then the shortcut is real but has a cheap cure, and a generative model is not needed for it.
 - For pairs that look alike no reader can be right much more than half of the time without the prior. Being near half there is the correct result, not a failure.
+
+## Result (25 December, both sides read once and pushed before either was opened)
+
+**The generative reader wins neither b nor c, on neither kind of features.** Two programs, written apart, give the same averages in every cell compared and the same outcome. This one: `eval/r7_compare.py`, run on d92421d and 6c57802
+before r6/objective's report (be0ab7b) was opened. All variants and readings: `eval/r7_opponents_results.log`. Ten test people; points, [95% interval over people and sentences], sign-flip p; differences are generative minus ours.
+
+**a. Words wrong, a new person without any recording**
+
+| | Our reader | Our HMM | Generative | Generative minus our reader |
+|---|---|---|---|---|
+| Front end | 10.9% | 18.6% | 27.7% | +16.8 [+11.0, +22.9] |
+| Pixels | 25.3% | 41.8% | 60.7% | +35.4 [+27.9, +42.5] |
+
+(On the recordings of c, plain reading. The separate reading for a, all recordings kept for testing: 11.0% [7.4, 15.0] and 25.1% [15.5, 36.5].)
+
+**b. The planted rule at 90%, preposition where the rule is broken.** Ours is the reader named beforehand: whole sentence in view, trained with the prior.
+
+| | Rise, generative | Rise, ours (R) | D | Plain error, generative / ours | Difference | Outcome |
+|---|---|---|---|---|---|---|
+| Front end | +0.1 [-1.8, +2.0] | +3.6 [+0.3, +6.7] | -3.4 [-7.3, +0.6] p 0.090 | 27.2 / 21.6% | +5.6 [-0.2, +12.4] | not shown |
+| Pixels | -0.7 [-3.1, +1.6] | +4.2 [+1.0, +7.3] | -4.9 [-8.6, -0.9] p 0.012 | 57.0 / 42.2% | +14.8 [+7.6, +22.4] | falls less, from a lower height: does not count |
+
+- Point 2, use, is lost clearly: against our best of all, the short view, +10.0 [+4.1, +16.3] and +20.2 [+12.6, +28.1].
+- The one place where the two computations differ: r6/objective draws people only and finds D on the front end just below zero (upper end -0.1); drawing sentences too, it is not (+0.6). The difference is a matter of how the interval is drawn. "It takes up less of the rule" is shown on pixels and
+  only suggested on the front end. The outcome is the same either way.
+- *The shortcut is real and has a cheap cure.* Rise of our plain reader with the whole view +12.5 [+8.1, +17.2] (pixels +13.0 [+7.6, +18.1]); with 7 frames in view -0.6 [-3.2, +1.7] (-0.2 [-3.9, +3.1]). At 100% the whole view rises by 24.9 and 19.6, the short view by 0.0 and 0.8.
+  The short view costs next to nothing on the other five words here: 17.9 against 16.9% (pixels 33.5 against 37.4%). As written before: a generative model is not needed for this. Real sentences may need a longer view than this corpus does; that was not tested.
+
+**c. Words wrong with recordings of the new person** (method per cell named beforehand)
+
+| | Front end: reader / HMM / generative | Pixels: reader / HMM / generative |
+|---|---|---|
+| none | 10.9 / 18.6 / 27.7% | 25.3 / 41.8 / 60.7% |
+| 5 with text | 9.4 / 13.3 / 17.7% | 21.7 / 37.6 / 50.3% |
+| 50 without text | 8.8 / 11.4 / 17.8% | 22.5 / 37.1 / 49.3% |
+
+- Theirs is higher in all 40 comparisons (10 cells, two opponents, two kinds of features). It gains more than our reader (front end, 5 with text: 8.5 [3.3, 14.5] points more), but from a much worse start, and ends behind what our reader does with no recording at all.
+- What helps our reader, front end: silent recordings without text, features normalised by the person's own mean and spread, 5 recordings -1.9 [-3.5, -0.4], 50 recordings -2.1 [-3.6, -0.7]; ten known sentences -2.9 [-5.3, -0.8]. One or two known sentences: not shown (+1.0 [-0.5, +2.7], -0.8 [-2.5, +0.7]).
+  Pixels: ten known sentences -5.8 [-10.6, -1.9]; 50 silent ones -2.8 [-4.5, -1.4]; five silent ones not shown.
+
+**What limits this**
+
+- *Size is not equal.* Our named readers have 554,000 (whole view) and 482,000 trained numbers, the generative one 101,000; the plan had expected 200,000 to 500,000 for it. On tuning people our reader with 318,000 was as good (9.6 against 9.5% words wrong), so size hardly explains a gap of 17 points, but a reader of 100,000 was not tried. The HMM has 317,000.
+- Ten people, one corpus, a clean studio, 51 words. A new person cannot be told from a new recording session. This generative reader loses; that is not a proof about all of them.
+- Test b on pixels: our planted readers were trained and read on a second machine; the HMM's on the first.
+
+**Variants.** Main reader: 19 trained on the front end, 4 on pixels (steps on the pixel numbers), plus 2 seeds each for the chosen one. Test b: 104 trainings on each kind of features, and two more widths of the short view on the front end. HMM: 40 readings on each kind.
+New person: 54 settings of the reader on the front end, 30 repeated on pixels, 61 of the HMM on each.
+**Not done:** the second planted rule (letters; 8 of 72 trainings when the main question was settled, stopped, not read) and the reader with its own eyes. Two errors of ours were corrected before anything was named, one more in the rehearsal; none touched a test number.
