@@ -69,7 +69,7 @@ Difference of the people's own error rates, each person counting once, 95% inter
 | 4 / 0 / 4 | 1 | 0 | 99 | 0 | 0 |
 
 So a gain of 1 point would mostly be missed, and where the clip itself does as well, the rule says so in only a third of the draws, else "source not shown". The noise is a guess: in old readings two single trainings differed by 5 to 12 points a person on half the words. At 9 or 12, r6/scout works out,
-a true 2 points would be found in 68 or 44 of 100.
+a true 2 points would be found in 68 or 44 of 100. So the 83 in the table holds only if two arms differ by about 4 points a person after three seeds; if by clearly more, 2 points are often missed too.
 
 **Described, deciding nothing:** no clip of the person with the trained weights; own numbers only at reading time (as round 3 tried on features, without gain); 1 and 20 clips; the five clips farthest away in the recording; each seed; loss.
 
