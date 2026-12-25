@@ -74,3 +74,10 @@ The control is an easy one: a stranger's numbers may do active harm, so that any
 
 It would be a result on people used for tuning. A final look needs unread people with at least six clips each: the 313 FOSDEM talks of r6/openbench's second list (its commit 85f559d; checked for leaks, never downloaded here, read by nobody as far as I know). About 60 of them would do. They are asked for before, not taken.
 The same event as the training, so a second set from elsewhere would still be missing.
+
+## Time, measured before any training that counts (fa3a975 was pushed first)
+
+- The numbers of all 4,390 clips, both ways round: 18 minutes, once.
+- 43 passes of each arm: about 0.55 s a pass on 4 cores, the same for both, plus 10 s to start. So the short pair takes about 5 minutes and its reading (573 clips, one way for each arm) by estimate 5 to 10. The full pair with three seeds: about 2.5 hours, and its reading in five ways by estimate 1.5.
+- Checked: both arms get equal pictures and texts; "no clip of the person" is exactly the published path; stored numbers equal fresh ones to 0.003; the encoder fed from outside gives the same output to the last digit.
+- These 43 passes printed a loss on their own *training* clips (1.45 without, 1.50 with own numbers), over ten or so batches at the start of the learning rate. It was not looked for and decides nothing. No person outside training was read.

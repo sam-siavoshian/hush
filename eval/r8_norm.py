@@ -2,7 +2,7 @@
 
     python eval/r8_norm.py people                  # who is in which clip (faces, recording by recording); which clips are scored. Counts only
     python eval/r8_norm.py stats [--jobs 4]        # mean and spread of the picture front end's 512 numbers for every clip; resumable
-    python eval/r8_norm.py read RUN ... [--jobs 4] # RUN: trained by r6_opentrain_train.py, or 'base'. Every way of HOW; resumable
+    python eval/r8_norm.py read RUN[:own5,plain] ... [--jobs 4]  # RUN: trained by r6_opentrain_train.py, or 'base'. Every way of HOW unless named; resumable
     python eval/r8_norm.py gate PLAIN OWN | report PLAIN,PLAIN,.. OWN,OWN,.. [OTHER,..]
 
 Where: between the picture front end (never trained here) and the encoder's input projection. z = (f - m) / s * S + M: m, s from K other clips of the
@@ -110,7 +110,7 @@ def stats(jobs, only=0):
     Z = [np.load(f'{OT}/r8_stats/{t}.npz') for t in talks]; np.savez(f'{OT}/r8_stats.npz', **{k: np.concatenate([z[k] for z in Z]) for k in ('ids', 'n', 's', 'q')}); print(sum(len(z['ids']) for z in Z), 'clips')
 
 
-def read(runs, jobs, share=.75):
+def read(runs, jobs, hows=HOW, share=.75):
     """Main model alone, as the app reads (8-bit decoder, beam 20), language model 0.15; 75% of the way from the published weights, as c25."""
     import torch; torch.set_num_threads(1)
     import r6_opentrain_data as D
@@ -129,7 +129,7 @@ def read(runs, jobs, share=.75):
                 for k, v in sd.items(): P[k].lerp_(v.float(), share)
                 rec._weights_changed()
                 for c in C[w::jobs]:
-                    for how in HOW:
+                    for how in hows:
                         if (run, how, c['id']) in done: continue
                         if c['id'] not in F: F[c['id']] = m.encoder.frontend(rec.normalize(D.crops(c)).unsqueeze(0))
                         a, b = own.turn(c['id'], how); enc = encoder_tail(rec._conformer(m), F[c['id']] * torch.from_numpy(a) + torch.from_numpy(b)); y = tok(c['text']); hs = rec._search(enc[0], 1); t = normalize_text(rec.tokens_to_text(hs[0].yseq.tolist()) if hs else '')
@@ -190,6 +190,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 4; a = [x for i, x in enumerate(a) if x != '--jobs' and (i == 0 or a[i - 1] != '--jobs')]
     if a[0] == 'people': people()
     elif a[0] == 'stats': stats(jobs)
-    elif a[0] == 'read': read(a[1:], jobs)
+    elif a[0] == 'read':
+        for x in a[1:]: run, _, w = x.partition(':'); read([run], jobs, w.split(',') if w else HOW)
     elif a[0] == 'gate': gate(*a[1:])
     elif a[0] == 'report': report(*(x.split(',') for x in a[1:]))
